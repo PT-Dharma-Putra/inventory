@@ -6,6 +6,7 @@ import { Filter, Search } from 'lucide-react';
 import DateFilter from '@/shared/components/DateFilter';
 import { toDateRange } from '@/domains/inventory/date';
 import Pagination from '@/shared/components/Pagination';
+import ListRingkas from '@/shared/components/ListRingkas';
 import { useApiData } from '@/shared/lib/use-api-data';
 import { usePage } from '@/shared/lib/use-page';
 import { formatTanggal } from '@/domains/ppic/data/dokubah';
@@ -193,7 +194,7 @@ export function RekapPembelianReport({
                   {splitRequestColumns && <td className="px-6 py-4 text-gray-700 whitespace-normal break-words">{item.bagian.trim() || '-'}</td>}
                   <td className="px-6 py-4 text-gray-700 whitespace-normal break-words">{splitRequestColumns ? <>
                     <p className="mb-1 text-xs text-gray-500">{item.barang.length} barang</p>
-                    <ul className="space-y-1">{item.barang.map((barang, i) => <li key={i}>{`${barang.namaBarang || '-'} — ${barang.qty ?? '-'} ${barang.satuan || '-'}`}</li>)}</ul>
+                    <ListRingkas gap="space-y-1" items={item.barang.map((barang) => `${barang.namaBarang || '-'} — ${barang.qty ?? '-'} ${barang.satuan || '-'}`)} />
                     {item.catatan && <p className="mt-1 text-xs text-gray-500">{item.catatan}</p>}
                   </> : item.permintaan}</td>
                   <td className="px-6 py-4">
