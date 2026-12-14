@@ -12,6 +12,7 @@ import { useApiData } from '@/shared/lib/use-api-data';
 import Pagination from '@/shared/components/Pagination';
 import ActionMenu from '@/shared/components/ActionMenu';
 import ActionIcon from '@/shared/components/ActionIcon';
+import ListRingkas from '@/shared/components/ListRingkas';
 import BatalkanPermintaan from './BatalkanPermintaan';
 import { cetakFormPermintaanPembelian } from '@/domains/ppic/print-permintaan-pembelian';
 import { gudang_permintaan_pembelian_path } from '@/domains/inventory/permintaan-pembelian';
@@ -40,6 +41,15 @@ const statusPermintaan = (request: ApprovalRequest) => {
 };
 
 const projectNames = (req: ApprovalRequest) => [...new Set((req.payload?.items ?? []).map((item) => item.proyek?.trim()).filter((name): name is string => !!name && name !== '-'))];
+
+const renderBarang = (req: ApprovalRequest, barang: NonNullable<NonNullable<ApprovalRequest['payload']>['items']>[number]) => (
+  <>
+    {`${barang.namaBarang || '-'} — ${barang.qty ?? '-'} ${barang.satuan || '-'}`}
+    {projectNames(req).length > 1 && <p className="text-xs text-gray-500">Proyek / Client: {barang.proyek?.trim() || '-'}</p>}
+    {barang.noSpk && <p className="text-xs text-gray-500">No. SPK: {barang.noSpk}</p>}
+    {barang.keterangan && <p className="text-xs text-gray-500">{barang.keterangan}</p>}
+  </>
+);
 
 // `basePath` keeps the Tambah link inside the division that shows this list (Gudang reuses it).
 export default function DaftarPermintaanPembelianPPIC() {
@@ -242,16 +252,7 @@ export function DaftarPermintaanPembelian({ basePath = permintaan_pembelian_path
                   </td>
                   <td className="px-4 py-4 text-gray-700 whitespace-normal wrap-break-word">
                     <p className="mb-2 text-xs text-gray-500">{item.payload?.items?.length ?? 0} barang</p>
-                    <ul className="space-y-2">
-                      {(item.payload?.items ?? []).map((barang, i) => (
-                        <li key={i}>
-                          {`${barang.namaBarang || '-'} — ${barang.qty ?? '-'} ${barang.satuan || '-'}`}
-                          {projectNames(item).length > 1 && <p className="text-xs text-gray-500">Proyek / Client: {barang.proyek?.trim() || '-'}</p>}
-                          {barang.noSpk && <p className="text-xs text-gray-500">No. SPK: {barang.noSpk}</p>}
-                          {barang.keterangan && <p className="text-xs text-gray-500">{barang.keterangan}</p>}
-                        </li>
-                      ))}
-                    </ul>
+                    <ListRingkas items={(item.payload?.items ?? []).map((barang) => renderBarang(item, barang))} />
                   </td>
                   <td className="px-4 py-4 text-center">
                     <span className={`rounded-full border px-3 py-1 text-xs font-semibold ${statusPermintaan(item).cls}`}>{statusPermintaan(item).label}</span>
