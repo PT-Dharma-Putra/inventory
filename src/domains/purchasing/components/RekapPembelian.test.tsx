@@ -91,6 +91,22 @@ describe('kolom pengajuan dan barang Purchasing', () => {
     expect(api.calls('GET /api/v1/approvals')).toHaveLength(1);
   });
 
+  it('menampilkan 2 barang pertama dan sisanya di dropdown', async () => {
+    const items = ['A', 'B', 'C', 'D'].map((n) => ({ namaBarang: n, qty: 1, satuan: 'Pcs', proyek: 'P' }));
+    installFakeApi({
+      'GET /api/v1/approvals': paged([{ ...request(7), payload: { ...request(7).payload, bagian: 'PPIC', items } }]),
+      'GET /api/v1/purchase-orders': paged([]),
+    });
+    render(<RekapPembelianPurchasing />);
+    await screen.findByText('A — 1 Pcs');
+    const cell = within(screen.getAllByRole('row')[1]).getAllByRole('cell')[3];
+    const details = cell.querySelector('details')!;
+    expect(within(cell).getByText('Lihat 2 barang lainnya')).not.toBeNull();
+    expect(within(details).queryByText('A — 1 Pcs')).toBeNull();
+    expect(within(details).getByText('C — 1 Pcs')).not.toBeNull();
+    expect(within(details).getByText('D — 1 Pcs')).not.toBeNull();
+  });
+
   it.each([null, {}, { bagian: ' ' }])('menampilkan pengganti saat divisi atau barang tidak tersedia: %j', async (payload) => {
     installFakeApi({ 'GET /api/v1/approvals': paged([{ ...request(7), payload }]), 'GET /api/v1/purchase-orders': paged([]) });
     render(<RekapPembelianPurchasing />);
