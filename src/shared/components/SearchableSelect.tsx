@@ -19,15 +19,17 @@ type Props = {
   onSearch?: (q: string) => void;
   // True while the search result is stale (typing/debounce/request): Enter does nothing and the list shows a loading text.
   pending?: boolean;
+  // Open the list as soon as this select mounts (a row just added by the user).
+  autoOpen?: boolean;
 };
 
 // Dropdown like a native <select>, with a search box on top of the list.
 // The list is position: fixed so the scrolling table it sits in cannot clip it.
-export default function SearchableSelect({ value, onChange, options, groups, placeholder, 'aria-label': ariaLabel, className = '', emptyText = 'Tidak ada data', disabled = false, onSearch, pending = false }: Props) {
+export default function SearchableSelect({ value, onChange, options, groups, placeholder, 'aria-label': ariaLabel, className = '', emptyText = 'Tidak ada data', disabled = false, onSearch, pending = false, autoOpen = false }: Props) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [active, setActive] = useState(0);
-  const [pos, setPos] = useState({ top: 0, left: 0, width: 0 });
+  const [pos, setPos] = useState<{ top?: number; bottom?: number; left: number; width: number }>({ top: 0, left: 0, width: 0 });
   const buttonRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const listId = useId();
@@ -43,7 +45,12 @@ export default function SearchableSelect({ value, onChange, options, groups, pla
 
   const buka = () => {
     const rect = buttonRef.current?.getBoundingClientRect();
-    if (rect) setPos({ top: rect.bottom + 2, left: rect.left, width: Math.max(rect.width, 220) });
+    if (rect) {
+      const width = Math.max(rect.width, 220);
+      // Not enough room below for the list (~300px): open it upwards when there is more room above.
+      const flip = window.innerHeight - rect.bottom < 300 && rect.top > window.innerHeight - rect.bottom;
+      setPos(flip ? { bottom: window.innerHeight - rect.top + 2, left: rect.left, width } : { top: rect.bottom + 2, left: rect.left, width });
+    }
     setQuery('');
     onSearch?.('');
     setActive(Math.max(0, ordered.findIndex((o) => o.value === value)));
@@ -59,6 +66,15 @@ export default function SearchableSelect({ value, onChange, options, groups, pla
     onChange(option.value);
     tutup();
   };
+
+  // Scroll the new row into view first: the scroll listener below would close a list opened before it.
+  useEffect(() => {
+    if (!autoOpen) return;
+    buttonRef.current?.scrollIntoView?.({ block: 'nearest' });
+    const id = requestAnimationFrame(buka);
+    return () => cancelAnimationFrame(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only on mount
+  }, []);
 
   // Close on a click outside, and when the page or table scrolls (the fixed list would drift away).
   useEffect(() => {
@@ -127,7 +143,7 @@ export default function SearchableSelect({ value, onChange, options, groups, pla
       {open && !disabled && (
         <div
           ref={panelRef}
-          style={{ top: pos.top, left: pos.left, width: pos.width }}
+          style={{ top: pos.top, bottom: pos.bottom, left: pos.left, width: pos.width }}
           className="fixed z-[60] bg-white border border-gray-300 rounded-lg shadow-lg overflow-hidden"
         >
           <div className="border-b border-gray-200">
