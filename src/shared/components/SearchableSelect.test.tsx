@@ -114,3 +114,22 @@ describe('SearchableSelect berkelompok', () => {
     expect(screen.getAllByRole('option')).toHaveLength(1);
   });
 });
+
+describe('SearchableSelect autoOpen and flip', () => {
+  it('opens on mount with autoOpen so the user can type right away', async () => {
+    render(<SearchableSelect value="" onChange={vi.fn()} options={options} placeholder="Pilih barang" aria-label="Nama barang" autoOpen />);
+    expect(await screen.findByLabelText('Cari Nama barang')).not.toBeNull();
+  });
+
+  it('opens upwards when there is no room below', () => {
+    vi.spyOn(window, 'innerHeight', 'get').mockReturnValue(600);
+    render(<SearchableSelect value="" onChange={vi.fn()} options={options} placeholder="Pilih barang" aria-label="Nama barang" />);
+    const btn = screen.getByRole('button', { name: 'Nama barang' });
+    btn.getBoundingClientRect = () => ({ top: 500, bottom: 530, left: 10, right: 110, width: 100, height: 30, x: 10, y: 500, toJSON() {} });
+    fireEvent.click(btn);
+    const panel = screen.getByRole('listbox').parentElement as HTMLElement;
+    expect(panel.style.bottom).toBe('102px');
+    expect(panel.style.top).toBe('');
+    vi.restoreAllMocks();
+  });
+});

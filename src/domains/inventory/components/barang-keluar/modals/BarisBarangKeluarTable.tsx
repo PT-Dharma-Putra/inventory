@@ -28,9 +28,9 @@ export default function BarisBarangKeluarTable({
 }) {
   const adaBaris = baris.length > 0;
   return (
-    <div className="mt-4 overflow-x-auto border-t border-l border-gray-300 rounded-sm">
+    <div className="mt-4 max-h-[45vh] overflow-auto border-t border-l border-gray-300 rounded-sm">
       <table className="w-full text-sm border-collapse">
-        <thead className="bg-gray-100 text-gray-900 font-medium text-base">
+        <thead className="sticky top-0 z-10 bg-gray-100 text-gray-900 font-medium text-base">
           <tr>
             <th scope="col" className={`${formHeadClass} w-10`}>
               No
@@ -110,6 +110,7 @@ export default function BarisBarangKeluarTable({
                       pending={itemSearch.pending}
                       options={pilihanMaterial(b)}
                       placeholder="Pilih material"
+                      autoOpen={b.itemId === null}
                       emptyText="Material tidak ditemukan"
                       aria-label={`Nama material ${nama}`}
                       className="w-full px-2 py-1.5 border border-gray-300 rounded-md text-sm font-medium text-gray-900 bg-white focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500"
