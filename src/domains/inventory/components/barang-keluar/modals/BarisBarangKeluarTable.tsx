@@ -110,7 +110,7 @@ export default function BarisBarangKeluarTable({
                       pending={itemSearch.pending}
                       options={pilihanMaterial(b)}
                       placeholder="Pilih material"
-                      autoOpen={b.itemId === null}
+                      autoFocus={b.itemId === null}
                       emptyText="Material tidak ditemukan"
                       aria-label={`Nama material ${nama}`}
                       className="w-full px-2 py-1.5 border border-gray-300 rounded-md text-sm font-medium text-gray-900 bg-white focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500"

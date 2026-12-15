@@ -115,10 +115,15 @@ describe('SearchableSelect berkelompok', () => {
   });
 });
 
-describe('SearchableSelect autoOpen and flip', () => {
-  it('opens on mount with autoOpen so the user can type right away', async () => {
-    render(<SearchableSelect value="" onChange={vi.fn()} options={options} placeholder="Pilih barang" aria-label="Nama barang" autoOpen />);
-    expect(await screen.findByLabelText('Cari Nama barang')).not.toBeNull();
+describe('SearchableSelect autoFocus and flip', () => {
+  it('focuses the button on mount; typing opens the list with that text as the search', () => {
+    render(<SearchableSelect value="" onChange={vi.fn()} options={options} placeholder="Pilih barang" aria-label="Nama barang" autoFocus />);
+    const btn = screen.getByRole('button', { name: 'Nama barang' });
+    expect(document.activeElement).toBe(btn);
+    expect(screen.queryByRole('listbox')).toBeNull();
+    fireEvent.keyDown(btn, { key: 'b' });
+    expect((screen.getByLabelText('Cari Nama barang') as HTMLInputElement).value).toBe('b');
+    expect(screen.getAllByRole('option').map((o) => o.textContent)).toEqual(['Paku Beton']);
   });
 
   it('opens upwards when there is no room below', () => {
