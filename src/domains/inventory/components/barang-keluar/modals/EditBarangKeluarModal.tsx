@@ -1,10 +1,11 @@
 import { useRef } from "react";
 import { createPortal } from "react-dom";
-import { AlertCircle, Calendar, X } from "lucide-react";
+import { AlertCircle, Calendar, Trash2, X } from "lucide-react";
 import type { useItemSearch } from "@/domains/inventory/use-item-search";
 import SearchableSelect from "@/shared/components/SearchableSelect";
 import JumlahPengambilanInput from "./JumlahPengambilanInput";
 import type { useEditBarangKeluar } from "../useEditBarangKeluar";
+import { formatNamaPengambil } from "../form-utils";
 import { fieldClass, labelClass } from "../styles";
 
 export default function EditBarangKeluarModal({
@@ -132,16 +133,40 @@ export default function EditBarangKeluarModal({
                 className={fieldClass}
               />
             </div>
+            <div>
+              <label htmlFor="edit-bk-pengambil" className={labelClass}>
+                Nama Pengambil
+              </label>
+              <input
+                id="edit-bk-pengambil"
+                type="text"
+                value={editForm.pengambil}
+                maxLength={100}
+                onChange={(e) => edit.update({ pengambil: formatNamaPengambil(e.target.value) })}
+                className={fieldClass}
+              />
+            </div>
           </div>
           <div className="mt-5 space-y-4">
             {editForm.lines.map((line, index) => {
-              const utama = index === editTarget.lineIndex;
-              const nama = editTarget.trx.lines[index].itemName;
+              const utama = line.asal === editTarget.lineIndex;
+              const nama = editTarget.trx.lines[line.asal].itemName;
               return (
                 <div
-                  key={index}
-                  className="grid grid-cols-1 sm:grid-cols-2 gap-4 rounded-xl border border-gray-100 p-3"
+                  key={line.asal}
+                  className="relative grid grid-cols-1 sm:grid-cols-2 gap-4 rounded-xl border border-gray-100 p-3"
                 >
+                  {editForm.lines.length > 1 && (
+                    <button
+                      type="button"
+                      onClick={() => edit.hapusLine(index)}
+                      aria-label={`Hapus barang ${index + 1}`}
+                      title="Hapus barang dari transaksi, stoknya dikembalikan saat disimpan"
+                      className="absolute -top-3 right-3 flex items-center gap-1 rounded-full border border-red-200 bg-white px-2.5 py-0.5 text-xs font-semibold text-red-600 hover:bg-red-50"
+                    >
+                      <Trash2 className="h-3 w-3" /> Hapus
+                    </button>
+                  )}
                   <div>
                     <span className={labelClass}>Nama Barang {index + 1}</span>
                     <SearchableSelect
@@ -203,7 +228,7 @@ export default function EditBarangKeluarModal({
               />
               <span className="text-sm">
                 Tanggal, SPK, nama client, dan nama item/projek berlaku
-                untuk semua barang di transaksi {editTarget.trx.id}.
+                untuk semua barang di transaksi {editTarget.trx.id}. Barang yang dihapus dikembalikan ke stok saat disimpan.
               </span>
             </div>
           )}

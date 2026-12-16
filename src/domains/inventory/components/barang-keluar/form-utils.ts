@@ -49,6 +49,7 @@ export const formKosong = (): FormBarangKeluar => ({
   tanggal: todayIso(),
   spk: "",
   namaItem: "",
+  detailItem: "",
   // Form tidak punya pilihan penerima lagi, sedangkan API mewajibkannya; barang keluar gudang diambil untuk produksi
   recipientType: "PRODUKSI",
   baris: [],
@@ -107,8 +108,11 @@ export function susunInput(form: FormBarangKeluar, mode: ModeKeluar) {
     spk,
     itemName: form.namaItem.trim(),
     recipientType,
-    notes: `Pengambil: ${pengambil}`,
+    notes: `Pengambil: ${pengambil}${form.detailItem.trim() ? `\nDetail Item: ${form.detailItem.trim()}` : ""}`,
     lines: terisi.map((b) => ({ itemId: b.itemId as number, qty: Number(b.qty), pic: pengambil })),
   };
   return { input, terisi, pengambil, client: internal ? "Internal" : form.client };
 }
+
+export const detailItemDariCatatan = (notes: string | null) =>
+  notes?.match(/\nDetail Item: ([\s\S]*)$/)?.[1] ?? "";

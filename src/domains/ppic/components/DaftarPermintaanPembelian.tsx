@@ -221,7 +221,7 @@ export function DaftarPermintaanPembelian({ basePath = permintaan_pembelian_path
         {/* Table Container */}
         <div className="overflow-x-auto">
           <table className="w-full min-w-300 table-fixed text-left text-sm">
-            <colgroup>{[4, 10, 12, 11, 15, 25, 15, 8].map((width, index) => <col key={index} style={{ width: `${width}%` }} />)}</colgroup>
+            <colgroup>{[6, 10, 12, 11, 15, 23, 15, 8].map((width, index) => <col key={index} style={{ width: `${width}%` }} />)}</colgroup>
             <thead className="bg-gray-50/80 text-gray-600 font-semibold border-b border-gray-100">
               <tr>
                 <th scope="col" className="px-4 py-4 text-center">No</th>
@@ -234,7 +234,7 @@ export function DaftarPermintaanPembelian({ basePath = permintaan_pembelian_path
                 <th scope="col" className="px-4 py-4 text-center">Aksi</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-50">
+            <tbody className="divide-y divide-gray-100">
               {loading && (
                 <tr><td colSpan={8} className="px-4 py-10 text-center text-gray-400">Memuat data...</td></tr>
               )}
