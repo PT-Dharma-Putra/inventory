@@ -17,7 +17,7 @@ vi.mock('next/navigation', () => ({
 const supplierA = { id: 1, code: 'S1', name: 'PT Kayu', address: 'Jl. A', phone: '081', bank: 'BCA', npwp: '01', pajak: 'PKP' };
 const supplierB = { ...supplierA, id: 2, code: 'S2', name: 'PT Besi' };
 const items = [
-  { itemId: 1, namaBarang: 'Triplex', qty: 10, satuan: 'lbr', proyek: 'Proyek A', noSpk: 'SPK-1', tanggal: '2026-11-23', deadlineTanggal: '2026-11-30', keterangan: 'Segera' },
+  { itemId: 1, namaBarang: 'Triplex', qty: 10, satuan: 'lbr', kategori: 'Kayu', proyek: 'Proyek A', noSpk: 'SPK-1', tanggal: '2026-11-23', deadlineTanggal: '2026-11-30', keterangan: 'Segera' },
   { itemId: 2, namaBarang: 'Paku', qty: 2, satuan: 'kg', proyek: 'Proyek A', noSpk: 'SPK-1' },
   { itemId: 3, namaBarang: 'Cat', qty: 3, satuan: 'kaleng', proyek: 'Proyek B', noSpk: 'SPK-2' },
   { itemId: 4, namaBarang: 'Baut', qty: 4, satuan: 'pcs', proyek: 'Proyek A', noSpk: 'SPK-1' },
@@ -232,9 +232,10 @@ describe('rincian permintaan Purchasing', () => {
   it('menampilkan kolom baru, stok, harga terakhir, harga saat ini, dan qty awal', async () => {
     setup();
     await ready();
-    const headers = screen.getAllByRole('columnheader').slice(0, 12).map((el) => el.textContent);
-    expect(headers).toEqual(['No', 'Nama Barang', 'Satuan', 'No SPK', 'Stok Saat Ini', 'Supplier', 'Harga Terakhir', 'Harga Saat Ini', 'Qty Permintaan', 'Qty Dibeli', 'Keterangan', 'Tanggal Datang']);
+    const headers = screen.getAllByRole('columnheader').slice(0, 13).map((el) => el.textContent);
+    expect(headers).toEqual(['No', 'Nama Barang', 'Satuan', 'Kategori', 'No SPK', 'Stok Saat Ini', 'Supplier', 'Harga Terakhir', 'Harga Saat Ini', 'Qty Permintaan', 'Qty Dibeli', 'Keterangan', 'Tanggal Datang']);
     expect(within(screen.getByText('Triplex').closest('tr')!).getByText('SPK-1')).toBeTruthy();
+    expect(within(screen.getByText('Triplex').closest('tr')!).getByText('Kayu')).toBeTruthy();
     expect(await screen.findByLabelText('Qty Dibeli baris 1 supplier 1')).toHaveProperty('value', '10');
     expect(await screen.findByLabelText('Harga Saat Ini baris 1 supplier 1')).toHaveProperty('value', '1000');
     expect((await screen.findByText('20')).textContent).toBe('20');

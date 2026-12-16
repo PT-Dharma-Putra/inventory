@@ -397,6 +397,16 @@ describe('purchase request form', () => {
     expect(api.calls('POST /api/v1/approvals')).toHaveLength(0);
   });
 
+  it('Gudang: mengubah nama barang mengosongkan kategori yang tersisa', async () => {
+    installFakeApi(routes);
+    render(<Form basePath={basePath} />);
+    change('Nama Barang baris 1', 'Paku');
+    await isiKategori(1);
+    expect((screen.getByLabelText('Kategori baris 1') as HTMLSelectElement).value).toBe('Kayu');
+    change('Nama Barang baris 1', 'Paku besi');
+    expect((screen.getByLabelText('Kategori baris 1') as HTMLSelectElement).value).toBe('');
+  });
+
   it('PPIC: tidak ada kolom Kategori', () => {
     installFakeApi(routes);
     render(<Form basePath={permintaan_pembelian_path} />);

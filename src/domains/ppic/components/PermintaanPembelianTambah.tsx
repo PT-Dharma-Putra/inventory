@@ -96,7 +96,7 @@ export default function TambahPermintaanPembelianPPIC({ permintaan, basePath = p
   };
 
   const handleChange = (index: number, field: keyof Row, value: string) => {
-    setTableData((prev) => prev.map((row, i) => (i === index ? { ...row, [field]: value, ...(field === 'namaBarang' ? { itemId: undefined, stok: null, satuan: '', supplier: '' } : {}) } : row)));
+    setTableData((prev) => prev.map((row, i) => (i === index ? { ...row, [field]: value, ...(field === 'namaBarang' ? { itemId: undefined, stok: null, satuan: '', kategori: '', supplier: '' } : {}) } : row)));
   };
 
   const patchRow = (index: number, patch: Partial<Row>) =>

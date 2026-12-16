@@ -6,7 +6,7 @@ import type { useItemSearch } from "@/domains/inventory/use-item-search";
 import { useSpkSearch } from "@/domains/ppic/use-spk-search";
 import { ApiError } from "@/shared/lib/api-client";
 import { cetakBarangKeluar, dataCetakDariTrx, muatSatuan } from "./cetak";
-import { bisaEdit, PESAN_TIDAK_BISA_EDIT, validasiEdit } from "./edit-rules";
+import { bisaEdit, catatanBaru, PESAN_TIDAK_BISA_EDIT, validasiEdit } from "./edit-rules";
 import { detailItemTampil, notesTanpaDetail } from "./form-utils";
 import type { EditForm, EditLineForm, EditTarget } from "./types";
 import { useProdukSpk } from "./useProdukSpk";
@@ -58,8 +58,10 @@ export function useEditBarangKeluar({ userId, itemSearch, reload, setActionError
       spk: trx.spk,
       namaItem: trx.itemName,
       trackingItemId: trx.trackingItemId ?? undefined,
+      pengambil: trx.lines[0]?.pic ?? "",
       // Satuan tidak ada di transaksi; dimuat saat cetak bila barangnya tidak dipilih ulang.
-      lines: trx.lines.map((entry) => ({
+      lines: trx.lines.map((entry, asal) => ({
+        asal,
         itemId: String(entry.itemId),
         picked: { name: entry.itemName, code: entry.itemCode },
         qty: String(entry.qty),
@@ -87,6 +89,10 @@ export function useEditBarangKeluar({ userId, itemSearch, reload, setActionError
     update({ trackingItemId: produk?.id, namaItem: produk?.name ?? "" });
   };
 
+  // Baris dihapus dari form: stok barangnya kembali saat disimpan, karena server menghitung selisih per barang.
+  const hapusLine = (index: number) =>
+    setForm((prev) => (prev && prev.lines.length > 1 ? { ...prev, lines: prev.lines.filter((_, i) => i !== index) } : prev));
+
   const cetak = async (trx: OutboundRow, edited: EditForm) => {
     const unit = (line: EditLineForm) =>
       line.picked?.unit ?? itemSearch.items.find((item) => item.id === Number(line.itemId))?.unit;
@@ -104,12 +110,12 @@ export function useEditBarangKeluar({ userId, itemSearch, reload, setActionError
         detailItem: pakaiPilihanProduk
           ? produkTracking.find((p) => p.id === edited.trackingItemId)?.detail ?? undefined
           : edited.spk === trx.spk ? detailItemTampil(trx) : undefined,
-        baris: edited.lines.map((line, index) => ({
-          name: line.picked?.name ?? trx.lines[index].itemName,
-          code: line.picked?.code ?? trx.lines[index].itemCode,
+        baris: edited.lines.map((line) => ({
+          name: line.picked?.name ?? trx.lines[line.asal].itemName,
+          code: line.picked?.code ?? trx.lines[line.asal].itemCode,
           unit: unit(line) ?? units.get(Number(line.itemId)) ?? "",
           qty: Number(line.qty),
-          pic: trx.lines[index].pic,
+          pic: edited.pengambil.trim(),
         })),
       }),
     );
@@ -146,8 +152,8 @@ export function useEditBarangKeluar({ userId, itemSearch, reload, setActionError
         recipientType: trx.recipientType,
         // Produk tracking dikirim bila dipilih; server mengisi itemName dan itemDetail darinya.
         ...(form.trackingItemId !== undefined ? { trackingItemId: form.trackingItemId } : {}),
-        notes: notesTanpaDetail(trx.notes),
-        lines: form.lines.map((line, index) => ({ itemId: Number(line.itemId), qty: Number(line.qty), pic: trx.lines[index].pic })),
+        notes: catatanBaru(notesTanpaDetail(trx.notes), form.pengambil.trim()),
+        lines: form.lines.map((line) => ({ itemId: Number(line.itemId), qty: Number(line.qty), pic: form.pengambil.trim() })),
       });
       close();
       reload();
@@ -167,7 +173,7 @@ export function useEditBarangKeluar({ userId, itemSearch, reload, setActionError
   };
 
   return {
-    target, form, saving, error, peringatan, setPeringatan, spk, clientTampil, open, close, update, updateLine, submit,
+    target, form, saving, error, peringatan, setPeringatan, spk, clientTampil, open, close, update, updateLine, hapusLine, submit,
     pilihSpk, pakaiPilihanProduk, pilihanProduk, produkTerpilih, pilihProduk,
     detailMemuat: detailSpk.memuat, detailGagal: detailSpk.gagal,
   };

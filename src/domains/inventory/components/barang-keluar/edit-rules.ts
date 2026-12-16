@@ -29,7 +29,7 @@ export const tampilWaktu = (ms: number) => {
 // Pesan kesalahan pertama pada form edit, atau "" bila lengkap.
 // pilihProduk: Nama Item wajib dipilih dari produk SPK; produkAda: produk yang dipilih memang ada di SPK itu.
 export function validasiEdit(
-  { tanggal, spk, namaItem, lines }: EditForm,
+  { tanggal, spk, namaItem, pengambil, lines }: EditForm,
   { pilihProduk, produkAda }: { pilihProduk: boolean; produkAda: boolean },
 ): string {
   if (pilihProduk && !produkAda) return "Pilih item dari SPK ini.";
@@ -37,10 +37,16 @@ export function validasiEdit(
     !tanggal ||
     !spk.trim() ||
     !namaItem.trim() ||
+    !pengambil.trim() ||
+    lines.length === 0 ||
     lines.some((line) => !Number.isSafeInteger(Number(line.itemId)) || Number(line.itemId) <= 0 || !jumlahValid(line.qty))
   )
-    return "Isi tanggal, SPK, nama item/projek, nama barang, dan jumlah lebih dari 0, maksimal 1000000, dengan maksimal 3 angka di belakang koma.";
+    return "Isi tanggal, SPK, nama item/projek, nama pengambil, nama barang, dan jumlah lebih dari 0, maksimal 1000000, dengan maksimal 3 angka di belakang koma.";
   if (new Set(lines.map((line) => line.itemId)).size !== lines.length)
     return "Barang ini sudah ada pada baris lain di transaksi yang sama.";
   return "";
 }
+
+// Baris pertama catatan transaksi baru ("Pengambil: ...") ikut diganti; catatan lain dibiarkan.
+export const catatanBaru = (notes: string | null | undefined, pengambil: string) =>
+  notes ? notes.replace(/^Pengambil: [^\n]*/, `Pengambil: ${pengambil}`) : undefined;

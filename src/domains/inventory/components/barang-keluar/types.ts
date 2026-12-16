@@ -31,11 +31,13 @@ export type FormBarangKeluar = {
 
 export type EditTarget = { trx: OutboundRow; lineIndex: number };
 export type EditLineForm = {
+  // Indeks baris ini di transaksi asal; tetap walau baris lain dihapus dari form.
+  asal: number;
   itemId: string;
   picked?: { name: string; code: string | null; unit?: string };
   qty: string;
 };
-export type EditForm = { tanggal: string; spk: string; namaItem: string; trackingItemId?: number; lines: EditLineForm[] };
+export type EditForm = { tanggal: string; spk: string; namaItem: string; pengambil: string; trackingItemId?: number; lines: EditLineForm[] };
 
 export type DataCetak = {
   tanggal: string;
