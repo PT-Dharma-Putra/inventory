@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { exportOutboundReport, listOutbound } from "@/domains/inventory/api";
 import { displayDate, toDateRange } from "@/domains/inventory/date";
 import type { OutboundRow } from "@/domains/inventory/types";
@@ -6,17 +6,20 @@ import { useSort } from "@/shared/components/SortableTh";
 import { ApiError } from "@/shared/lib/api-client";
 import { useApiData } from "@/shared/lib/use-api-data";
 import { useDebouncedValue } from "@/shared/lib/use-debounced-value";
+import { useClampPage, usePage } from "@/shared/lib/use-page";
 import { fetchAllPagesResult } from "@/shared/lib/fetch-all";
 import { exportToExcel } from "@/shared/lib/export-excel";
 import { useSelection } from "@/shared/lib/use-selection";
 import { cetakTransaksi } from "./cetak";
-import { filterBarangKeluar } from "./search";
+
+export const PAGE_SIZE = 20;
 
 // Daftar transaksi: cari, filter tanggal, urut, pilihan baris, cetak, dan ekspor.
-// Semua baris terfilter dimuat dan dirender dalam satu tabel scroll.
+// Tabel memuat satu halaman dari server; cari dikirim sebagai `search`, dan cetak/ekspor mengambil semua yang cocok.
 export function useBarangKeluarList({ setActionError }: { setActionError: (message: string) => void }) {
   const [searchQuery, setSearchQuery] = useState("");
-  const debouncedSearch = useDebouncedValue(searchQuery);
+  const debouncedSearch = useDebouncedValue(searchQuery).trim();
+  const search = debouncedSearch || undefined;
   const { sort, toggle, params: sortParams } = useSort();
   const [showFilter, setShowFilter] = useState(false);
   const [filterDay, setFilterDay] = useState("");
@@ -24,22 +27,17 @@ export function useBarangKeluarList({ setActionError }: { setActionError: (messa
   const [filterYear, setFilterYear] = useState("");
   const dateRange = toDateRange(filterDay, filterMonth, filterYear);
 
-  const filterKey = JSON.stringify([filterDay, filterMonth, filterYear, sortParams]);
+  // Pencarian, filter tanggal, atau urutan berubah: kembali ke halaman 1.
+  const filterKey = JSON.stringify([search, filterDay, filterMonth, filterYear, sortParams]);
+  const [page, setPage] = usePage(filterKey);
   const { data: result, loading, error, reload } = useApiData(
-    () =>
-      fetchAllPagesResult((page, pageSize) =>
-        listOutbound({
-          page,
-          pageSize,
-          ...dateRange,
-          ...sortParams,
-        }),
-      ),
-    `${filterKey}|all`,
+    () => listOutbound({ page, pageSize: PAGE_SIZE, search, ...dateRange, ...sortParams }),
+    `${filterKey}|${page}`,
     "Gagal memuat data barang keluar.",
   );
-  const rows = useMemo(() => filterBarangKeluar(result?.rows ?? [], debouncedSearch), [result, debouncedSearch]);
-  const total = rows.length;
+  const rows = result?.rows ?? [];
+  const total = result?.total ?? 0;
+  useClampPage(page, total, PAGE_SIZE, setPage);
 
   // Persetujuan superadmin masuk saat tab kembali aktif, atau lewat polling selama ada pengajuan menunggu.
   const hasPendingEdit = result?.rows.some((row) => row.editRequest?.status === "PENDING") ?? false;
@@ -59,15 +57,19 @@ export function useBarangKeluarList({ setActionError }: { setActionError: (messa
   const toggleSelected = selection.toggle;
   const toggleAllSelected = () => selection.toggleMany(rows);
 
+  // Semua transaksi yang cocok dengan pencarian dan filter, lintas halaman (untuk cetak dan ekspor).
+  const fetchAllFiltered = async () =>
+    (await fetchAllPagesResult((p, pageSize) => listOutbound({ page: p, pageSize, search, ...dateRange, ...sortParams }))).rows;
+
   const [printing, setPrinting] = useState(false);
   const printSelected = async () => {
     if (printing) return;
-    // Tanpa pilihan: cetak seluruh transaksi terfilter, bukan hanya yang tampak.
-    const transactions = selection.size > 0 ? selection.rows : rows;
-    if (transactions.length === 0) return;
     setPrinting(true);
     setActionError("");
     try {
+      // Tanpa pilihan: cetak seluruh transaksi terfilter, bukan hanya halaman yang tampak.
+      const transactions = selection.size > 0 ? selection.rows : await fetchAllFiltered();
+      if (transactions.length === 0) return;
       await cetakTransaksi(transactions);
     } catch (err) {
       setActionError(err instanceof Error ? err.message : "Gagal menyiapkan dokumen cetak.");
@@ -82,12 +84,13 @@ export function useBarangKeluarList({ setActionError }: { setActionError: (messa
     setDownloading(true);
     setDownloadError("");
     try {
-      if (searchQuery.trim()) {
+      if (search) {
+        const matched = await fetchAllFiltered();
         await exportToExcel({
           filename: "rekap-barang-keluar.xlsx",
           sheetName: "Barang Keluar",
           headers: ["No", "No. Transaksi", "Tanggal", "SPK", "Nama Produk/Proyek", "Informasi Barang", "Lokasi", "Asal Gudang", "Tujuan / Penerima", "Pengambil", "Jumlah", "Catatan"],
-          rows: filterBarangKeluar(result?.rows ?? [], searchQuery).flatMap((trx, index) =>
+          rows: matched.flatMap((trx, index) =>
             trx.lines.map((line) => [
               index + 1, trx.noTransaksi ?? trx.id, displayDate(trx.date), trx.spk, trx.itemName,
               line.itemCode ? `${line.itemCode} - ${line.itemName}` : line.itemName,
@@ -114,7 +117,7 @@ export function useBarangKeluarList({ setActionError }: { setActionError: (messa
     searchQuery, setSearchQuery,
     sort, toggle,
     showFilter, setShowFilter,
-    rows, total, loading, error, reload,
+    rows, total, page, setPage, pageSize: PAGE_SIZE, loading, error, reload,
     filterDay, setFilterDay, filterMonth, setFilterMonth, filterYear, setFilterYear, resetDateFilter,
     selectedCount: selection.size, isSelected: selection.isSelected, allChecked, toggleSelected, toggleAllSelected, clearSelection: selection.clear,
     printing, printSelected,

@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import { useCan, useAuthUser } from '@/domains/auth/user-context';
 import { Search, Plus, Calendar, ChevronRight } from 'lucide-react';
 import Link from 'next/link';
-import { listApprovals } from '@/domains/ppic/api';
+import { getApprovalDetail, listApprovals } from '@/domains/ppic/api';
 import { displayDate, toDateRange } from '@/domains/inventory/date';
 import type { ApprovalRequest, ApprovalStatus } from '@/domains/ppic/types';
 import { PURCHASING_STEP, permintaan_pembelian_path, statusTampilanPermintaan } from '@/domains/ppic/data/pembelian';
@@ -110,13 +110,17 @@ export function DaftarPermintaanPembelian({ basePath = permintaan_pembelian_path
     setPrintError('');
     const payload = request.payload;
     try {
+      // Daftar hanya memuat ringkasan, jadi riwayat approval diambil dulu untuk penyetuju di tanda tangan.
+      const { actions } = await getApprovalDetail(request.id);
+      const persetujuan = actions.filter((action) => action.action === 'approved').at(-1);
       await cetakFormPermintaanPembelian({
         bagian: payload.bagian ?? '',
         namaPemohon: payload.namaPemohon ?? '',
         jabatan: payload.jabatan ?? '',
         tanggalPengajuan: payload.tanggalPengajuan ?? request.createdAt.slice(0, 10),
         periode: payload.periode ?? '',
-      }, (payload.items ?? []).map((item) => ({ ...item, qty: String(item.qty), dikirimTanggal: item.deadlineTanggal })));
+      }, (payload.items ?? []).map((item) => ({ ...item, qty: String(item.qty), dikirimTanggal: item.deadlineTanggal })),
+      persetujuan ? { nama: persetujuan.actor?.name || persetujuan.actorName || null, jabatan: persetujuan.actor?.position || null } : null);
     } catch (err) {
       setPrintError(err instanceof Error ? err.message : 'Gagal mencetak permintaan pembelian.');
     } finally {

@@ -7,7 +7,9 @@ import { useSpkSearch } from "@/domains/ppic/use-spk-search";
 import { ApiError } from "@/shared/lib/api-client";
 import { cetakBarangKeluar, dataCetakDariTrx, muatSatuan } from "./cetak";
 import { bisaEdit, PESAN_TIDAK_BISA_EDIT, validasiEdit } from "./edit-rules";
+import { detailItemTampil, notesTanpaDetail } from "./form-utils";
 import type { EditForm, EditLineForm, EditTarget } from "./types";
+import { useProdukSpk } from "./useProdukSpk";
 
 type Props = {
   userId?: number;
@@ -27,6 +29,14 @@ export function useEditBarangKeluar({ userId, itemSearch, reload, setActionError
   const submittingRef = useRef(false);
 
   const spk = useSpkSearch(target?.trx.recipientType === "INTERNAL" ? "" : form?.spk ?? "");
+  // Transaksi SPK memilih Nama Item dari produk tracking SPK yang dipilih, kecuali bila detailnya gagal dimuat atau kosong.
+  const pakaiSpk = !!target && target.trx.recipientType !== "INTERNAL";
+  const detailSpk = useProdukSpk(pakaiSpk ? form?.spk ?? "" : "");
+  const produkTracking = detailSpk.produk;
+  const pakaiPilihanProduk =
+    pakaiSpk && !!form?.spk.trim() && !detailSpk.gagal && !(!!detailSpk.data && produkTracking.length === 0);
+  const pilihanProduk = detailSpk.pilihanProduk;
+  const produkTerpilih = detailSpk.produkTerpilih(form?.trackingItemId);
   const clientOf = (noSpk: string) => spk.options.find((t) => t.noSpk === noSpk)?.client ?? "";
   // Client yang tampil di form, kosong bila belum diketahui.
   const clientTampil =
@@ -47,6 +57,7 @@ export function useEditBarangKeluar({ userId, itemSearch, reload, setActionError
       tanggal: trx.date.slice(0, 10),
       spk: trx.spk,
       namaItem: trx.itemName,
+      trackingItemId: trx.trackingItemId ?? undefined,
       // Satuan tidak ada di transaksi; dimuat saat cetak bila barangnya tidak dipilih ulang.
       lines: trx.lines.map((entry) => ({
         itemId: String(entry.itemId),
@@ -68,6 +79,14 @@ export function useEditBarangKeluar({ userId, itemSearch, reload, setActionError
       prev ? { ...prev, lines: prev.lines.map((line, i) => (i === index ? { ...line, ...patch } : line)) } : prev,
     );
 
+  // SPK berganti: Nama Item dan produk tracking dikosongkan, pengguna harus memilih ulang.
+  const pilihSpk = (noSpk: string) =>
+    setForm((prev) => (prev && prev.spk !== noSpk ? { ...prev, spk: noSpk, namaItem: "", trackingItemId: undefined } : prev));
+  const pilihProduk = (value: string) => {
+    const produk = detailSpk.cariProduk(value);
+    update({ trackingItemId: produk?.id, namaItem: produk?.name ?? "" });
+  };
+
   const cetak = async (trx: OutboundRow, edited: EditForm) => {
     const unit = (line: EditLineForm) =>
       line.picked?.unit ?? itemSearch.items.find((item) => item.id === Number(line.itemId))?.unit;
@@ -82,6 +101,9 @@ export function useEditBarangKeluar({ userId, itemSearch, reload, setActionError
             : clientOf(edited.spk) || (edited.spk === trx.spk ? trx.clientName : "") || "-",
         spk: edited.spk,
         namaItem: edited.namaItem,
+        detailItem: pakaiPilihanProduk
+          ? produkTracking.find((p) => p.id === edited.trackingItemId)?.detail ?? undefined
+          : edited.spk === trx.spk ? detailItemTampil(trx) : undefined,
         baris: edited.lines.map((line, index) => ({
           name: line.picked?.name ?? trx.lines[index].itemName,
           code: line.picked?.code ?? trx.lines[index].itemCode,
@@ -105,7 +127,8 @@ export function useEditBarangKeluar({ userId, itemSearch, reload, setActionError
       setPeringatan(PESAN_TIDAK_BISA_EDIT);
       return;
     }
-    const invalid = validasiEdit(form);
+    // Selagi daftar produk SPK masih dimuat, Nama Item tidak diwajibkan dipilih.
+    const invalid = validasiEdit(form, { pilihProduk: pakaiPilihanProduk && !!detailSpk.data, produkAda: !!produkTerpilih });
     if (invalid) {
       setError(invalid);
       return;
@@ -121,7 +144,9 @@ export function useEditBarangKeluar({ userId, itemSearch, reload, setActionError
         spk: form.spk.trim(),
         itemName: form.namaItem.trim(),
         recipientType: trx.recipientType,
-        notes: trx.notes ?? undefined,
+        // Produk tracking dikirim bila dipilih; server mengisi itemName dan itemDetail darinya.
+        ...(form.trackingItemId !== undefined ? { trackingItemId: form.trackingItemId } : {}),
+        notes: notesTanpaDetail(trx.notes),
         lines: form.lines.map((line, index) => ({ itemId: Number(line.itemId), qty: Number(line.qty), pic: trx.lines[index].pic })),
       });
       close();
@@ -141,5 +166,9 @@ export function useEditBarangKeluar({ userId, itemSearch, reload, setActionError
     }
   };
 
-  return { target, form, saving, error, peringatan, setPeringatan, spk, clientTampil, open, close, update, updateLine, submit };
+  return {
+    target, form, saving, error, peringatan, setPeringatan, spk, clientTampil, open, close, update, updateLine, submit,
+    pilihSpk, pakaiPilihanProduk, pilihanProduk, produkTerpilih, pilihProduk,
+    detailMemuat: detailSpk.memuat, detailGagal: detailSpk.gagal,
+  };
 }

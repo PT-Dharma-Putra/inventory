@@ -112,11 +112,11 @@ describe('rincian permintaan Purchasing', () => {
     await ready();
     await pick(1, 1, 'S2 - PT Besi');
     await screen.findByText('PT Besi dipilih untuk PO, tetapi gagal disimpan sebagai supplier material: Koneksi terputus');
-    expect(screen.getByLabelText('Supplier baris 1 supplier 1').textContent).toBe('S2 - PT Besi');
+    expect((screen.getByLabelText('Supplier baris 1 supplier 1') as HTMLInputElement).value).toBe('S2 - PT Besi');
     fireEvent.click(screen.getByLabelText('Supplier baris 1 supplier 1'));
     expect(within(screen.getByRole('group', { name: 'Supplier Material' })).getAllByRole('option')).toHaveLength(1);
     expect(within(screen.getByRole('group', { name: 'Supplier Lainnya' })).getByRole('option', { name: 'S2 - PT Besi' })).toBeTruthy();
-    fireEvent.keyDown(screen.getByLabelText('Cari Supplier baris 1 supplier 1'), { key: 'Escape' });
+    fireEvent.keyDown(screen.getByLabelText('Supplier baris 1 supplier 1'), { key: 'Escape' });
     fireEvent.click(screen.getByRole('button', { name: 'Coba lagi simpan supplier material' }));
     await screen.findByText('PT Besi tersimpan sebagai supplier material.');
     expect(attempts).toBe(2);
@@ -127,7 +127,7 @@ describe('rincian permintaan Purchasing', () => {
     await ready();
     await pick(1, 1, 'S2 - PT Besi');
     expect(screen.getByText('Supplier dipilih untuk PO, tetapi akun ini belum memiliki izin menambah supplier material.')).toBeTruthy();
-    expect(screen.getByLabelText('Supplier baris 1 supplier 1').textContent).toBe('S2 - PT Besi');
+    expect((screen.getByLabelText('Supplier baris 1 supplier 1') as HTMLInputElement).value).toBe('S2 - PT Besi');
     expect(api.calls('PUT /api/v1/items/1/suppliers')).toHaveLength(0);
   });
 
@@ -170,18 +170,18 @@ describe('rincian permintaan Purchasing', () => {
       'GET /api/v1/items/2': { id: 2, code: 'BRG-2', stock: 21, price: 2000, suppliers: [{ id: 1, name: supplierA.name }] },
     });
     await ready();
-    expect(screen.getByLabelText('Supplier baris 1 supplier 1').textContent).toBe('Pilih supplier');
+    expect(screen.getByLabelText('Supplier baris 1 supplier 1')).toHaveProperty('value', '');
     fireEvent.click(screen.getByLabelText('Supplier baris 1 supplier 1'));
     expect(screen.getAllByRole('option').map((o) => o.textContent)).toEqual(['S2 - PT Besi', 'S1 - PT Kayu']);
     expect(within(screen.getByRole('group', { name: 'Supplier Material' })).getAllByRole('option')).toHaveLength(1);
     fireEvent.click(within(screen.getByRole('group', { name: 'Supplier Lainnya' })).getByRole('option', { name: 'S1 - PT Kayu' }));
-    expect(screen.getByLabelText('Supplier baris 1 supplier 1').textContent).toBe('S1 - PT Kayu');
+    expect((screen.getByLabelText('Supplier baris 1 supplier 1') as HTMLInputElement).value).toBe('S1 - PT Kayu');
     fireEvent.click(screen.getByLabelText('Supplier baris 2 supplier 1'));
     expect(within(screen.getByRole('group', { name: 'Supplier Material' })).getByRole('option').textContent).toBe('S1 - PT Kayu');
-    fireEvent.change(screen.getByLabelText('Cari Supplier baris 2 supplier 1'), { target: { value: 'besi' } });
+    fireEvent.change(screen.getByLabelText('Supplier baris 2 supplier 1'), { target: { value: 'besi' } });
     expect(screen.getAllByRole('option').map((o) => o.textContent)).toEqual(['S2 - PT Besi']);
     fireEvent.click(screen.getByRole('option', { name: 'S2 - PT Besi' }));
-    expect(screen.getByLabelText('Supplier baris 2 supplier 1').textContent).toBe('S2 - PT Besi');
+    expect((screen.getByLabelText('Supplier baris 2 supplier 1') as HTMLInputElement).value).toBe('S2 - PT Besi');
   });
 
   it('memuat semua halaman supplier termasuk yang tidak dipetakan pada material', async () => {
@@ -199,9 +199,9 @@ describe('rincian permintaan Purchasing', () => {
     await screen.findByRole('option', { name: 'SUP-101 - Supplier 101' });
     expect(screen.getAllByRole('option')).toHaveLength(101);
     expect(screen.getAllByRole('option')[0].textContent).toBe('SUP-100 - Supplier 100');
-    fireEvent.change(screen.getByLabelText('Cari Supplier baris 1 supplier 1'), { target: { value: 'Supplier 101' } });
+    fireEvent.change(screen.getByLabelText('Supplier baris 1 supplier 1'), { target: { value: 'Supplier 101' } });
     fireEvent.click(within(screen.getByRole('group', { name: 'Supplier Lainnya' })).getByRole('option'));
-    expect(screen.getByLabelText('Supplier baris 1 supplier 1').textContent).toBe('SUP-101 - Supplier 101');
+    expect((screen.getByLabelText('Supplier baris 1 supplier 1') as HTMLInputElement).value).toBe('SUP-101 - Supplier 101');
     expect(api.calls('GET /api/v1/suppliers').map((req) => req.query.get('page'))).toEqual(['1', '2']);
   });
 
@@ -212,7 +212,7 @@ describe('rincian permintaan Purchasing', () => {
     });
     await ready();
     await pick(1, 1, 'Supplier Lama');
-    expect(screen.getByLabelText('Supplier baris 1 supplier 1').textContent).toBe('Supplier Lama');
+    expect((screen.getByLabelText('Supplier baris 1 supplier 1') as HTMLInputElement).value).toBe('Supplier Lama');
     fireEvent.click(screen.getByLabelText('Supplier baris 2 supplier 1'));
     expect(screen.getByText('Belum ada supplier yang dipetakan.')).toBeTruthy();
     expect(within(screen.getByRole('group', { name: 'Supplier Material' })).queryAllByRole('option')).toHaveLength(0);
@@ -226,7 +226,7 @@ describe('rincian permintaan Purchasing', () => {
     expect(screen.getByText('Pemetaan material belum tersedia.')).toBeTruthy();
     expect(within(screen.getByRole('group', { name: 'Supplier Lainnya' })).getAllByRole('option')).toHaveLength(2);
     fireEvent.click(screen.getByRole('option', { name: 'S2 - PT Besi' }));
-    expect(screen.getByLabelText('Supplier baris 1 supplier 1').textContent).toBe('S2 - PT Besi');
+    expect((screen.getByLabelText('Supplier baris 1 supplier 1') as HTMLInputElement).value).toBe('S2 - PT Besi');
   });
 
   it('menampilkan kolom baru, stok, harga terakhir, harga saat ini, dan qty awal', async () => {
@@ -436,7 +436,7 @@ describe('rincian permintaan Purchasing', () => {
   it('memuat ulang mapping supplier sebagai nilai awal', async () => {
     setup({ 'GET /api/v1/approvals/7/mapping': { approvalRequestId: 7, status: 'PARTIAL', lines: [{ lineIndex: 0, namaBarang: 'Triplex', qty: 10, satuan: 'lbr', proyek: 'Proyek A', noSpk: '', mappedQty: 6, remainingQty: 4, mappings: [{ supplierId: 2, supplierName: 'PT Besi', qty: 6, purchaseOrderId: null, nomorPo: null }] }] } });
     await ready();
-    expect(screen.getByLabelText('Supplier baris 1 supplier 1').textContent).toContain('S2 - PT Besi');
+    expect((screen.getByLabelText('Supplier baris 1 supplier 1') as HTMLInputElement).value).toContain('S2 - PT Besi');
     expect(screen.getByLabelText('Qty Dibeli baris 1 supplier 1')).toHaveProperty('value', '6');
   });
 

@@ -1,6 +1,15 @@
 import { apiClient, toQuery } from "@/shared/lib/api-client";
 import type { PaginatedResult, ListParams, SortParams } from "@/domains/inventory/types";
-import type { AuditLog, AuditLogParams, BugReport, BugReportStatus, CreatedUser, CreatePositionInput, CreateRoleInput, CreateUserInput, Domain, Permission, Position, Role, UpdateRoleInput, UpdateUserInput, UserAccount } from "./types";
+import type { AuditLog, AuditLogParams, BugReport, BugReportStatus, CompanyProfile, CreatedUser, CreatePositionInput, CreateRoleInput, CreateUserInput, Domain, Permission, Position, ReactivateUserInput, Role, UpdateCompanyProfileInput, UpdateRoleInput, UpdateUserInput, UserAccount } from "./types";
+
+// Any logged-in user may read it (PO printing); only company_profile.update may write it.
+export function getCompanyProfile() {
+  return apiClient.get<CompanyProfile>("/api/v1/company-profile");
+}
+
+export function updateCompanyProfile(input: UpdateCompanyProfileInput) {
+  return apiClient.put<CompanyProfile>("/api/v1/company-profile", input);
+}
 
 export function listRoles() {
   return apiClient.get<Role[]>("/api/v1/superadmin/roles");
@@ -40,7 +49,13 @@ export function deleteRole(roleId: number) {
   return apiClient.delete<void>(`/api/v1/superadmin/roles/${roleId}`);
 }
 
-export function listUsers(params?: ListParams & SortParams) {
+// status defaults to "active" on the BE; "all" adds the soft-deleted (Terhapus) accounts.
+export type UserListParams = ListParams & SortParams & {
+  status?: "active" | "inactive" | "all";
+  identity?: "incomplete";
+};
+
+export function listUsers(params?: UserListParams) {
   return apiClient.get<PaginatedResult<UserAccount>>(`/api/v1/superadmin/users${toQuery(params)}`);
 }
 
@@ -54,6 +69,11 @@ export function updateUser(id: number, input: UpdateUserInput) {
 
 export function deleteUser(id: number) {
   return apiClient.delete<void>(`/api/v1/superadmin/users/${id}`);
+}
+
+// Pulihkan a soft-deleted user. 409 when the username/email was taken by another account; retry with new ones.
+export function reactivateUser(id: number, input?: ReactivateUserInput) {
+  return apiClient.post<UserAccount>(`/api/v1/superadmin/users/${id}/reactivate`, input ?? {});
 }
 
 // Multipart: description, pageUrl, userAgent and an optional `screenshot` file. Any logged-in user.

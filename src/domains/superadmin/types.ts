@@ -82,6 +82,13 @@ export interface UserAccount {
   roleName: string;
   createdAt: string | null;
   updatedAt: string | null;
+  // Set when the account is soft-deleted ("Terhapus"); null while active.
+  deactivatedAt: string | null;
+}
+
+export interface ReactivateUserInput {
+  username?: string;
+  email?: string;
 }
 
 export interface UpdateUserInput {
@@ -135,4 +142,17 @@ export interface AuditLogParams {
   action?: AuditAction;
   startDate?: string;
   endDate?: string;
+}
+
+// Profil perusahaan yang tercetak di PO Barang. poPic.fullName/phone dibaca langsung dari user; null = PIC belum dipilih.
+export interface CompanyProfile {
+  directorName: string;
+  directorTitle: string;
+  poPic: { userId: number; fullName: string | null; phone: string | null; inactive: boolean } | null;
+}
+
+export interface UpdateCompanyProfileInput {
+  directorName: string;
+  directorTitle: string;
+  poPicUserId: number | null;
 }

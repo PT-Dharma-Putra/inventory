@@ -2,6 +2,7 @@ import { expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { installFakeApi, paged, fail } from '@/test/fake-api';
 import { withUser } from '@/test/as-user';
+import { AuthUserProvider } from '@/domains/auth/user-context';
 import Inbox from './DaftarPermintaanPembelian';
 import Tinjau from './TinjauPermintaanPembelian';
 import Purchasing from '@/domains/purchasing/components/PermintaanPembelian';
@@ -123,11 +124,11 @@ it('menampilkan qty realisasi dan menyegarkan detail saat jendela kembali fokus'
 it('PPIC create URL membuka form dengan identitas terisi dari akun', () => {
   nav.redirect.mockClear();
   installFakeApi({ 'GET /api/v1/tracking/spk': [], 'GET /api/v1/items': paged([]) });
-  render(withUser(<TambahPpic />, ['purchase-request.create']));
+  render(<AuthUserProvider user={{ id: 1, username: 'u', email: 'u@x.id', fullName: 'Dewi', position: 'Staff', roleId: 1, roleName: 'Role', isSuperadmin: false, permissions: ['purchase-request.create'] }}><TambahPpic /></AuthUserProvider>);
   expect(screen.getByLabelText('Nama Barang baris 1')).toBeTruthy();
   expect((screen.getByLabelText('Bagian / Sub Bagian') as HTMLInputElement).value).toBe('PPIC');
-  expect((screen.getByLabelText('Nama pemohon') as HTMLInputElement).value).toBe('u');
-  expect((screen.getByLabelText('Jabatan') as HTMLInputElement).value).toBe('Role');
+  expect((screen.getByLabelText('Nama pemohon') as HTMLInputElement).value).toBe('Dewi');
+  expect((screen.getByLabelText('Jabatan') as HTMLInputElement).value).toBe('Staff');
   expect(nav.redirect).not.toHaveBeenCalled();
 });
 

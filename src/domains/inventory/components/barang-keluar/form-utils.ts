@@ -1,4 +1,5 @@
-import type { CreateOutboundInput, RecipientType } from "@/domains/inventory/types";
+import type { TrackingSpkProduct } from "@/domains/ppic/types";
+import type { CreateOutboundInput, OutboundRow, RecipientType } from "@/domains/inventory/types";
 import { todayIso } from "@/domains/inventory/date";
 import { randomId } from "@/shared/lib/random-id";
 import type { BarisForm, FormBarangKeluar, ModeKeluar } from "./types";
@@ -49,7 +50,6 @@ export const formKosong = (): FormBarangKeluar => ({
   tanggal: todayIso(),
   spk: "",
   namaItem: "",
-  detailItem: "",
   // Form tidak punya pilihan penerima lagi, sedangkan API mewajibkannya; barang keluar gudang diambil untuk produksi
   recipientType: "PRODUKSI",
   baris: [],
@@ -108,11 +108,33 @@ export function susunInput(form: FormBarangKeluar, mode: ModeKeluar) {
     spk,
     itemName: form.namaItem.trim(),
     recipientType,
-    notes: `Pengambil: ${pengambil}${form.detailItem.trim() ? `\nDetail Item: ${form.detailItem.trim()}` : ""}`,
+    notes: `Pengambil: ${pengambil}`,
+    ...(!internal && form.trackingItemId !== undefined ? { trackingItemId: form.trackingItemId } : {}),
     lines: terisi.map((b) => ({ itemId: b.itemId as number, qty: Number(b.qty), pic: pengambil })),
   };
   return { input, terisi, pengambil, client: internal ? "Internal" : form.client };
 }
 
+// Detail lama tersimpan di notes; hanya dipakai untuk transaksi yang belum punya itemDetail.
 export const detailItemDariCatatan = (notes: string | null) =>
   notes?.match(/\nDetail Item: ([\s\S]*)$/)?.[1] ?? "";
+
+export const detailItemTampil = (trx: Pick<OutboundRow, "itemDetail" | "notes">) =>
+  trx.itemDetail ?? detailItemDariCatatan(trx.notes);
+
+// Notes lama ikut disalin saat edit; bagian Detail Item dibuang karena detail kini dari tracking.
+export const notesTanpaDetail = (notes: string | null) => notes?.replace(/\nDetail Item: [\s\S]*$/, "") ?? undefined;
+
+// Ukuran dalam meter, koma sebagai desimal: "1,8 × 0,02 × 0,58 m". Hanya dimensi yang ada.
+const ukuranProduk = (p: Pick<TrackingSpkProduct, "panjang" | "lebar" | "tinggi">) => {
+  const dimensi = [p.panjang, p.lebar, p.tinggi].filter((d): d is number => d !== null);
+  return dimensi.length ? `${dimensi.map((d) => String(d).replace(".", ",")).join(" × ")} m` : "";
+};
+
+// Pilihan Nama Item dari produk tracking: nama di baris pertama, ruang dan ukuran di baris kedua.
+export const pilihanProdukTracking = (products: TrackingSpkProduct[]) =>
+  products.map((p) => ({
+    value: String(p.id),
+    label: p.name,
+    description: [p.ruang, ukuranProduk(p)].filter(Boolean).join(" · ") || undefined,
+  }));

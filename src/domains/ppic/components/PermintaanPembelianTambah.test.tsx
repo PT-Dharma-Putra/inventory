@@ -19,6 +19,7 @@ const existing: PermintaanPembelian = {
 };
 const routes = {
   'GET /api/v1/items/categories': [{ id: 1, name: 'Kayu' }, { id: 2, name: 'Besi' }],
+  'GET /api/v1/items/units': [{ id: 1, name: 'Kg' }, { id: 2, name: 'Kaleng' }, { id: 3, name: 'lembar' }],
   'GET /api/v1/items': paged([]),
   'GET /api/v1/tracking/clients': [{ client: 'Client' }],
   'GET /api/v1/tracking/spk': [{ noSpk: 'SPK-1', client: 'Client', projectName: 'Hotel' }],
@@ -32,14 +33,20 @@ const isiKategori = async (row: number, name = 'Kayu') => {
   await within(el).findByRole('option', { name });
   fireEvent.change(el, { target: { value: name } });
 };
+// Satuan barang baru Gudang berupa dropdown dari master; menunggu opsi termuat sebelum memilih.
+const isiSatuan = async (row: number, name: string) => {
+  const el = screen.getByLabelText(`Satuan baris ${row}`);
+  if (el.tagName === 'SELECT') await within(el).findByRole('option', { name });
+  fireEvent.change(el, { target: { value: name } });
+};
 const chooseProject = async (row: number, name: string) => {
-  fireEvent.click(screen.getByRole('button', { name: `Proyek baris ${row}` }));
+  fireEvent.click(screen.getByRole('combobox', { name: `Proyek baris ${row}` }));
   fireEvent.click(await screen.findByRole('option', { name }));
 };
 beforeEach(() => { push.mockReset(); cetak.cetakLaporan.mockClear(); });
 
 describe('default pemohon Gudang dari akun login', () => {
-  const user: AuthUser = { id: 9, username: 'imel', email: 'imel@x.id', roleId: 2, roleName: 'Koordinator Inventory', isSuperadmin: false, domainCode: 'inventory', permissions: ['purchase-request.create'] };
+  const user: AuthUser = { id: 9, username: 'imel', email: 'imel@x.id', fullName: 'imel', position: 'Koordinator Inventory', roleId: 2, roleName: 'Koordinator Inventory', isSuperadmin: false, domainCode: 'inventory', permissions: ['purchase-request.create'] };
 
   it('menata identitas dalam dua kolom: Nama/Jabatan di kiri, Bagian/Tanggal di kanan', () => {
     installFakeApi(routes);
@@ -60,7 +67,7 @@ describe('default pemohon Gudang dari akun login', () => {
     expect((screen.getByLabelText('Jabatan') as HTMLSelectElement).value).toBe('Koordinator Inventory');
     change('Nama Barang baris 1', 'Paku');
     change('QTY baris 1', '5');
-    change('Satuan baris 1', 'Kg');
+    await isiSatuan(1, 'Kg');
     await isiKategori(1);
     await chooseProject(1, 'Client');
     fireEvent.click(screen.getByRole('button', { name: 'Ajukan Permintaan Pembelian' }));
@@ -118,7 +125,7 @@ describe('default pemohon Gudang dari akun login', () => {
 describe('purchase request form', () => {
   it('halaman tambah PPIC menampilkan form dengan identitas terisi otomatis dari akun', () => {
     installFakeApi(routes);
-    const ppicUser: AuthUser = { id: 12, username: 'ppic', email: 'ppic@x.id', roleId: 3, roleName: 'Staff PPIC', isSuperadmin: false, domainCode: 'ppic', permissions: ['purchase-request.create'] };
+    const ppicUser: AuthUser = { id: 12, username: 'ppic', email: 'ppic@x.id', roleId: 3, fullName: 'ppic', position: 'Staff PPIC', roleName: 'Staff PPIC', isSuperadmin: false, domainCode: 'ppic', permissions: ['purchase-request.create'] };
     render(<AuthUserProvider user={ppicUser}><PermintaanPembelianPengajuanPpic /></AuthUserProvider>);
     expect(screen.getByLabelText('Nama Barang baris 1')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Ajukan Permintaan Pembelian' })).toBeTruthy();
@@ -130,12 +137,12 @@ describe('purchase request form', () => {
   });
 
   it('pengajuan PPIC menerima persetujuan otomatis dari backend tanpa mengirim keputusan kedua', async () => {
-    const ppicUser: AuthUser = { id: 12, username: 'ppic', email: 'ppic@x.id', roleId: 3, roleName: 'Staff PPIC', isSuperadmin: false, domainCode: 'ppic', permissions: ['purchase-request.create'] };
+    const ppicUser: AuthUser = { id: 12, username: 'ppic', email: 'ppic@x.id', roleId: 3, fullName: 'ppic', position: 'Staff PPIC', roleName: 'Staff PPIC', isSuperadmin: false, domainCode: 'ppic', permissions: ['purchase-request.create'] };
     const api = installFakeApi({ ...routes, 'POST /api/v1/approvals': { id: 8, type: 'purchase-request', status: 'pending', currentStepOrder: 2 } });
     render(<AuthUserProvider user={ppicUser}><PermintaanPembelianPengajuanPpic /></AuthUserProvider>);
     change('Nama Barang baris 1', 'Paku');
     change('QTY baris 1', '5');
-    change('Satuan baris 1', 'Kg');
+    await isiSatuan(1, 'Kg');
     await isiKategori(1);
     await chooseProject(1, 'Client');
     fireEvent.click(screen.getByRole('button', { name: 'Ajukan Permintaan Pembelian' }));
@@ -155,12 +162,12 @@ describe('purchase request form', () => {
     expect(screen.queryByLabelText('Periode')).toBeNull();
     change('Nama Barang baris 1', 'Paku');
     change('QTY baris 1', '5');
-    change('Satuan baris 1', 'Kg');
+    await isiSatuan(1, 'Kg');
     await isiKategori(1);
     await chooseProject(1, 'Client');
     change('Keterangan baris 1', 'Segera');
     expect(screen.getAllByRole('columnheader').map((cell) => cell.textContent)).toEqual(['No', 'Nama Barang', 'Stok', 'QTY', 'SAT', 'Kategori', 'Proyek', 'No. SPK', 'Keterangan', 'Aksi']);
-    expect(screen.queryByRole('button', { name: 'Client' })).toBeNull();
+    expect(screen.queryByRole('combobox', { name: 'Client' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'No SPK' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Ajukan Permintaan Pembelian' }));
     await waitFor(() => expect(api.calls('POST /api/v1/approvals')).toHaveLength(1));
@@ -180,15 +187,15 @@ describe('purchase request form', () => {
       { noSpk: 'SPK-5', client: ' - ', projectName: 'Proyek Lain' },
     ] });
     render(<Component />);
-    fireEvent.click(screen.getByRole('button', { name: 'Proyek baris 1' }));
+    fireEvent.click(screen.getByRole('combobox', { name: 'Proyek baris 1' }));
     await screen.findByRole('option', { name: 'PT MAJU JAYA' });
     expect(screen.getAllByRole('option', { name: 'PT MAJU JAYA' })).toHaveLength(1);
     expect(within(screen.getByRole('listbox')).getAllByRole('option').map((option) => option.textContent)).toEqual(['CV SINAR ABADI', 'PT MAJU JAYA']);
     expect(screen.queryByRole('option', { name: 'Hotel' })).toBeNull();
-    fireEvent.change(screen.getByRole('textbox', { name: 'Cari Proyek baris 1' }), { target: { value: 'SINAR' } });
+    fireEvent.change(screen.getByRole('combobox', { name: 'Proyek baris 1' }), { target: { value: 'SINAR' } });
     expect(screen.queryByRole('option', { name: 'PT MAJU JAYA' })).toBeNull();
     fireEvent.click(screen.getByRole('option', { name: 'CV SINAR ABADI' }));
-    expect(screen.getByRole('button', { name: 'Proyek baris 1' }).textContent).toBe('CV SINAR ABADI');
+    expect((screen.getByRole('combobox', { name: 'Proyek baris 1' }) as HTMLInputElement).value).toBe('CV SINAR ABADI');
     expect(api.calls('GET /api/v1/tracking/spk')).toHaveLength(1);
     expect(api.calls('GET /api/v1/tracking/spk')[0].query.has('limit')).toBe(false);
   });
@@ -199,7 +206,7 @@ describe('purchase request form', () => {
       { noSpk: 'SPK-9', client: 'Lain', projectName: 'Kantor' },
     ], 'PUT /api/v1/approvals/7': null });
     render(<Form permintaan={{ ...existing, barang: [{ ...existing.barang[0], proyek: 'Client', noSpk: '' }] }} basePath={basePath} editing />);
-    fireEvent.click(screen.getByRole('button', { name: 'No. SPK baris 1' }));
+    fireEvent.click(screen.getByRole('combobox', { name: 'No. SPK baris 1' }));
     fireEvent.click(await screen.findByRole('option', { name: 'SPK-1' }));
     expect(screen.queryByRole('option', { name: 'SPK-9' })).toBeNull();
     expect(screen.getByText('Hotel')).toBeTruthy();
@@ -211,7 +218,7 @@ describe('purchase request form', () => {
   it('preserves a saved project no longer present in Daftar Proyek', async () => {
     const api = installFakeApi({ ...routes, 'PUT /api/v1/approvals/7': null });
     render(<Form permintaan={{ ...existing, barang: [{ ...existing.barang[0], proyek: 'Proyek lama' }] }} basePath={basePath} editing />);
-    expect(screen.getByRole('button', { name: 'Proyek baris 1' }).textContent).toBe('Proyek lama');
+    expect((screen.getByRole('combobox', { name: 'Proyek baris 1' }) as HTMLInputElement).value).toBe('Proyek lama');
     fireEvent.click(screen.getByRole('button', { name: 'Simpan Perubahan' }));
     await waitFor(() => expect(api.calls('PUT /api/v1/approvals/7')).toHaveLength(1));
     expect(api.calls('PUT /api/v1/approvals/7')[0].body).toMatchObject({ payload: { items: [{ proyek: 'Proyek lama', noSpk: 'SPK-1' }] } });
@@ -224,7 +231,7 @@ describe('purchase request form', () => {
     });
     render(<Form permintaan={{ ...existing, barang: [existing.barang[0], { ...existing.barang[0], namaBarang: 'Lem' }] }} basePath={basePath} editing />);
     await chooseProject(1, 'CV SINAR ABADI');
-    expect(screen.getByRole('button', { name: 'Proyek baris 2' }).textContent).toBe('Hotel');
+    expect((screen.getByRole('combobox', { name: 'Proyek baris 2' }) as HTMLInputElement).value).toBe('Hotel');
     fireEvent.click(screen.getByRole('button', { name: 'Simpan Perubahan' }));
     await waitFor(() => expect(api.calls('PUT /api/v1/approvals/7')).toHaveLength(1));
     const body = api.calls('PUT /api/v1/approvals/7')[0].body as { payload: { items: Record<string, unknown>[] } };
@@ -236,7 +243,7 @@ describe('purchase request form', () => {
   it('shows an empty state when Daftar Proyek has no usable names', async () => {
     installFakeApi({ ...routes, 'GET /api/v1/tracking/spk': [{ noSpk: 'SPK-1', client: '', projectName: 'Hotel' }] });
     render(<Form basePath={basePath} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Proyek baris 1' }));
+    fireEvent.click(screen.getByRole('combobox', { name: 'Proyek baris 1' }));
     await screen.findByText('Belum ada proyek tersedia.');
     expect(screen.queryByRole('option', { name: 'SPK-1' })).toBeNull();
   });
@@ -309,7 +316,7 @@ describe('purchase request form', () => {
     expect((screen.getByLabelText('Nama Barang baris 2') as HTMLInputElement).value).toBe('Cat');
     expect((screen.getByLabelText('QTY baris 2') as HTMLInputElement).value).toBe('12');
     expect((screen.getByLabelText('Satuan baris 2') as HTMLInputElement).value).toBe('Kaleng');
-    expect(screen.getByRole('button', { name: 'Proyek baris 2' }).textContent).toBe('Kantor');
+    expect((screen.getByRole('combobox', { name: 'Proyek baris 2' }) as HTMLInputElement).value).toBe('Kantor');
     expect((screen.getByLabelText('Keterangan baris 2') as HTMLInputElement).value).toBe('Biru');
     expect(screen.getAllByRole('row').slice(1).map((row) => within(row).getAllByRole('cell')[0].textContent)).toEqual(['1', '2']);
     fireEvent.click(screen.getByRole('button', { name: 'Simpan Perubahan' }));
@@ -331,7 +338,7 @@ describe('purchase request form', () => {
     expect((screen.getByLabelText('Nama Barang baris 1') as HTMLInputElement).value).toBe('');
     change('Nama Barang baris 1', 'Cat');
     change('QTY baris 1', '2');
-    change('Satuan baris 1', 'Kaleng');
+    await isiSatuan(1, 'Kaleng');
     await isiKategori(1);
     await chooseProject(1, 'Client');
     fireEvent.click(screen.getByRole('button', { name: 'Simpan Perubahan' }));
@@ -359,7 +366,7 @@ describe('purchase request form', () => {
   const fillRow = async () => {
     change('Nama Barang baris 1', 'Paku');
     change('QTY baris 1', '5');
-    change('Satuan baris 1', 'Kg');
+    await isiSatuan(1, 'Kg');
     await isiKategori(1);
     await chooseProject(1, 'Client');
   };
@@ -383,7 +390,7 @@ describe('purchase request form', () => {
     fillHeader();
     change('Nama Barang baris 1', 'Paku');
     change('QTY baris 1', '5');
-    change('Satuan baris 1', 'Kg');
+    await isiSatuan(1, 'Kg');
     await chooseProject(1, 'Client');
     fireEvent.click(screen.getByRole('button', { name: 'Ajukan Permintaan Pembelian' }));
     expect(screen.getByText('Lengkapi semua kolom di setiap baris barang yang dipakai (QTY minimal 1).')).toBeTruthy();
@@ -394,6 +401,7 @@ describe('purchase request form', () => {
     installFakeApi(routes);
     render(<Form basePath={permintaan_pembelian_path} />);
     expect(screen.queryByLabelText('Kategori baris 1')).toBeNull();
+    expect(screen.getByLabelText('Satuan baris 1').tagName).toBe('INPUT');
   });
 
   it.each([false, true])('form Gudang tidak menampilkan tombol Cetak (editing: %s)', async (editing) => {
@@ -401,7 +409,7 @@ describe('purchase request form', () => {
     render(<Form basePath={basePath} editing={editing} permintaan={editing ? existing : undefined} />);
     expect(screen.queryByRole('button', { name: 'Cetak' })).toBeNull();
     expect(screen.getByRole('button', { name: editing ? 'Simpan Perubahan' : 'Ajukan Permintaan Pembelian' })).not.toBeNull();
-    await screen.findByRole('button', { name: 'Proyek baris 1' });
+    await screen.findByRole('combobox', { name: 'Proyek baris 1' });
   });
 
   it('mencetak form PPIC yang sedang diisi tanpa menyimpan permintaan', async () => {
@@ -478,6 +486,7 @@ describe('purchase request form', () => {
     expect((screen.getByLabelText('Nama Barang baris 1') as HTMLInputElement).value).toBe('Triplex 2 mm');
     expect((screen.getByLabelText('QTY baris 1') as HTMLInputElement).value).toBe('8');
     expect((screen.getByLabelText('Stok baris 1') as HTMLInputElement).value).toBe('2');
+    expect(screen.getByLabelText('Satuan baris 1').tagName).toBe('INPUT');
     expect((screen.getByLabelText('Satuan baris 1') as HTMLInputElement).value).toBe('lembar');
     expect(screen.queryByLabelText('Supplier baris 1')).toBeNull();
     expect(screen.getByRole('button', { name: 'Tambah Triplex 2 mm ke permintaan' })).toHaveProperty('disabled', true);
@@ -545,7 +554,7 @@ describe('purchase request form', () => {
     fireEvent.click(screen.getByRole('button', { name: '+ Baris' }));
     change('Nama Barang baris 3', 'Paku');
     change('QTY baris 3', '5');
-    change('Satuan baris 3', 'Kg');
+    await isiSatuan(3, 'Kg');
     await isiKategori(3);
     await chooseProject(3, 'Client');
     fireEvent.click(screen.getByRole('button', { name: 'Ajukan Permintaan Pembelian' }));
@@ -556,6 +565,21 @@ describe('purchase request form', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Hapus baris 2' }));
     expect(screen.queryByText(/Baris \d+: Nama barang tidak valid/)).toBeNull();
   });
+
+  it('Gudang: satuan barang baru dipilih dari master, dan error satuan tampil di barisnya', async () => {
+    const api = installFakeApi({ ...routes, 'POST /api/v1/approvals': fail(400, 'Input Validation Error!', { 'items.0.satuan': ['Unknown unit'] }) });
+    render(<Form basePath={basePath} />);
+    fillHeader();
+    change('Nama Barang baris 1', 'Paku');
+    change('QTY baris 1', '5');
+    expect(screen.getByLabelText('Satuan baris 1').tagName).toBe('SELECT');
+    await isiSatuan(1, 'lembar');
+    await isiKategori(1);
+    await chooseProject(1, 'Client');
+    fireEvent.click(screen.getByRole('button', { name: 'Ajukan Permintaan Pembelian' }));
+    expect(await screen.findByText('Baris 1: Unknown unit')).toBeTruthy();
+    expect(api.calls('POST /api/v1/approvals')[0].body).toMatchObject({ payload: { items: [{ namaBarang: 'Paku', satuan: 'lembar' }] } });
+  });
 });
 
 
@@ -563,8 +587,9 @@ describe('tanda tangan permintaan Gudang', () => {
   it.each(['baru', 'edit', 'revisi'])('menampilkan Kepala Gudang dan PPIC pada form %s', async (mode) => {
     installFakeApi(routes);
     render(mode === 'baru' ? <GudangForm /> : <Form permintaan={existing} basePath={basePath} editing={mode === 'edit'} />);
-    await screen.findByRole('button', { name: 'Proyek baris 1' });
-    expect(screen.getByText('Dibuat').textContent).toContain('Kepala Gudang');
+    await screen.findByRole('combobox', { name: 'Proyek baris 1' });
+    // Form baru belum punya pemohon, jadi caption-nya Kepala Gudang; form lama menampilkan pemohonnya.
+    expect(screen.getByText('Dibuat').textContent).toContain(mode === 'baru' ? 'Kepala Gudang' : 'Fauzi');
     expect(screen.getByText('Disetujui Oleh').textContent).toContain('PPIC');
     expect(screen.queryByText('Bag. Purchasing', { selector: 'p' })).toBeNull();
   });
@@ -572,7 +597,7 @@ describe('tanda tangan permintaan Gudang', () => {
   it('tetap menampilkan Purchasing untuk form permintaan bagian Produksi', async () => {
     installFakeApi(routes);
     render(<Form permintaan={{ ...existing, bagian: 'Produksi' }} editing />);
-    await screen.findByRole('button', { name: 'Proyek baris 1' });
+    await screen.findByRole('combobox', { name: 'Proyek baris 1' });
     expect(screen.getByText('Disetujui Oleh').textContent).toContain('Bag. Purchasing');
   });
 });

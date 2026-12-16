@@ -6,7 +6,8 @@ import { ArrowLeft } from 'lucide-react';
 import { useCan } from '@/domains/auth/user-context';
 import { formatAngka, formatRupiah, formatTanggal } from '@/domains/ppic/data/dokubah';
 import { getPurchaseOrder } from '@/domains/purchasing/api';
-import { editPoPath, lihatPermintaanPoPath, PEMESAN, po_barang_path, purchaseOrderSpk } from '@/domains/purchasing/data/pembelian';
+import { editPoPath, lihatPermintaanPoPath, PEMESAN, picPemesanText, po_barang_path, purchaseOrderSpk } from '@/domains/purchasing/data/pembelian';
+import { useCompanyProfile } from '@/domains/purchasing/use-company-profile';
 import StatusBadge, { type BadgeTone } from '@/shared/components/StatusBadge';
 import type { PurchaseOrderStatus } from '@/domains/purchasing/types';
 import { useApiData } from '@/shared/lib/use-api-data';
@@ -30,6 +31,7 @@ export default function DetailPOBarang() {
   const canView = useCan('purchase-order.view');
   const canUpdate = useCan('purchase-order.update');
   const canReview = useCan('purchase-request.approve');
+  const { data: profile } = useCompanyProfile();
   const { data: po, loading, error } = useApiData(
     () => canView ? getPurchaseOrder(id) : Promise.resolve(null),
     `purchase-order-detail|${id}|${canView}`,
@@ -92,7 +94,7 @@ export default function DetailPOBarang() {
                       ['NPWP', PEMESAN.npwp],
                       ['Alamat Pengiriman', PEMESAN.alamatPengiriman],
                       ['No SPK', purchaseOrderSpk(po.barang) || '-'],
-                      ['PIC / Telp', PEMESAN.pic],
+                      ['PIC / Telp', picPemesanText(profile?.poPic ?? null) || '-'],
                     ].map(([label, value]) => <tr key={label}><th scope="row" className={`${infoLabelClass} font-normal`}>{label}</th><td className={infoValueClass}>{value}</td></tr>)}
                   </tbody>
                 </table>

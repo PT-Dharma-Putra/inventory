@@ -17,6 +17,14 @@ describe('tanda tangan cetak permintaan pembelian', () => {
     const html = vi.mocked(cetakLaporan).mock.calls.at(-1)![1];
     const document = new DOMParser().parseFromString(html, 'text/html');
     const signatures = [...document.querySelectorAll('table:last-of-type td')].map((cell) => cell.textContent);
-    expect(signatures).toEqual(['DibuatKepala Gudang', `Disetujui Oleh${penyetuju}`]);
+    expect(signatures).toEqual(['DibuatimelStaff', `Disetujui Oleh${penyetuju}`]);
+  });
+
+  it('mencetak nama dan jabatan penyetuju dari riwayat approval', async () => {
+    await cetakFormPermintaanPembelian({ bagian: 'Produksi', namaPemohon: 'imel', jabatan: 'Staff', tanggalPengajuan: '2026-11-23', periode: '' }, [], { nama: 'Budi', jabatan: 'Koordinator' });
+    const html = vi.mocked(cetakLaporan).mock.calls.at(-1)![1];
+    const document = new DOMParser().parseFromString(html, 'text/html');
+    const signatures = [...document.querySelectorAll('table:last-of-type td')].map((cell) => cell.textContent);
+    expect(signatures).toEqual(['DibuatimelStaff', 'Disetujui OlehBudiKoordinator']);
   });
 });

@@ -6,7 +6,7 @@ import { cancelOutbound } from "@/domains/inventory/api";
 import BatalkanTransaksi, { InfoPembatalan } from "../../BatalkanTransaksi";
 import { AksiPengajuan, TombolEdit } from "../AksiEdit";
 import { bisaEdit, PESAN_TIDAK_BISA_EDIT, tampilWaktu } from "../edit-rules";
-import { detailItemDariCatatan } from "../form-utils";
+import { detailItemTampil } from "../form-utils";
 
 // Pop-up rincian transaksi: header, semua barang, dan status edit
 export default function RincianTrxModal({
@@ -73,7 +73,7 @@ export default function RincianTrxModal({
 
         <dl className="mb-6 text-sm">
           <dt className="text-gray-500">Detail Item</dt>
-          <dd className="font-semibold text-gray-900 whitespace-pre-wrap break-words">{detailItemDariCatatan(trx.notes) || "-"}</dd>
+          <dd className="font-semibold text-gray-900 whitespace-pre-wrap break-words">{detailItemTampil(trx) || "-"}</dd>
         </dl>
 
         <div className="overflow-x-auto border border-gray-200 rounded-lg">

@@ -38,7 +38,8 @@ describe.each([
     request.payload.items[0] = { ...request.payload.items[0], namaBarang: '<b>Triplex</b>' };
     let finishPrint!: () => void;
     cetak.cetakLaporan.mockImplementationOnce(() => new Promise<void>((resolve) => { finishPrint = resolve; }));
-    const api = installFakeApi({ 'GET /api/v1/approvals': paged([request]) });
+    const approval = { id: 7, approvalRequestId: 1, stepOrder: 2, cycle: 1, domainId: 1, actorId: 2, actorName: 'Siti', actor: { name: 'Siti', position: 'Kepala Bagian', department: 'Purchasing' }, action: 'approved', note: null, createdAt: '2026-03-02T00:00:00Z' };
+    const api = installFakeApi({ 'GET /api/v1/approvals': paged([request]), 'GET /api/v1/approvals/1': { request, actions: [approval] } });
     render(withUser(<Component />, ['purchase-request.create']));
     await openActions();
     const button = screen.getByRole('menuitem', { name: 'Cetak' });
@@ -51,7 +52,8 @@ describe.each([
     expect(html).toContain('&lt;b&gt;Triplex&lt;/b&gt;');
     expect(html).not.toContain('<b>Triplex</b>');
     expect(html).toContain('Kantor');
-    expect(html).toContain('Kepala Gudang');
+    expect(html).toContain('Siti');
+    expect(html).toContain('Kepala Bagian');
     expect(options.meta.join(' ')).toContain('Budi');
     expect(options.meta.join(' ')).toContain('2026-03-05');
     expect(api.calls('POST /api/v1/purchase-requests')).toHaveLength(0);
@@ -63,7 +65,7 @@ describe.each([
 
   it('menampilkan kegagalan cetak dan mengaktifkan kembali tombol', async () => {
     cetak.cetakLaporan.mockRejectedValueOnce(new Error('Gagal membuka cetak'));
-    installFakeApi({ 'GET /api/v1/approvals': paged([row(1, 'approved')]) });
+    installFakeApi({ 'GET /api/v1/approvals': paged([row(1, 'approved')]), 'GET /api/v1/approvals/1': { request: row(1, 'approved'), actions: [] } });
     render(withUser(<Component />, ['approval.view']));
     await openActions();
     fireEvent.click(screen.getByRole('menuitem', { name: 'Cetak' }));

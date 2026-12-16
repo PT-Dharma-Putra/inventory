@@ -39,7 +39,7 @@
           "Auth"
         ],
         "summary": "Log in with email and password",
-        "description": "Returns an access token in the body and sets the refresh token as an httpOnly cookie.",
+        "description": "Returns an access token in the body and sets the refresh token as an httpOnly cookie. A deactivated user gets the same 401 as a wrong password.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -331,7 +331,7 @@
           "Auth"
         ],
         "summary": "Rotate the refresh token and issue a new access token",
-        "description": "Reads the refresh token from the httpOnly cookie, no request body.",
+        "description": "Reads the refresh token from the httpOnly cookie, no request body. Returns 401 if the user has been deactivated.",
         "responses": {
           "200": {
             "description": "Token refreshed",
@@ -2980,7 +2980,7 @@
           "Superadmin"
         ],
         "summary": "List all users",
-        "description": "Search matches username, email, and full name.",
+        "description": "Search matches username, email, and full name. status defaults to active; use inactive for deactivated users or all for both. identity=incomplete keeps only users whose full name, position, or department is empty or blank. username and email are the original values even for deactivated users.",
         "security": [
           {
             "bearerAuth": []
@@ -3011,6 +3011,31 @@
             },
             "required": false,
             "name": "search",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "active",
+                "inactive",
+                "all"
+              ],
+              "default": "active"
+            },
+            "required": false,
+            "name": "status",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "incomplete"
+              ]
+            },
+            "required": false,
+            "name": "identity",
             "in": "query"
           },
           {
@@ -3073,6 +3098,10 @@
                               "roleName": {
                                 "type": "string"
                               },
+                              "deactivatedAt": {
+                                "type": "string",
+                                "nullable": true
+                              },
                               "createdAt": {
                                 "type": "string",
                                 "nullable": true
@@ -3092,6 +3121,7 @@
                               "phone",
                               "roleId",
                               "roleName",
+                              "deactivatedAt",
                               "createdAt",
                               "updatedAt"
                             ]
@@ -3355,6 +3385,10 @@
                         "roleName": {
                           "type": "string"
                         },
+                        "deactivatedAt": {
+                          "type": "string",
+                          "nullable": true
+                        },
                         "createdAt": {
                           "type": "string",
                           "nullable": true
@@ -3374,6 +3408,7 @@
                         "phone",
                         "roleId",
                         "roleName",
+                        "deactivatedAt",
                         "createdAt",
                         "updatedAt"
                       ]
@@ -3666,6 +3701,10 @@
                         "roleName": {
                           "type": "string"
                         },
+                        "deactivatedAt": {
+                          "type": "string",
+                          "nullable": true
+                        },
                         "createdAt": {
                           "type": "string",
                           "nullable": true
@@ -3685,6 +3724,7 @@
                         "phone",
                         "roleId",
                         "roleName",
+                        "deactivatedAt",
                         "createdAt",
                         "updatedAt"
                       ]
@@ -3857,8 +3897,8 @@
         "tags": [
           "Superadmin"
         ],
-        "summary": "Delete a user",
-        "description": "Fails with 409 if the user has existing approval or audit history, to preserve referential integrity.",
+        "summary": "Hapus user (soft delete)",
+        "description": "Deactivates the user: sets deactivatedAt, revokes the refresh tokens, and ends the access token on the next request. The row is kept, so approval and audit history still resolve. The username and email are renamed to deleted-<id>-<original>, truncated to the column length, so the originals can be used by a new account. Idempotent: an inactive user succeeds without change.",
         "security": [
           {
             "bearerAuth": []
@@ -3880,7 +3920,240 @@
         ],
         "responses": {
           "200": {
-            "description": "User deleted",
+            "description": "User deactivated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "nullable": true
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "message",
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        false
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "description": "Value of X-Request-Id for this request, or a generated one when the caller did not send it"
+                    },
+                    "errors": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "message"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid access token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        false
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "description": "Value of X-Request-Id for this request, or a generated one when the caller did not send it"
+                    },
+                    "errors": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "message"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Authenticated, but not authorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        false
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "description": "Value of X-Request-Id for this request, or a generated one when the caller did not send it"
+                    },
+                    "errors": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "message"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        false
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "description": "Value of X-Request-Id for this request, or a generated one when the caller did not send it"
+                    },
+                    "errors": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "message"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/superadmin/users/{id}/reactivate": {
+      "post": {
+        "tags": [
+          "Superadmin"
+        ],
+        "summary": "Reactivate a deactivated user",
+        "description": "Restores the original username and email (strips the deleted-<id>- prefix) and clears deactivatedAt. If another user now holds either one, returns 409 and the user stays inactive; send replacement username and/or email in the body. Idempotent for an active user.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "example": "1"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "$ref": "#/components/parameters/XRequestId"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "username": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 100
+                  },
+                  "email": {
+                    "type": "string",
+                    "maxLength": 255,
+                    "format": "email"
+                  }
+                },
+                "default": {}
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "User reactivated",
             "content": {
               "application/json": {
                 "schema": {
@@ -4061,7 +4334,7 @@
             }
           },
           "409": {
-            "description": "User has existing history",
+            "description": "Original username or email is used by another user",
             "content": {
               "application/json": {
                 "schema": {
@@ -4542,7 +4815,7 @@
           "Approval"
         ],
         "summary": "Submit an approval request",
-        "description": "The workflow step matching the requester's own domain is auto-approved immediately. For purchase-request, items[].noSpk is optional (missing or \"\" means none); when given it must be one of GET /api/v1/tracking/spk, otherwise 400 with errors keyed like items.0.noSpk. Optional header periode and per-line supplier, keterangan, tanggal and deadlineTanggal (YYYY-MM-DD) are stored as sent. items[].itemId is optional and links the line to the catalog; an unknown id is a 400 keyed items.0.itemId, and a line without itemId stays free text. The same check applies on resubmit.",
+        "description": "The workflow step matching the requester's own domain is auto-approved immediately. For purchase-request, items[].noSpk is optional (missing or \"\" means none); when given it must be one of GET /api/v1/tracking/spk, otherwise 400 with errors keyed like items.0.noSpk. Optional header periode and per-line supplier, keterangan, tanggal and deadlineTanggal (YYYY-MM-DD) are stored as sent. items[].itemId is optional and links the line to the catalog; an unknown id is a 400 keyed items.0.itemId, and a line without itemId stays free text. items[].kategori (optional, a category name from GET /api/v1/items/categories) is only for a line without itemId: the catalog item is created from the line when its goods arrive. The satuan of such a line must be a unit from GET /api/v1/items/units (case and surrounding spaces ignored), otherwise 400 keyed items.0.satuan (\"Unknown unit\"); it is stored as the exact unit name. An unknown kategori is a 400 keyed items.0.kategori (\"Unknown category\"); kategori together with itemId is a 400 keyed items.0.kategori (\"Category is only for a new item\"). The same checks apply on resubmit.",
         "security": [
           {
             "bearerAuth": []
@@ -4597,6 +4870,11 @@
                                   "type": "integer",
                                   "minimum": 0,
                                   "exclusiveMinimum": true
+                                },
+                                "kategori": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 100
                                 },
                                 "namaBarang": {
                                   "type": "string",
@@ -15526,7 +15804,7 @@
           "Item"
         ],
         "summary": "Create a item",
-        "description": "The code is generated: category prefix + next number (LEM001) and cannot be sent. price defaults to 0. Setting a price other than 0 needs the item.set-price permission (Purchasing), otherwise 403. category and unit must be names from GET /api/v1/items/categories and /units, 400 otherwise.",
+        "description": "The code is generated: category prefix + next number (LEM001) and cannot be sent. price defaults to 0. supplierId is optional: left out, the item has no supplier until one is set with PUT /items/{id}. Setting a price other than 0 needs the item.set-price permission (Purchasing), and sending a supplierId needs item.set-supplier, otherwise 403. category and unit must be names from GET /api/v1/items/categories and /units, 400 otherwise.",
         "security": [
           {
             "bearerAuth": []
@@ -15573,8 +15851,7 @@
                 "required": [
                   "name",
                   "category",
-                  "unit",
-                  "supplierId"
+                  "unit"
                 ]
               }
             }
@@ -23706,7 +23983,7 @@
           "Inbound"
         ],
         "summary": "Record goods received from a supplier or production",
-        "description": "Raises the item's stock by qtyArrived in the same transaction and records audit logs. statusQc is the result of the manual QC check, not derived from the quantities. A receipt against a PO sends purchaseOrderId and purchaseOrderLineId together: supplierId and qtyPurchased are then taken from the PO and the client's values are ignored (a different supplierId is a 400), qtyArrived must be at most the line's sisa, and source must be SUPPLIER. The PO is locked for the check, so concurrent receipts cannot take the same remaining qty twice. 404 for an unknown PO, 409 for a cancelled one, 400 when the line does not belong to the PO or the item does not match the line. Without a PO, source SUPPLIER (the default) and no supplierId takes the item's mapped supplier; 400 when the item has none. qtyPurchased is optional. Optional Idempotency-Key header (8 to 100 characters): with it, the same key and payload within 24 hours returns the stored answer with the same status and header Idempotency-Replayed: true and does not repeat the write; the same key with a different payload is 409; a malformed key is 400. Without it the request behaves as before.",
+        "description": "Raises the item's stock by qtyArrived in the same transaction and records audit logs. statusQc is the result of the manual QC check, not derived from the quantities. A receipt against a PO sends purchaseOrderId and purchaseOrderLineId together: supplierId and qtyPurchased are then taken from the PO and the client's values are ignored (a different supplierId is a 400), qtyArrived must be at most the line's sisa, and source must be SUPPLIER. itemId may be left out on such a receipt, see below. The PO is locked for the check, so concurrent receipts cannot take the same remaining qty twice. 404 for an unknown PO, 409 for a cancelled one, 400 when the line does not belong to the PO or the item does not match the line. Without a PO, source SUPPLIER (the default) and no supplierId takes the item's mapped supplier; 400 when the item has none. qtyPurchased is optional. A receipt against a PO line may leave itemId out: the PO line's catalog item is used, or, when the PO line has none yet, the item is created in the same transaction (name and unit from the PO line, category from the kategori of the purchase request line, supplier from the PO, price 0) and linked to the PO line, so later receipts of that line reuse it. A request line without kategori, or a unit that is not in the unit list, is a 400 keyed to itemId. itemId is required on a line without a PO line. Optional Idempotency-Key header (8 to 100 characters): with it, the same key and payload within 24 hours returns the stored answer with the same status and header Idempotency-Replayed: true and does not repeat the write; the same key with a different payload is 409; a malformed key is 400. Without it the request behaves as before.",
         "security": [
           {
             "bearerAuth": []
@@ -23798,7 +24075,6 @@
                   }
                 },
                 "required": [
-                  "itemId",
                   "date",
                   "qtyArrived",
                   "statusQc"
@@ -25528,7 +25804,7 @@
           "Inbound"
         ],
         "summary": "Record several received items in one request",
-        "description": "Needs inbound.create and an Idempotency-Key header (8 to 100 characters, one per draft). All lines or none: one database transaction, stock raised under a row lock per item. lines holds 1 to 200 entries, qtyArrived is at most 100000 per line. purchaseOrderId and purchaseOrderLineId go per line, because one document may receive goods of several POs; supplierId and qtyPurchased are then taken from the PO, qtyArrived must be at most that line's sisa (several lines of the same PO in one request share the remaining qty), and a cancelled or unknown PO fails the whole request (409 or 404). Without a PO, supplierId comes from items.supplierId for source SUPPLIER; a line whose item has no supplier, or an unknown itemId, fails the whole request with 400 and errors keyed lines.<index>.itemId (index from 0), and nothing is written. Same key and same payload within 24 hours returns the stored answer with the same status and header Idempotency-Replayed: true, without adding stock again. Same key with a different payload is 409. A missing or malformed key is 400. A failed request stores no key, so it can be corrected and sent again with the same key.",
+        "description": "Needs inbound.create and an Idempotency-Key header (8 to 100 characters, one per draft). All lines or none: one database transaction, stock raised under a row lock per item. lines holds 1 to 200 entries, qtyArrived is at most 100000 per line. purchaseOrderId and purchaseOrderLineId go per line, because one document may receive goods of several POs; supplierId and qtyPurchased are then taken from the PO, qtyArrived must be at most that line's sisa (several lines of the same PO in one request share the remaining qty), and a cancelled or unknown PO fails the whole request (409 or 404). Without a PO, supplierId comes from items.supplierId for source SUPPLIER; a line whose item has no supplier, or an unknown itemId, fails the whole request with 400 and errors keyed lines.<index>.itemId (index from 0), and nothing is written. Lines against a PO line may leave itemId out, with the same rule as POST /inbound. Same key and same payload within 24 hours returns the stored answer with the same status and header Idempotency-Replayed: true, without adding stock again. Same key with a different payload is 409. A missing or malformed key is 400. A failed request stores no key, so it can be corrected and sent again with the same key.",
         "security": [
           {
             "bearerAuth": []
@@ -25615,7 +25891,6 @@
                         }
                       },
                       "required": [
-                        "itemId",
                         "qtyArrived",
                         "statusQc"
                       ]
@@ -26007,7 +26282,7 @@
           "Inbound"
         ],
         "summary": "Record a scanner session: goods that passed QC and goods returned to the supplier",
-        "description": "Needs inbound.create and an Idempotency-Key header (8 to 100 characters), with the same replay rules as POST /inbound/batch: same key and payload within 24 hours returns the stored answer with Idempotency-Replayed: true and adds nothing, same key with a different payload is 409. pass lines are SUPPLIER receipts with statusQc PASS and raise stock. retur lines are only recorded, never change stock, and name a PO line too (purchaseOrderId and purchaseOrderLineId are required on every retur line). The supplier of a return comes from that PO line, and noSpk is copied from it; the item's master supplier is not used, so an item without a supplier can be returned. One return request per supplier. pass and retur each hold 0 to 200 lines, at least one line in total, qty at most 100000 per line, reason 1 to 255 characters. For each PO line, the pass qty plus the retur qty in this request must be at most the line's sisa (the ordered qty minus the qty already received), otherwise 400 keyed to that line (qtyArrived for pass, qty for retur). All or nothing: a bad line fails the whole request with 400 and errors keyed pass.<index>.<field> or retur.<index>.<field>, index from 0. An unknown PO is 404, a cancelled or draft PO 409, a line that is not part of the PO or an item that does not match the line 400.",
+        "description": "Needs inbound.create and an Idempotency-Key header (8 to 100 characters), with the same replay rules as POST /inbound/batch: same key and payload within 24 hours returns the stored answer with Idempotency-Replayed: true and adds nothing, same key with a different payload is 409. pass lines are SUPPLIER receipts with statusQc PASS and raise stock. retur lines are only recorded, never change stock, and name a PO line too (purchaseOrderId and purchaseOrderLineId are required on every retur line). The supplier of a return comes from that PO line, and noSpk is copied from it; the item's master supplier is not used, so an item without a supplier can be returned. One return request per supplier. itemId may be left out on pass and retur lines, with the same rule as POST /inbound (the PO line names the item or creates it). pass and retur each hold 0 to 200 lines, at least one line in total, qty at most 100000 per line, reason 1 to 255 characters. For each PO line, the pass qty plus the retur qty in this request must be at most the line's sisa (the ordered qty minus the qty already received), otherwise 400 keyed to that line (qtyArrived for pass, qty for retur). All or nothing: a bad line fails the whole request with 400 and errors keyed pass.<index>.<field> or retur.<index>.<field>, index from 0. An unknown PO is 404, a cancelled or draft PO 409, a line that is not part of the PO or an item that does not match the line 400.",
         "security": [
           {
             "bearerAuth": []
@@ -26065,7 +26340,6 @@
                         }
                       },
                       "required": [
-                        "itemId",
                         "qtyArrived",
                         "purchaseOrderId",
                         "purchaseOrderLineId"
@@ -26107,7 +26381,6 @@
                         }
                       },
                       "required": [
-                        "itemId",
                         "qty",
                         "reason",
                         "purchaseOrderId",
@@ -26915,7 +27188,7 @@
           "Outbound"
         ],
         "summary": "List outbound transactions",
-        "description": "Newest first, each row carries its lines. startDate and endDate are inclusive. search matches noTransaksi, client name, SPK and item/project name.",
+        "description": "Newest first, each row carries its lines. startDate and endDate are inclusive. search matches noTransaksi, client name, SPK, item/project name, itemDetail and notes, and any line's catalog item name or code or PIC.",
         "security": [
           {
             "bearerAuth": []
@@ -27074,6 +27347,16 @@
                               "itemName": {
                                 "type": "string"
                               },
+                              "trackingItemId": {
+                                "type": "number",
+                                "nullable": true,
+                                "description": "Tracking product id of the SPK the goods are for, null when none was picked"
+                              },
+                              "itemDetail": {
+                                "type": "string",
+                                "nullable": true,
+                                "description": "Spec and size of that product as it was recorded, e.g. \"Mp 12 Lapis Hpl Perform Gold Teak 5356 M · 1,8 × 0,02 × 0,58 m\". Null when none"
+                              },
                               "warehouseType": {
                                 "type": "string",
                                 "enum": [
@@ -27206,6 +27489,8 @@
                               "clientName",
                               "spk",
                               "itemName",
+                              "trackingItemId",
+                              "itemDetail",
                               "warehouseType",
                               "recipientType",
                               "notes",
@@ -27405,7 +27690,7 @@
           "Outbound"
         ],
         "summary": "Record goods leaving the warehouse",
-        "description": "Needs outbound.create and an Idempotency-Key header (8 to 100 characters, one per draft), with the same replay rules as POST /inbound/batch: same key and payload within 24 hours returns the stored answer with the same status and header Idempotency-Replayed: true and stock is not lowered again; same key with a different payload returns 409; a missing or malformed key returns 400; a failed request stores no key. spk must be one of GET /api/v1/tracking/spk (400 otherwise) and clientName is taken from there, a clientName in the body is ignored. recipientType INTERNAL (stock or internal use) skips that check: spk is then a free-text internal reference, and clientName is stored as Internal. Lowers stock for every line in one transaction and records audit logs. If any line would push stock below 0 the whole request fails with 400 and nothing is saved.",
+        "description": "Needs outbound.create and an Idempotency-Key header (8 to 100 characters, one per draft), with the same replay rules as POST /inbound/batch: same key and payload within 24 hours returns the stored answer with the same status and header Idempotency-Replayed: true and stock is not lowered again; same key with a different payload returns 409; a missing or malformed key returns 400; a failed request stores no key. spk must be one of GET /api/v1/tracking/spk (400 otherwise) and clientName is taken from there, a clientName in the body is ignored. recipientType INTERNAL (stock or internal use) skips that check: spk is then a free-text internal reference, and clientName is stored as Internal. trackingItemId (optional) is the id of a product of that SPK from GET /api/v1/tracking/spk/{noSpk} products: the product name then replaces itemName, and trackingItemId and itemDetail (spec and size, built by the server) are stored. 400 when the product is not part of the SPK or the recipient is INTERNAL. Without trackingItemId, itemName is free text and both fields stay null. Lowers stock for every line in one transaction and records audit logs. If any line would push stock below 0 the whole request fails with 400 and nothing is saved.",
         "security": [
           {
             "bearerAuth": []
@@ -27444,6 +27729,11 @@
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 191
+                  },
+                  "trackingItemId": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "exclusiveMinimum": true
                   },
                   "warehouseType": {
                     "type": "string",
@@ -27548,6 +27838,16 @@
                         },
                         "itemName": {
                           "type": "string"
+                        },
+                        "trackingItemId": {
+                          "type": "number",
+                          "nullable": true,
+                          "description": "Tracking product id of the SPK the goods are for, null when none was picked"
+                        },
+                        "itemDetail": {
+                          "type": "string",
+                          "nullable": true,
+                          "description": "Spec and size of that product as it was recorded, e.g. \"Mp 12 Lapis Hpl Perform Gold Teak 5356 M · 1,8 × 0,02 × 0,58 m\". Null when none"
                         },
                         "warehouseType": {
                           "type": "string",
@@ -27681,6 +27981,8 @@
                         "clientName",
                         "spk",
                         "itemName",
+                        "trackingItemId",
+                        "itemDetail",
                         "warehouseType",
                         "recipientType",
                         "notes",
@@ -28213,6 +28515,16 @@
                         "itemName": {
                           "type": "string"
                         },
+                        "trackingItemId": {
+                          "type": "number",
+                          "nullable": true,
+                          "description": "Tracking product id of the SPK the goods are for, null when none was picked"
+                        },
+                        "itemDetail": {
+                          "type": "string",
+                          "nullable": true,
+                          "description": "Spec and size of that product as it was recorded, e.g. \"Mp 12 Lapis Hpl Perform Gold Teak 5356 M · 1,8 × 0,02 × 0,58 m\". Null when none"
+                        },
                         "warehouseType": {
                           "type": "string",
                           "enum": [
@@ -28345,6 +28657,8 @@
                         "clientName",
                         "spk",
                         "itemName",
+                        "trackingItemId",
+                        "itemDetail",
                         "warehouseType",
                         "recipientType",
                         "notes",
@@ -28526,7 +28840,7 @@
           "Outbound"
         ],
         "summary": "Edit an outbound transaction with an approved edit request",
-        "description": "Needs outbound.update and an APPROVED edit request made by the caller (POST /outbound/{id}/edit-request, then a user with outbound.approve-edit or a superadmin approves). Replaces date, spk, itemName, recipientType, notes and all lines. clientName is re-read from the tracking SPK (Internal for recipientType INTERNAL, whose spk is free text) and warehouseType cannot change, neither is accepted. Stock moves by the net difference per item in one transaction, 400 if any item would drop below 0, and then the approval stays APPROVED. A successful edit marks the request USED: a second PUT needs a new request. 409 without an approved request, 403 when the approval belongs to another user.",
+        "description": "Needs outbound.update and an APPROVED edit request made by the caller (POST /outbound/{id}/edit-request, then a user with outbound.approve-edit or a superadmin approves). Replaces date, spk, itemName, trackingItemId, recipientType, notes and all lines; trackingItemId is resolved and itemDetail rebuilt the same way as on create, and both are cleared when it is omitted. clientName is re-read from the tracking SPK (Internal for recipientType INTERNAL, whose spk is free text) and warehouseType cannot change, neither is accepted. Stock moves by the net difference per item in one transaction, 400 if any item would drop below 0, and then the approval stays APPROVED. A successful edit marks the request USED: a second PUT needs a new request. 409 without an approved request, 403 when the approval belongs to another user.",
         "security": [
           {
             "bearerAuth": []
@@ -28565,6 +28879,11 @@
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 191
+                  },
+                  "trackingItemId": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "exclusiveMinimum": true
                   },
                   "recipientType": {
                     "type": "string",
@@ -28660,6 +28979,16 @@
                         },
                         "itemName": {
                           "type": "string"
+                        },
+                        "trackingItemId": {
+                          "type": "number",
+                          "nullable": true,
+                          "description": "Tracking product id of the SPK the goods are for, null when none was picked"
+                        },
+                        "itemDetail": {
+                          "type": "string",
+                          "nullable": true,
+                          "description": "Spec and size of that product as it was recorded, e.g. \"Mp 12 Lapis Hpl Perform Gold Teak 5356 M · 1,8 × 0,02 × 0,58 m\". Null when none"
                         },
                         "warehouseType": {
                           "type": "string",
@@ -28793,6 +29122,8 @@
                         "clientName",
                         "spk",
                         "itemName",
+                        "trackingItemId",
+                        "itemDetail",
                         "warehouseType",
                         "recipientType",
                         "notes",
@@ -29354,6 +29685,16 @@
                                   "itemName": {
                                     "type": "string"
                                   },
+                                  "trackingItemId": {
+                                    "type": "number",
+                                    "nullable": true,
+                                    "description": "Tracking product id of the SPK the goods are for, null when none was picked"
+                                  },
+                                  "itemDetail": {
+                                    "type": "string",
+                                    "nullable": true,
+                                    "description": "Spec and size of that product as it was recorded, e.g. \"Mp 12 Lapis Hpl Perform Gold Teak 5356 M · 1,8 × 0,02 × 0,58 m\". Null when none"
+                                  },
                                   "warehouseType": {
                                     "type": "string",
                                     "enum": [
@@ -29397,6 +29738,8 @@
                                   "clientName",
                                   "spk",
                                   "itemName",
+                                  "trackingItemId",
+                                  "itemDetail",
                                   "warehouseType",
                                   "recipientType",
                                   "notes",
@@ -29665,6 +30008,16 @@
                         "itemName": {
                           "type": "string"
                         },
+                        "trackingItemId": {
+                          "type": "number",
+                          "nullable": true,
+                          "description": "Tracking product id of the SPK the goods are for, null when none was picked"
+                        },
+                        "itemDetail": {
+                          "type": "string",
+                          "nullable": true,
+                          "description": "Spec and size of that product as it was recorded, e.g. \"Mp 12 Lapis Hpl Perform Gold Teak 5356 M · 1,8 × 0,02 × 0,58 m\". Null when none"
+                        },
                         "warehouseType": {
                           "type": "string",
                           "enum": [
@@ -29797,6 +30150,8 @@
                         "clientName",
                         "spk",
                         "itemName",
+                        "trackingItemId",
+                        "itemDetail",
                         "warehouseType",
                         "recipientType",
                         "notes",
@@ -30078,6 +30433,16 @@
                         "itemName": {
                           "type": "string"
                         },
+                        "trackingItemId": {
+                          "type": "number",
+                          "nullable": true,
+                          "description": "Tracking product id of the SPK the goods are for, null when none was picked"
+                        },
+                        "itemDetail": {
+                          "type": "string",
+                          "nullable": true,
+                          "description": "Spec and size of that product as it was recorded, e.g. \"Mp 12 Lapis Hpl Perform Gold Teak 5356 M · 1,8 × 0,02 × 0,58 m\". Null when none"
+                        },
                         "warehouseType": {
                           "type": "string",
                           "enum": [
@@ -30210,6 +30575,8 @@
                         "clientName",
                         "spk",
                         "itemName",
+                        "trackingItemId",
+                        "itemDetail",
                         "warehouseType",
                         "recipientType",
                         "notes",
@@ -30491,6 +30858,16 @@
                         "itemName": {
                           "type": "string"
                         },
+                        "trackingItemId": {
+                          "type": "number",
+                          "nullable": true,
+                          "description": "Tracking product id of the SPK the goods are for, null when none was picked"
+                        },
+                        "itemDetail": {
+                          "type": "string",
+                          "nullable": true,
+                          "description": "Spec and size of that product as it was recorded, e.g. \"Mp 12 Lapis Hpl Perform Gold Teak 5356 M · 1,8 × 0,02 × 0,58 m\". Null when none"
+                        },
                         "warehouseType": {
                           "type": "string",
                           "enum": [
@@ -30623,6 +31000,8 @@
                         "clientName",
                         "spk",
                         "itemName",
+                        "trackingItemId",
+                        "itemDetail",
                         "warehouseType",
                         "recipientType",
                         "notes",
@@ -30923,6 +31302,16 @@
                         "itemName": {
                           "type": "string"
                         },
+                        "trackingItemId": {
+                          "type": "number",
+                          "nullable": true,
+                          "description": "Tracking product id of the SPK the goods are for, null when none was picked"
+                        },
+                        "itemDetail": {
+                          "type": "string",
+                          "nullable": true,
+                          "description": "Spec and size of that product as it was recorded, e.g. \"Mp 12 Lapis Hpl Perform Gold Teak 5356 M · 1,8 × 0,02 × 0,58 m\". Null when none"
+                        },
                         "warehouseType": {
                           "type": "string",
                           "enum": [
@@ -31055,6 +31444,8 @@
                         "clientName",
                         "spk",
                         "itemName",
+                        "trackingItemId",
+                        "itemDetail",
                         "warehouseType",
                         "recipientType",
                         "notes",
@@ -31381,6 +31772,16 @@
                             "itemName": {
                               "type": "string"
                             },
+                            "trackingItemId": {
+                              "type": "number",
+                              "nullable": true,
+                              "description": "Tracking product id of the SPK the goods are for, null when none was picked"
+                            },
+                            "itemDetail": {
+                              "type": "string",
+                              "nullable": true,
+                              "description": "Spec and size of that product as it was recorded, e.g. \"Mp 12 Lapis Hpl Perform Gold Teak 5356 M · 1,8 × 0,02 × 0,58 m\". Null when none"
+                            },
                             "warehouseType": {
                               "type": "string",
                               "enum": [
@@ -31464,6 +31865,8 @@
                             "clientName",
                             "spk",
                             "itemName",
+                            "trackingItemId",
+                            "itemDetail",
                             "warehouseType",
                             "recipientType",
                             "notes",
@@ -31499,6 +31902,16 @@
                             "itemName": {
                               "type": "string"
                             },
+                            "trackingItemId": {
+                              "type": "number",
+                              "nullable": true,
+                              "description": "Tracking product id of the SPK the goods are for, null when none was picked"
+                            },
+                            "itemDetail": {
+                              "type": "string",
+                              "nullable": true,
+                              "description": "Spec and size of that product as it was recorded, e.g. \"Mp 12 Lapis Hpl Perform Gold Teak 5356 M · 1,8 × 0,02 × 0,58 m\". Null when none"
+                            },
                             "warehouseType": {
                               "type": "string",
                               "enum": [
@@ -31582,6 +31995,8 @@
                             "clientName",
                             "spk",
                             "itemName",
+                            "trackingItemId",
+                            "itemDetail",
                             "warehouseType",
                             "recipientType",
                             "notes",
@@ -32285,7 +32700,7 @@
           "Dokubah"
         ],
         "summary": "Get one SPK with its client and products",
-        "description": "Needs dokubah.view. noSpk is matched exactly. Numbers can contain slashes, so send them URL-encoded (encodeURIComponent). products are what tracking knows for that SPK, merged when tracking holds the same number more than once, and may be empty: then Barang Keluar only offers Stok. outbound itemName is not validated against products. An SPK missing from the cached list is looked up in tracking directly, so a new SPK is found at once. 404 when the SPK is unknown.",
+        "description": "Needs dokubah.view. noSpk is matched exactly. Numbers can contain slashes, so send them URL-encoded (encodeURIComponent). products are what tracking knows for that SPK, merged when tracking holds the same number more than once, and may be empty: then Barang Keluar only offers Stok. Send a product id as trackingItemId on outbound to record which product the goods are for; the name is then taken from here. Prices are never returned. An SPK missing from the cached list is looked up in tracking directly, so a new SPK is found at once. 404 when the SPK is unknown.",
         "security": [
           {
             "bearerAuth": []
@@ -32339,6 +32754,10 @@
                           "items": {
                             "type": "object",
                             "properties": {
+                              "id": {
+                                "type": "number",
+                                "description": "Tracking item id, stable"
+                              },
                               "name": {
                                 "type": "string"
                               },
@@ -32347,12 +32766,49 @@
                               },
                               "unit": {
                                 "type": "string"
+                              },
+                              "keterangan": {
+                                "type": "string",
+                                "nullable": true,
+                                "description": "Spec text, e.g. Mp 12 Lapis Hpl Perform Gold Teak 5356 M"
+                              },
+                              "panjang": {
+                                "type": "number",
+                                "nullable": true,
+                                "description": "Length in metres"
+                              },
+                              "lebar": {
+                                "type": "number",
+                                "nullable": true,
+                                "description": "Width in metres"
+                              },
+                              "tinggi": {
+                                "type": "number",
+                                "nullable": true,
+                                "description": "Height in metres"
+                              },
+                              "ruang": {
+                                "type": "string",
+                                "nullable": true,
+                                "description": "Room. The same name can repeat in one SPK with other rooms"
+                              },
+                              "detail": {
+                                "type": "string",
+                                "nullable": true,
+                                "description": "Computed by the BE, never by the FE: keterangan, then sizes as \"P × L × T m\" (comma decimals, only the ones present), joined by \" · \", max 500 characters. null when neither exists. Equals the itemDetail outbound stores when this product is chosen as trackingItemId."
                               }
                             },
                             "required": [
+                              "id",
                               "name",
                               "qty",
-                              "unit"
+                              "unit",
+                              "keterangan",
+                              "panjang",
+                              "lebar",
+                              "tinggi",
+                              "ruang",
+                              "detail"
                             ]
                           }
                         }
@@ -33416,7 +33872,7 @@
                               },
                               "actorName": {
                                 "type": "string",
-                                "description": "Username of the actor"
+                                "description": "Full name of the actor, or the username when the full name is blank"
                               },
                               "createdAt": {
                                 "type": "string"
@@ -34038,7 +34494,7 @@
                               },
                               "actorName": {
                                 "type": "string",
-                                "description": "Username of the actor"
+                                "description": "Full name of the actor, or the username when the full name is blank"
                               },
                               "createdAt": {
                                 "type": "string"
@@ -34449,7 +34905,7 @@
                               },
                               "actorName": {
                                 "type": "string",
-                                "description": "Username of the actor"
+                                "description": "Full name of the actor, or the username when the full name is blank"
                               },
                               "createdAt": {
                                 "type": "string"
@@ -34800,7 +35256,7 @@
                               },
                               "actorName": {
                                 "type": "string",
-                                "description": "Username of the actor"
+                                "description": "Full name of the actor, or the username when the full name is blank"
                               },
                               "createdAt": {
                                 "type": "string"
@@ -35151,7 +35607,7 @@
                               },
                               "actorName": {
                                 "type": "string",
-                                "description": "Username of the actor"
+                                "description": "Full name of the actor, or the username when the full name is blank"
                               },
                               "createdAt": {
                                 "type": "string"
@@ -35521,7 +35977,7 @@
                               },
                               "actorName": {
                                 "type": "string",
-                                "description": "Username of the actor"
+                                "description": "Full name of the actor, or the username when the full name is blank"
                               },
                               "createdAt": {
                                 "type": "string"
@@ -46192,6 +46648,16 @@
                               "itemName": {
                                 "type": "string"
                               },
+                              "trackingItemId": {
+                                "type": "number",
+                                "nullable": true,
+                                "description": "Tracking product id of the SPK the goods are for, null when none was picked"
+                              },
+                              "itemDetail": {
+                                "type": "string",
+                                "nullable": true,
+                                "description": "Spec and size of that product as it was recorded, e.g. \"Mp 12 Lapis Hpl Perform Gold Teak 5356 M · 1,8 × 0,02 × 0,58 m\". Null when none"
+                              },
                               "warehouseType": {
                                 "type": "string",
                                 "enum": [
@@ -46324,6 +46790,8 @@
                               "clientName",
                               "spk",
                               "itemName",
+                              "trackingItemId",
+                              "itemDetail",
                               "warehouseType",
                               "recipientType",
                               "notes",
@@ -46624,6 +47092,16 @@
                         "itemName": {
                           "type": "string"
                         },
+                        "trackingItemId": {
+                          "type": "number",
+                          "nullable": true,
+                          "description": "Tracking product id of the SPK the goods are for, null when none was picked"
+                        },
+                        "itemDetail": {
+                          "type": "string",
+                          "nullable": true,
+                          "description": "Spec and size of that product as it was recorded, e.g. \"Mp 12 Lapis Hpl Perform Gold Teak 5356 M · 1,8 × 0,02 × 0,58 m\". Null when none"
+                        },
                         "warehouseType": {
                           "type": "string",
                           "enum": [
@@ -46756,6 +47234,8 @@
                         "clientName",
                         "spk",
                         "itemName",
+                        "trackingItemId",
+                        "itemDetail",
                         "warehouseType",
                         "recipientType",
                         "notes",
@@ -49003,6 +49483,526 @@
             }
           }
         }
+      }
+    },
+    "/api/v1/company-profile": {
+      "get": {
+        "tags": [
+          "Company Profile"
+        ],
+        "summary": "Get the company profile printed on purchase orders",
+        "description": "Any authenticated user. Returns the director name and title plus the PO PIC user. fullName and phone come from the user record at read time.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Company profile",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "directorName": {
+                          "type": "string",
+                          "example": "Yosef Boyke Dharma"
+                        },
+                        "directorTitle": {
+                          "type": "string",
+                          "example": "Direktur Utama"
+                        },
+                        "poPic": {
+                          "type": "object",
+                          "nullable": true,
+                          "properties": {
+                            "userId": {
+                              "type": "number"
+                            },
+                            "fullName": {
+                              "type": "string",
+                              "nullable": true
+                            },
+                            "phone": {
+                              "type": "string",
+                              "nullable": true
+                            },
+                            "inactive": {
+                              "type": "boolean",
+                              "description": "true when the PIC user has been deactivated"
+                            }
+                          },
+                          "required": [
+                            "userId",
+                            "fullName",
+                            "phone",
+                            "inactive"
+                          ],
+                          "description": "Read live from the user record, null when no PIC is set"
+                        }
+                      },
+                      "required": [
+                        "directorName",
+                        "directorTitle",
+                        "poPic"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "message",
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        false
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "description": "Value of X-Request-Id for this request, or a generated one when the caller did not send it"
+                    },
+                    "errors": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "message"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid access token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        false
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "description": "Value of X-Request-Id for this request, or a generated one when the caller did not send it"
+                    },
+                    "errors": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "message"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Authenticated, but not authorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        false
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "description": "Value of X-Request-Id for this request, or a generated one when the caller did not send it"
+                    },
+                    "errors": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "message"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        false
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "description": "Value of X-Request-Id for this request, or a generated one when the caller did not send it"
+                    },
+                    "errors": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "message"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/XRequestId"
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "Company Profile"
+        ],
+        "summary": "Update the company profile",
+        "description": "Requires company_profile.update (superadmin bypasses). poPicUserId must reference an existing active user, otherwise 400 on field poPicUserId. null clears the PIC. The change is written to the audit log.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "directorName": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 150
+                  },
+                  "directorTitle": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  },
+                  "poPicUserId": {
+                    "type": "integer",
+                    "nullable": true,
+                    "minimum": 0,
+                    "exclusiveMinimum": true
+                  }
+                },
+                "required": [
+                  "directorName",
+                  "directorTitle",
+                  "poPicUserId"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Company profile updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "directorName": {
+                          "type": "string",
+                          "example": "Yosef Boyke Dharma"
+                        },
+                        "directorTitle": {
+                          "type": "string",
+                          "example": "Direktur Utama"
+                        },
+                        "poPic": {
+                          "type": "object",
+                          "nullable": true,
+                          "properties": {
+                            "userId": {
+                              "type": "number"
+                            },
+                            "fullName": {
+                              "type": "string",
+                              "nullable": true
+                            },
+                            "phone": {
+                              "type": "string",
+                              "nullable": true
+                            },
+                            "inactive": {
+                              "type": "boolean",
+                              "description": "true when the PIC user has been deactivated"
+                            }
+                          },
+                          "required": [
+                            "userId",
+                            "fullName",
+                            "phone",
+                            "inactive"
+                          ],
+                          "description": "Read live from the user record, null when no PIC is set"
+                        }
+                      },
+                      "required": [
+                        "directorName",
+                        "directorTitle",
+                        "poPic"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "message",
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        false
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "description": "Value of X-Request-Id for this request, or a generated one when the caller did not send it"
+                    },
+                    "errors": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "message"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid access token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        false
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "description": "Value of X-Request-Id for this request, or a generated one when the caller did not send it"
+                    },
+                    "errors": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "message"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Authenticated, but not authorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        false
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "description": "Value of X-Request-Id for this request, or a generated one when the caller did not send it"
+                    },
+                    "errors": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "message"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        false
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "description": "Value of X-Request-Id for this request, or a generated one when the caller did not send it"
+                    },
+                    "errors": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "message"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/XRequestId"
+          }
+        ]
       }
     },
     "/health": {

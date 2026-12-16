@@ -27,7 +27,12 @@ export const tampilWaktu = (ms: number) => {
 };
 
 // Pesan kesalahan pertama pada form edit, atau "" bila lengkap.
-export function validasiEdit({ tanggal, spk, namaItem, lines }: EditForm): string {
+// pilihProduk: Nama Item wajib dipilih dari produk SPK; produkAda: produk yang dipilih memang ada di SPK itu.
+export function validasiEdit(
+  { tanggal, spk, namaItem, lines }: EditForm,
+  { pilihProduk, produkAda }: { pilihProduk: boolean; produkAda: boolean },
+): string {
+  if (pilihProduk && !produkAda) return "Pilih item dari SPK ini.";
   if (
     !tanggal ||
     !spk.trim() ||

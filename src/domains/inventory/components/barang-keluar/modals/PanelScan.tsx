@@ -1,6 +1,7 @@
 import { Camera, Plus, ScanLine } from "lucide-react";
 import QrCameraScanner from "@/domains/inventory/components/QrCameraScanner";
 import { roundQty } from "@/shared/lib/input";
+import { barisTerisi } from "../form-utils";
 import { orangeButtonClass } from "../styles";
 import type { BarisForm } from "../types";
 import type { useScanBarang } from "../useScanBarang";
@@ -24,10 +25,18 @@ export default function PanelScan({
     lockedName, scanRef, bukaScan, tambahKode, onScanKey,
   } = scan;
 
+  // Ringkasan: jumlah baris, dan total qty bila satuannya sama. Baris manual yang belum dipilih tidak dihitung.
+  const terisi = barisTerisi(baris);
+  const satuan = [...new Set(terisi.map((b) => b.unit))];
+  const total = roundQty(terisi.reduce((n, b) => n + (Number(b.qty) || 0), 0));
+  const ringkasan = terisi.length === 0 ? "" : satuan.length === 1
+    ? `${terisi.length} barang · ${total} ${satuan[0] || "unit"}`
+    : `${terisi.length} barang`;
+
   return (
     <>
   {/* Daftar barang yang keluar, diisi dengan scan QR barang atau input manual */}
-  <div className="flex flex-wrap gap-2">
+  <div className="flex flex-wrap items-center gap-2">
     {!manualOnly && <button
       type="button"
       onClick={bukaScan}
@@ -45,6 +54,7 @@ export default function PanelScan({
       <Plus className="w-4 h-4" strokeWidth={2.5} />
       <span>Input Manual</span>
     </button>
+    {ringkasan && <p className="ml-auto text-sm text-gray-700 font-medium">{ringkasan}</p>}
   </div>
   {!pengambilOk && (
     <p className="mt-2 text-xs text-gray-500">
@@ -109,15 +119,6 @@ export default function PanelScan({
       className="fixed bottom-6 right-6 z-[70] max-w-sm p-3 bg-red-600 text-white text-sm rounded-lg shadow-lg"
     >
       {scanError}
-    </p>
-  )}
-  {baris.length > 0 && (
-    <p className="mt-3 text-sm text-gray-700">
-      {manualOnly ? "Jumlah:" : "Terscan:"}{" "}
-      <span className="font-bold">
-        {roundQty(baris.reduce((n, b) => n + (Number(b.qty) || 0), 0))}
-      </span>{" "}
-      item, {baris.length} jenis
     </p>
   )}
     </>

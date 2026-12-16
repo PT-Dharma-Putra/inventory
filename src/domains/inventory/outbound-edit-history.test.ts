@@ -14,6 +14,8 @@ const before: OutboundRow = {
   warehouseType: "BAHAN_BAKU",
   recipientType: "PRODUKSI",
   notes: null,
+  trackingItemId: null,
+  itemDetail: null,
   createdBy: 1,
   createdAt: "2026-11-09T02:00:00Z",
   lines: [

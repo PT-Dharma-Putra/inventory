@@ -23,7 +23,8 @@ export type FormBarangKeluar = {
   tanggal: string;
   spk: string;
   namaItem: string;
-  detailItem: string;
+  // Produk tracking yang dipilih di Nama Item (SPK saja).
+  trackingItemId?: number;
   recipientType: RecipientType;
   baris: BarisForm[];
 };
@@ -34,7 +35,7 @@ export type EditLineForm = {
   picked?: { name: string; code: string | null; unit?: string };
   qty: string;
 };
-export type EditForm = { tanggal: string; spk: string; namaItem: string; lines: EditLineForm[] };
+export type EditForm = { tanggal: string; spk: string; namaItem: string; trackingItemId?: number; lines: EditLineForm[] };
 
 export type DataCetak = {
   tanggal: string;
@@ -42,6 +43,7 @@ export type DataCetak = {
   client: string;
   spk: string;
   namaItem: string;
+  detailItem?: string;
   referenceLabel?: string;
   jumlahProduksi?: string | number;
   unitProduksi?: string;

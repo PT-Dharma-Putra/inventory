@@ -9,10 +9,10 @@ import TambahPermintaanPembelianPPIC from './PermintaanPembelianTambah';
 export default function PermintaanPembelianTambahDariAkun({ basePath, fallbackBagian }: { basePath: string; fallbackBagian: string }) {
   const user = useAuthUser();
   const initialPemohon = user ? {
-    // The profile identity is what the form prints; division/role only fill gaps for old accounts.
+    // The profile identity (set by Superadmin) is what the form prints; never derived from username or role.
     bagian: user.department ?? NAV_DIVISIONS.find((division) => division.domains?.includes(user.domainCode ?? ''))?.label ?? fallbackBagian,
-    namaPemohon: user.fullName ?? user.username,
-    jabatan: user.position ?? user.roleName,
+    namaPemohon: user.fullName ?? '',
+    jabatan: user.position ?? '',
   } : undefined;
   return <TambahPermintaanPembelianPPIC basePath={basePath} initialPemohon={initialPemohon} readOnlyPemohon />;
 }

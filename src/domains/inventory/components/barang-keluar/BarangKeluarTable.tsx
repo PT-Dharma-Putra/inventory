@@ -11,6 +11,8 @@ import { AksiPengajuan, TombolEdit } from "./AksiEdit";
 
 type Props = {
   rows: OutboundRow[];
+  // Nomor baris halaman ini dimulai setelah baris sebanyak ini (halaman sebelumnya).
+  noOffset: number;
   loading: boolean;
   error: string;
   sort: Sort;
@@ -29,7 +31,7 @@ type Props = {
 };
 
 export default function BarangKeluarTable({
-  rows, loading, error, sort, onSort, isSelected, allChecked, onToggle, onToggleAll,
+  rows, noOffset, loading, error, sort, onSort, isSelected, allChecked, onToggle, onToggleAll,
   canUpdate, userId, requesting, onRincian, onEdit, onAjukan, onRiwayat,
 }: Props) {
   // Transaksi yang sedang disorot kursor; semua barisnya ikut disorot
@@ -121,7 +123,7 @@ export default function BarangKeluarTable({
           {!loading &&
             !error &&
             rows.map((trx, trxIndex) => {
-              const trxNo = trxIndex + 1;
+              const trxNo = noOffset + trxIndex + 1;
               // Satu transaksi punya satu warna zebra, satu sorotan hover, dan satu garis aksen di semua barisnya, termasuk baris rincian
               const aktif = hoverTrx === trx.id;
               const zebra = trxNo % 2 === 0 ? "bg-gray-50/60" : "bg-white";
