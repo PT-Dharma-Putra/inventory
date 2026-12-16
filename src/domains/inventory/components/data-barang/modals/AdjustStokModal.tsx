@@ -1,3 +1,4 @@
+import { decimalOnlyMax } from '@/shared/lib/input';
 import type { ItemListRow } from '@/domains/inventory/types';
 
 type Props = {
@@ -40,13 +41,13 @@ export default function AdjustStokModal({ item, delta, setDelta, reason, setReas
             <label className="block text-sm font-semibold text-gray-700 mb-2">Perubahan Jumlah</label>
             <input
               type="text"
-              inputMode="numeric"
+              inputMode="decimal"
               autoComplete="off"
-              maxLength={10}
+              maxLength={12}
               placeholder="Contoh: 10 atau -5"
               className="w-full border border-gray-200 bg-gray-50/50 rounded-xl py-2.5 px-4 text-gray-700 placeholder-gray-400 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 focus:bg-white transition-all duration-200"
               value={delta}
-              onChange={(e) => setDelta(e.target.value.replace(/(?!^-)\D/g, ""))}
+              onChange={(e) => setDelta((e.target.value.startsWith('-') ? '-' : '') + decimalOnlyMax(e.target.value, 3))}
             />
           </div>
           <div className="flex-1">

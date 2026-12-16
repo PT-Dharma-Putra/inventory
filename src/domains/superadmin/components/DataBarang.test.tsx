@@ -264,6 +264,18 @@ describe('DataBarang superadmin: Hapus Semua (sementara)', () => {
 });
 
 describe('DataBarang superadmin: Sesuaikan Stok', () => {
+  it('menerima angka desimal (koma atau titik, maksimal 3 angka) dan mengirimnya sebagai angka', async () => {
+    const api = setup({}, { 'PATCH /api/v1/items/1/stock': item }, { user: { id: 1, username: 'u', email: 'u@x.id', roleId: 1, roleName: 'SA', isSuperadmin: true, permissions: [] } });
+    await screen.findByText('Barang 1');
+    fireEvent.click(rowAction('Barang 1', 'Sesuaikan stok'));
+    const delta = screen.getByPlaceholderText('Contoh: 10 atau -5') as HTMLInputElement;
+    fireEvent.change(delta, { target: { value: '-2,5678abc' } });
+    expect(delta.value).toBe('-2,567');
+    fireEvent.change(screen.getByPlaceholderText(/Contoh: Penerimaan/), { target: { value: 'koreksi' } });
+    fireEvent.click(screen.getByText('Simpan'));
+    await waitFor(() => expect(api.calls('PATCH /api/v1/items/1/stock')).toHaveLength(1));
+    expect(api.calls('PATCH /api/v1/items/1/stock')[0].body).toEqual({ delta: -2.567, reason: 'koreksi' });
+  });
   it('retry setelah gagal memakai Idempotency-Key yang sama; penyesuaian berikutnya memakai key baru', async () => {
     let n = 0;
     const api = setup({}, { 'PATCH /api/v1/items/1/stock': () => (++n === 1 ? fail(500, 'timeout') : item) }, { user: { id: 1, username: 'u', email: 'u@x.id', roleId: 1, roleName: 'SA', isSuperadmin: true, permissions: [] } });
