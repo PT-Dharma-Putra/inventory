@@ -195,7 +195,7 @@ export default function DataBarangGudang() {
   };
 
   const handleSimpanStok = async () => {
-    const delta = Number(stockDelta);
+    const delta = Number(stockDelta.replace(',', '.'));
     if (!stockItem || !stockDelta || Number.isNaN(delta) || delta === 0 || !stockReason) {
       setStockError("Isi jumlah perubahan (boleh negatif) dan alasan.");
       return;
