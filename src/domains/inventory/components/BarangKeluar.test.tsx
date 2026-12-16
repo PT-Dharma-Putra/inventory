@@ -649,6 +649,36 @@ describe('BarangKeluar create', () => {
     });
   });
 
+  it('edit: mengubah Nama Pengambil dan menghapus satu barang, lalu mengirim baris yang tersisa', async () => {
+    const approved = { ...disetujui(), notes: 'Pengambil: Andi\nDetail Item: Warna biru' };
+    const api = setup({ 'PUT /api/v1/outbound/1': { id: 1 } }, paged([approved]));
+    await screen.findAllByText('Klien 1');
+    fireEvent.click(screen.getByLabelText('Edit barang keluar 1 Triplex'));
+    expect(label('Nama Pengambil').value).toBe('Andi');
+    fireEvent.change(label('Nama Pengambil'), { target: { value: 'budi santoso' } });
+    expect(label('Nama Pengambil').value).toBe('Budi Santoso');
+    fireEvent.click(screen.getByRole('button', { name: 'Hapus barang 2' }));
+    expect(screen.queryByLabelText('Nama Barang 2')).toBeNull();
+    expect(screen.queryByRole('button', { name: /Hapus barang/ })).toBeNull();
+    fireEvent.click(screen.getByText('Simpan'));
+    await waitFor(() => expect(api.calls('PUT /api/v1/outbound/1')).toHaveLength(1));
+    expect(api.calls('PUT /api/v1/outbound/1')[0].body).toMatchObject({
+      notes: 'Pengambil: Budi Santoso\nDetail Item: Warna biru',
+      lines: [{ itemId: 1, qty: 4, pic: 'Budi Santoso' }],
+    });
+  });
+
+  it('edit: transaksi satu barang tidak punya tombol Hapus dan Nama Pengambil wajib diisi', async () => {
+    const api = setup({ 'PUT /api/v1/outbound/1': { id: 1 } }, paged([{ ...disetujui(), lines: [trx(1).lines[0]] }]));
+    await screen.findAllByText('Klien 1');
+    fireEvent.click(screen.getByLabelText('Edit barang keluar 1 Triplex'));
+    expect(screen.queryByRole('button', { name: /Hapus barang/ })).toBeNull();
+    fireEvent.change(label('Nama Pengambil'), { target: { value: '' } });
+    fireEvent.click(screen.getByText('Simpan'));
+    expect(screen.getByRole('alert').textContent).toContain('nama pengambil');
+    expect(api.calls('PUT /api/v1/outbound/1')).toHaveLength(0);
+  });
+
   it.each(['SPK', 'Stok / Internal'])('capitalizes Nama Pengambil immediately and saves the same name in %s', async (mode) => {
     const api = setup({ 'POST /api/v1/outbound': { id: 5 } });
     if (mode === 'SPK') {
