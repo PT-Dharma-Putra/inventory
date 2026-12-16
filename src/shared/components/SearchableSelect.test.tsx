@@ -114,3 +114,27 @@ describe('SearchableSelect berkelompok', () => {
     expect(screen.getAllByRole('option')).toHaveLength(1);
   });
 });
+
+describe('SearchableSelect autoFocus and flip', () => {
+  it('focuses the button on mount; typing opens the list with that text as the search', () => {
+    render(<SearchableSelect value="" onChange={vi.fn()} options={options} placeholder="Pilih barang" aria-label="Nama barang" autoFocus />);
+    const btn = screen.getByRole('button', { name: 'Nama barang' });
+    expect(document.activeElement).toBe(btn);
+    expect(screen.queryByRole('listbox')).toBeNull();
+    fireEvent.keyDown(btn, { key: 'b' });
+    expect((screen.getByLabelText('Cari Nama barang') as HTMLInputElement).value).toBe('b');
+    expect(screen.getAllByRole('option').map((o) => o.textContent)).toEqual(['Paku Beton']);
+  });
+
+  it('opens upwards when there is no room below', () => {
+    vi.spyOn(window, 'innerHeight', 'get').mockReturnValue(600);
+    render(<SearchableSelect value="" onChange={vi.fn()} options={options} placeholder="Pilih barang" aria-label="Nama barang" />);
+    const btn = screen.getByRole('button', { name: 'Nama barang' });
+    btn.getBoundingClientRect = () => ({ top: 500, bottom: 530, left: 10, right: 110, width: 100, height: 30, x: 10, y: 500, toJSON() {} });
+    fireEvent.click(btn);
+    const panel = screen.getByRole('listbox').parentElement as HTMLElement;
+    expect(panel.style.bottom).toBe('102px');
+    expect(panel.style.top).toBe('');
+    vi.restoreAllMocks();
+  });
+});

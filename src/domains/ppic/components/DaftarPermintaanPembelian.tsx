@@ -12,6 +12,7 @@ import { useApiData } from '@/shared/lib/use-api-data';
 import Pagination from '@/shared/components/Pagination';
 import ActionMenu from '@/shared/components/ActionMenu';
 import ActionIcon from '@/shared/components/ActionIcon';
+import ListRingkas from '@/shared/components/ListRingkas';
 import BatalkanPermintaan from './BatalkanPermintaan';
 import { cetakFormPermintaanPembelian } from '@/domains/ppic/print-permintaan-pembelian';
 import { gudang_permintaan_pembelian_path } from '@/domains/inventory/permintaan-pembelian';
@@ -40,6 +41,15 @@ const statusPermintaan = (request: ApprovalRequest) => {
 };
 
 const projectNames = (req: ApprovalRequest) => [...new Set((req.payload?.items ?? []).map((item) => item.proyek?.trim()).filter((name): name is string => !!name && name !== '-'))];
+
+const renderBarang = (req: ApprovalRequest, barang: NonNullable<NonNullable<ApprovalRequest['payload']>['items']>[number]) => (
+  <>
+    {`${barang.namaBarang || '-'} — ${barang.qty ?? '-'} ${barang.satuan || '-'}`}
+    {projectNames(req).length > 1 && <p className="text-xs text-gray-500">Proyek / Client: {barang.proyek?.trim() || '-'}</p>}
+    {barang.noSpk && <p className="text-xs text-gray-500">No. SPK: {barang.noSpk}</p>}
+    {barang.keterangan && <p className="text-xs text-gray-500">{barang.keterangan}</p>}
+  </>
+);
 
 // `basePath` keeps the Tambah link inside the division that shows this list (Gudang reuses it).
 export default function DaftarPermintaanPembelianPPIC() {
@@ -239,107 +249,36 @@ export function DaftarPermintaanPembelian({ basePath = permintaan_pembelian_path
               {!loading && error && (
                 <tr><td colSpan={8} className="px-4 py-10 text-center text-red-500">{error}</td></tr>
               )}
-              {!loading && !error && filteredData.map((item, index) => {
-                const rowNo = (page - 1) * 20 + index + 1;
-                const items = item.payload?.items ?? [];
-                const banyak = items.length > 1;
-                const terbuka = expanded.has(item.id);
-                const pertama = items[0];
-                const projects = projectNames(item);
-                const aktif = hoverId === item.id;
-                const zebra = rowNo % 2 === 0 ? 'bg-gray-50/60' : 'bg-white';
-                const garisKiri = `border-l-[3px] ${aktif ? 'border-[#FF8A00]' : 'border-transparent'}`;
-                const barisClass = `transition-colors group ${aktif ? 'bg-[#FF8A00]/5' : zebra}`;
-                const hoverProps = {
-                  onMouseEnter: () => setHoverId(item.id),
-                  onMouseLeave: () => setHoverId(null),
-                };
-
-                return (
-                  <React.Fragment key={item.id}>
-                    <tr {...hoverProps} className={`${barisClass} border-t border-gray-200`}>
-                      <td className={`px-4 py-4 text-gray-500 font-medium ${garisKiri}`}>
-                        <div className="flex items-center justify-center gap-1.5">
-                          {banyak ? (
-                            <button
-                              type="button"
-                              onClick={() => toggleExpand(item.id)}
-                              aria-expanded={terbuka}
-                              aria-label={`${terbuka ? 'Tutup' : 'Buka'} rincian permintaan ${item.id}`}
-                              className="p-0.5 rounded border border-gray-200 bg-white text-gray-500 hover:text-gray-900 hover:bg-gray-100 transition-colors"
-                            >
-                              <ChevronRight className={`w-3.5 h-3.5 transition-transform ${terbuka ? 'rotate-90' : ''}`} />
-                            </button>
-                          ) : (
-                            <span className="w-5 shrink-0" />
-                          )}
-                          <span>{rowNo}.</span>
-                        </div>
-                      </td>
-                      <td className="px-4 py-4 text-gray-500 font-bold whitespace-nowrap">{displayDate(item.payload?.tanggalPengajuan ?? item.createdAt)}</td>
-                      <td className="px-4 py-4 text-gray-700 whitespace-normal wrap-break-word">{item.payload?.bagian?.trim() || '-'}</td>
-                      <td className="px-4 py-4 text-gray-700 whitespace-normal wrap-break-word">{item.payload?.namaPemohon?.trim() || '-'}</td>
-                      <td className="px-4 py-4 text-gray-700 whitespace-normal wrap-break-word">
-                        {projects.length ? <ul className="space-y-1">{projects.map((name) => <li key={name}>{name}</li>)}</ul> : '-'}
-                      </td>
-                      <td className="px-4 py-4 text-gray-700 whitespace-normal wrap-break-word">
-                        <p className="mb-1 text-xs text-gray-500">{items.length} barang</p>
-                        {pertama && (
-                          <div>
-                            <p className="font-medium text-gray-900">{`${pertama.namaBarang || '-'} — ${pertama.qty ?? '-'} ${pertama.satuan || '-'}`}</p>
-                            {!banyak && pertama.noSpk && <p className="text-xs text-gray-500">No. SPK: {pertama.noSpk}</p>}
-                            {!banyak && pertama.keterangan && <p className="text-xs text-gray-500">{pertama.keterangan}</p>}
-                            {banyak && (
-                              <button
-                                type="button"
-                                onClick={() => toggleExpand(item.id)}
-                                className="mt-0.5 text-xs text-gray-400 hover:text-gray-700 hover:underline"
-                              >
-                                {`+${items.length - 1} barang lainnya`}
-                              </button>
-                            )}
-                          </div>
-                        )}
-                      </td>
-                      <td className="px-4 py-4 text-center">
-                        <span className={`rounded-full border px-3 py-1 text-xs font-semibold ${statusPermintaan(item).cls}`}>{statusPermintaan(item).label}</span>
-                      </td>
-                      <td className="px-4 py-4 text-center">
-                        <div className="flex justify-center">
-                          <BatalkanPermintaan id={item.id} onDone={reload} renderTrigger={(openCancel) => (
-                            <ActionMenu label={`Aksi permintaan ${item.id}`} iconOnly showItemLabels items={[
-                              { key: 'edit', label: 'Edit', href: `${basePath}/${item.id}/edit`, icon: <ActionIcon action="edit" />, hidden: !canEditRequest(item) },
-                              { key: 'cancel', label: 'Batalkan', onClick: openCancel, icon: <ActionIcon action="cancel" />, danger: true, hidden: !canEditRequest(item) },
-                              { key: 'detail', label: reviewMode ? 'Tinjau Permintaan' : 'Detail', ...(reviewMode ? { href: `${permintaan_pembelian_path}/${item.id}` } : { onClick: () => setDetail(item) }), icon: <ActionIcon action="detail" /> },
-                              { key: 'print', label: printingId === item.id ? 'Mencetak...' : 'Cetak', onClick: () => { void handleCetak(item); }, icon: <ActionIcon action="print" />, disabled: !item.payload || printingId !== null, hidden: basePath !== permintaan_pembelian_path || !(canCreate || canView || canApprove) },
-                            ]} />
-                          )} />
-                        </div>
-                      </td>
-                    </tr>
-
-                    {terbuka && banyak && items.map((barang, i) => (
-                      <tr key={i} {...hoverProps} className={barisClass}>
-                        <td className={`px-4 py-3 ${garisKiri}`} />
-                        <td className="px-4 py-3" />
-                        <td className="px-4 py-3" />
-                        <td className="px-4 py-3" />
-                        <td className="px-4 py-3 text-xs text-gray-500 whitespace-normal wrap-break-word">
-                          {projects.length > 1 ? (barang.proyek?.trim() || '-') : ''}
-                        </td>
-                        <td className="py-3 pl-8 pr-4 text-gray-700 whitespace-normal wrap-break-word">
-                          <p className="font-medium text-gray-900">{`${barang.namaBarang || '-'} — ${barang.qty ?? '-'} ${barang.satuan || '-'}`}</p>
-                          {projects.length > 1 && <p className="text-xs text-gray-500">Proyek / Client: {barang.proyek?.trim() || '-'}</p>}
-                          {barang.noSpk && <p className="text-xs text-gray-500">No. SPK: {barang.noSpk}</p>}
-                          {barang.keterangan && <p className="text-xs text-gray-500">{barang.keterangan}</p>}
-                        </td>
-                        <td className="px-4 py-3" />
-                        <td className="px-4 py-3" />
-                      </tr>
-                    ))}
-                  </React.Fragment>
-                );
-              })}
+              {!loading && !error && filteredData.map((item, index) => (
+                <tr key={item.id} className="hover:bg-[#FF8A00]/5 transition-colors group">
+                  <td className="px-4 py-4 text-gray-500 text-center font-medium">{(page - 1) * 20 + index + 1}.</td>
+                  <td className="px-4 py-4 text-gray-500 font-bold whitespace-nowrap">{displayDate(item.payload?.tanggalPengajuan ?? item.createdAt)}</td>
+                  <td className="px-4 py-4 text-gray-700 whitespace-normal wrap-break-word">{item.payload?.bagian?.trim() || '-'}</td>
+                  <td className="px-4 py-4 text-gray-700 whitespace-normal wrap-break-word">{item.payload?.namaPemohon?.trim() || '-'}</td>
+                  <td className="px-4 py-4 text-gray-700 whitespace-normal wrap-break-word">
+                    {projectNames(item).length ? <ul className="space-y-1">{projectNames(item).map((name) => <li key={name}>{name}</li>)}</ul> : '-'}
+                  </td>
+                  <td className="px-4 py-4 text-gray-700 whitespace-normal wrap-break-word">
+                    <p className="mb-2 text-xs text-gray-500">{item.payload?.items?.length ?? 0} barang</p>
+                    <ListRingkas items={(item.payload?.items ?? []).map((barang) => renderBarang(item, barang))} />
+                  </td>
+                  <td className="px-4 py-4 text-center">
+                    <span className={`rounded-full border px-3 py-1 text-xs font-semibold ${statusPermintaan(item).cls}`}>{statusPermintaan(item).label}</span>
+                  </td>
+                  <td className="px-4 py-4 text-center">
+                    <div className="flex justify-center">
+                      <BatalkanPermintaan id={item.id} onDone={reload} renderTrigger={(openCancel) => (
+                        <ActionMenu label={`Aksi permintaan ${item.id}`} iconOnly showItemLabels items={[
+                          { key: 'edit', label: 'Edit', href: `${basePath}/${item.id}/edit`, icon: <ActionIcon action="edit" />, hidden: !canEditRequest(item) },
+                          { key: 'cancel', label: 'Batalkan', onClick: openCancel, icon: <ActionIcon action="cancel" />, danger: true, hidden: !canEditRequest(item) },
+                          { key: 'detail', label: reviewMode ? 'Tinjau Permintaan' : 'Detail', ...(reviewMode ? { href: `${permintaan_pembelian_path}/${item.id}` } : { onClick: () => setDetail(item) }), icon: <ActionIcon action="detail" /> },
+                          { key: 'print', label: printingId === item.id ? 'Mencetak...' : 'Cetak', onClick: () => { void handleCetak(item); }, icon: <ActionIcon action="print" />, disabled: !item.payload || printingId !== null, hidden: basePath !== permintaan_pembelian_path || !(canCreate || canView || canApprove) },
+                        ]} />
+                      )} />
+                    </div>
+                  </td>
+                </tr>
+              ))}
               {!loading && !error && filteredData.length === 0 && (
                 <tr>
                   <td colSpan={8} className="px-4 py-10 text-center text-gray-400 italic">

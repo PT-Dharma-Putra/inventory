@@ -576,6 +576,20 @@ describe.each([
     expect(api.calls('GET /api/v1/approvals')).toHaveLength(1);
   });
 
+  it('menampilkan 2 barang pertama dan sisanya di dropdown', async () => {
+    const items = ['A', 'B', 'C', 'D'].map((n) => ({ namaBarang: n, qty: 1, satuan: 'Pcs', proyek: 'P' }));
+    const api = installFakeApi({ 'GET /api/v1/approvals': paged([row(1, 'pending', { payload: { bagian: 'G', namaPemohon: 'x', jabatan: 'y', tanggalPengajuan: '2026-03-06', items } })]) });
+    render(withUser(<Component />, ['purchase-request.create']));
+    await screen.findByText('A — 1 Pcs');
+    const cell = within(screen.getAllByRole('row')[1]).getAllByRole('cell')[5];
+    const details = cell.querySelector('details')!;
+    expect(within(cell).getByText('Lihat 2 barang lainnya')).not.toBeNull();
+    expect(within(details).queryByText('A — 1 Pcs')).toBeNull();
+    expect(within(details).getByText('C — 1 Pcs')).not.toBeNull();
+    expect(within(details).getByText('D — 1 Pcs')).not.toBeNull();
+    expect(api.calls('GET /api/v1/approvals')).toHaveLength(1);
+  });
+
   it.each([null, {}, { items: [{ namaBarang: 'Paku', qty: 0, satuan: 'Kg', proyek: ' ' }] }])('menampilkan nilai pengganti saat identitas atau proyek tidak tersedia: %j', async (payload) => {
     installFakeApi({ 'GET /api/v1/approvals': paged([row(1, 'approved', { payload })]) });
     render(withUser(<Component />, ['approval.view']));

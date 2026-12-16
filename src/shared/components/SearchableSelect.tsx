@@ -19,15 +19,17 @@ type Props = {
   onSearch?: (q: string) => void;
   // True while the search result is stale (typing/debounce/request): Enter does nothing and the list shows a loading text.
   pending?: boolean;
+  // Focus the button as soon as this select mounts (a row just added by the user): typing then opens the list.
+  autoFocus?: boolean;
 };
 
 // Dropdown like a native <select>, with a search box on top of the list.
 // The list is position: fixed so the scrolling table it sits in cannot clip it.
-export default function SearchableSelect({ value, onChange, options, groups, placeholder, 'aria-label': ariaLabel, className = '', emptyText = 'Tidak ada data', disabled = false, onSearch, pending = false }: Props) {
+export default function SearchableSelect({ value, onChange, options, groups, placeholder, 'aria-label': ariaLabel, className = '', emptyText = 'Tidak ada data', disabled = false, onSearch, pending = false, autoFocus = false }: Props) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [active, setActive] = useState(0);
-  const [pos, setPos] = useState({ top: 0, left: 0, width: 0 });
+  const [pos, setPos] = useState<{ top?: number; bottom?: number; left: number; width: number }>({ top: 0, left: 0, width: 0 });
   const buttonRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const listId = useId();
@@ -41,12 +43,17 @@ export default function SearchableSelect({ value, onChange, options, groups, pla
   const filtered = q && !onSearch ? ordered.filter((o) => o.label.toLowerCase().includes(q)) : ordered;
   const indices = new Map(filtered.map((o, i) => [o.value, i]));
 
-  const buka = () => {
+  const buka = (awal = '') => {
     const rect = buttonRef.current?.getBoundingClientRect();
-    if (rect) setPos({ top: rect.bottom + 2, left: rect.left, width: Math.max(rect.width, 220) });
-    setQuery('');
-    onSearch?.('');
-    setActive(Math.max(0, ordered.findIndex((o) => o.value === value)));
+    if (rect) {
+      const width = Math.max(rect.width, 220);
+      // Not enough room below for the list (~300px): open it upwards when there is more room above.
+      const flip = window.innerHeight - rect.bottom < 300 && rect.top > window.innerHeight - rect.bottom;
+      setPos(flip ? { bottom: window.innerHeight - rect.top + 2, left: rect.left, width } : { top: rect.bottom + 2, left: rect.left, width });
+    }
+    setQuery(awal);
+    onSearch?.(awal);
+    setActive(awal ? 0 : Math.max(0, ordered.findIndex((o) => o.value === value)));
     setOpen(true);
   };
 
@@ -58,6 +65,19 @@ export default function SearchableSelect({ value, onChange, options, groups, pla
   const pilih = (option: SelectOption) => {
     onChange(option.value);
     tutup();
+  };
+
+  useEffect(() => {
+    if (!autoFocus) return;
+    buttonRef.current?.focus();
+    buttonRef.current?.scrollIntoView?.({ block: 'nearest' });
+  }, [autoFocus]);
+
+  // A printable key on the focused button opens the list with that text as the search.
+  const onButtonKeyDown = (e: React.KeyboardEvent) => {
+    if (open || e.ctrlKey || e.metaKey || e.altKey || e.key.length !== 1 || e.key === ' ') return;
+    e.preventDefault();
+    buka(e.key);
   };
 
   // Close on a click outside, and when the page or table scrolls (the fixed list would drift away).
@@ -115,6 +135,7 @@ export default function SearchableSelect({ value, onChange, options, groups, pla
         type="button"
         disabled={disabled}
         onClick={() => (open ? setOpen(false) : buka())}
+        onKeyDown={onButtonKeyDown}
         aria-label={ariaLabel}
         aria-haspopup="listbox"
         aria-expanded={open}
@@ -127,7 +148,7 @@ export default function SearchableSelect({ value, onChange, options, groups, pla
       {open && !disabled && (
         <div
           ref={panelRef}
-          style={{ top: pos.top, left: pos.left, width: pos.width }}
+          style={{ top: pos.top, bottom: pos.bottom, left: pos.left, width: pos.width }}
           className="fixed z-[60] bg-white border border-gray-300 rounded-lg shadow-lg overflow-hidden"
         >
           <div className="border-b border-gray-200">
