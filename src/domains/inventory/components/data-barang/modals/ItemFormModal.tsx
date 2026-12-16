@@ -1,14 +1,10 @@
-import { INTEGER_INPUT, digitsOnly } from '@/shared/lib/input';
-import type { Supplier } from '@/domains/purchasing/types';
-
-export type ItemForm = { name: string; unit: string; category: string; price: string; supplierId: string };
+export type ItemForm = { name: string; unit: string; category: string };
 
 type Props = {
   form: ItemForm;
   setForm: (next: ItemForm) => void;
   units: string[];
   categories: string[];
-  suppliers: Supplier[];
   error: string;
   saving: boolean;
   onSave: () => void;
@@ -16,7 +12,7 @@ type Props = {
 };
 
 // Form tambah/edit barang (PPIC).
-export default function ItemFormModal({ form, setForm, units, categories, suppliers, error, saving, onSave, onCancel }: Props) {
+export default function ItemFormModal({ form, setForm, units, categories, error, saving, onSave, onCancel }: Props) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gray-900/40 backdrop-blur-sm animate-in fade-in duration-200">
       <div className="bg-white rounded-2xl w-full max-w-md p-6 sm:p-8 shadow-2xl animate-in zoom-in-95 duration-200">
@@ -60,32 +56,6 @@ export default function ItemFormModal({ form, setForm, units, categories, suppli
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">Harga</label>
-              <input
-              {...INTEGER_INPUT}
-              maxLength={9}
-                value={form.price}
-                onChange={(e) => setForm({...form, price: digitsOnly(e.target.value)})}
-                placeholder="0"
-                className="w-full px-4 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500 outline-none transition-all sm:text-sm text-gray-900 placeholder:text-gray-400"
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">Supplier</label>
-              <select
-                value={form.supplierId}
-                onChange={(e) => setForm({...form, supplierId: e.target.value})}
-                className="w-full px-4 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500 outline-none transition-all appearance-none sm:text-sm text-gray-700 bg-white"
-              >
-                <option value="" disabled className="text-gray-400">Pilih supplier</option>
-                {suppliers.map((s) => (
-                  <option key={s.id} value={s.id}>{s.name}</option>
-                ))}
-              </select>
-            </div>
-          </div>
         </div>
 
         {error && (

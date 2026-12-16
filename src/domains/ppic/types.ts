@@ -177,6 +177,8 @@ export interface PurchaseRequestItem {
   namaBarang: string;
   qty: number;
   satuan: string;
+  // Only for a new item not yet in the master (no itemId): the category its code is built from.
+  kategori?: string;
   proyek: string;
   // Optional: a purchase request item need not belong to an SPK.
   noSpk?: string;
