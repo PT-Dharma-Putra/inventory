@@ -42,8 +42,8 @@ export interface CreateItemInput {
   name: string;
   category: string;
   unit: string;
-  price: number;
-  supplierId: number;
+  price?: number;
+  supplierId?: number;
 }
 
 export interface Location {

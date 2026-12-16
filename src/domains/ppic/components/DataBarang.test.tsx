@@ -14,6 +14,7 @@ const item = { id: 1, code: 'LEM013', externalCode: null, name: 'Barang 1', deta
 
 function setup(updated: Record<string, unknown>) {
   const api = installFakeApi({
+    'POST /api/v1/items': item,
     'GET /api/v1/items': paged([item]),
     'GET /api/v1/locations': paged([{ id: 1, code: 'A01', rackName: 'A', rackNumber: '01' }]),
     'GET /api/v1/suppliers': paged([{ id: 7, name: 'PT Kayu' }]),
@@ -119,6 +120,23 @@ describe('DataBarang PPIC: plotting stok minimum massal', () => {
     expect(alert.textContent).toContain('Gagal (1):');
     expect(alert.textContent).toContain('Barang 2: Gagal menyimpan batas');
     expect(screen.getByText(/Berhasil \(1\): Barang 1/)).toBeTruthy();
+  });
+});
+
+describe('DataBarang PPIC: form tambah barang', () => {
+  it('hanya meminta nama, satuan, dan kategori, lalu mengirim ketiganya saja', async () => {
+    const api = setup({});
+    await screen.findByText('Barang 1');
+    fireEvent.click(screen.getByRole('button', { name: /Tambah Data/ }));
+    expect(screen.queryByText('Harga')).toBeNull();
+    expect(screen.queryByText('Supplier')).toBeNull();
+    await waitFor(() => expect(screen.getByRole('option', { name: 'Permesinan' })).not.toBeNull());
+    fireEvent.change(screen.getByPlaceholderText('Masukan nama barang'), { target: { value: 'Baru' } });
+    fireEvent.change(screen.getByDisplayValue('Pilih satuan'), { target: { value: 'pcs' } });
+    fireEvent.change(screen.getByDisplayValue('Pilih Kategori'), { target: { value: 'Lembaran' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Simpan' }));
+    await waitFor(() => expect(api.calls('POST /api/v1/items')).toHaveLength(1));
+    expect(api.calls('POST /api/v1/items')[0].body).toEqual({ name: 'Baru', unit: 'pcs', category: 'Lembaran' });
   });
 });
 
