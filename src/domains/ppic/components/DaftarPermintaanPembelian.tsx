@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { useCan, useAuthUser } from '@/domains/auth/user-context';
-import { Search, Plus, Calendar, ChevronRight } from 'lucide-react';
+import { Search, Plus, Calendar } from 'lucide-react';
 import Link from 'next/link';
 import { listApprovals } from '@/domains/ppic/api';
 import { displayDate, toDateRange } from '@/domains/inventory/date';
@@ -69,14 +69,6 @@ export function DaftarPermintaanPembelian({ basePath = permintaan_pembelian_path
   const [filterYear, setFilterYear] = useState("");
 
   const [detail, setDetail] = useState<ApprovalRequest | null>(null);
-  const [expanded, setExpanded] = useState<Set<number>>(() => new Set());
-  const [hoverId, setHoverId] = useState<number | null>(null);
-  const toggleExpand = (id: number) => setExpanded((prev) => {
-    const next = new Set(prev);
-    if (next.has(id)) next.delete(id);
-    else next.add(id);
-    return next;
-  });
   const isGudang = basePath === gudang_permintaan_pembelian_path;
   const canViewPo = useCan('purchase-order.view');
   const { pos, loading: poLoading, error: poError, reload: reloadPo } = usePoPermintaan(detail?.id ?? 0, isGudang && !!detail?.payload && canViewPo);
