@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { useCan, useAuthUser } from '@/domains/auth/user-context';
-import { Search, Plus, Calendar } from 'lucide-react';
+import { Search, Plus, Calendar, ChevronRight } from 'lucide-react';
 import Link from 'next/link';
 import { listApprovals } from '@/domains/ppic/api';
 import { displayDate, toDateRange } from '@/domains/inventory/date';
@@ -69,6 +69,14 @@ export function DaftarPermintaanPembelian({ basePath = permintaan_pembelian_path
   const [filterYear, setFilterYear] = useState("");
 
   const [detail, setDetail] = useState<ApprovalRequest | null>(null);
+  const [expanded, setExpanded] = useState<Set<number>>(() => new Set());
+  const [hoverId, setHoverId] = useState<number | null>(null);
+  const toggleExpand = (id: number) => setExpanded((prev) => {
+    const next = new Set(prev);
+    if (next.has(id)) next.delete(id);
+    else next.add(id);
+    return next;
+  });
   const isGudang = basePath === gudang_permintaan_pembelian_path;
   const canViewPo = useCan('purchase-order.view');
   const { pos, loading: poLoading, error: poError, reload: reloadPo } = usePoPermintaan(detail?.id ?? 0, isGudang && !!detail?.payload && canViewPo);
@@ -221,7 +229,7 @@ export function DaftarPermintaanPembelian({ basePath = permintaan_pembelian_path
         {/* Table Container */}
         <div className="overflow-x-auto">
           <table className="w-full min-w-300 table-fixed text-left text-sm">
-            <colgroup>{[4, 10, 12, 11, 15, 25, 15, 8].map((width, index) => <col key={index} style={{ width: `${width}%` }} />)}</colgroup>
+            <colgroup>{[6, 10, 12, 11, 15, 23, 15, 8].map((width, index) => <col key={index} style={{ width: `${width}%` }} />)}</colgroup>
             <thead className="bg-gray-50/80 text-gray-600 font-semibold border-b border-gray-100">
               <tr>
                 <th scope="col" className="px-4 py-4 text-center">No</th>
@@ -234,7 +242,7 @@ export function DaftarPermintaanPembelian({ basePath = permintaan_pembelian_path
                 <th scope="col" className="px-4 py-4 text-center">Aksi</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-50">
+            <tbody className="divide-y divide-gray-100">
               {loading && (
                 <tr><td colSpan={8} className="px-4 py-10 text-center text-gray-400">Memuat data...</td></tr>
               )}

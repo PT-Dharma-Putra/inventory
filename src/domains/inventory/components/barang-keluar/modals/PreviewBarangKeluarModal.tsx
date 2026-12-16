@@ -51,6 +51,13 @@ export default function PreviewBarangKeluarModal({
           ))}
         </dl>
 
+        {!requestMode && (
+          <dl className="mb-6 text-sm">
+            <dt className="text-gray-500">Detail Item</dt>
+            <dd className="font-semibold text-gray-900 whitespace-pre-wrap break-words">{form.detailItem.trim() || "-"}</dd>
+          </dl>
+        )}
+
         <div className="overflow-x-auto border border-gray-200 rounded-lg">
           <table className="w-full text-left text-sm">
             <thead className="bg-gray-50 text-gray-600 font-semibold">

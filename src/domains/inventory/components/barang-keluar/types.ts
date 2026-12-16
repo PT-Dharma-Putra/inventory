@@ -23,6 +23,7 @@ export type FormBarangKeluar = {
   tanggal: string;
   spk: string;
   namaItem: string;
+  detailItem: string;
   recipientType: RecipientType;
   baris: BarisForm[];
 };

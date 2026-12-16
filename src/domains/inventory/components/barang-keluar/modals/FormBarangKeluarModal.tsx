@@ -213,6 +213,22 @@ export default function FormBarangKeluarModal({
                 />
               </div>
             )}
+            {!requestMode && (
+              <div className={`${rowClass} md:col-start-2`}>
+                <label htmlFor="form-bk-detail-item" className={rowLabelClass}>
+                  Detail Item
+                </label>
+                <textarea
+                  id="form-bk-detail-item"
+                  value={form.detailItem}
+                  maxLength={280}
+                  rows={3}
+                  onChange={(e) => f.patchForm({ detailItem: e.target.value })}
+                  placeholder="Isi detail item (opsional)"
+                  className={`${fieldClass} resize-y`}
+                />
+              </div>
+            )}
           </div>
 
           <PanelScan scan={scan} baris={form.baris} pengambilOk={pengambilOk} onTambahManual={f.tambahManual} manualOnly={requestMode} />

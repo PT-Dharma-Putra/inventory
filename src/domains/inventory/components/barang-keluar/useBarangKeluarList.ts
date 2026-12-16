@@ -1,14 +1,16 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { exportOutboundReport, listOutbound } from "@/domains/inventory/api";
-import { toDateRange } from "@/domains/inventory/date";
+import { displayDate, toDateRange } from "@/domains/inventory/date";
 import type { OutboundRow } from "@/domains/inventory/types";
 import { useSort } from "@/shared/components/SortableTh";
 import { ApiError } from "@/shared/lib/api-client";
 import { useApiData } from "@/shared/lib/use-api-data";
 import { useDebouncedValue } from "@/shared/lib/use-debounced-value";
 import { fetchAllPagesResult } from "@/shared/lib/fetch-all";
+import { exportToExcel } from "@/shared/lib/export-excel";
 import { useSelection } from "@/shared/lib/use-selection";
 import { cetakTransaksi } from "./cetak";
+import { filterBarangKeluar } from "./search";
 
 // Daftar transaksi: cari, filter tanggal, urut, pilihan baris, cetak, dan ekspor.
 // Semua baris terfilter dimuat dan dirender dalam satu tabel scroll.
@@ -22,14 +24,13 @@ export function useBarangKeluarList({ setActionError }: { setActionError: (messa
   const [filterYear, setFilterYear] = useState("");
   const dateRange = toDateRange(filterDay, filterMonth, filterYear);
 
-  const filterKey = JSON.stringify([debouncedSearch, filterDay, filterMonth, filterYear, sortParams]);
+  const filterKey = JSON.stringify([filterDay, filterMonth, filterYear, sortParams]);
   const { data: result, loading, error, reload } = useApiData(
     () =>
       fetchAllPagesResult((page, pageSize) =>
         listOutbound({
           page,
           pageSize,
-          search: debouncedSearch || undefined,
           ...dateRange,
           ...sortParams,
         }),
@@ -37,11 +38,11 @@ export function useBarangKeluarList({ setActionError }: { setActionError: (messa
     `${filterKey}|all`,
     "Gagal memuat data barang keluar.",
   );
-  const rows = result?.rows ?? [];
-  const total = result?.total ?? 0;
+  const rows = useMemo(() => filterBarangKeluar(result?.rows ?? [], debouncedSearch), [result, debouncedSearch]);
+  const total = rows.length;
 
   // Persetujuan superadmin masuk saat tab kembali aktif, atau lewat polling selama ada pengajuan menunggu.
-  const hasPendingEdit = rows.some((row) => row.editRequest?.status === "PENDING");
+  const hasPendingEdit = result?.rows.some((row) => row.editRequest?.status === "PENDING") ?? false;
   useEffect(() => {
     const refresh = () => reload();
     window.addEventListener("focus", refresh);
@@ -81,9 +82,23 @@ export function useBarangKeluarList({ setActionError }: { setActionError: (messa
     setDownloading(true);
     setDownloadError("");
     try {
-      await exportOutboundReport({ q: searchQuery || undefined, ...dateRange });
+      if (searchQuery.trim()) {
+        await exportToExcel({
+          filename: "rekap-barang-keluar.xlsx",
+          sheetName: "Barang Keluar",
+          headers: ["No", "No. Transaksi", "Tanggal", "SPK", "Nama Produk/Proyek", "Informasi Barang", "Lokasi", "Asal Gudang", "Tujuan / Penerima", "Pengambil", "Jumlah", "Catatan"],
+          rows: filterBarangKeluar(result?.rows ?? [], searchQuery).flatMap((trx, index) =>
+            trx.lines.map((line) => [
+              index + 1, trx.noTransaksi ?? trx.id, displayDate(trx.date), trx.spk, trx.itemName,
+              line.itemCode ? `${line.itemCode} - ${line.itemName}` : line.itemName,
+              line.locationCode ?? "", trx.warehouseType, `${trx.recipientType} - ${trx.clientName}`,
+              line.pic, line.qty, trx.notes ?? "",
+            ]),
+          ),
+        });
+      } else await exportOutboundReport({ ...dateRange });
     } catch (err) {
-      setDownloadError(err instanceof ApiError ? err.message : "Gagal mengunduh data barang keluar.");
+      setDownloadError(err instanceof ApiError || err instanceof Error ? err.message : "Gagal mengunduh data barang keluar.");
     } finally {
       setDownloading(false);
     }
