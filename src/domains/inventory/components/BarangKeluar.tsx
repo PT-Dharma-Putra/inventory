@@ -88,7 +88,7 @@ export default function BarangKeluarGudang() {
           onOpenForm={form.open}
           canExport={canExport}
           downloading={list.downloading}
-          exportDisabled={list.downloading || list.total === 0}
+          exportDisabled={list.downloading || list.loading || !!list.error || list.total === 0}
           onExport={list.handleDownload}
           showFilter={list.showFilter}
           onToggleFilter={() => list.setShowFilter((v) => !v)}

@@ -522,7 +522,7 @@ describe.each([
     expect(screen.queryByRole('columnheader', { name: 'Status Pembelian' })).toBeNull();
   });
 
-  it('menampilkan bagian, pengaju, seluruh client unik dan rincian setiap barang tanpa memotong isinya', async () => {
+  it('menampilkan ringkasan barang saat tertutup dan membuka seluruh rincian barang saat tombol panah ditekan', async () => {
     const request = row(1, 'pending', { payload: {
       bagian: 'Gudang Bahan Baku', namaPemohon: 'imel', jabatan: 'Koordinator', tanggalPengajuan: '2026-11-23',
       items: [
@@ -542,13 +542,29 @@ describe.each([
     expect(cells[3].textContent).toBe('imel');
     expect(within(cells[4]).getAllByRole('listitem').map((item) => item.textContent)).toEqual(['PT MAJU JAYA', 'CV SINAR ABADI']);
     expect(within(cells[5]).getByText('3 barang')).not.toBeNull();
-    expect(within(cells[5]).getByText('Paku — 2 Kg')).not.toBeNull();
-    expect(within(cells[5]).getByText('Lem — 3 Kaleng')).not.toBeNull();
-    expect(within(cells[5]).getByText('Untuk lemari ruang rapat')).not.toBeNull();
-    expect(within(cells[5]).getByText('Proyek / Client: CV SINAR ABADI')).not.toBeNull();
+    expect(within(cells[5]).getByText('+2 barang lainnya')).not.toBeNull();
+    expect(screen.queryByText('Paku — 2 Kg')).toBeNull();
+    expect(screen.queryByText('Lem — 3 Kaleng')).toBeNull();
     expect(cells[5].className).not.toContain('truncate');
     expect(cells).toHaveLength(8);
     expect(cells[6].textContent).toBe('Diajukan');
+
+    // Klik panah untuk membuka seluruh baris rincian barang
+    const toggle = screen.getByRole('button', { name: 'Buka rincian permintaan 1' });
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    fireEvent.click(toggle);
+    expect(screen.getByRole('button', { name: 'Tutup rincian permintaan 1' }).getAttribute('aria-expanded')).toBe('true');
+    expect(screen.getAllByRole('row')).toHaveLength(5);
+    expect(screen.getByText('Paku — 2 Kg')).not.toBeNull();
+    expect(screen.getByText('Lem — 3 Kaleng')).not.toBeNull();
+    expect(screen.getByText('Untuk lemari ruang rapat')).not.toBeNull();
+    expect(screen.getByText('Proyek / Client: CV SINAR ABADI')).not.toBeNull();
+
+    // Klik lagi untuk menutup rincian
+    fireEvent.click(screen.getByRole('button', { name: 'Tutup rincian permintaan 1' }));
+    expect(screen.getAllByRole('row')).toHaveLength(2);
+    expect(screen.queryByText('Paku — 2 Kg')).toBeNull();
+
     expect(screen.queryByRole('menu')).toBeNull();
     expect(screen.getByRole('button', { name: 'Aksi permintaan 1' }).textContent).toBe('');
     await openActions();
