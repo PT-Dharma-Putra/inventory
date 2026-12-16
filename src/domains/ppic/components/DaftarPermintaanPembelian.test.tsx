@@ -522,13 +522,13 @@ describe.each([
     expect(screen.queryByRole('columnheader', { name: 'Status Pembelian' })).toBeNull();
   });
 
-  it('menampilkan ringkasan barang saat tertutup dan membuka seluruh rincian barang saat tombol panah ditekan', async () => {
+  it('menampilkan dua barang awal dan membuka seluruh rincian barang melalui dropdown', async () => {
     const request = row(1, 'pending', { payload: {
       bagian: 'Gudang Bahan Baku', namaPemohon: 'imel', jabatan: 'Koordinator', tanggalPengajuan: '2026-11-23',
       items: [
         { namaBarang: 'Triplex 2mm', qty: 10, satuan: 'Lbr', proyek: 'PT MAJU JAYA', keterangan: 'Untuk lemari ruang rapat' },
         { namaBarang: 'Paku', qty: 2, satuan: 'Kg', proyek: ' CV SINAR ABADI ' },
-        { namaBarang: 'Lem', qty: 3, satuan: 'Kaleng', proyek: 'PT MAJU JAYA' },
+        { namaBarang: 'Lem', qty: 3, satuan: 'Kaleng', proyek: 'PT MAJU JAYA', noSpk: 'SPK-3', keterangan: 'Untuk perakitan lemari' },
       ],
     } });
     const api = installFakeApi({ 'GET /api/v1/approvals': paged([request]) });
@@ -542,28 +542,36 @@ describe.each([
     expect(cells[3].textContent).toBe('imel');
     expect(within(cells[4]).getAllByRole('listitem').map((item) => item.textContent)).toEqual(['PT MAJU JAYA', 'CV SINAR ABADI']);
     expect(within(cells[5]).getByText('3 barang')).not.toBeNull();
-    expect(within(cells[5]).getByText('+2 barang lainnya')).not.toBeNull();
-    expect(screen.queryByText('Paku — 2 Kg')).toBeNull();
-    expect(screen.queryByText('Lem — 3 Kaleng')).toBeNull();
+    const daftarAwal = cells[5].querySelector('ul')!;
+    expect(within(daftarAwal).getByText('Triplex 2mm — 10 Lbr')).not.toBeNull();
+    expect(within(daftarAwal).getByText('Paku — 2 Kg')).not.toBeNull();
+    expect(within(daftarAwal).getAllByRole('listitem')).toHaveLength(2);
+    expect(within(daftarAwal).queryByText('Lem — 3 Kaleng')).toBeNull();
+    const toggle = within(cells[5]).getByText('Lihat 1 barang lainnya');
+    const dropdown = toggle.closest('details')!;
+    expect(dropdown.open).toBe(false);
     expect(cells[5].className).not.toContain('truncate');
     expect(cells).toHaveLength(8);
     expect(cells[6].textContent).toBe('Diajukan');
 
-    // Klik panah untuk membuka seluruh baris rincian barang
-    const toggle = screen.getByRole('button', { name: 'Buka rincian permintaan 1' });
-    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    // Klik dropdown untuk membuka rincian barang lainnya
     fireEvent.click(toggle);
-    expect(screen.getByRole('button', { name: 'Tutup rincian permintaan 1' }).getAttribute('aria-expanded')).toBe('true');
-    expect(screen.getAllByRole('row')).toHaveLength(5);
+    expect(dropdown.open).toBe(true);
+    expect(screen.getAllByRole('row')).toHaveLength(2);
     expect(screen.getByText('Paku — 2 Kg')).not.toBeNull();
-    expect(screen.getByText('Lem — 3 Kaleng')).not.toBeNull();
+    expect(within(dropdown).getByText('Lem — 3 Kaleng')).not.toBeNull();
+    expect(within(dropdown).getAllByRole('listitem')).toHaveLength(1);
+    expect(within(dropdown).getByText('Proyek / Client: PT MAJU JAYA')).not.toBeNull();
+    expect(within(dropdown).getByText('No. SPK: SPK-3')).not.toBeNull();
+    expect(within(dropdown).getByText('Untuk perakitan lemari')).not.toBeNull();
     expect(screen.getByText('Untuk lemari ruang rapat')).not.toBeNull();
     expect(screen.getByText('Proyek / Client: CV SINAR ABADI')).not.toBeNull();
 
     // Klik lagi untuk menutup rincian
-    fireEvent.click(screen.getByRole('button', { name: 'Tutup rincian permintaan 1' }));
+    fireEvent.click(toggle);
+    expect(dropdown.open).toBe(false);
     expect(screen.getAllByRole('row')).toHaveLength(2);
-    expect(screen.queryByText('Paku — 2 Kg')).toBeNull();
+    expect(within(daftarAwal).getByText('Paku — 2 Kg')).not.toBeNull();
 
     expect(screen.queryByRole('menu')).toBeNull();
     expect(screen.getByRole('button', { name: 'Aksi permintaan 1' }).textContent).toBe('');
