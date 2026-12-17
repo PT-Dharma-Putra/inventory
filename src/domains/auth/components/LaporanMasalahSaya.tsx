@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { MessageSquareWarning, RefreshCw } from "lucide-react";
 import { useApiData } from "@/shared/lib/use-api-data";
+import DataTable from "@/shared/components/DataTable";
+import { Button } from "@/components/ui/button";
 import Pagination from "@/shared/components/Pagination";
 import { listMyBugReports } from "@/domains/superadmin/api";
 import type { BugReport } from "@/domains/superadmin/types";
@@ -40,84 +42,47 @@ export default function LaporanMasalahSaya() {
             <span />
           )}
           <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={reload}
-              disabled={loading}
-              className="flex items-center gap-2 rounded-xl border border-indigo-200 px-4 py-2.5 text-sm font-semibold text-indigo-600 hover:bg-indigo-50 disabled:opacity-50"
-            >
+            <Button type="button" variant="outline" onClick={reload} disabled={loading} className="font-semibold">
               <RefreshCw className="h-4 w-4" />
               Muat ulang
-            </button>
-            <button
+            </Button>
+            <Button
               type="button"
               onClick={() => {
                 setSuccess("");
                 setOpen(true);
               }}
-              className="flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm shadow-blue-200 hover:bg-blue-700"
+              className="font-semibold"
             >
               <MessageSquareWarning className="h-4 w-4" />
               Lapor Masalah
-            </button>
+            </Button>
           </div>
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
-            <thead className="bg-gray-50 text-gray-500">
-              <tr>
-                {COLUMNS.map((label) => (
-                  <th key={label} className="px-5 py-4">
-                    {label}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-100">
-              {loading && (
-                <tr>
-                  <td colSpan={COLUMNS.length} className="p-8 text-center text-gray-400">
-                    Memuat laporan...
-                  </td>
-                </tr>
-              )}
-              {!loading && error && (
-                <tr>
-                  <td role="alert" colSpan={COLUMNS.length} className="p-8 text-center text-red-600">
-                    {error}
-                  </td>
-                </tr>
-              )}
-              {!loading &&
-                !error &&
-                data?.rows.map((r: BugReport) => (
-                  <tr key={r.id}>
-                    <td className="px-5 py-4 whitespace-nowrap">{formatDateTime(r.createdAt)}</td>
-                    <td className="px-5 py-4 max-w-sm whitespace-pre-wrap">{r.description}</td>
-                    <td className="px-5 py-4">
-                      <ScreenshotThumb report={r} />
-                    </td>
-                    <td className="px-5 py-4">
-                      <BugStatusBadge status={r.status} />
-                    </td>
-                    <td className="px-5 py-4 max-w-sm">
-                      {r.itNote ? (
-                        <p className="whitespace-pre-wrap rounded-lg border border-indigo-100 bg-indigo-50/60 px-3 py-2 text-gray-800">{r.itNote}</p>
-                      ) : (
-                        <span className="text-gray-400">Belum ada catatan</span>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              {!loading && !error && data?.rows.length === 0 && (
-                <tr>
-                  <td colSpan={COLUMNS.length} className="p-8 text-center text-gray-400">
-                    Belum ada laporan
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
+          <DataTable<BugReport>
+            columns={[
+              { key: "createdAt", label: COLUMNS[0], className: "whitespace-nowrap", render: (r) => formatDateTime(r.createdAt) },
+              { key: "description", label: COLUMNS[1], className: "max-w-sm whitespace-pre-wrap" },
+              { key: "screenshot", label: COLUMNS[2], render: (r) => <ScreenshotThumb report={r} /> },
+              { key: "status", label: COLUMNS[3], render: (r) => <BugStatusBadge status={r.status} /> },
+              {
+                key: "itNote",
+                label: COLUMNS[4],
+                className: "max-w-sm",
+                render: (r) =>
+                  r.itNote ? (
+                    <p className="whitespace-pre-wrap rounded-lg border border-primary/20 bg-primary-tint px-3 py-2 text-gray-800">{r.itNote}</p>
+                  ) : (
+                    <span className="text-gray-400">Belum ada catatan</span>
+                  ),
+              },
+            ]}
+            rows={error ? [] : (data?.rows ?? [])}
+            rowKey={(r) => r.id}
+            loading={loading}
+            empty={error ? <span role="alert" className="text-red-600">{error}</span> : "Belum ada laporan"}
+          />
         </div>
         <Pagination page={page} total={data?.total ?? 0} pageSize={PAGE_SIZE} onPageChange={setPage} />
       </div>

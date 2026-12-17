@@ -5,13 +5,14 @@ import Modal from "@/shared/components/Modal";
 import type { useItemSearch } from "@/domains/inventory/use-item-search";
 import type { TrackingSpkProduct } from "@/domains/ppic/types";
 import SearchableSelect from "@/shared/components/SearchableSelect";
-import { detailProdukClass, fieldClass, labelClass, orangeButtonClass, rowClass, rowLabelClass, selectClass } from "../styles";
+import { detailProdukClass, fieldClass, labelClass, rowClass, rowLabelClass, selectClass } from "../styles";
 import type { useEditBarangKeluar } from "../useEditBarangKeluar";
 import type { useFormBarangKeluar } from "../useFormBarangKeluar";
 import { formatNamaPengambil } from "../form-utils";
 import BarisBarangKeluarTable from "./BarisBarangKeluarTable";
 import JumlahPengambilanInput from "./JumlahPengambilanInput";
 import PanelScan from "./PanelScan";
+import { Button, buttonVariants } from '@/components/ui/button';
 
 type ItemSearch = ReturnType<typeof useItemSearch>;
 type TambahProps = {
@@ -139,7 +140,7 @@ function TambahBody({ f, itemSearch, onBack, requestMode = false }: TambahProps)
             <div className="flex min-w-0 items-center gap-3">
               <button type="button" onClick={onBack} disabled={saving}
                 aria-label={requestMode ? "Kembali ke pilihan jenis permintaan barang" : "Kembali ke pilihan jenis barang keluar"} title="Kembali"
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-gray-500 transition-colors hover:bg-orange-50 hover:text-orange-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 disabled:opacity-50">
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-gray-500 transition-colors hover:bg-primary-tint hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 disabled:opacity-50">
                 <ArrowLeft aria-hidden="true" className="h-5 w-5" />
               </button>
             </div>
@@ -303,26 +304,10 @@ function TambahBody({ f, itemSearch, onBack, requestMode = false }: TambahProps)
           <div className="flex flex-wrap items-center justify-between gap-4">
             <WaktuSekarang />
             <div className="ml-auto flex flex-wrap items-center gap-3">
-              <button
-                type="submit"
-                name="aksi"
-                value="simpan"
-                disabled={
-                  saving || scan.pendingScans > 0
-                }
-                className="px-5 py-2.5 text-[#FF8A00] bg-white border-2 border-[#FF8A00] hover:bg-orange-50 font-semibold rounded-xl transition-colors text-sm disabled:opacity-50 disabled:cursor-not-allowed"
-              >
+              <button type="submit" name="aksi" value="simpan" disabled={saving || scan.pendingScans > 0} className={buttonVariants({ variant: 'outline' })}>
                 {saving ? "Menyimpan..." : "Simpan"}
               </button>
-              <button
-                type="submit"
-                name="aksi"
-                value="cetak"
-                disabled={
-                  saving || scan.pendingScans > 0
-                }
-                className={orangeButtonClass}
-              >
+              <button type="submit" name="aksi" value="cetak" disabled={saving || scan.pendingScans > 0} className={buttonVariants({ variant: 'default' })}>
                 <Printer className="w-4 h-4" />
                 Simpan + Cetak
               </button>
@@ -475,15 +460,9 @@ function EditBody({ edit, itemSearch }: EditProps) {
                 className="relative grid grid-cols-1 sm:grid-cols-2 gap-4 rounded-xl border border-gray-100 p-3"
               >
                 {editForm.lines.length > 1 && (
-                  <button
-                    type="button"
-                    onClick={() => edit.hapusLine(index)}
-                    aria-label={`Hapus barang ${index + 1}`}
-                    title="Hapus barang dari transaksi, stoknya dikembalikan saat disimpan"
-                    className="absolute -top-3 right-3 flex items-center gap-1 rounded-full border border-red-200 bg-white px-2.5 py-0.5 text-xs font-semibold text-red-600 hover:bg-red-50"
-                  >
+                  <Button type="button" onClick={() => edit.hapusLine(index)} aria-label={`Hapus barang ${index + 1}`} title="Hapus barang dari transaksi, stoknya dikembalikan saat disimpan" variant="destructive" size="xs" className="absolute -top-3 right-3 flex items-center gap-1">
                     <Trash2 className="h-3 w-3" /> Hapus
-                  </button>
+                  </Button>
                 )}
                 <div>
                   <span className={labelClass}>Nama Barang {index + 1}</span>
@@ -563,32 +542,15 @@ function EditBody({ edit, itemSearch }: EditProps) {
           )}
 
           <div className="flex justify-end items-center gap-3">
-            <button
-              type="button"
-              onClick={edit.close}
-              className="px-5 py-2.5 text-gray-600 bg-gray-100 hover:bg-gray-200 font-semibold rounded-xl transition-colors text-sm"
-              disabled={editSaving}
-            >
+            <Button type="button" onClick={edit.close} disabled={editSaving} variant="outline">
               Batal
-            </button>
+            </Button>
 
-            <button
-              type="submit"
-              name="aksi"
-              value="simpan"
-              className="px-5 py-2.5 text-[#FF8A00] bg-white border-2 border-[#FF8A00] hover:bg-orange-50 font-semibold rounded-xl transition-colors text-sm disabled:opacity-50 flex items-center justify-center min-w-[100px]"
-              disabled={editSaving}
-            >
+            <button type="submit" name="aksi" value="simpan" disabled={editSaving} className={buttonVariants({ variant: 'outline' }) + ' flex items-center justify-center min-w-[100px]'}>
               {editSaving ? "Menyimpan..." : "Simpan"}
             </button>
 
-            <button
-              type="submit"
-              name="aksi"
-              value="cetak"
-              className="px-5 py-2.5 bg-[#FF8A00] text-white font-semibold rounded-xl hover:bg-orange-600 shadow-sm shadow-orange-500/20 transition-all text-sm disabled:opacity-50 flex items-center justify-center min-w-[140px]"
-              disabled={editSaving}
-            >
+            <button type="submit" name="aksi" value="cetak" disabled={editSaving} className={buttonVariants({ variant: 'default' }) + ' flex items-center justify-center min-w-[140px]'}>
               Simpan + Cetak
             </button>
           </div>

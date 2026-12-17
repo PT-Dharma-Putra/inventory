@@ -9,6 +9,9 @@ import { usePathname } from "next/navigation";
 import Pagination from "@/shared/components/Pagination";
 import SortableTh, { useSort } from "@/shared/components/SortableTh";
 import { formatDateTime } from "@/shared/lib/format-date";
+import StatusBadge from '@/shared/components/StatusBadge';
+import { cn } from '@/lib/utils';
+import { TD, TH, THEAD } from '@/shared/components/table-styles';
 
 const PAGE_SIZE = 20;
 
@@ -98,20 +101,18 @@ export default function RekapStokOpname() {
                         </div>
                     </div>
 
-                    <span className="px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 tabular-nums">
-                        {(report?.total ?? 0).toLocaleString("id-ID")} sesi opname
-                    </span>
+                    <StatusBadge tone="gray">{(report?.total ?? 0).toLocaleString("id-ID")} sesi opname</StatusBadge>
                 </div>
 
                 <div className="overflow-x-auto">
                     <table className="min-w-full divide-y divide-gray-100 text-sm">
-                        <thead className="bg-gray-50/95 text-xs font-semibold uppercase tracking-wider text-gray-500 border-b border-gray-100">
+                        <thead className={THEAD}>
                             <tr>
-                                <th className="px-4 py-3 text-center w-12">No</th>
+                                <th className={cn(TH, 'text-center w-12')}>No</th>
                                 <SortableTh label="Stock Opname" sortKey="period" sort={sort} onSort={toggle} className="px-4 py-3" align="left" />
                                 <SortableTh label="Tanggal" sortKey="createdAt" sort={sort} onSort={toggle} className="px-4 py-3" align="center" />
                                 <SortableTh label="Auditor" sortKey="createdBy" sort={sort} onSort={toggle} className="px-4 py-3" align="center" />
-                                <th className="px-4 py-3 text-center">Aksi</th>
+                                <th className={cn(TH, 'text-center')}>Aksi</th>
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-gray-100 bg-white">
@@ -148,17 +149,15 @@ export default function RekapStokOpname() {
                         ) : (
                             filteredData.map((item, index) => (
                             <tr key={item.id} className="hover:bg-blue-50/30 transition-colors">
-                            <td className="px-4 py-3 text-center text-gray-400 tabular-nums">{(page - 1) * PAGE_SIZE + index + 1}</td>
-                            <td className="px-4 py-3 text-gray-900 font-medium">Stok Opname {BULAN[item.month - 1]} {item.year}</td>
-                            <td className="px-4 py-3 text-center font-mono text-xs font-semibold text-blue-600 whitespace-nowrap">
+                            <td className={cn(TD, 'text-center text-gray-400 tabular-nums')}>{(page - 1) * PAGE_SIZE + index + 1}</td>
+                            <td className={cn(TD, 'text-gray-900 font-medium')}>Stok Opname {BULAN[item.month - 1]} {item.year}</td>
+                            <td className={cn(TD, 'text-center font-mono text-xs font-semibold text-blue-600 whitespace-nowrap')}>
                                 {formatDateTime(item.createdAt)}
                             </td>
-                            <td className="px-4 py-3 text-center">
-                                <span className="inline-flex px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-700">
-                                    User #{item.createdBy}
-                                </span>
+                            <td className={cn(TD, 'text-center')}>
+                                <StatusBadge tone="gray">User #{item.createdBy}</StatusBadge>
                             </td>
-                            <td className="px-4 py-3 text-center">
+                            <td className={cn(TD, 'text-center')}>
                                 <Link
                                 href={`${pathname}/${item.id}`}
                                 className="inline-flex items-center justify-center gap-1.5 text-blue-600 hover:text-blue-700 font-medium text-xs bg-blue-50 hover:bg-blue-100 px-3 py-1.5 rounded-lg transition-colors"

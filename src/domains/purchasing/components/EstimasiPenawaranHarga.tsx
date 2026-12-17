@@ -4,6 +4,8 @@ import { useCan } from "@/domains/auth/user-context";
 import { listPenawaran } from "@/domains/ppic/api";
 import { estimasiPenawaranPath, penawaranBasePath, STATUS_UI } from "@/domains/ppic/data/penawaran-harga";
 import { countActiveFilters, emptyBarangFilters } from "@/domains/inventory/components/BarangFilterPanel";
+import DataTable from "@/shared/components/DataTable";
+import { Button, buttonVariants } from "@/components/ui/button";
 import DateFilter from "@/shared/components/DateFilter";
 import Pagination from "@/shared/components/Pagination";
 import { ExportExcellButton } from "@/shared/components/Tombol";
@@ -59,26 +61,27 @@ export default function EstimasiPenawaranHarga() {
                             maxLength={100}
                             placeholder="Cari"
                             aria-label="Cari pembelian"
-                            className="w-full pl-3 pr-10 py-2 border border-gray-300 rounded-lg text-sm text-gray-800 bg-white placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 transition-colors"
+                            className="w-full pl-3 pr-10 py-2 border border-gray-300 rounded-lg text-sm text-gray-800 bg-white placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors"
                         />
                         <Search className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-800 pointer-events-none" />
                     </div>
 
                     <div className="flex items-center gap-2">
                         <ExportExcellButton onClick={handleExportCSV} disabled={loading || filteredData.length === 0} />
-                        <button
+                        <Button
                             type="button"
+                            variant="outline"
                             onClick={() => setShowFilter((v) => !v)}
                             aria-expanded={showFilter}
-                            className={`flex items-center gap-2 px-3 py-2 border rounded-lg transition-colors text-sm font-medium ${showFilter || countActiveFilters(filters) > 0 ? 'bg-orange-50 border-orange-300 text-orange-700' : 'bg-white border-gray-200 text-gray-600 hover:bg-gray-50'}`}
+                            className={showFilter || countActiveFilters(filters) > 0 ? 'border-primary bg-primary-tint text-primary' : undefined}
                         >
                             <Filter className="w-4 h-4" />
                             <span>Filter{countActiveFilters(filters) > 0 ? ` (${countActiveFilters(filters)})` : ''}</span>
-                        </button>
+                        </Button>
                         {canCreate && (
                             <Link
                                 href="/dashboard/purchasing/transaksi/penawaran-harga/baru"
-                                className="flex items-center gap-2 px-5 py-2.5 bg-[#ff8a00] text-white rounded-lg hover:bg-[#eb7d00] hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 font-semibold text-sm shadow-sm"
+                                className={buttonVariants()}
                             >
                                 <Plus className="w-4 h-4" />
                                 Buat Penawaran Baru
@@ -104,52 +107,23 @@ export default function EstimasiPenawaranHarga() {
                 )}
 
                 <div className="overflow-x-auto">
-                    <table className="w-full text-left text-sm whitespace-nowrap">
-                        <thead className="bg-gray-50/80 text-gray-600 font-semibold border-b border-gray-100">
-                            <tr>
-                                <th scope="col" className="px-6 py-4">No. Order</th>
-                                <th scope="col" className="px-6 py-4">Nama Client</th>
-                                <th scope="col" className="px-6 py-4">Status</th>
-                                <th scope="col" className="px-6 py-4">Aksi</th>
-                            </tr>
-                        </thead>
-                        <tbody className="divide-y divide-gray-50">
-                            {loading && (
-                                <tr><td colSpan={4} className="px-6 py-6 text-center text-gray-400">Memuat data...</td></tr>
-                            )}
-                            {!loading && filteredData.length === 0 && (
-                                <tr><td colSpan={4} className="px-6 py-6 text-center text-gray-400">Belum ada data Penawaran.</td></tr>
-                            )}
-                            {!loading && filteredData.map((item, index) => (
-                                <tr key={item.id} className="hover:bg-purple-50/30 transition-colors group">
-                                    <td className="px-6 py-4 text-gray-500">{(page - 1) * 20 + index + 1}</td>
-
-                                    <td className="px-6 py-4">
-                                        <div className="flex flex-col">
-                                            <span className="font-bold text-gray-900">{item.noOrder}</span>
-                                        </div>
-                                    </td>
-
-                                    <td className="px-6 py-4">
-                                        <div className="flex flex-col">
-                                            <span className="font-bold text-gray-900">{item.namaClient}</span>
-                                        </div>
-                                    </td>
-
-                                    <td className="px-6 py-4">
-                                        <div className="flex flex-col">
-                                            <span className="font-bold text-gray-900">{STATUS_UI[item.status]}</span>
-                                        </div>
-                                    </td>
-                                    <td className="px-6 py-4">
-                                        <Link href={estimasiPenawaranPath(item.id, base)} className="inline-block px-3 py-1 bg-[#FF8A00] text-white text-xs font-semibold rounded-md hover:bg-orange-600 transition-colors">
-                                            Detail
-                                        </Link>
-                                    </td>
-                                </tr>
-                            ))}
-                        </tbody>
-                    </table>
+                    <DataTable
+                        rows={filteredData}
+                        rowKey={(item) => item.id}
+                        loading={loading}
+                        empty="Belum ada data Penawaran."
+                        columns={[
+                            { key: 'no', label: 'No', className: 'text-gray-500', render: (item) => (page - 1) * 20 + filteredData.indexOf(item) + 1 },
+                            { key: 'noOrder', label: 'No. Order', className: 'font-bold text-gray-900', render: (item) => item.noOrder },
+                            { key: 'namaClient', label: 'Nama Client', className: 'font-bold text-gray-900', render: (item) => item.namaClient },
+                            { key: 'status', label: 'Status', className: 'font-bold text-gray-900', render: (item) => STATUS_UI[item.status] },
+                            { key: 'aksi', label: 'Aksi', render: (item) => (
+                                <Link href={estimasiPenawaranPath(item.id, base)} className={buttonVariants({ size: 'xs' })}>
+                                    Detail
+                                </Link>
+                            ) },
+                        ]}
+                    />
                 </div>
                 <Pagination page={page} pageSize={20} total={total} onPageChange={setPage} />
             </div>

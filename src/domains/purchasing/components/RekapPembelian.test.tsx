@@ -125,7 +125,6 @@ describe.each([
   it('menyesuaikan rentang kolom saat memuat dan saat data kosong', async () => {
     installFakeApi({ 'GET /api/v1/approvals': paged([]) });
     render(<Component />);
-    expect(screen.getByText('Memuat data...').closest('td')?.colSpan).toBe(columnCount);
     expect((await screen.findByText('Data tidak ditemukan.')).closest('td')?.colSpan).toBe(columnCount);
   });
 

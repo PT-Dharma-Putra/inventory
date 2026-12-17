@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
 import { useRef, useState } from 'react';
 import { redirect } from 'next/navigation';
 import { useCan } from '@/domains/auth/user-context';
@@ -18,6 +19,7 @@ import { useSelection } from '@/shared/lib/use-selection';
 import { fetchAllPages } from '@/shared/lib/fetch-all';
 import { cetakPermintaanBarang } from '../print-permintaan-barang';
 import { PERMINTAAN_BARANG_ENABLED, PERMINTAAN_BARANG_PRINT_ENABLED } from '../features';
+import { TABLE, THEAD, TH, TD, TR, TD_EMPTY } from '@/shared/components/table-styles';
 import PermintaanBarangForm from './PermintaanBarangForm';
 import { formatDate } from '@/shared/lib/format-date';
 
@@ -100,7 +102,7 @@ function PermintaanBarangScreen() {
         <h1 className="text-xl font-bold text-gray-900 uppercase">PERMINTAAN BARANG</h1>
         <p className="text-sm text-gray-500 mt-1">Permintaan bahan dan barang dari gudang untuk produksi.</p>
         </div>
-        {canCreate && <button type="button" onClick={() => { setNotice(''); setActionError(''); setShowForm(true); }} className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-semibold">Buat Permintaan</button>}
+        {canCreate && <Button type="button" onClick={() => { setNotice(''); setActionError(''); setShowForm(true); }} className="font-semibold">Buat Permintaan</Button>}
       </div>
       {notice && <p role="status" className="p-4 rounded-lg bg-green-50 text-green-700 text-sm">{notice}</p>}
       {actionError && <p role="alert" className="text-sm text-red-600">{actionError}</p>}
@@ -114,23 +116,23 @@ function PermintaanBarangScreen() {
           {canPrint && printNotice && <p role={printNotice.error ? 'alert' : 'status'} className={`mx-5 my-4 p-3 rounded-lg text-sm ${printNotice.error ? 'bg-red-50 text-red-600' : 'bg-green-50 text-green-700'}`}>{printNotice.text}</p>}
           {error && <div role="alert" className="px-5 pb-4 text-sm text-red-600">{error} <button type="button" onClick={reload} className="underline">Coba lagi</button></div>}
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm text-gray-800 whitespace-nowrap">
-              <thead className="bg-gray-50 border-y border-gray-100"><tr>
-                {canPrint && <th scope="col" className="px-5 py-3"><input type="checkbox" aria-label="Centang semua permintaan di halaman ini" checked={selection.allSelected(rows)} disabled={printing || loading || searchPending || !!error || rows.length === 0} onChange={() => { selection.toggleMany(rows); setPrintNotice(null); }} className="w-4 h-4 accent-orange-500" /></th>}
-                {['No', 'Tanggal', 'SPK', 'Klien', 'Item Produksi', 'Group Tukang', 'Status', 'Aksi'].map((label) => <th key={label} scope="col" className="px-5 py-3">{label}</th>)}
+            <table className={`${TABLE} whitespace-nowrap`}>
+              <thead className={THEAD}><tr>
+                {canPrint && <th scope="col" className={TH}><input type="checkbox" aria-label="Centang semua permintaan di halaman ini" checked={selection.allSelected(rows)} disabled={printing || loading || searchPending || !!error || rows.length === 0} onChange={() => { selection.toggleMany(rows); setPrintNotice(null); }} className="w-4 h-4 accent-primary" /></th>}
+                {['No', 'Tanggal', 'SPK', 'Klien', 'Item Produksi', 'Group Tukang', 'Status', 'Aksi'].map((label) => <th key={label} scope="col" className={TH}>{label}</th>)}
               </tr></thead>
-              <tbody className="divide-y divide-gray-100">
-                {loading ? <tr><td colSpan={canPrint ? 9 : 8} className="px-5 py-6 text-center">Memuat permintaan barang...</td></tr> : error ? null : !data?.rows.length ? <tr><td colSpan={canPrint ? 9 : 8} className="px-5 py-6 text-center text-gray-500">Belum ada permintaan barang.</td></tr> : data.rows.map((request, index) => (
-                  <tr key={request.id}>
-                    {canPrint && <td className="px-5 py-3"><input type="checkbox" aria-label={`Centang permintaan ${request.id} (${request.spk})`} checked={selection.isSelected(request.id)} disabled={printing || searchPending} onChange={() => { selection.toggle(request); setPrintNotice(null); }} className="w-4 h-4 accent-orange-500" /></td>}
-                    <td className="px-5 py-3">{(page - 1) * PAGE_SIZE + index + 1}</td>
-                    <td className="px-5 py-3">{formatDate(request.requestDate)}</td>
-                    <td className="px-5 py-3">{request.spk}</td>
-                    <td className="px-5 py-3">{request.clientName}</td>
-                    <td className="px-5 py-3">{request.productionItem}</td>
-                    <td className="px-5 py-3">{request.toolGroup}</td>
-                    <td className="px-5 py-3"><StatusBadge tone={REQUEST_STATUS[request.status].tone}>{REQUEST_STATUS[request.status].label}</StatusBadge></td>
-                    <td className="px-5 py-3"><button type="button" onClick={() => setDetailId(request.id)} className="text-blue-700 font-medium">Lihat Detail</button></td>
+              <tbody>
+                {loading ? <tr><td colSpan={canPrint ? 9 : 8} className={TD_EMPTY}>Memuat permintaan barang...</td></tr> : error ? null : !data?.rows.length ? <tr><td colSpan={canPrint ? 9 : 8} className={TD_EMPTY}>Belum ada permintaan barang.</td></tr> : data.rows.map((request, index) => (
+                  <tr key={request.id} className={TR}>
+                    {canPrint && <td className={TD}><input type="checkbox" aria-label={`Centang permintaan ${request.id} (${request.spk})`} checked={selection.isSelected(request.id)} disabled={printing || searchPending} onChange={() => { selection.toggle(request); setPrintNotice(null); }} className="w-4 h-4 accent-primary" /></td>}
+                    <td className={TD}>{(page - 1) * PAGE_SIZE + index + 1}</td>
+                    <td className={TD}>{formatDate(request.requestDate)}</td>
+                    <td className={TD}>{request.spk}</td>
+                    <td className={TD}>{request.clientName}</td>
+                    <td className={TD}>{request.productionItem}</td>
+                    <td className={TD}>{request.toolGroup}</td>
+                    <td className={TD}><StatusBadge tone={REQUEST_STATUS[request.status].tone}>{REQUEST_STATUS[request.status].label}</StatusBadge></td>
+                    <td className={TD}><Button type="button" variant="link" size="sm" onClick={() => setDetailId(request.id)} className="px-0 font-medium text-blue-700">Lihat Detail</Button></td>
                   </tr>
                 ))}
               </tbody>

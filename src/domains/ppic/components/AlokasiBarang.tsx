@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from '@/components/ui/button';
 import React, { useState } from 'react';
 import { useCan } from '@/domains/auth/user-context';
 import NoPermission from './NoPermission';
@@ -14,9 +15,9 @@ import { useApiData } from '@/shared/lib/use-api-data';
 import { spk_internal_path } from '@/domains/ppic/data/spk-internal';
 import { INTEGER_INPUT, digitsOnly } from '@/shared/lib/input';
 
-const fieldClass = 'w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 transition-colors';
+const fieldClass = 'w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors';
 const readOnlyFieldClass = 'w-full px-3 py-2 border border-gray-300 rounded-lg text-sm text-gray-800 bg-gray-50 cursor-default focus:outline-none';
-const orangeButtonClass = 'min-w-24 px-8 py-2.5 bg-[#FF8A00] text-white font-semibold rounded-xl hover:bg-orange-600 shadow-sm shadow-orange-500/20 transition-all text-sm text-center disabled:opacity-50 disabled:cursor-not-allowed';
+const orangeButtonClass = 'min-w-24 px-8 py-2.5 bg-primary text-white font-semibold rounded-xl hover:bg-primary/90 shadow-sm shadow-orange-500/20 transition-all text-sm text-center disabled:opacity-50 disabled:cursor-not-allowed';
 
 function Field({ id, label, children }: { id: string; label: string; children: React.ReactNode }) {
   return (
@@ -166,7 +167,7 @@ export default function AlokasiBarangPPIC() {
 
         <div className="flex justify-end gap-4 mt-10">
           <Link href={spk_internal_path} replace className={orangeButtonClass}>Batal</Link>
-          <button type="submit" disabled={stockBebas === 0 || saving} className={orangeButtonClass}>Kaitkan</button>
+          <Button type="submit" disabled={stockBebas === 0 || saving} className="min-w-24 px-8">Kaitkan</Button>
         </div>
       </form>
     </div>

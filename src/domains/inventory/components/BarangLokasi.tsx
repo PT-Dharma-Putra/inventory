@@ -9,6 +9,9 @@ import Modal from '@/shared/components/Modal';
 import Pagination from '@/shared/components/Pagination';
 import { listItems } from '../api';
 import type { Location } from '../types';
+import { Button } from '@/components/ui/button';
+import { TABLE, TD_COMPACT, TD_EMPTY, TH, THEAD } from '@/shared/components/table-styles';
+import { cn } from '@/lib/utils';
 
 type Props = { location: Location };
 
@@ -34,7 +37,7 @@ function InformasiBarang({ location }: Props) {
           <p className="mt-1 text-xs text-gray-500">{data?.rows.map((item) => item.name).join(', ')}{data && data.total > data.rows.length ? `, dan ${data.total - data.rows.length} lainnya` : ''}</p>
         </>
       )}
-      <button type="button" onClick={() => setOpen(true)} aria-label={`Lihat barang di lokasi ${location.code}`} className="mt-2 px-3 py-1 bg-orange-50 text-orange-700 font-bold rounded-lg text-xs hover:bg-orange-100 border border-orange-100">Lihat Barang</button>
+      <Button type="button" onClick={() => setOpen(true)} aria-label={`Lihat barang di lokasi ${location.code}`} variant="outline" size="sm" className="mt-2">Lihat Barang</Button>
       {open && <DaftarBarangLokasi location={location} onClose={() => setOpen(false)} />}
     </div>
   );
@@ -57,23 +60,23 @@ function DaftarBarangLokasi({ location, onClose }: Props & { onClose: () => void
       <input type="search" aria-label="Cari barang di lokasi" placeholder="Cari kode atau nama barang..." value={search} maxLength={100} onChange={(event) => setSearch(event.target.value)} className="mb-4 w-full max-w-sm rounded-lg border border-gray-200 px-3 py-2 text-sm" />
       {error && <p role="alert" className="mb-4 text-sm text-red-600">{error} <button type="button" onClick={reload} className="underline">Coba lagi</button></p>}
       <div className="overflow-x-auto">
-        <table className="w-full text-left text-sm">
-          <thead className="bg-gray-50 text-gray-600"><tr>
-            {['No', 'Kode Barang', 'Nama Barang', 'Kategori', 'Stok', 'Satuan'].map((label) => <th key={label} scope="col" className="px-3 py-3 whitespace-nowrap">{label}</th>)}
+        <table className={TABLE}>
+          <thead className={THEAD}><tr>
+            {['No', 'Kode Barang', 'Nama Barang', 'Kategori', 'Stok', 'Satuan'].map((label) => <th key={label} scope="col" className={cn(TH, 'px-3')}>{label}</th>)}
           </tr></thead>
-          <tbody className="divide-y divide-gray-100">
-            {loading && <tr><td colSpan={6} className="px-3 py-6 text-center text-gray-500">Memuat barang...</td></tr>}
+          <tbody>
+            {loading && <tr><td colSpan={6} className={TD_EMPTY}>Memuat barang...</td></tr>}
             {!loading && !error && data?.rows.map((item, index) => (
               <tr key={item.id}>
-                <td className="px-3 py-3">{(page - 1) * pageSize + index + 1}</td>
-                <td className="px-3 py-3 whitespace-nowrap">{item.code || '-'}</td>
-                <td className="px-3 py-3 min-w-48"><p className="font-medium text-gray-900">{item.name}</p>{item.detail && <p className="mt-1 text-xs text-gray-500">{item.detail}</p>}</td>
-                <td className="px-3 py-3">{item.category || '-'}</td>
-                <td className="px-3 py-3 text-right">{item.stock.toLocaleString('id-ID')}</td>
-                <td className="px-3 py-3">{item.unit}</td>
+                <td className={cn(TD_COMPACT)}>{(page - 1) * pageSize + index + 1}</td>
+                <td className={cn(TD_COMPACT, 'whitespace-nowrap')}>{item.code || '-'}</td>
+                <td className={cn(TD_COMPACT, 'min-w-48')}><p className="font-medium text-gray-900">{item.name}</p>{item.detail && <p className="mt-1 text-xs text-gray-500">{item.detail}</p>}</td>
+                <td className={cn(TD_COMPACT)}>{item.category || '-'}</td>
+                <td className={cn(TD_COMPACT, 'text-right')}>{item.stock.toLocaleString('id-ID')}</td>
+                <td className={cn(TD_COMPACT)}>{item.unit}</td>
               </tr>
             ))}
-            {!loading && !error && data?.rows.length === 0 && <tr><td colSpan={6} className="px-3 py-6 text-center text-gray-500">{query.trim() ? 'Barang tidak ditemukan untuk pencarian ini.' : 'Belum ada barang di lokasi ini.'}</td></tr>}
+            {!loading && !error && data?.rows.length === 0 && <tr><td colSpan={6} className={TD_EMPTY}>{query.trim() ? 'Barang tidak ditemukan untuk pencarian ini.' : 'Belum ada barang di lokasi ini.'}</td></tr>}
           </tbody>
         </table>
       </div>

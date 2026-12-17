@@ -17,6 +17,9 @@ import { ExportExcellButton, PrintPdfButton } from '@/shared/components/Tombol';
 import { cetakHtml } from '@/shared/lib/print-html';
 import Modal from '@/shared/components/Modal';
 import { formatDate } from '@/shared/lib/format-date';
+import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
+import { TD, TH, THEAD } from '@/shared/components/table-styles';
 
 const RECIPIENT_LABEL: Record<RecipientType, string> = {
     PRODUKSI: 'Tukang / Produksi',
@@ -173,7 +176,7 @@ export default function LaporanBarangKeluar() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 <div className="bg-white p-5 border border-gray-100 rounded-2xl shadow-sm flex items-center gap-4">
-                    <div className="w-11 h-11 rounded-xl bg-orange-50 text-orange-600 flex items-center justify-center shrink-0">
+                    <div className="w-11 h-11 rounded-xl bg-primary-tint text-primary flex items-center justify-center shrink-0">
                         <PackageMinus className="w-5 h-5" />
                     </div>
                     <div className="min-w-0">
@@ -272,15 +275,15 @@ export default function LaporanBarangKeluar() {
 
                 <ScrollableTable ariaLabel="Tabel rekap barang keluar">
                 <table className="min-w-full divide-y divide-gray-100 text-sm">
-                    <thead className={`${STICKY_HEAD_CLASS} bg-gray-50/95 text-xs font-semibold uppercase tracking-wider text-gray-500 border-b border-gray-100`}>
+                    <thead className={`${STICKY_HEAD_CLASS} ${THEAD}`}>
                         <tr>
-                            <th className="px-4 py-3 text-center w-12">No</th>
-                            <th className="px-4 py-3 text-left">Informasi Barang</th>
+                            <th className={cn(TH, 'text-center w-12')}>No</th>
+                            <th className={cn(TH, 'text-left')}>Informasi Barang</th>
                             <SortableTh label="Tujuan / Penerima" sortKey="clientName" sort={sort} onSort={toggle} className="px-4 py-3" align="left" />
                             <SortableTh label="SPK" sortKey="spk" sort={sort} onSort={toggle} className="px-4 py-3" align="right" />
                             <SortableTh label="Tanggal" sortKey="date" sort={sort} onSort={toggle} className="px-4 py-3" align="center" />
-                            <th className="px-4 py-3 text-center">Jumlah</th>
-                            <th className="px-4 py-3 text-center print:hidden">Aksi</th>
+                            <th className={cn(TH, 'text-center')}>Jumlah</th>
+                            <th className={cn(TH, 'text-center print:hidden')}>Aksi</th>
                         </tr>
                     </thead>
                     <tbody className="divide-y divide-gray-100 bg-white">
@@ -318,22 +321,22 @@ export default function LaporanBarangKeluar() {
                             tableRows.map(({ trx, line, no, firstLine }, index) => (
                                 <tr key={`${trx.id}-${index}`} className="hover:bg-blue-50/30 transition-colors">
                                     {firstLine && (
-                                        <td rowSpan={trx.lines.length} className="px-4 py-3 text-center text-gray-400 tabular-nums align-top">{no}</td>
+                                        <td rowSpan={trx.lines.length} className={cn(TD, 'text-center text-gray-400 tabular-nums align-top')}>{no}</td>
                                     )}
-                                    <td className="px-4 py-3">
+                                    <td className={TD}>
                                         <span className="font-medium text-gray-900">{line.itemName}</span>
                                         <span className="block text-xs font-mono text-gray-400 mt-0.5">
                                             {line.itemCode ?? '-'}{line.locationCode ? ` (${line.locationCode})` : ''}
                                         </span>
                                     </td>
-                                    <td className="px-4 py-3">
+                                    <td className={TD}>
                                         <span className="font-medium text-gray-900">{RECIPIENT_LABEL[trx.recipientType]}</span>
                                         <span className="block text-xs text-gray-400 mt-0.5">{trx.clientName}{line.pic ? ` - PIC ${line.pic}` : ''}</span>
                                     </td>
-                                    <td className="px-4 py-3 text-right font-mono font-semibold text-blue-600">{trx.spk}{firstLine && <span className="block"><BadgeDibatalkan row={trx} /></span>}</td>
-                                    <td className="px-4 py-3 text-center text-gray-700 whitespace-nowrap">{formatDate(trx.date)}</td>
-                                    <td className="px-4 py-3 text-center font-bold text-gray-900 tabular-nums">{line.qty.toLocaleString('id-ID')}</td>
-                                    <td className="px-4 py-3 text-center print:hidden">
+                                    <td className={cn(TD, 'text-right font-mono font-semibold text-blue-600')}>{trx.spk}{firstLine && <span className="block"><BadgeDibatalkan row={trx} /></span>}</td>
+                                    <td className={cn(TD, 'text-center text-gray-700 whitespace-nowrap')}>{formatDate(trx.date)}</td>
+                                    <td className={cn(TD, 'text-center font-bold text-gray-900 tabular-nums')}>{line.qty.toLocaleString('id-ID')}</td>
+                                    <td className={cn(TD, 'text-center print:hidden')}>
                                         <button
                                             type="button"
                                             onClick={() => setSelectedDetail(trx)}
@@ -365,13 +368,9 @@ export default function LaporanBarangKeluar() {
                                 label="barang keluar"
                                 onDone={(updated) => { setSelectedDetail(updated); reload(); }}
                             />
-                            <button
-                                type="button"
-                                onClick={() => setSelectedDetail(null)}
-                                className="bg-slate-800 hover:bg-slate-900 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors"
-                            >
+                            <Button type="button" onClick={() => setSelectedDetail(null)}>
                                 Tutup
-                            </button>
+                            </Button>
                         </>
                     }
                 >

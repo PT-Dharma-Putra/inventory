@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from '@/components/ui/button';
 import { useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useCan } from '@/domains/auth/user-context';
@@ -307,13 +308,13 @@ function TabelRincian({ permintaan, fromPoBarang, poState, supplierState }: Prop
                     {canEdit && !lockedRow && supplierState ? <SupplierBaris search={supplierState} assignedSuppliers={assignedFor(index)} disabled={supplierSaving || saving} value={row.supplier} onChange={(supplier) => void chooseSupplier(index, rowIndex, supplier)} label={`Supplier baris ${index + 1} supplier ${rowIndex + 1}`} /> : (row.supplier?.name || line.supplier || '-')}
                     {rowIndex === 0 && notice && <div role={notice.error ? 'alert' : 'status'} className={`mt-1 max-w-64 text-xs ${notice.error ? 'text-red-600' : 'text-gray-500'}`}>
                       {notice.message}
-                      {notice.retry && <button type="button" disabled={supplierSaving || saving} onClick={() => { if (notice.retry) void chooseSupplier(index, notice.retry.rowIndex, notice.retry.supplier); }} className="ml-1 underline disabled:opacity-50">Coba lagi simpan supplier material</button>}
+                      {notice.retry && <Button type="button" variant="link" disabled={supplierSaving || saving} onClick={() => { if (notice.retry) void chooseSupplier(index, notice.retry.rowIndex, notice.retry.supplier); }} className="ml-1 h-auto p-0 text-xs underline">Coba lagi simpan supplier material</Button>}
                     </div>}
                     {lockedRow && !lineLocked(index) && <p className="mt-1 text-xs text-gray-500">Sudah dipesan</p>}
                     {canEdit && rowIndex === rows.length - 1 && (
                       <div className="mt-1 flex gap-3 text-xs">
-                        <button type="button" disabled={supplierSaving || saving} onClick={() => addRow(index)} className="text-orange-600 hover:underline disabled:opacity-50" aria-label={`Tambah supplier baris ${index + 1}`}>+ Supplier</button>
-                        {rows.length > 1 && !lockedRow && <button type="button" disabled={supplierSaving || saving} onClick={() => removeRow(index, rowIndex)} className="text-red-600 hover:underline disabled:opacity-50" aria-label={`Hapus supplier baris ${index + 1} supplier ${rowIndex + 1}`}>Hapus</button>}
+                        <Button type="button" variant="link" disabled={supplierSaving || saving} onClick={() => addRow(index)} className="h-auto p-0 text-xs" aria-label={`Tambah supplier baris ${index + 1}`}>+ Supplier</Button>
+                        {rows.length > 1 && !lockedRow && <Button type="button" variant="link" disabled={supplierSaving || saving} onClick={() => removeRow(index, rowIndex)} className="h-auto p-0 text-xs text-red-600" aria-label={`Hapus supplier baris ${index + 1} supplier ${rowIndex + 1}`}>Hapus</Button>}
                       </div>
                     )}
                   </td>
@@ -334,10 +335,10 @@ function TabelRincian({ permintaan, fromPoBarang, poState, supplierState }: Prop
           </tbody>
         </table>
       </div>
-      {mappingError && <p role="alert" className="mt-3 text-sm text-red-600">{mappingError} <button type="button" onClick={reloadMapping} className="underline">Coba lagi</button></p>}
-      {poState?.error && <p role="alert" className="mt-3 text-sm text-red-600">{poState.error} <button type="button" onClick={poState.reload} className="underline">Coba lagi</button></p>}
+      {mappingError && <p role="alert" className="mt-3 text-sm text-red-600">{mappingError} <Button type="button" variant="link" onClick={reloadMapping} className="h-auto p-0 text-sm text-red-600 underline">Coba lagi</Button></p>}
+      {poState?.error && <p role="alert" className="mt-3 text-sm text-red-600">{poState.error} <Button type="button" variant="link" onClick={poState.reload} className="h-auto p-0 text-sm text-red-600 underline">Coba lagi</Button></p>}
       {error && <p role="alert" className="mt-3 text-sm text-red-600">{error}</p>}
-      {editable && available.length > 0 && <div className="mt-4 flex justify-end"><button type="button" onClick={() => void prepare()} disabled={saving || supplierSaving || poState?.loading || !!poState?.error || loading || mappingLoading} className="px-8 py-2.5 bg-[#FF8A00] text-white font-semibold rounded-xl hover:bg-orange-600 text-sm disabled:opacity-50">{saving ? 'Membuat PO...' : 'Generate PO'}</button></div>}
+      {editable && available.length > 0 && <div className="mt-4 flex justify-end"><Button type="button" onClick={() => void prepare()} disabled={saving || supplierSaving || poState?.loading || !!poState?.error || loading || mappingLoading}>{saving ? 'Membuat PO...' : 'Generate PO'}</Button></div>}
     </>
   );
 }

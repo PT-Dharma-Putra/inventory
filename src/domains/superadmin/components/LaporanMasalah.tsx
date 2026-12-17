@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, MessageSquare, X } from "lucide-react";
 import { fileUrl } from "@/shared/lib/api-client";
 import { useApiData } from "@/shared/lib/use-api-data";
+import DataTable from "@/shared/components/DataTable";
+import { Button } from "@/components/ui/button";
 import Pagination from "@/shared/components/Pagination";
 import { listBugReports, updateBugReport } from "@/domains/superadmin/api";
 import type { BugReport, BugReportStatus } from "@/domains/superadmin/types";
@@ -38,8 +40,7 @@ export default function LaporanMasalah() {
 
   const rows = data?.rows ?? [];
   const index = selected ? rows.findIndex((r) => r.id === selected.id) : -1;
-  const columns = status === "" ? 5 : 4;
-
+  
   const save = async (input: { status?: BugReportStatus; itNote?: string }, gagal: string) => {
     if (busy || !selected) return;
     setBusy(true);
@@ -72,113 +73,75 @@ export default function LaporanMasalah() {
                   setPage(1);
                 }}
                 className={`rounded-full px-4 py-1.5 text-sm font-semibold transition-colors ${
-                  status === t.value ? "bg-indigo-600 text-white shadow-sm shadow-indigo-200" : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+                  status === t.value ? "bg-primary text-white shadow-sm" : "bg-gray-100 text-gray-600 hover:bg-gray-200"
                 }`}
               >
                 {t.label}
               </button>
             ))}
           </div>
-          <button
-            type="button"
-            onClick={reload}
-            disabled={loading}
-            className="ml-auto rounded-lg border border-indigo-200 px-3 py-1.5 text-sm font-semibold text-indigo-600 hover:bg-indigo-50 disabled:opacity-50"
-          >
+          <Button type="button" variant="outline" size="sm" onClick={reload} disabled={loading} className="ml-auto font-semibold">
             Muat ulang
-          </button>
+          </Button>
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
-            <thead className="bg-gray-50 text-gray-500">
-              <tr>
-                {["Waktu", "Pelapor", "Deskripsi", "Lampiran", ...(status === "" ? ["Status"] : [])].map((label) => (
-                  <th key={label} className="px-5 py-4">
-                    {label}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-100">
-              {loading && !data && (
-                <tr>
-                  <td colSpan={columns} className="p-8 text-center text-gray-400">
-                    Memuat laporan...
-                  </td>
-                </tr>
-              )}
-              {!loading && error && (
-                <tr>
-                  <td role="alert" colSpan={columns} className="p-8 text-center text-red-600">
-                    {error}
-                  </td>
-                </tr>
-              )}
-              {rows.map((r) => {
-                const isNew = r.status === "OPEN";
-                const open = () => setSelected(r);
-                return (
-                  <tr
-                    key={r.id}
-                    tabIndex={0}
-                    onClick={open}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter") open();
-                    }}
-                    className={`cursor-pointer outline-none hover:bg-indigo-50/60 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-400 ${
-                      isNew ? "font-semibold text-gray-900" : "text-gray-700"
-                    }`}
-                  >
-                    <td className="px-5 py-4 whitespace-nowrap">
-                      <span className="flex items-center gap-2">
-                        {isNew && <span aria-hidden className="h-2 w-2 shrink-0 rounded-full bg-amber-500" />}
-                        {formatDateTime(r.createdAt)}
-                      </span>
-                    </td>
-                    <td className="px-5 py-4">
-                      {r.reporterName}
-                      <br />
-                      <span className="text-xs font-normal text-gray-500">{r.reporterRole}</span>
-                    </td>
-                    <td className="max-w-md px-5 py-4">
-                      <p className="line-clamp-2 whitespace-pre-wrap">{r.description}</p>
-                    </td>
-                    <td className="px-5 py-4">
-                      <div className="flex items-center gap-3 text-gray-400">
-                        {r.screenshot && (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img
-                            src={fileUrl(r.screenshot.thumb)}
-                            alt={`Screenshot laporan ${r.id}`}
-                            className="h-12 w-16 shrink-0 rounded-lg border border-gray-100 object-cover"
-                          />
-                        )}
-                        {r.itNote && (
-                          <span className="text-indigo-500" title="Ada catatan IT">
-                            <MessageSquare className="h-4 w-4" aria-hidden />
-                            <span className="sr-only">Ada catatan IT</span>
-                          </span>
-                        )}
-                        {!r.screenshot && !r.itNote && <span aria-hidden>-</span>}
-                      </div>
-                    </td>
-                    {status === "" && (
-                      <td className="px-5 py-4">
-                        <BugStatusBadge status={r.status} />
-                      </td>
+          <DataTable<BugReport>
+            columns={[
+              {
+                key: "createdAt",
+                label: "Waktu",
+                className: "whitespace-nowrap",
+                render: (r) => (
+                  <span className="flex items-center gap-2">
+                    {r.status === "OPEN" && <span aria-hidden className="h-2 w-2 shrink-0 rounded-full bg-amber-500" />}
+                    {formatDateTime(r.createdAt)}
+                  </span>
+                ),
+              },
+              {
+                key: "reporter",
+                label: "Pelapor",
+                render: (r) => (
+                  <>
+                    {r.reporterName}
+                    <br />
+                    <span className="text-xs font-normal text-gray-500">{r.reporterRole}</span>
+                  </>
+                ),
+              },
+              { key: "description", label: "Deskripsi", className: "max-w-md", render: (r) => <p className="line-clamp-2 whitespace-pre-wrap">{r.description}</p> },
+              {
+                key: "attachment",
+                label: "Lampiran",
+                render: (r) => (
+                  <div className="flex items-center gap-3 text-gray-400">
+                    {r.screenshot && (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={fileUrl(r.screenshot.thumb)}
+                        alt={`Screenshot laporan ${r.id}`}
+                        className="h-12 w-16 shrink-0 rounded-lg border border-gray-100 object-cover"
+                      />
                     )}
-                  </tr>
-                );
-              })}
-              {data && rows.length === 0 && (
-                <tr>
-                  <td colSpan={columns} className="p-8 text-center text-gray-400">
-                    Tidak ada laporan.
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
+                    {r.itNote && (
+                      <span className="text-primary" title="Ada catatan IT">
+                        <MessageSquare className="h-4 w-4" aria-hidden />
+                        <span className="sr-only">Ada catatan IT</span>
+                      </span>
+                    )}
+                    {!r.screenshot && !r.itNote && <span aria-hidden>-</span>}
+                  </div>
+                ),
+              },
+              ...(status === "" ? [{ key: "status", label: "Status", render: (r: BugReport) => <BugStatusBadge status={r.status} /> }] : []),
+            ]}
+            rows={rows}
+            rowKey={(r) => r.id}
+            onRowClick={setSelected}
+            rowClassName={(r) => (r.status === "OPEN" ? "font-semibold text-gray-900" : undefined)}
+            loading={loading && !data}
+            empty={error ? <span role="alert" className="text-red-600">{error}</span> : "Tidak ada laporan."}
+          />
         </div>
         <Pagination page={page} total={data?.total ?? 0} pageSize={20} onPageChange={setPage} />
       </div>
@@ -322,7 +285,7 @@ function DetailDrawer({
               value={note}
               onChange={(e) => setNote(e.target.value)}
               placeholder="Tulis catatan untuk pelapor, misalnya penyebab atau langkah perbaikan…"
-              className="w-full resize-none rounded-xl border border-gray-200 px-3 py-2.5 text-sm focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-100"
+              className="w-full resize-none rounded-xl border border-gray-200 px-3 py-2.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
             />
             <p className="mt-1.5 text-xs text-gray-500">Pelapor akan menerima notifikasi.</p>
           </div>
@@ -335,23 +298,13 @@ function DetailDrawer({
             </p>
           )}
           <div className="flex flex-wrap justify-end gap-3">
-            <button
-              type="button"
-              disabled={busy}
-              onClick={() => onSaveNote(note)}
-              className="rounded-xl border border-indigo-200 px-4 py-2.5 text-sm font-semibold text-indigo-600 hover:bg-indigo-50 disabled:opacity-50"
-            >
+            <Button type="button" variant="outline" disabled={busy} onClick={() => onSaveNote(note)} className="font-semibold">
               Simpan catatan
-            </button>
+            </Button>
             {next && (
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => onSaveNext(next.status, note)}
-                className="rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm shadow-indigo-200 hover:bg-indigo-700 disabled:opacity-50"
-              >
+              <Button type="button" disabled={busy} onClick={() => onSaveNext(next.status, note)} className="font-semibold">
                 {next.label}
-              </button>
+              </Button>
             )}
           </div>
         </footer>

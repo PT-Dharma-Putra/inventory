@@ -2,9 +2,9 @@ import { Camera, Plus, ScanLine } from "lucide-react";
 import QrCameraScanner from "@/domains/inventory/components/QrCameraScanner";
 import { roundQty } from "@/shared/lib/input";
 import { barisTerisi } from "../form-utils";
-import { orangeButtonClass } from "../styles";
 import type { BarisForm } from "../types";
 import type { useScanBarang } from "../useScanBarang";
+import { Button } from '@/components/ui/button';
 
 // Tombol scan/manual, kotak scan USB, kamera, dan ringkasan jumlah yang sudah discan.
 export default function PanelScan({
@@ -37,23 +37,14 @@ export default function PanelScan({
     <>
   {/* Daftar barang yang keluar, diisi dengan scan QR barang atau input manual */}
   <div className="flex flex-wrap items-center gap-2">
-    {!manualOnly && <button
-      type="button"
-      onClick={bukaScan}
-      disabled={!pengambilOk}
-      className={orangeButtonClass}
-    >
+    {!manualOnly && <Button type="button" onClick={bukaScan} disabled={!pengambilOk}>
       <ScanLine className="w-4 h-4" strokeWidth={2.5} />
       <span>Scan Barang</span>
-    </button>}
-    <button
-      type="button"
-      onClick={onTambahManual}
-      className="flex items-center justify-center gap-2 px-5 py-2.5 border border-[#FF8A00] text-[#FF8A00] font-semibold rounded-xl hover:bg-orange-50 transition-colors text-sm"
-    >
+    </Button>}
+    <Button type="button" onClick={onTambahManual} variant="outline" className="flex items-center justify-center gap-2">
       <Plus className="w-4 h-4" strokeWidth={2.5} />
       <span>Input Manual</span>
-    </button>
+    </Button>
     {ringkasan && <p className="ml-auto text-sm text-gray-700 font-medium">{ringkasan}</p>}
   </div>
   {!pengambilOk && (
@@ -81,7 +72,7 @@ export default function PanelScan({
           onKeyDown={onScanKey}
           placeholder="Arahkan scanner ke QR barang..."
           aria-label="Hasil scan"
-          className="w-full border-2 border-orange-200 rounded-lg py-3 pl-10 pr-4 text-sm text-gray-800 focus:outline-none focus:border-[#FF8A00]/60 focus:ring-2 focus:ring-[#FF8A00]/20"
+          className="w-full border-2 border-orange-200 rounded-lg py-3 pl-10 pr-4 text-sm text-gray-800 focus:outline-none focus:border-primary/60 focus:ring-2 focus:ring-primary/20"
         />
       </div>
       {/* Saat kamera sudah menyala tombol tetap bisa dipakai untuk mematikannya, walau nama pengambil kosong */}
@@ -93,7 +84,7 @@ export default function PanelScan({
         }}
         disabled={!pengambilOk && !cameraOn}
         aria-pressed={cameraOn}
-        className={`flex items-center justify-center gap-2 px-4 border-2 rounded-lg text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed ${cameraOn ? "bg-orange-50 border-orange-300 text-orange-700" : "border-orange-200 text-gray-700 hover:bg-gray-50"}`}
+        className={`flex items-center justify-center gap-2 px-4 border-2 rounded-lg text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed ${cameraOn ? "bg-primary-tint border-primary/30 text-primary" : "border-orange-200 text-gray-700 hover:bg-gray-50"}`}
       >
         <Camera className="w-4 h-4" />
         {cameraOn ? "Matikan kamera" : "Kamera"}

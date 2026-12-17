@@ -13,6 +13,9 @@ import Modal from '@/shared/components/Modal';
 import ScrollableTable, { STICKY_HEAD_CLASS } from '@/shared/components/ScrollableTable';
 import { KategoriBadge } from '@/domains/inventory/components/data-barang/DataBarangTable';
 import { formatDateTime } from '@/shared/lib/format-date';
+import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
+import { TABLE, TD, THEAD, TR } from '@/shared/components/table-styles';
 
 const BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 const fmt = (value: number | null | undefined) => value == null ? '-' : value.toLocaleString('id-ID');
@@ -75,30 +78,30 @@ export default function PemutihanStokDetail() {
           {!isGudang && detail.status === 'DRAFT' && (
             <div className="flex gap-2">
               {canEdit && <Link href={`${listPath}/${detail.id}/edit`} className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50">Edit Draft</Link>}
-              {canPost && <button type="button" onClick={() => { setPostError(''); setConfirming(true); }} className="rounded-lg bg-[#ff8a00] px-5 py-2 text-sm font-semibold text-white hover:bg-orange-600">Posting Pemutihan</button>}
+              {canPost && <Button type="button" onClick={() => { setPostError(''); setConfirming(true); }}>Posting Pemutihan</Button>}
             </div>
           )}
         </div>
         <ScrollableTable ariaLabel="Tabel detail pemutihan stok">
-          <table className="w-full text-left text-sm whitespace-nowrap">
-            <thead className={`${STICKY_HEAD_CLASS} bg-gray-50 text-gray-600 font-semibold border-b border-gray-100`}>
+          <table className={cn(TABLE, 'whitespace-nowrap')}>
+            <thead className={`${STICKY_HEAD_CLASS} ${THEAD}`}>
               <tr>
                 {['No', 'Kode Barang', 'Nama Barang', 'Kategori', 'Satuan', 'Stok Sistem', 'Jumlah Fisik', 'Selisih', 'Harga Satuan', 'Keterangan'].map((label) => <th key={label} scope="col" className={`px-6 py-3 ${label.startsWith('Stok') || label.startsWith('Jumlah') || label.startsWith('Selisih') || label.startsWith('Harga') ? 'text-right' : ''}`}>{label}</th>)}
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-50">
+            <tbody>
               {detail.lines.map((line, index) => (
-                <tr key={line.itemId} className="hover:bg-[#FF8A00]/5 transition-colors">
-                  <td className="px-6 py-3 text-gray-500">{index + 1}</td>
-                  <td className="px-6 py-3 font-mono text-xs text-gray-600">{line.itemCode ?? '-'}</td>
-                  <td className="px-6 py-3 font-bold text-gray-900">{line.itemName}</td>
-                  <td className="px-6 py-3"><KategoriBadge category={line.category} /></td>
-                  <td className="px-6 py-3 text-gray-700">{line.unit}</td>
-                  <td className="px-6 py-3 text-right text-gray-700">{fmt(systemQty(line))}</td>
-                  <td className="px-6 py-3 text-right font-bold text-gray-900">{fmt(line.physicalQty)}</td>
+                <tr key={line.itemId} className={TR}>
+                  <td className={cn(TD, 'text-gray-500')}>{index + 1}</td>
+                  <td className={cn(TD, 'font-mono text-xs text-gray-600')}>{line.itemCode ?? '-'}</td>
+                  <td className={cn(TD, 'font-bold text-gray-900')}>{line.itemName}</td>
+                  <td className={TD}><KategoriBadge category={line.category} /></td>
+                  <td className={cn(TD, 'text-gray-700')}>{line.unit}</td>
+                  <td className={cn(TD, 'text-right text-gray-700')}>{fmt(systemQty(line))}</td>
+                  <td className={cn(TD, 'text-right font-bold text-gray-900')}>{fmt(line.physicalQty)}</td>
                   <td className={`px-6 py-3 text-right font-bold ${line.difference != null && line.difference < 0 ? 'text-red-600' : 'text-gray-700'}`}>{line.difference == null ? '-' : `${line.difference > 0 ? '+' : ''}${line.difference.toLocaleString('id-ID')}`}</td>
-                  <td className="px-6 py-3 text-right text-gray-700">{fmt(line.unitPrice)}</td>
-                  <td className="px-6 py-3 whitespace-normal text-gray-700">{line.note ?? '-'}</td>
+                  <td className={cn(TD, 'text-right text-gray-700')}>{fmt(line.unitPrice)}</td>
+                  <td className={cn(TD, 'whitespace-normal text-gray-700')}>{line.note ?? '-'}</td>
                 </tr>
               ))}
               {detail.lines.length === 0 && <tr><td colSpan={10} className="px-6 py-8 text-center text-gray-400">Tidak ada barang pada pemutihan ini.</td></tr>}
@@ -109,8 +112,8 @@ export default function PemutihanStokDetail() {
 
       {confirming && (
         <Modal title="Posting Pemutihan?" onClose={() => { if (!posting) setConfirming(false); }} footer={<>
-          <button type="button" disabled={posting} onClick={() => setConfirming(false)} className="px-4 py-2 rounded-lg border border-gray-200 disabled:opacity-60">Batal</button>
-          <button type="button" disabled={posting} onClick={() => void handlePost()} className="px-4 py-2 rounded-lg bg-[#ff8a00] text-white disabled:opacity-60">{posting ? 'Memposting...' : 'Ya, Posting'}</button>
+          <Button type="button" disabled={posting} onClick={() => setConfirming(false)} variant="outline">Batal</Button>
+          <Button type="button" disabled={posting} onClick={() => void handlePost()}>{posting ? 'Memposting...' : 'Ya, Posting'}</Button>
         </>}>
           <p className="text-sm text-gray-700">Setelah diposting, stok sistem disesuaikan dan seluruh selisih menjadi 0. Tindakan ini tidak bisa dibatalkan.</p>
           {postError && <p role="alert" className="mt-3 text-sm text-red-600">{postError}</p>}

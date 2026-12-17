@@ -3,6 +3,9 @@
 import { useState } from "react";
 import Modal from "@/shared/components/Modal";
 import SearchableSelect from "@/shared/components/SearchableSelect";
+import { Button } from '@/components/ui/button';
+import { TABLE, THEAD } from '@/shared/components/table-styles';
+import { cn } from '@/lib/utils';
 
 export const TANPA_SUPPLIER = "none";
 
@@ -25,8 +28,6 @@ type Props = {
   error: string;
 };
 
-const cancelClass = "px-4 py-2.5 border border-gray-300 text-gray-700 font-semibold rounded-xl hover:bg-gray-50 transition-colors text-sm disabled:opacity-50";
-const saveClass = "px-6 py-2.5 bg-[#FF8A00] text-white font-semibold rounded-xl hover:bg-[#E67A00] shadow-sm transition-colors text-sm disabled:opacity-60";
 
 // Beberapa supplier untuk semua barang yang dicentang. "Tanpa supplier" mengosongkan pemetaan.
 // Sebelum menyimpan, pengguna meninjau daftar barang beserta supplier yang sekarang.
@@ -58,19 +59,19 @@ export default function SupplierBulkModal({
       onClose={onClose}
       footer={step === "pilih" ? (
         <>
-          <button type="button" onClick={onClose} disabled={saving} className={cancelClass}>Batal</button>
-          <button type="button" onClick={() => setStep("tinjau")} disabled={!value.length} className={saveClass}>
+          <Button type="button" onClick={onClose} disabled={saving} variant="outline">Batal</Button>
+          <Button type="button" onClick={() => setStep("tinjau")} disabled={!value.length}>
             {`Tinjau ${count} Barang`}
-          </button>
+          </Button>
         </>
       ) : (
         <>
-          <button type="button" onClick={() => setStep("pilih")} disabled={saving} className={cancelClass}>Kembali</button>
-          <button type="button" onClick={onSave} disabled={saving} className={saveClass}>
+          <Button type="button" onClick={() => setStep("pilih")} disabled={saving} variant="outline">Kembali</Button>
+          <Button type="button" onClick={onSave} disabled={saving}>
             {saving
               ? `Menyimpan ${progress?.done ?? 0}/${progress?.total ?? count}...`
               : `Simpan ${count} Barang`}
-          </button>
+          </Button>
         </>
       )}
     >
@@ -120,15 +121,15 @@ export default function SupplierBulkModal({
             </div>
           )}
           <div className="max-h-72 overflow-y-auto border border-gray-200 rounded-xl">
-            <table className="w-full text-left text-sm">
-              <thead className="sticky top-0 bg-gray-50 text-gray-600">
+            <table className={TABLE}>
+              <thead className={cn(THEAD, 'sticky top-0')}>
                 <tr>
                   <th scope="col" className="px-3 py-2 font-semibold">Barang</th>
                   <th scope="col" className="px-3 py-2 font-semibold">Kode</th>
                   <th scope="col" className="px-3 py-2 font-semibold">Supplier saat ini</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100">
+              <tbody>
                 {items.map((item) => (
                   <tr key={item.id}>
                     <td className="px-3 py-2 text-gray-900">{item.name}</td>

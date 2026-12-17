@@ -5,6 +5,7 @@ import { updateItem } from '@/domains/inventory/api';
 import type { ItemListRow } from '@/domains/inventory/types';
 import Modal from '@/shared/components/Modal';
 import JumlahInput from '../JumlahInput';
+import { Button } from '@/components/ui/button';
 
 export function peringatanStokMinimum(value: string): string {
   if (!value) return '';
@@ -49,14 +50,14 @@ export default function StokMinimumCell({ item, onSaved, readOnly = false }: { i
         {item.minimumStock == null ? 'Belum diatur' : item.minimumStock.toLocaleString('id-ID', { maximumFractionDigits: 3 })}
         {canUpdate && <button type="button" aria-label={`Atur stok minimum ${item.name}`}
           onClick={() => { setValue(item.minimumStock == null ? '' : String(item.minimumStock)); setError(''); setOpen(true); }}
-          className="rounded-md p-1.5 text-orange-500 hover:bg-orange-50">
+          className="rounded-md p-1.5 text-primary hover:bg-primary-tint">
           <Pencil aria-hidden="true" className="h-3.5 w-3.5" />
         </button>}
       </span>
       {open && <Modal title="Stok minimum" onClose={close} size="sm" footer={
         <>
-          <button type="button" disabled={saving} onClick={close} className="rounded-lg border border-gray-200 px-4 py-2 text-sm text-gray-600">Batal</button>
-          <button type="button" disabled={saving || !!peringatanStokMinimum(value)} onClick={() => void save()} className="rounded-lg bg-orange-500 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">{saving ? 'Menyimpan...' : 'Simpan'}</button>
+          <Button type="button" disabled={saving} onClick={close} variant="outline">Batal</Button>
+          <Button type="button" disabled={saving || !!peringatanStokMinimum(value)} onClick={() => void save()}>{saving ? 'Menyimpan...' : 'Simpan'}</Button>
         </>
       }>
         <p className="mb-4 text-sm font-medium text-gray-800">{item.name}</p>

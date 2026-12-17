@@ -125,7 +125,7 @@ export default function BarisBarangKeluarTable({
                       emptyText="Material tidak ditemukan"
                       onPicked={() => fokusPengambilan(i)}
                       aria-label={`Nama material ${nama}`}
-                      className="w-full px-2 py-1.5 border border-gray-300 rounded-md text-sm font-medium text-gray-900 bg-white focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500"
+                      className="w-full px-2 py-1.5 border border-gray-300 rounded-md text-sm font-medium text-gray-900 bg-white focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
                     />
                   </td>
                 ) : (

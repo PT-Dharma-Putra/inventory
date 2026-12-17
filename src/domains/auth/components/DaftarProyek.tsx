@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { Search } from "lucide-react";
+import DataTable from "@/shared/components/DataTable";
 import Pagination from "@/shared/components/Pagination";
 import { listTrackingSpk } from "@/domains/ppic/api";
 import { useApiData } from "@/shared/lib/use-api-data";
@@ -81,74 +82,26 @@ export default function DaftarProyekPage() {
               aria-label="Cari di semua kolom Daftar Proyek"
               value={searchTerm}
               onChange={handleSearchChange}
-              className="w-full pl-10 pr-4 py-2 bg-white border border-gray-200 rounded-xl text-xs text-gray-800 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 transition-all"
+              className="w-full pl-10 pr-4 py-2 bg-white border border-gray-200 rounded-xl text-xs text-gray-800 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
             />
           </div>
         </div>
 
         {/* Tabel Data */}
         <div className="overflow-x-auto border-t border-gray-100">
-          <table className="w-full text-left text-xs border-collapse">
-            <thead>
-              <tr className="border-b border-gray-100 text-gray-500 font-semibold uppercase tracking-wider">
-                <th className="py-3.5 px-4 w-12 text-center">No</th>
-                <th className="py-3.5 px-4 font-bold text-gray-700 min-w-48">Client</th>
-                <th className="py-3.5 px-4 font-bold text-gray-700 min-w-56">Nama Proyek</th>
-                <th className="py-3.5 px-4 font-bold text-gray-700 min-w-44">No. SPK</th>
-                <th className="py-3.5 px-4 font-bold text-gray-700 min-w-32">SPK Masuk</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-100 text-gray-800">
-              {loading ? (
-                <tr>
-                  <td colSpan={5} className="py-8 text-center text-gray-400">
-                    Memuat data...
-                  </td>
-                </tr>
-              ) : error ? (
-                <tr>
-                  <td colSpan={5} className="py-8 text-center text-red-500">
-                    {error}
-                  </td>
-                </tr>
-              ) : paginatedData.length > 0 ? (
-                paginatedData.map((item, index) => {
-                  const isHighlight = index % 2 === 1;
-                  const itemNumber = startIndex + index + 1;
-
-                  return (
-                    <tr
-                      key={item.noSpk}
-                      className={`transition-colors hover:bg-orange-50/50 ${isHighlight ? "bg-[#FFFDF9]" : "bg-white"
-                        }`}
-                    >
-                      <td className="py-3.5 px-4 text-center text-gray-500 font-medium">
-                        {itemNumber}
-                      </td>
-                      <td className="py-3.5 px-4 font-bold text-gray-900 uppercase">
-                        {item.client}
-                      </td>
-                      <td className="py-3.5 px-4 font-medium text-gray-800">
-                        {item.namaProyek}
-                      </td>
-                      <td className="py-3.5 px-4 font-semibold text-gray-900">
-                        {item.noSpk}
-                      </td>
-                      <td className="py-3.5 px-4 text-gray-600 font-medium">
-                        {item.spkMasuk}
-                      </td>
-                    </tr>
-                  );
-                })
-              ) : (
-                <tr>
-                  <td colSpan={5} className="py-8 text-center text-gray-400 italic">
-                    Data proyek tidak ditemukan.
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
+          <DataTable<Proyek>
+            columns={[
+              { key: "no", label: "No", width: "48px", align: "center", render: (item) => paginatedData.indexOf(item) + startIndex + 1 },
+              { key: "client", label: "Client", className: "min-w-48 font-bold text-gray-900 uppercase" },
+              { key: "namaProyek", label: "Nama Proyek", className: "min-w-56" },
+              { key: "noSpk", label: "No. SPK", className: "min-w-44 font-semibold text-gray-900" },
+              { key: "spkMasuk", label: "SPK Masuk", className: "min-w-32" },
+            ]}
+            rows={error ? [] : paginatedData}
+            rowKey={(item) => item.noSpk}
+            loading={loading}
+            empty={error ? <span className="text-red-500">{error}</span> : "Data proyek tidak ditemukan."}
+          />
         </div>
 
         {/* Komponen Pagination */}
@@ -159,7 +112,7 @@ export default function DaftarProyekPage() {
               <select
                 value={pageSize}
                 onChange={(e) => setPageSize(Number(e.target.value))}
-                className="px-2 py-1 bg-white border border-gray-200 rounded-md text-xs text-gray-800 focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500"
+                className="px-2 py-1 bg-white border border-gray-200 rounded-md text-xs text-gray-800 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
               >
                 {PAGE_SIZE_OPTIONS.map((size) => (
                   <option key={size} value={size}>

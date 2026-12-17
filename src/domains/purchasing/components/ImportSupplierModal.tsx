@@ -1,8 +1,10 @@
 "use client";
 
+import { Button } from '@/components/ui/button';
 import { useRef, useState } from 'react';
 import * as XLSX from 'xlsx';
 import { FileDown, FileSpreadsheet, Upload } from 'lucide-react';
+import DataTable from '@/shared/components/DataTable';
 import Modal from '@/shared/components/Modal';
 import { ApiError } from '@/shared/lib/api-client';
 import {
@@ -79,13 +81,12 @@ export default function ImportSupplierModal({ onClose, onNext }: {
             size="lg"
             footer={
                 <>
-                    <button type="button" onClick={onClose} className="px-4 py-2 text-sm font-medium text-gray-600 border border-gray-200 rounded-lg hover:bg-gray-50">
+                    <Button type="button" variant="outline" onClick={onClose}>
                         Batal
-                    </button>
-                    <button type="button" disabled={!canNext} onClick={() => onNext(rows)}
-                        className="px-5 py-2 text-sm font-semibold text-white bg-[#FF8A00] rounded-lg hover:bg-orange-600 disabled:opacity-50 disabled:cursor-not-allowed">
+                    </Button>
+                    <Button type="button" disabled={!canNext} onClick={() => onNext(rows)}>
                         Lanjut ke Mapping
-                    </button>
+                    </Button>
                 </>
             }
         >
@@ -94,19 +95,17 @@ export default function ImportSupplierModal({ onClose, onNext }: {
                     <p className="text-sm font-semibold text-gray-800">1. Download template</p>
                     <p className="text-xs text-gray-500">Isi data sesuai format kolom template.</p>
                 </div>
-                <button type="button" onClick={downloadTemplate}
-                    className="flex items-center gap-2 px-3 py-2 text-sm font-medium text-blue-600 bg-blue-50 border border-blue-200 rounded-lg hover:bg-blue-100">
+                <Button type="button" variant="outline" onClick={downloadTemplate}>
                     <FileDown className="w-4 h-4" /> Template
-                </button>
+                </Button>
             </div>
 
             <div className="p-3 border border-gray-200 rounded-xl mb-4">
                 <p className="text-sm font-semibold text-gray-800 mb-2">2. Pilih file</p>
                 <div className="flex items-center gap-3">
-                    <button type="button" onClick={() => inputRef.current?.click()} disabled={busy}
-                        className="flex items-center gap-2 px-3 py-2 text-sm font-medium text-[#FF8A00] bg-orange-50 border border-orange-200 rounded-lg hover:bg-orange-100 disabled:opacity-50">
+                    <Button type="button" variant="outline" onClick={() => inputRef.current?.click()} disabled={busy}>
                         <Upload className="w-4 h-4" /> Pilih file
-                    </button>
+                    </Button>
                     <span className="text-xs text-gray-500 truncate">{fileName || 'Belum ada file dipilih'}</span>
                     <input ref={inputRef} type="file" accept=".xlsx,.xls" className="hidden"
                         onChange={(e) => { handleFile(e.target.files?.[0] ?? null); e.target.value = ''; }} />
@@ -124,28 +123,18 @@ export default function ImportSupplierModal({ onClose, onNext }: {
                 <div className="mb-4">
                     <p className="text-sm font-semibold text-gray-800 mb-2">3. Preview ({rows.length} baris, {Math.min(PREVIEW_ROWS, rows.length)} ditampilkan)</p>
                     <div className="max-h-64 overflow-auto border border-gray-200 rounded-xl">
-                        <table className="w-full text-xs text-left whitespace-nowrap">
-                            <thead>
-                                <tr>
-                                    <th className="px-3 py-2">Nama Supplier</th>
-                                    <th className="px-3 py-2">Alamat</th>
-                                    <th className="px-3 py-2">NPWP Badan</th>
-                                    <th className="px-3 py-2">NPWP Perorangan</th>
-                                    <th className="px-3 py-2">NIK</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {rows.slice(0, PREVIEW_ROWS).map((r, i) => (
-                                    <tr key={i} className="border-t border-gray-100">
-                                        <td className="px-3 py-2 font-medium text-gray-900">{r.name}</td>
-                                        <td className="px-3 py-2">{r.address}</td>
-                                        <td className="px-3 py-2 font-mono">{r.npwp}</td>
-                                        <td className="px-3 py-2 font-mono">{r.npwpPerorangan}</td>
-                                        <td className="px-3 py-2 font-mono">{r.nik}</td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
+                        <DataTable
+                            rows={rows.slice(0, PREVIEW_ROWS)}
+                            rowKey={(r) => rows.indexOf(r)}
+                            stickyHeader
+                            columns={[
+                                { key: 'name', label: 'Nama Supplier', className: 'font-medium text-gray-900', render: (r) => r.name },
+                                { key: 'address', label: 'Alamat', render: (r) => r.address },
+                                { key: 'npwp', label: 'NPWP Badan', className: 'font-mono', render: (r) => r.npwp },
+                                { key: 'npwpPerorangan', label: 'NPWP Perorangan', className: 'font-mono', render: (r) => r.npwpPerorangan },
+                                { key: 'nik', label: 'NIK', className: 'font-mono', render: (r) => r.nik },
+                            ]}
+                        />
                     </div>
                 </div>
             )}

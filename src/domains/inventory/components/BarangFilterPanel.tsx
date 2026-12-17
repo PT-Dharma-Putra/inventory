@@ -1,6 +1,7 @@
 "use client";
 
 import type { ItemFilterParams } from "@/domains/inventory/types";
+import { Button } from '@/components/ui/button';
 
 export type BarangFilters = { category: string; unit: string; supplier: string; location: string; stockEmpty: boolean };
 export const emptyBarangFilters: BarangFilters = { category: "", unit: "", supplier: "", location: "", stockEmpty: false };
@@ -25,7 +26,7 @@ type Props = {
   locations: { id: number; code: string }[];
 };
 
-const selectClass = "py-2 pl-3 pr-8 border border-gray-200 rounded-lg bg-white text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-[#FF8A00]/30 focus:border-[#FF8A00]";
+const selectClass = "py-2 pl-3 pr-8 border border-gray-200 rounded-lg bg-white text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary";
 
 export default function BarangFilterPanel({ value, onChange, categories, units, suppliers, locations }: Props) {
   const set = (patch: Partial<BarangFilters>) => onChange({ ...value, ...patch });
@@ -61,7 +62,7 @@ export default function BarangFilterPanel({ value, onChange, categories, units, 
         <input type="checkbox" checked={value.stockEmpty} onChange={(e) => set({ stockEmpty: e.target.checked })} /> Stok kosong
       </label>
       {countActiveFilters(value) > 0 && (
-        <button type="button" onClick={() => onChange(emptyBarangFilters)} className="pb-2 text-sm text-gray-500 hover:underline">Reset filter</button>
+        <Button type="button" onClick={() => onChange(emptyBarangFilters)} variant="link" className="pb-2 text-gray-500">Reset filter</Button>
       )}
     </div>
   );

@@ -14,15 +14,16 @@ import Pagination from '@/shared/components/Pagination';
 import SortableTh, { useSort } from '@/shared/components/SortableTh';
 import DateFilter from '@/shared/components/DateFilter';
 import { ExportExcellButton, PrintPdfButton } from '@/shared/components/Tombol';
+import { Button } from '@/components/ui/button';
+import StatusBadge from '@/shared/components/StatusBadge';
+import { THEAD } from '@/shared/components/table-styles';
 
 const PAGE_SIZE = 20;
 const cellClass = 'px-4 py-3';
-const checkboxClass = 'w-4 h-4 accent-[#FF8A00] rounded cursor-pointer disabled:cursor-not-allowed';
+const checkboxClass = 'w-4 h-4 accent-primary rounded cursor-pointer disabled:cursor-not-allowed';
 
 const statusBadge = (s: StatusRealisasi | null) => s === null ? <span className="text-gray-400">-</span> : (
-  <span className={`inline-flex px-2.5 py-1 rounded-full text-xs font-medium border ${s === 'Untung' ? 'bg-green-100 text-green-700 border-green-200' : 'bg-red-100 text-red-700 border-red-200'}`}>
-    {s}
-  </span>
+  <StatusBadge tone={s === 'Untung' ? 'green' : 'red'}>{s}</StatusBadge>
 );
 
 // Layar Gudang, PPIC, dan Purchasing: rincian dibuka di divisi sendiri.
@@ -157,7 +158,7 @@ export function RealisasiSpkReport({ rowHref }: { rowHref?: (id: string) => stri
             <input
               type="text" value={searchQuery} maxLength={100} onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Cari No. SPK atau klien..." aria-label="Cari SPK"
-              className="block w-full pl-9 pr-8 py-2 border border-gray-200 rounded-xl bg-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#FF8A00]/20 focus:border-[#FF8A00] text-sm transition-all shadow-xs"
+              className="block w-full pl-9 pr-8 py-2 border border-gray-200 rounded-xl bg-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary text-sm transition-all shadow-xs"
             />
             {searchQuery && (
               <button
@@ -172,13 +173,13 @@ export function RealisasiSpkReport({ rowHref }: { rowHref?: (id: string) => stri
           </div>
           <div className="flex flex-wrap items-center gap-2">
             {selected.size > 0 && (
-              <button type="button" onClick={() => setSelected(new Map())} className="text-xs font-semibold text-orange-600 bg-orange-50 hover:bg-orange-100 px-3 py-1.5 rounded-lg transition-colors">
+              <Button type="button" onClick={() => setSelected(new Map())} variant="outline" size="sm">
                 {selected.size} dicentang · Reset
-              </button>
+              </Button>
             )}
             <button
               type="button" onClick={() => setShowFilter((v) => !v)} aria-expanded={showFilter}
-              className={`flex items-center gap-2 px-3 py-2 border rounded-lg transition-colors text-sm font-medium ${showFilter || activeCount > 0 ? 'bg-orange-50 border-orange-300 text-orange-700' : 'bg-white border-gray-200 text-gray-600 hover:bg-gray-50'}`}
+              className={`flex items-center gap-2 px-3 py-2 border rounded-lg transition-colors text-sm font-medium ${showFilter || activeCount > 0 ? 'bg-primary-tint border-primary/30 text-primary' : 'bg-white border-gray-200 text-gray-600 hover:bg-gray-50'}`}
             >
               <Filter className="w-4 h-4" />
               <span>Filter{activeCount > 0 ? ` (${activeCount})` : ''}</span>
@@ -204,7 +205,7 @@ export function RealisasiSpkReport({ rowHref }: { rowHref?: (id: string) => stri
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm whitespace-nowrap divide-y divide-gray-100">
-            <thead className="bg-gray-50/95 text-xs font-semibold uppercase tracking-wider text-gray-500 border-b border-gray-100">
+            <thead className={THEAD}>
               <tr>
                 <th scope="col" className={`${cellClass} text-center w-14`}>No</th>
                 <SortableTh label="No. SPK" sortKey="noSpk" sort={sort} onSort={toggle} className={cellClass} />
@@ -226,7 +227,7 @@ export function RealisasiSpkReport({ rowHref }: { rowHref?: (id: string) => stri
                 <tr
                   key={r.id}
                   onClick={rowHref ? () => router.push(rowHref(r.id)) : undefined}
-                  className={`${rowHref ? 'cursor-pointer' : ''} transition-colors ${selected.has(r.id) ? 'bg-orange-50/50' : 'hover:bg-blue-50/30'}`}
+                  className={`${rowHref ? 'cursor-pointer' : ''} transition-colors ${selected.has(r.id) ? 'bg-primary-tint' : 'hover:bg-blue-50/30'}`}
                 >
                   <td className={`${cellClass} text-center text-gray-400 tabular-nums`}>{(page - 1) * PAGE_SIZE + i + 1}</td>
                   <td className={`${cellClass} font-mono font-semibold text-blue-600`}>{r.noSpk}</td>

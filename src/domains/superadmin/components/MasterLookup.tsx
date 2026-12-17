@@ -1,5 +1,7 @@
 "use client";
 
+import { TABLE, THEAD, TH, TD, TD_EMPTY, CELL_NUMBER } from "@/shared/components/table-styles";
+import { Button } from "@/components/ui/button";
 import React, { useState } from "react";
 import { Plus, Search, Trash, Trash2 } from "lucide-react";
 import type { ItemLookup } from "@/domains/inventory/api";
@@ -123,25 +125,22 @@ export default function MasterLookup({ config }: { config: LookupConfig }) {
               maxLength={maxLength}
               onChange={(e) => leaveRows(() => { setSearch(e.target.value); setPage(1); })}
               placeholder={`Cari ${singular.toLowerCase()}...`}
-              className="w-full border border-gray-200 rounded-full py-2.5 pl-5 pr-10 shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 text-sm text-gray-700 placeholder-gray-400 transition-all"
+              className="w-full border border-gray-200 rounded-full py-2.5 pl-5 pr-10 shadow-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary text-sm text-gray-700 placeholder-gray-400 transition-all"
             />
             <div className="absolute inset-y-0 right-0 pr-4 flex items-center pointer-events-none">
               <Search className="h-4 w-4 text-gray-400" strokeWidth={2.5} />
             </div>
           </div>
           <div className="flex items-center gap-2">
-            <span className="px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-600">
+            <span className="px-3 py-1 rounded-full text-xs font-bold bg-primary-tint text-primary">
               {data?.total ?? 0} {singular.toLowerCase()}
             </span>
             {canUpdate && <EditModeBar editing={edit.editing} dirty={edit.dirty} saving={edit.saving} onToggle={edit.toggle} onSave={simpanSemua} onCancel={edit.cancel} />}
             {canCreate && (
-              <button
-                onClick={() => setOpen(true)}
-                className="flex items-center gap-2 px-5 py-2.5 bg-[#ff8a00] text-white rounded-lg hover:bg-[#eb7d00] hover:shadow-md transition-all duration-200 font-semibold text-sm shadow-sm"
-              >
+              <Button onClick={() => setOpen(true)} className="font-semibold">
                 <Plus className="w-4 h-4" strokeWidth={2.5} />
                 Tambah {singular}
-              </button>
+              </Button>
             )}
           </div>
         </div>
@@ -149,26 +148,26 @@ export default function MasterLookup({ config }: { config: LookupConfig }) {
         {actionError && <div className="mx-5 mt-4 p-3 bg-red-50 text-red-600 text-sm rounded-lg">{actionError}</div>}
 
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
-            <thead className="bg-gray-50/80 text-gray-500 uppercase tracking-wider text-xs font-semibold border-b border-gray-200">
+          <table className={TABLE}>
+            <thead className={THEAD}>
               <tr>
-                <th className="px-6 py-4 w-16">No</th>
-                <SortableTh label={singular} sortKey="name" sort={sort} onSort={(by) => leaveRows(() => { toggle(by); setPage(1); })} />
-                {withPrefix && <th className="px-6 py-4">Prefix</th>}
-                <SortableTh label="Jumlah Barang" sortKey="itemCount" sort={sort} onSort={(by) => leaveRows(() => { toggle(by); setPage(1); })} align="right" />
-                {canDelete && <th className="px-6 py-4 text-right">Aksi</th>}
+                <th className={`${TH} w-16`}>No</th>
+                <SortableTh className={TH} label={singular} sortKey="name" sort={sort} onSort={(by) => leaveRows(() => { toggle(by); setPage(1); })} />
+                {withPrefix && <th className={TH}>Prefix</th>}
+                <SortableTh className={TH} label="Jumlah Barang" sortKey="itemCount" sort={sort} onSort={(by) => leaveRows(() => { toggle(by); setPage(1); })} align="right" />
+                {canDelete && <th className={`${TH} text-right`}>Aksi</th>}
               </tr>
             </thead>
             <tbody>
-              {loading && <tr><td colSpan={cols} className="px-6 py-6 text-center text-gray-400">Memuat data...</td></tr>}
-              {!loading && error && <tr><td colSpan={cols} className="px-6 py-6 text-center text-red-500">{error}</td></tr>}
+              {loading && <tr><td colSpan={cols} className={TD_EMPTY}>Memuat data...</td></tr>}
+              {!loading && error && <tr><td colSpan={cols} className={`${TD_EMPTY} text-red-500`}>{error}</td></tr>}
               {!loading && !error && shown.length === 0 && (
-                <tr><td colSpan={cols} className="px-6 py-6 text-center text-gray-400">Belum ada {singular.toLowerCase()}.</td></tr>
+                <tr><td colSpan={cols} className={TD_EMPTY}>Belum ada {singular.toLowerCase()}.</td></tr>
               )}
               {!loading && !error && shown.map((r, i) => (
-                <tr key={r.id} className={`${edit.isDirty(r.id) ? "bg-amber-50" : i % 2 ? "bg-gray-50" : "bg-white"} hover:bg-indigo-50/40 transition-colors`}>
-                  <td className="px-6 py-3 text-gray-500">{(page - 1) * pageSize + i + 1}</td>
-                  <td className="px-6 py-3">
+                <tr key={r.id} className={`${edit.isDirty(r.id) ? "bg-amber-50" : i % 2 ? "bg-gray-50" : "bg-white"} hover:bg-primary-tint `}>
+                  <td className={`${TD} text-gray-500`}>{(page - 1) * pageSize + i + 1}</td>
+                  <td className={TD}>
                     {edit.editing ? (
                       <div>
                         <input
@@ -176,34 +175,34 @@ export default function MasterLookup({ config }: { config: LookupConfig }) {
                           value={edit.value(r.id, "name", r.name)}
                           maxLength={maxLength}
                           onChange={(e) => edit.set(r.id, "name", e.target.value, r.name)}
-                          className="w-full min-w-48 border border-gray-200 rounded-lg py-1.5 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
+                          className="w-full min-w-48 border border-gray-200 rounded-lg py-1.5 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary"
                         />
                         {edit.errors[r.id] && <p className="mt-1 text-xs text-red-600">{edit.errors[r.id]}</p>}
                       </div>
                     ) : (
-                      <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium border bg-indigo-50 text-indigo-700 border-indigo-200/50">
+                      <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium border bg-primary-tint text-primary border-primary/30">
                         {r.name}
                       </span>
                     )}
                   </td>
                   {withPrefix && (
-                    <td className="px-6 py-3">
+                    <td className={TD}>
                       {edit.editing ? (
                         <input
                           aria-label={`Prefix ${r.name}`}
                           value={edit.value(r.id, "prefix", r.prefix ?? "")}
                           maxLength={3}
                           onChange={(e) => edit.set(r.id, "prefix", toPrefix(e.target.value), r.prefix ?? "")}
-                          className="w-24 border border-gray-200 rounded-lg py-1.5 px-3 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
+                          className="w-24 border border-gray-200 rounded-lg py-1.5 px-3 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary"
                         />
                       ) : (
                         <span className="font-mono text-sm text-gray-700">{r.prefix ?? "-"}</span>
                       )}
                     </td>
                   )}
-                  <td className="px-6 py-3 text-right text-gray-700 font-medium">{r.itemCount ?? "-"}</td>
+                  <td className={`${TD} ${CELL_NUMBER} font-medium`}>{r.itemCount ?? "-"}</td>
                   {canDelete && (
-                    <td className="px-6 py-3 text-right">
+                    <td className={`${TD} text-right`}>
                       <button onClick={() => hapus(r)} aria-label={`Hapus ${r.name}`} className="px-3 py-1 bg-red-50 text-red-600 font-bold rounded-lg text-xs hover:bg-red-100 transition-all border border-red-100">
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -223,10 +222,10 @@ export default function MasterLookup({ config }: { config: LookupConfig }) {
           onClose={close}
           footer={
             <>
-              <button type="button" onClick={close} className="px-4 py-2 text-sm font-medium text-gray-600 border border-gray-200 rounded-lg hover:bg-gray-50">Batal</button>
-              <button type="button" onClick={save} disabled={saving} className="px-6 py-2 bg-[#FF8A00] text-white rounded-lg font-semibold text-sm hover:bg-orange-600 disabled:opacity-60">
+              <Button variant="outline" type="button" onClick={close} className="font-medium">Batal</Button>
+              <Button type="button" onClick={save} disabled={saving} className="font-semibold">
                 {saving ? "Menyimpan..." : "Simpan"}
-              </button>
+              </Button>
             </>
           }
         >
@@ -240,7 +239,7 @@ export default function MasterLookup({ config }: { config: LookupConfig }) {
               onChange={(e) => setName(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && save()}
               placeholder={`Contoh: ${example}`}
-              className="w-full border border-gray-200 rounded-xl py-2.5 px-4 text-sm focus:outline-none focus:ring-2 focus:ring-[#FF8A00]/20 focus:border-[#FF8A00]"
+              className="w-full border border-gray-200 rounded-xl py-2.5 px-4 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
             />
             {withPrefix && (
               <>
@@ -254,7 +253,7 @@ export default function MasterLookup({ config }: { config: LookupConfig }) {
                   maxLength={3}
                   onChange={(e) => setPrefix(toPrefix(e.target.value))}
                   placeholder={toPrefix(name)}
-                  className="w-full border border-gray-200 rounded-xl py-2.5 px-4 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#FF8A00]/20 focus:border-[#FF8A00]"
+                  className="w-full border border-gray-200 rounded-xl py-2.5 px-4 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
                 />
               </>
             )}

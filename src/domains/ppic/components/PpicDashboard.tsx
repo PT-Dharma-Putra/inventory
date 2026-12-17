@@ -1,5 +1,7 @@
 'use client';
 
+import StatusBadge, { type BadgeTone } from '@/shared/components/StatusBadge';
+import DataTable from '@/shared/components/DataTable';
 import React from 'react';
 import Link from 'next/link';
 import { FileWarning, ClipboardList, ShoppingCart, Hourglass, FileText } from 'lucide-react';
@@ -10,6 +12,8 @@ import { listApprovals, listDokubah, listPenawaran, listSpkInternal } from '@/do
 import { STATUS_LABEL, lihatPermintaanPath } from '@/domains/ppic/data/pembelian';
 import type { ApprovalStatus } from '@/domains/ppic/types';
 import { formatDate } from '@/shared/lib/format-date';
+
+const STATUS_TONE: Record<ApprovalStatus, BadgeTone> = { pending: 'amber', approved: 'green', rejected: 'red', revision_requested: 'amber', cancelled: 'gray' };
 
 const PEMBELIAN = '/dashboard/ppic/transaksi/permintaan-pembelian';
 
@@ -36,26 +40,16 @@ function PermintaanTerbaru() {
         <p className="p-6 text-sm text-gray-500">Belum ada permintaan pembelian.</p>
       ) : (
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
-            <thead className="bg-gray-50 text-gray-600">
-              <tr>
-                <th className="px-6 py-3 font-semibold">Tanggal</th>
-                <th className="px-6 py-3 font-semibold">Ringkasan</th>
-                <th className="px-6 py-3 font-semibold">Status</th>
-                <th className="px-6 py-3 font-semibold">Aksi</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-100">
-              {rows.map((r) => (
-                <tr key={r.id}>
-                  <td className="px-6 py-3 text-gray-700">{formatDate(r.payload?.tanggalPengajuan ?? r.createdAt)}</td>
-                  <td className="px-6 py-3 text-gray-700">{r.payload?.bagian ?? '-'} - {r.payload?.items?.length ?? 0} barang</td>
-                  <td className="px-6 py-3"><span className="px-2.5 py-1 rounded-md bg-purple-100 text-purple-700 text-xs font-semibold">{STATUS_LABEL[r.status]}</span></td>
-                  <td className="px-6 py-3"><Link href={lihatPermintaanPath(r.id)} className="text-purple-600 font-semibold hover:underline">Lihat</Link></td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <DataTable
+            columns={[
+              { key: 'tanggal', label: 'Tanggal', render: (r) => formatDate(r.payload?.tanggalPengajuan ?? r.createdAt) },
+              { key: 'ringkasan', label: 'Ringkasan', render: (r) => `${r.payload?.bagian ?? '-'} - ${r.payload?.items?.length ?? 0} barang` },
+              { key: 'status', label: 'Status', render: (r) => <StatusBadge tone={STATUS_TONE[r.status]}>{STATUS_LABEL[r.status]}</StatusBadge> },
+              { key: 'aksi', label: 'Aksi', render: (r) => <Link href={lihatPermintaanPath(r.id)} className="text-primary font-semibold hover:underline">Lihat</Link> },
+            ]}
+            rows={rows}
+            rowKey={(r) => r.id}
+          />
         </div>
       )}
     </div>

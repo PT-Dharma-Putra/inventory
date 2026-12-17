@@ -4,6 +4,7 @@ import React, { useRef, useState } from 'react';
 import { ImageOff, Upload, X } from 'lucide-react';
 import { uploadItemPhoto } from '@/domains/inventory/api';
 import { ApiError, fileUrl } from '@/shared/lib/api-client';
+import { Button } from '@/components/ui/button';
 
 export const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 export const PHOTO_MAX_BYTES = 10 * 1024 * 1024;
@@ -55,7 +56,7 @@ export default function ItemPhoto({ item, canUpload = false, onUploaded }: Props
   return (
     <div className="flex items-center gap-2">
       {src ? (
-        <button type="button" onClick={() => setPreview(true)} title={`Lihat foto ${item.name}`} className="shrink-0 w-12 h-12 rounded-lg overflow-hidden border border-gray-200 bg-gray-50 hover:ring-2 hover:ring-[#FF8A00]/40 transition">
+        <button type="button" onClick={() => setPreview(true)} title={`Lihat foto ${item.name}`} className="shrink-0 w-12 h-12 rounded-lg overflow-hidden border border-gray-200 bg-gray-50 hover:ring-2 hover:ring-primary/40 transition">
           {/* eslint-disable-next-line @next/next/no-img-element -- foto dilayani oleh host API, bukan aset Next */}
           <img src={src} alt={`Foto ${item.name}`} loading="lazy" className="w-full h-full object-cover" />
         </button>
@@ -67,15 +68,10 @@ export default function ItemPhoto({ item, canUpload = false, onUploaded }: Props
 
       {canUpload && (
         <div className="flex flex-col">
-          <button
-            type="button"
-            onClick={() => inputRef.current?.click()}
-            disabled={uploading}
-            className="inline-flex items-center gap-1 px-2 py-1 text-xs font-semibold rounded-md bg-orange-50 text-orange-700 hover:bg-orange-100 disabled:opacity-60 transition-colors"
-          >
+          <Button type="button" onClick={() => inputRef.current?.click()} disabled={uploading} variant="outline" size="sm" className="inline-flex items-center gap-1">
             <Upload className="w-3.5 h-3.5" />
             {uploading ? 'Mengunggah...' : src ? 'Ganti' : 'Upload'}
-          </button>
+          </Button>
           <input ref={inputRef} type="file" accept={PHOTO_TYPES.join(',')} className="hidden" aria-label={`Upload foto ${item.name}`} onChange={handleFile} />
           {error && <span className="text-xs text-red-600 mt-0.5 max-w-40 whitespace-normal">{error}</span>}
         </div>

@@ -5,6 +5,8 @@ import SelectAllCheckbox from '@/shared/components/SelectAllCheckbox';
 import ItemPhoto from '@/domains/inventory/components/ItemPhoto';
 import type { ItemListRow } from '@/domains/inventory/types';
 import { formatDateTime } from '@/shared/lib/format-date';
+import { cn } from '@/lib/utils';
+import { TABLE, TD, TD_EMPTY, TH, THEAD } from '@/shared/components/table-styles';
 
 export type BarangColumn = {
   label: string;
@@ -44,11 +46,11 @@ export default function DataBarangTable({ rows, loading, columns, sort, onSort, 
   const colSpan = columns.length + 2 + Number(!!selection) + Number(!!rowActions);
   return (
     <ScrollableTable ariaLabel="Tabel Data Barang">
-      <table className="w-full text-left text-sm whitespace-nowrap">
-        <thead className={`${STICKY_HEAD_CLASS} bg-gray-50 text-gray-600 font-semibold border-b border-gray-100`}>
+      <table className={cn(TABLE, 'whitespace-nowrap')}>
+        <thead className={`${STICKY_HEAD_CLASS} ${THEAD}`}>
           <tr>
             {selection && (
-              <th scope="col" className="px-4 py-3">
+              <th scope="col" className={TH}>
                 <SelectAllCheckbox
                   ariaLabel="Pilih semua barang"
                   checked={selection.allSelected}
@@ -59,22 +61,22 @@ export default function DataBarangTable({ rows, loading, columns, sort, onSort, 
                 />
               </th>
             )}
-            <th scope="col" className="px-6 py-3">No</th>
-            <th scope="col" className="px-6 py-3">Foto</th>
+            <th scope="col" className={TH}>No</th>
+            <th scope="col" className={TH}>Foto</th>
             {columns.map((col) => col.sortKey ? (
               <SortableTh key={col.label} label={col.label} sortKey={col.sortKey} sort={sort} onSort={onSort} align={col.align} />
             ) : (
               <th key={col.label} scope="col" className={`px-6 py-3 ${col.align === 'right' ? 'text-right' : col.align === 'center' ? 'text-center' : ''}`}>{col.label}</th>
             ))}
-            {rowActions && <th scope="col" className="px-6 py-3 text-center">Aksi</th>}
+            {rowActions && <th scope="col" className={cn(TH, 'text-center')}>Aksi</th>}
           </tr>
         </thead>
         <tbody className={tbodyClassName}>
           {loading && (
-            <tr><td colSpan={colSpan} className="px-6 py-6 text-center text-gray-400">Memuat data...</td></tr>
+            <tr><td colSpan={colSpan} className={TD_EMPTY}>Memuat data...</td></tr>
           )}
           {!loading && rows.length === 0 && (
-            <tr><td colSpan={colSpan} className="px-6 py-6 text-center text-gray-400">Belum ada data barang.</td></tr>
+            <tr><td colSpan={colSpan} className={TD_EMPTY}>Belum ada data barang.</td></tr>
           )}
           {!loading && rows.map((item, index) => (
             <tr
@@ -94,18 +96,18 @@ export default function DataBarangTable({ rows, loading, columns, sort, onSort, 
               } : undefined}
             >
               {selection && (
-                <td className="px-4 py-3">
+                <td className={TD}>
                   <input type="checkbox" aria-label={`Pilih ${item.name}`} checked={selection.selected.has(item.id)} onChange={() => selection.onToggleRow(item)} className={selection.checkboxClassName} />
                 </td>
               )}
-              <td className="px-6 py-3 text-gray-500">{index + 1}</td>
-              <td className="px-6 py-3">
+              <td className={cn(TD, 'text-gray-500')}>{index + 1}</td>
+              <td className={TD}>
                 <ItemPhoto item={item} canUpload={photo.canUpload} onUploaded={photo.onUploaded} />
               </td>
               {columns.map((col) => col.cell && (
                 <td key={col.label} className={col.tdClassName ?? 'px-6 py-3'}>{col.cell(item, index)}</td>
               ))}
-              {rowActions && <td className="px-6 py-3 text-center">{rowActions(item)}</td>}
+              {rowActions && <td className={cn(TD, 'text-center')}>{rowActions(item)}</td>}
             </tr>
           ))}
         </tbody>

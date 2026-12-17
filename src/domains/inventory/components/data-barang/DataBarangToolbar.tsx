@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Search, Filter } from 'lucide-react';
 
-const SEARCH_INPUT_CLASS = "block w-full pl-10 pr-3 py-2 border border-gray-200 rounded-xl leading-5 bg-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#FF8A00]/20 focus:border-[#FF8A00] sm:text-sm transition-all";
+const SEARCH_INPUT_CLASS = "block w-full pl-10 pr-3 py-2 border border-gray-200 rounded-xl leading-5 bg-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary sm:text-sm transition-all";
 
 type Props = {
   searchValue: string;
@@ -46,7 +46,7 @@ export function FilterToggle({ open, count, onToggle }: { open: boolean; count: 
       type="button"
       onClick={onToggle}
       aria-expanded={open}
-      className={`flex items-center gap-2 px-3 py-2 border rounded-lg transition-colors text-sm font-medium ${open || count > 0 ? 'bg-orange-50 border-orange-300 text-orange-700' : 'bg-white border-gray-200 text-gray-600 hover:bg-gray-50'}`}
+      className={`flex items-center gap-2 px-3 py-2 border rounded-lg transition-colors text-sm font-medium ${open || count > 0 ? 'bg-primary-tint border-primary/30 text-primary' : 'bg-white border-gray-200 text-gray-600 hover:bg-gray-50'}`}
     >
       <Filter className="w-4 h-4" />
       <span>Filter{count > 0 ? ` (${count})` : ''}</span>

@@ -1,4 +1,5 @@
 import Modal from '@/shared/components/Modal';
+import { Button } from '@/components/ui/button';
 
 export type ItemForm = { name: string; unit: string; category: string };
 
@@ -22,19 +23,12 @@ export default function ItemFormModal({ form, setForm, units, categories, error,
       size="md"
       footer={
         <>
-          <button
-            onClick={onCancel}
-            className="px-5 py-2 border border-orange-500 text-orange-500 font-medium rounded-xl hover:bg-orange-50 transition-colors text-sm"
-          >
+          <Button onClick={onCancel} variant="outline">
             Batal
-          </button>
-          <button
-            onClick={onSave}
-            disabled={saving}
-            className="px-5 py-2.5 bg-orange-500 text-white font-medium rounded-xl hover:bg-orange-600 shadow-sm shadow-orange-500/30 transition-all text-sm disabled:opacity-60"
-          >
+          </Button>
+          <Button onClick={onSave} disabled={saving}>
             {saving ? "Menyimpan..." : "Simpan"}
-          </button>
+          </Button>
         </>
       }
     >

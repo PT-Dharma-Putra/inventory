@@ -372,7 +372,7 @@ describe('purchase status and edit links', () => {
     const api = installFakeApi({ 'GET /api/v1/approvals': paged([request]) });
     render(withUser(<Component />, ['purchase-request.create']));
     const status = await screen.findByText('Disetujui');
-    expect(status.className).toContain('bg-green-100');
+    expect(status.className).toContain('bg-green-50');
     expect(screen.queryByText('Diajukan')).toBeNull();
     expect(api.calls('POST /api/v1/approvals/1/approve')).toHaveLength(0);
   });
@@ -382,7 +382,7 @@ describe('purchase status and edit links', () => {
     request.payload.bagian = bagian;
     const api = installFakeApi({ 'GET /api/v1/approvals': paged([request]) });
     render(withUser(<DaftarPermintaanPembelianReview />, ['purchase-request.create']));
-    expect((await screen.findByText('Disetujui')).className).toContain('bg-green-100');
+    expect((await screen.findByText('Disetujui')).className).toContain('bg-green-50');
     expect(screen.queryByText('Diajukan')).toBeNull();
     expect(api.calls('POST /api/v1/approvals/1/approve')).toHaveLength(0);
   });

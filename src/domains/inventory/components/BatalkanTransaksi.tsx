@@ -7,6 +7,8 @@ import Modal from "@/shared/components/Modal";
 import { useAuthUser } from "@/domains/auth/user-context";
 import { ApiError } from "@/shared/lib/api-client";
 import { formatDateTime } from "@/shared/lib/format-date";
+import { Button } from '@/components/ui/button';
+import StatusBadge from '@/shared/components/StatusBadge';
 
 export const MAX_ALASAN = 500;
 
@@ -16,9 +18,7 @@ type Cancelled = { cancelledAt: string | null; cancelledByName: string | null; c
 export function BadgeDibatalkan({ row }: { row: Cancelled }) {
   if (!row.cancelledAt) return null;
   return (
-    <span className="inline-flex items-center gap-1 rounded-full border border-red-200 bg-red-100 px-2 py-0.5 text-xs font-medium text-red-700">
-      Dibatalkan superadmin
-    </span>
+    <StatusBadge tone="red">Dibatalkan superadmin</StatusBadge>
   );
 }
 
@@ -83,14 +83,10 @@ export default function BatalkanTransaksi<T extends Cancelled>({
   return (
     <>
       {user?.isSuperadmin && !row.cancelledAt && (
-        <button
-          type="button"
-          onClick={() => setOpen(true)}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-red-500 px-3 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50"
-        >
+        <Button type="button" onClick={() => setOpen(true)} variant="destructive" size="sm" className="inline-flex items-center gap-1.5">
           <Ban className="h-3.5 w-3.5" />
           Batalkan
-        </button>
+        </Button>
       )}
       {open && (
         <Modal
@@ -98,17 +94,12 @@ export default function BatalkanTransaksi<T extends Cancelled>({
           onClose={() => setOpen(false)}
           footer={
             <>
-              <button type="button" onClick={() => setOpen(false)} className="rounded-lg border px-4 py-2 text-sm">
+              <Button type="button" onClick={() => setOpen(false)} variant="outline">
                 Batal
-              </button>
-              <button
-                type="submit"
-                form="batalkan-form"
-                disabled={saving || !reason.trim()}
-                className="rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
-              >
+              </Button>
+              <Button type="submit" form="batalkan-form" disabled={saving || !reason.trim()} variant="destructive">
                 {saving ? "Membatalkan..." : "Batalkan Transaksi"}
-              </button>
+              </Button>
             </>
           }
         >

@@ -11,9 +11,12 @@ import Pagination from '@/shared/components/Pagination';
 import { useApiData } from '@/shared/lib/use-api-data';
 import { useDebouncedValue } from '@/shared/lib/use-debounced-value';
 import { ExportExcellButton } from '@/shared/components/Tombol';
+import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
+import { TABLE, TD, TD_EMPTY, TH, THEAD } from '@/shared/components/table-styles';
 
 const PAGE_SIZE = 20;
-const checkboxClass = 'w-4 h-4 accent-[#FF8A00] cursor-pointer disabled:cursor-not-allowed';
+const checkboxClass = 'w-4 h-4 accent-primary cursor-pointer disabled:cursor-not-allowed';
 
 function StockMovementCells({ itemId }: { itemId: number }) {
   const { data, loading, error, reload } = useApiData(
@@ -23,12 +26,12 @@ function StockMovementCells({ itemId }: { itemId: number }) {
   );
 
   if (loading) {
-    return <td colSpan={2} className="px-6 py-4 text-center text-gray-400">Memuat mutasi...</td>;
+    return <td colSpan={2} className={cn(TD, 'text-center text-gray-400')}>Memuat mutasi...</td>;
   }
 
   if (error || !data) {
     return (
-      <td colSpan={2} className="px-6 py-4 text-center text-red-500">
+      <td colSpan={2} className={cn(TD, 'text-center text-red-500')}>
         <button type="button" onClick={reload} title={error} className="hover:underline">
           Gagal memuat · Coba lagi
         </button>
@@ -39,8 +42,8 @@ function StockMovementCells({ itemId }: { itemId: number }) {
   const { totalIn, totalOut } = buildKartu(data);
   return (
     <>
-      <td className="px-6 py-4 text-right font-semibold text-green-600">{totalIn.toLocaleString('id-ID')}</td>
-      <td className="px-6 py-4 text-right font-semibold text-red-600">{totalOut.toLocaleString('id-ID')}</td>
+      <td className={cn(TD, 'text-right font-semibold text-green-600')}>{totalIn.toLocaleString('id-ID')}</td>
+      <td className={cn(TD, 'text-right font-semibold text-red-600')}>{totalOut.toLocaleString('id-ID')}</td>
     </>
   );
 }
@@ -105,45 +108,39 @@ export default function KartuStok() {
               value={searchQuery}
               maxLength={100}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="block w-full pl-10 pr-3 py-2 border border-gray-200 rounded-xl leading-5 bg-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#FF8A00]/20 focus:border-[#FF8A00] sm:text-sm transition-all"
+              className="block w-full pl-10 pr-3 py-2 border border-gray-200 rounded-xl leading-5 bg-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary sm:text-sm transition-all"
               placeholder="Cari kode atau nama barang..."
             />
           </div>
           <div className="flex items-center gap-2">
             {selected.size > 0 && (
-              <button type="button" onClick={() => setSelected(new Map())} className="text-xs text-orange-600 font-bold hover:underline">
+              <Button type="button" onClick={() => setSelected(new Map())} variant="link" size="sm">
                 {selected.size} dicentang · Reset
-              </button>
+              </Button>
             )}
             <ExportExcellButton onClick={() => exportDaftarExcel(rowsToExport)} />
-            <button
-              type="button"
-              onClick={handlePrint}
-              disabled={rowsToExport.length === 0}
-              title="Print Data ke PDF"
-              className="flex items-center gap-2 px-3 py-2 bg-white border border-gray-200 text-gray-600 rounded-lg hover:bg-gray-50 transition-colors text-sm font-medium disabled:opacity-50"
-            >
+            <Button type="button" onClick={handlePrint} disabled={rowsToExport.length === 0} title="Print Data ke PDF" variant="outline" className="flex items-center gap-2">
               <Printer className="w-4 h-4" />
               <span className="hidden sm:inline">Print PDF</span>
-            </button>
+            </Button>
           </div>
         </div>
 
         {printError && <p role="alert" className="px-5 py-2 text-sm text-red-600 border-b border-gray-100">{printError}</p>}
 
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm whitespace-nowrap">
-            <thead className="bg-gray-50/80 text-gray-600 font-semibold border-b border-gray-100">
+          <table className={cn(TABLE, 'whitespace-nowrap')}>
+            <thead className={THEAD}>
               <tr>
-                <th scope="col" className="px-6 py-4 w-16">No</th>
-                <th scope="col" className="px-6 py-4">Kode Barang</th>
-                <th scope="col" className="px-6 py-4">Kode Bawaan</th>
-                <th scope="col" className="px-6 py-4">Material</th>
-                <th scope="col" className="px-6 py-4 text-right">Stok Saat Ini</th>
-                <th scope="col" className="px-6 py-4 text-right">Masuk</th>
-                <th scope="col" className="px-6 py-4 text-right">Keluar</th>
-                <th scope="col" className="px-6 py-4 text-center">Aksi</th>
-                <th scope="col" className="px-6 py-4 text-center">
+                <th scope="col" className={cn(TH, 'w-16')}>No</th>
+                <th scope="col" className={TH}>Kode Barang</th>
+                <th scope="col" className={TH}>Kode Bawaan</th>
+                <th scope="col" className={TH}>Material</th>
+                <th scope="col" className={cn(TH, 'text-right')}>Stok Saat Ini</th>
+                <th scope="col" className={cn(TH, 'text-right')}>Masuk</th>
+                <th scope="col" className={cn(TH, 'text-right')}>Keluar</th>
+                <th scope="col" className={cn(TH, 'text-center')}>Aksi</th>
+                <th scope="col" className={cn(TH, 'text-center')}>
                   <label className="inline-flex items-center gap-2 cursor-pointer">
                     <span>Check</span>
                     <input type="checkbox" checked={allChecked} onChange={toggleAll} disabled={rows.length === 0} aria-label="Centang semua" className={checkboxClass} />
@@ -151,20 +148,20 @@ export default function KartuStok() {
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-50">
-              {loading && <tr><td colSpan={9} className="px-6 py-10 text-center text-gray-400">Memuat data...</td></tr>}
+            <tbody>
+              {loading && <tr><td colSpan={9} className={TD_EMPTY}>Memuat data...</td></tr>}
               {!loading && error && <tr><td colSpan={9} className="px-6 py-10 text-center text-red-500">{error}</td></tr>}
               {!loading && !error && rows.map((item, index) => (
-                <tr key={item.id} className={`transition-colors ${selected.has(item.id) ? 'bg-orange-50/60' : 'hover:bg-[#FF8A00]/5'}`}>
-                  <td className="px-6 py-4 text-gray-500">{(page - 1) * PAGE_SIZE + index + 1}</td>
-                  <td className="px-6 py-4 font-mono text-xs text-gray-700">{item.code ?? '-'}</td>
-                  <td className="px-6 py-4 font-mono text-xs text-gray-500">{item.externalCode ?? '-'}</td>
-                  <td className="px-6 py-4 font-bold text-gray-900">{item.name}</td>
-                  <td className="px-6 py-4 text-right font-bold text-gray-800">
+                <tr key={item.id} className={`transition-colors ${selected.has(item.id) ? 'bg-primary-tint' : 'hover:bg-primary/5'}`}>
+                  <td className={cn(TD, 'text-gray-500')}>{(page - 1) * PAGE_SIZE + index + 1}</td>
+                  <td className={cn(TD, 'font-mono text-xs text-gray-700')}>{item.code ?? '-'}</td>
+                  <td className={cn(TD, 'font-mono text-xs text-gray-500')}>{item.externalCode ?? '-'}</td>
+                  <td className={cn(TD, 'font-bold text-gray-900')}>{item.name}</td>
+                  <td className={cn(TD, 'text-right font-bold text-gray-800')}>
                     {item.stock.toLocaleString('id-ID')} <span className="text-xs font-normal text-gray-500">{item.unit}</span>
                   </td>
                   <StockMovementCells itemId={item.id} />
-                  <td className="px-6 py-4 text-center">
+                  <td className={cn(TD, 'text-center')}>
                     <Link
                       href={kartuStokPath(item.id)}
                       className="inline-flex items-center gap-1.5 text-blue-600 hover:text-blue-800 font-medium text-xs bg-blue-50 hover:bg-blue-100 px-2.5 py-1.5 rounded border border-blue-200 transition-colors"
@@ -172,7 +169,7 @@ export default function KartuStok() {
                       <Eye className="w-3.5 h-3.5" /> View Detail
                     </Link>
                   </td>
-                  <td className="px-6 py-4 text-center">
+                  <td className={cn(TD, 'text-center')}>
                     <input type="checkbox" checked={selected.has(item.id)} onChange={() => toggleOne(item)} aria-label={`Centang ${item.name}`} className={checkboxClass} />
                   </td>
                 </tr>

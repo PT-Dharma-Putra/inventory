@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from '@/components/ui/button';
 import { useMemo, useState } from 'react';
 import { ChevronDown, ChevronUp, Plus } from 'lucide-react';
 import { useCan } from '@/domains/auth/user-context';
@@ -77,12 +78,11 @@ function Panel({ existingItemIds, onAdd }: {
                         <td className="px-2 py-2 text-gray-600">{item.supplierName ?? 'Belum dipetakan'}</td>
                         <td className="px-2 py-2">{qtySaranRestock(item)}</td>
                         <td className="px-2 py-2 text-right">
-                          <button type="button" disabled={sudahAda} onClick={() => onAdd(item)}
-                            aria-label={`Tambah ${item.name} ke permintaan`}
-                            className="inline-flex items-center gap-1 rounded-lg bg-orange-500 px-3 py-1.5 text-xs font-semibold text-white disabled:bg-gray-200 disabled:text-gray-500">
+                          <Button type="button" size="xs" disabled={sudahAda} onClick={() => onAdd(item)}
+                            aria-label={`Tambah ${item.name} ke permintaan`}>
                             <Plus aria-hidden="true" className="h-3 w-3" />
                             {sudahAda ? 'Sudah ada' : 'Tambah'}
-                          </button>
+                          </Button>
                         </td>
                       </tr>
                     );

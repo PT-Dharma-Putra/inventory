@@ -20,7 +20,7 @@ export default function AccessDenied({ user }: { user: AuthUser }) {
       </p>
       <Link
         href={dashboardPathFor(user)}
-        className="px-6 py-3 bg-blue-600 text-white rounded-xl font-bold shadow-lg shadow-blue-200 hover:bg-blue-700 active:scale-95 transition-all"
+        className="px-6 py-3 bg-primary text-white rounded-xl font-bold shadow-lg hover:bg-primary/90 active:scale-95 transition-all"
       >
         Kembali ke Beranda
       </Link>

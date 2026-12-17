@@ -2,6 +2,7 @@
 
 import React, { useRef, useState } from 'react';
 import { Filter, Search } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import Pagination from '@/shared/components/Pagination';
 import RowActions from '@/shared/components/RowActions';
 import ActionIcon from '@/shared/components/ActionIcon';
@@ -11,6 +12,7 @@ import { usePage } from '@/shared/lib/use-page';
 import { getPurchaseOrder, listPurchaseOrders } from '@/domains/purchasing/api';
 import { toDateRange } from '@/domains/inventory/date';
 import { detailPoPath, editPoPath, lihatPermintaanPoPath } from '@/domains/purchasing/data/pembelian';
+import { TABLE, THEAD, TH, TD, TD_EMPTY, TR } from '@/shared/components/table-styles';
 import SortableTh, { useSort } from '@/shared/components/SortableTh';
 import { ExportExcellButton, PrintPdfButton } from '@/shared/components/Tombol';
 import DateFilter from '@/shared/components/DateFilter';
@@ -120,7 +122,7 @@ export default function POBarang() {
               maxLength={100}
               placeholder="Cari"
               aria-label="Cari PO Barang"
-              className="w-full pl-3 pr-10 py-2 border border-gray-300 rounded-lg text-sm text-gray-800 bg-white placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 transition-colors"
+              className="w-full pl-3 pr-10 py-2 border border-gray-300 rounded-lg text-sm text-gray-800 bg-white placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors"
             />
             <Search className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-800 pointer-events-none" />
           </div>
@@ -128,15 +130,16 @@ export default function POBarang() {
           <div className="flex items-center gap-2">
             {canView && <PrintPdfButton onClick={() => void handlePrint()} disabled={printing || selection.size === 0} label={printing ? 'Menyiapkan cetak...' : 'Print'} />}
             <ExportExcellButton onClick={handleExportCSV} disabled={loading || filteredData.length === 0} />
-            <button
+            <Button
               type="button"
+              variant="outline"
               onClick={() => setShowFilter((v) => !v)}
               aria-expanded={showFilter}
-              className={`flex items-center gap-2 px-3 py-2 border rounded-lg transition-colors text-sm font-medium ${showFilter || activeCount > 0 ? 'bg-orange-50 border-orange-300 text-orange-700' : 'bg-white border-gray-200 text-gray-600 hover:bg-gray-50'}`}
+              className={showFilter || activeCount > 0 ? 'border-primary bg-primary-tint text-primary' : undefined}
             >
               <Filter className="w-4 h-4" />
               <span>Filter{activeCount > 0 ? ` (${activeCount})` : ''}</span>
-            </button>
+            </Button>
           </div>
         </div>
 
@@ -170,55 +173,55 @@ export default function POBarang() {
 
         {/* Tabel */}
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm whitespace-nowrap">
-            <thead className="bg-gray-50/80 text-gray-600 font-semibold border-b border-gray-100">
+          <table className={`${TABLE} whitespace-nowrap`}>
+            <thead className={THEAD}>
               <tr>
-                <th scope="col" className="px-6 py-4">
+                <th scope="col" className={TH}>
                   <label className="flex items-center gap-2">
-                    {canView && <input type="checkbox" aria-label="Centang semua PO di halaman ini" checked={selection.allSelected(filteredData)} disabled={loading || printing || filteredData.length === 0} onChange={() => { selection.toggleMany(filteredData); setPrintNotice(null); }} className="h-4 w-4 accent-orange-500" />}
+                    {canView && <input type="checkbox" aria-label="Centang semua PO di halaman ini" checked={selection.allSelected(filteredData)} disabled={loading || printing || filteredData.length === 0} onChange={() => { selection.toggleMany(filteredData); setPrintNotice(null); }} className="h-4 w-4 accent-primary" />}
                   </label>
                 </th>
-                <th scope="col" className="px-6 py-4">No</th>
-                <SortableTh label="Tanggal" sortKey="date" sort={sort} onSort={toggle} />
-                <th scope="col" className="px-6 py-4">Nomor PO</th>
-                <th scope="col" className="px-6 py-4">Supplier</th>
-                <SortableTh label="Status" sortKey="status" sort={sort} onSort={toggle} />
-                <th scope="col" className="px-6 py-4">Aksi</th>
+                <th scope="col" className={TH}>No</th>
+                <SortableTh label="Tanggal" sortKey="date" sort={sort} onSort={toggle} className={TH} />
+                <th scope="col" className={TH}>Nomor PO</th>
+                <th scope="col" className={TH}>Supplier</th>
+                <SortableTh label="Status" sortKey="status" sort={sort} onSort={toggle} className={TH} />
+                <th scope="col" className={TH}>Aksi</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-50">
+            <tbody>
               {loading && (
-                <tr><td colSpan={7} className="px-6 py-6 text-center text-gray-400">Memuat data...</td></tr>
+                <tr><td colSpan={7} className={TD_EMPTY}>Memuat data...</td></tr>
               )}
               {!loading && filteredData.length === 0 && (
-                <tr><td colSpan={7} className="px-6 py-6 text-center text-gray-400">Belum ada PO Barang.</td></tr>
+                <tr><td colSpan={7} className={TD_EMPTY}>Belum ada PO Barang.</td></tr>
               )}
               {!loading && filteredData.map((item, index) => (
-                <tr key={item.id} className="hover:bg-purple-50/30 transition-colors group">
-                  <td className="px-6 py-4">
-                    {canView && <input type="checkbox" aria-label={`Centang ${item.nomorPo}`} checked={selection.isSelected(item.id)} disabled={printing} onChange={() => { selection.toggle(item); setPrintNotice(null); }} className="h-4 w-4 accent-orange-500" />}
+                <tr key={item.id} className={TR}>
+                  <td className={TD}>
+                    {canView && <input type="checkbox" aria-label={`Centang ${item.nomorPo}`} checked={selection.isSelected(item.id)} disabled={printing} onChange={() => { selection.toggle(item); setPrintNotice(null); }} className="h-4 w-4 accent-primary" />}
                   </td>
-                  <td className="px-6 py-4 text-gray-500">{(page - 1) * 20 + index + 1}</td>
+                  <td className={TD}>{(page - 1) * 20 + index + 1}</td>
 
-                  <td className="px-6 py-4">
+                  <td className={TD}>
                     <div className="flex flex-col">
                       <span className="font-bold text-gray-900">{formatDate(item.tanggalPo)}</span>
                     </div>
                   </td>
 
-                  <td className="px-6 py-4">
+                  <td className={TD}>
                     <div className="flex flex-col">
                       <span className="font-bold text-gray-900">{item.nomorPo}</span>
                     </div>
                   </td>
 
-                  <td className="px-6 py-4">{item.supplierName}</td>
+                  <td className={TD}>{item.supplierName}</td>
 
-                  <td className="px-6 py-4">
+                  <td className={TD}>
                     <StatusBadge tone={STATUS_TONE[item.status] ?? 'gray'}>{PO_STATUS_LABEL[item.status] ?? item.status}</StatusBadge>
                   </td>
 
-                  <td className="px-6 py-4">
+                  <td className={TD}>
                     <div className="flex items-center justify-center">
                       <RowActions label={`Aksi PO ${item.nomorPo}`} items={[
                         { key: 'detail', label: 'Lihat Detail PO', href: detailPoPath(item.id), icon: <ActionIcon action="detail" />, hidden: !canView },

@@ -3,6 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { ShoppingCart, ClipboardCheck, FileClock, Truck } from "lucide-react";
+import DataTable from "@/shared/components/DataTable";
 import StatCard from "@/shared/components/StatCard";
 import { useApiData } from "@/shared/lib/use-api-data";
 import { fetchAllPages } from "@/shared/lib/fetch-all";
@@ -62,8 +63,6 @@ const Status = ({ loading, error, empty, text }: { loading: boolean; error: stri
   : empty ? <p className="text-sm text-gray-500">{text}</p>
   : null;
 
-const th = "px-4 py-3";
-
 function PoTerbaru() {
   const { data, loading, error } = useApiData(() => listPurchaseOrders({ pageSize: 5 }), "po-terbaru");
   const rows = data?.rows ?? [];
@@ -71,21 +70,16 @@ function PoTerbaru() {
     <Section title="PO Terbaru">
       <Status loading={loading} error={error} empty={!rows.length} text="Belum ada purchase order." />
       {rows.length > 0 && (
-        <table className="w-full text-left text-sm text-gray-500">
-          <thead className="text-xs text-gray-700 uppercase bg-gray-50">
-            <tr><th className={th}>Nomor PO</th><th className={th}>Tanggal</th><th className={th}>Supplier</th><th className={`${th} text-right`}>Grand Total</th></tr>
-          </thead>
-          <tbody>
-            {rows.map((p) => (
-              <tr key={p.id} className="border-b border-gray-50">
-                <td className="px-4 py-3 font-semibold text-gray-900">{p.nomorPo}</td>
-                <td className="px-4 py-3">{formatDate(p.tanggalPo)}</td>
-                <td className="px-4 py-3 text-gray-800">{p.supplierName}</td>
-                <td className="px-4 py-3 text-right">{formatRupiah(p.grandTotal)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <DataTable
+          rows={rows}
+          rowKey={(p) => p.id}
+          columns={[
+            { key: 'nomorPo', label: 'Nomor PO', className: 'font-semibold text-gray-900', render: (p) => p.nomorPo },
+            { key: 'tanggal', label: 'Tanggal', render: (p) => formatDate(p.tanggalPo) },
+            { key: 'supplier', label: 'Supplier', className: 'text-gray-800', render: (p) => p.supplierName },
+            { key: 'grandTotal', label: 'Grand Total', align: 'right', render: (p) => formatRupiah(p.grandTotal) },
+          ]}
+        />
       )}
     </Section>
   );
@@ -98,22 +92,15 @@ function PerluTindakan() {
     <Section title="Perlu Tindakan">
       <Status loading={loading} error={error} empty={!rows.length} text="Tidak ada permintaan pembelian yang sudah disetujui PPIC dan siap diproses Purchasing." />
       {rows.length > 0 && (
-        <table className="w-full text-left text-sm text-gray-500">
-          <thead className="text-xs text-gray-700 uppercase bg-gray-50">
-            <tr><th className={th}>Tanggal</th><th className={th}>Bagian</th><th className={`${th} text-right`}>Aksi</th></tr>
-          </thead>
-          <tbody>
-            {rows.map((a) => (
-              <tr key={a.id} className="border-b border-gray-50">
-                <td className="px-4 py-3">{formatDate(a.payload?.tanggalPengajuan ?? a.createdAt)}</td>
-                <td className="px-4 py-3 text-gray-800">{a.payload?.bagian ?? "-"}</td>
-                <td className="px-4 py-3 text-right">
-                  <Link href={`${REKAP}/permintaan-pembelian/${a.id}`} className="text-teal-600 font-medium hover:underline">Tinjau</Link>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <DataTable
+          rows={rows}
+          rowKey={(a) => a.id}
+          columns={[
+            { key: 'tanggal', label: 'Tanggal', render: (a) => formatDate(a.payload?.tanggalPengajuan ?? a.createdAt) },
+            { key: 'bagian', label: 'Bagian', className: 'text-gray-800', render: (a) => a.payload?.bagian ?? "-" },
+            { key: 'aksi', label: 'Aksi', align: 'right', render: (a) => <Link href={`${REKAP}/permintaan-pembelian/${a.id}`} className="text-primary font-medium hover:underline">Tinjau</Link> },
+          ]}
+        />
       )}
     </Section>
   );

@@ -1,5 +1,6 @@
 import Modal from '@/shared/components/Modal';
 import type { Location } from '@/domains/inventory/types';
+import { Button } from '@/components/ui/button';
 
 type Common = {
   locations: Location[];
@@ -19,20 +20,16 @@ export function LokasiModal({ itemName, ...common }: Common & { itemName: string
       title={`TAMBAH LOKASI · ${itemName}`}
       onClose={onClose}
       footer={
-        <button
-          onClick={onSave}
-          disabled={saving}
-          className="px-6 py-2.5 bg-[#FF8A00] text-white font-medium rounded-xl hover:bg-[#E67A00] shadow-sm shadow-[#FF8A00]/20 transition-all text-sm disabled:opacity-60"
-        >
+        <Button onClick={onSave} disabled={saving}>
           {saving ? "Menyimpan..." : "Simpan"}
-        </button>
+        </Button>
       }
     >
         <div className="flex flex-col sm:flex-row gap-6 mb-6">
           <div className="flex-1">
             <label className="block text-sm font-semibold text-gray-700 mb-2">Lokasi</label>
             <select
-              className="w-full border border-gray-200 bg-gray-50/50 rounded-xl py-2.5 pl-4 pr-10 text-gray-700 focus:outline-none focus:ring-2 focus:ring-[#FF8A00]/20 focus:border-[#FF8A00] focus:bg-white appearance-none text-sm transition-all duration-200"
+              className="w-full border border-gray-200 bg-gray-50/50 rounded-xl py-2.5 pl-4 pr-10 text-gray-700 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary focus:bg-white appearance-none text-sm transition-all duration-200"
               value={value}
               onChange={(e) => onChange(e.target.value)}
             >
@@ -60,19 +57,15 @@ export function LokasiBulkModal({ count, withLocation, ...common }: Common & { c
       title={`ATUR LOKASI · ${count} BARANG`}
       onClose={onClose}
       footer={
-        <button
-          onClick={onSave}
-          disabled={saving}
-          className="px-6 py-2.5 bg-[#FF8A00] text-white font-medium rounded-xl hover:bg-[#E67A00] shadow-sm transition-all text-sm disabled:opacity-60"
-        >
+        <Button onClick={onSave} disabled={saving}>
           {saving ? "Menyimpan..." : `Simpan ${count} barang`}
-        </button>
+        </Button>
       }
     >
         <label htmlFor="bulk-lokasi" className="block text-sm font-semibold text-gray-700 mb-2">Lokasi</label>
         <select
           id="bulk-lokasi"
-          className="w-full border border-gray-200 bg-gray-50/50 rounded-xl py-2.5 pl-4 pr-10 text-gray-700 focus:outline-none focus:ring-2 focus:ring-[#FF8A00]/20 focus:border-[#FF8A00] focus:bg-white text-sm mb-3"
+          className="w-full border border-gray-200 bg-gray-50/50 rounded-xl py-2.5 pl-4 pr-10 text-gray-700 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary focus:bg-white text-sm mb-3"
           value={value}
           onChange={(e) => onChange(e.target.value)}
         >

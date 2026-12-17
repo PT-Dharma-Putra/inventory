@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from '@/components/ui/button';
 import { confirmAction } from '@/shared/components/ConfirmHost';
 import React, { useState } from 'react';
 import { useCan } from '@/domains/auth/user-context';
@@ -29,10 +30,9 @@ type FieldInfo = Exclude<keyof EstimasiPenawaran, 'bahan'>;
 const cellClass = 'px-1 py-0.5 border-b border-r border-gray-300';
 const catCellClass = 'px-2 py-1.5 border-b border-r border-gray-300';
 const headCellClass = 'px-2 py-2 border-b border-r border-gray-300 text-center align-middle';
-const fieldClass = 'w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-xs text-gray-800 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 transition-colors';
+const fieldClass = 'w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-xs text-gray-800 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors';
 // Input di dalam tabel tanpa border, supaya sel terlihat polos seperti desain
-const cellInputClass = 'w-full px-2 py-1 bg-transparent border-0 rounded text-xs text-gray-800 focus:outline-none focus:bg-orange-50/40 focus:ring-1 focus:ring-orange-500/40 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none';
-const orangeButtonClass = 'min-w-24 px-8 py-2.5 bg-[#FF8A00] text-white font-semibold rounded-xl hover:bg-orange-600 shadow-sm shadow-orange-500/20 transition-all text-sm text-center';
+const cellInputClass = 'w-full px-2 py-1 bg-transparent border-0 rounded text-xs text-gray-800 focus:outline-none focus:bg-primary-tint focus:ring-1 focus:ring-primary/40 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none';
 
 // Input kosong atau bukan angka dihitung 0
 const toNumber = (value: string) => {
@@ -277,8 +277,8 @@ function FormEstimasi({ detail }: { detail: PenawaranDetail }) {
                 <React.Fragment key={kategori}>
                   {/* Baris judul kategori: nomor + nama kategori, sisanya sel kosong */}
                   <tr>
-                    <td className={`${catCellClass} text-center text-[10px] font-bold text-gray-900`}>{k + 1}.</td>
-                    <td className={`${catCellClass} text-[10px] font-bold text-gray-900 uppercase`}>{kategori}</td>
+                    <td className={`${catCellClass} text-center text-xs font-bold text-gray-900`}>{k + 1}.</td>
+                    <td className={`${catCellClass} text-xs font-bold text-gray-900 uppercase`}>{kategori}</td>
                     {Array.from({ length: 8 }).map((_, i) => (
                       <td key={i} className={catCellClass} />
                     ))}
@@ -288,7 +288,7 @@ function FormEstimasi({ detail }: { detail: PenawaranDetail }) {
                         onClick={() => tambahBaris(k)}
                         aria-label={`Tambah baris ${kategori}`}
                         title="Tambah baris"
-                        className="inline-flex items-center justify-center w-5 h-5 text-[#FF8A00] hover:bg-orange-50 rounded transition-colors"
+                        className="inline-flex items-center justify-center w-5 h-5 text-primary hover:bg-primary-tint rounded transition-colors"
                       >
                         <Plus className="w-3.5 h-3.5" />
                       </button>
@@ -310,7 +310,7 @@ function FormEstimasi({ detail }: { detail: PenawaranDetail }) {
                     </tr>
                   ))}
                   <tr>
-                    <td colSpan={9} className={`${cellClass} px-2 text-right text-[10px] font-bold text-gray-900 uppercase`}>Subtotal {kategori}</td>
+                    <td colSpan={9} className={`${cellClass} px-2 text-right text-xs font-bold text-gray-900 uppercase`}>Subtotal {kategori}</td>
                     <td className={`${cellClass} px-2 text-right text-xs font-semibold`}>{formatAngka(subtotal(form.bahan[k]))}</td>
                     <td className={cellClass} />
                   </tr>
@@ -332,8 +332,8 @@ function FormEstimasi({ detail }: { detail: PenawaranDetail }) {
         <div className="flex justify-end gap-4 mt-10">
           {!locked && (
             <>
-              {canPublish && <button type="button" onClick={handlePublish} disabled={busy} className={`${orangeButtonClass} disabled:opacity-60`}>Publish</button>}
-              <button type="submit" disabled={busy} className={`${orangeButtonClass} disabled:opacity-60`}>{busy ? 'Menyimpan...' : 'Simpan'}</button>
+              {canPublish && <Button type="button" onClick={handlePublish} disabled={busy} className="min-w-24 px-8">Publish</Button>}
+              <Button type="submit" disabled={busy} className="min-w-24 px-8">{busy ? 'Menyimpan...' : 'Simpan'}</Button>
             </>
           )}
         </div>

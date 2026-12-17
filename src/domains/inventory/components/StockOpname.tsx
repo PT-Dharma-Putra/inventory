@@ -22,6 +22,9 @@ import RowActions from '@/shared/components/RowActions';
 import ActionIcon from '@/shared/components/ActionIcon';
 import { ExportExcellButton } from '@/shared/components/Tombol';
 import { useCan } from '@/domains/auth/user-context';
+import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
+import { TABLE, TD, TD_EMPTY, TH, THEAD, TR } from '@/shared/components/table-styles';
 
 const BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 const periodeLabel = (month: number, year: number) => `Stok Opname ${BULAN[month - 1]} ${year}`;
@@ -154,7 +157,7 @@ export function StockOpnameList({ basePath, mode }: Props) {
             <div className="relative w-full max-w-xs">
               <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none"><Search className="h-4 w-4 text-gray-400" /></div>
               <input type="text" value={searchQuery} maxLength={100} onChange={(e) => setSearchQuery(e.target.value)}
-                className="block w-full pl-10 pr-3 py-2.5 border border-gray-200 rounded-xl leading-5 bg-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#FF8A00]/20 focus:border-[#FF8A00] sm:text-sm transition-all shadow-sm"
+                className="block w-full pl-10 pr-3 py-2.5 border border-gray-200 rounded-xl leading-5 bg-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary sm:text-sm transition-all shadow-sm"
                 placeholder="Cari periode stok opname..." />
             </div>
           </div>
@@ -162,12 +165,12 @@ export function StockOpnameList({ basePath, mode }: Props) {
           <div className="flex gap-2 w-full lg:w-auto">
             <ExportExcellButton onClick={handleExportExcel} disabled={loading || rows.length === 0} />
             {mode === 'ppic' && canOpen && (
-              <button type="button" onClick={() => setShowOpen(true)} className="flex items-center justify-center gap-2 px-5 py-2.5 bg-[#FF8A00] text-white font-semibold rounded-xl hover:bg-orange-600 shadow-sm shadow-orange-500/20 transition-all text-sm shrink-0 w-full lg:w-auto">
+              <Button type="button" onClick={() => setShowOpen(true)} className="flex items-center justify-center gap-2 shrink-0 w-full lg:w-auto">
                 <Plus className="w-4 h-4" /><span>Buka Periode</span>
-              </button>
+              </Button>
             )}
             <button type="button" onClick={() => setShowFilter((v) => !v)} aria-expanded={showFilter}
-              className={`flex items-center gap-2 px-3 py-2 border rounded-lg transition-colors text-sm font-medium ${showFilter || activeDateFilters > 0 ? 'bg-orange-50 border-orange-300 text-orange-700' : 'bg-white border-gray-200 text-gray-600 hover:bg-gray-50'}`}>
+              className={`flex items-center gap-2 px-3 py-2 border rounded-lg transition-colors text-sm font-medium ${showFilter || activeDateFilters > 0 ? 'bg-primary-tint border-primary/30 text-primary' : 'bg-white border-gray-200 text-gray-600 hover:bg-gray-50'}`}>
               <Filter className="w-4 h-4" /><span>Filter{activeDateFilters > 0 ? ` (${activeDateFilters})` : ''}</span>
             </button>
           </div>
@@ -178,32 +181,32 @@ export function StockOpnameList({ basePath, mode }: Props) {
         {(actionError || (error && !loading)) && <p role="alert" className="px-6 pt-3 text-sm text-red-500">{actionError || error}</p>}
 
         <ScrollableTable ariaLabel="Tabel stok opname">
-          <table className="w-full text-left text-sm whitespace-nowrap">
-            <thead className={`${STICKY_HEAD_CLASS} bg-gray-50 text-gray-600 font-semibold border-b border-gray-100`}>
+          <table className={cn(TABLE, 'whitespace-nowrap')}>
+            <thead className={`${STICKY_HEAD_CLASS} ${THEAD}`}>
               <tr>
-                <th scope="col" className="px-4 py-3 print:hidden w-12">
+                <th scope="col" className={cn(TH, 'print:hidden w-12')}>
                   <SelectAllCheckbox ariaLabel="Pilih semua stok opname" checked={allSelected} indeterminate={rows.some((row) => selection.isSelected(row.id))} onChange={() => selection.toggleMany(rows)} className="w-4 h-4 accent-blue-600 cursor-pointer" />
                 </th>
-                <th scope="col" className="px-6 py-3 w-16 text-center">No</th>
+                <th scope="col" className={cn(TH, 'w-16 text-center')}>No</th>
                 <SortableTh label='Periode Stock Opname' sortKey='period' sort={sort} onSort={toggle} />
-                <th scope="col" className="px-6 py-3">Status</th>
-                <th scope="col" className="px-6 py-3">Progress</th>
-                <th scope="col" className="px-6 py-3 text-center">Aksi</th>
+                <th scope="col" className={TH}>Status</th>
+                <th scope="col" className={TH}>Progress</th>
+                <th scope="col" className={cn(TH, 'text-center')}>Aksi</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-50">
-              {loading && <tr><td colSpan={6} className="px-6 py-10 text-center text-gray-400">Memuat data...</td></tr>}
+            <tbody>
+              {loading && <tr><td colSpan={6} className={TD_EMPTY}>Memuat data...</td></tr>}
               {!loading && error && <tr><td colSpan={6} className="px-6 py-10 text-center text-red-500">{error}</td></tr>}
               {!loading && !error && rows.map((item, index) => (
-                <tr key={item.id} className="hover:bg-[#FF8A00]/5 transition-colors group">
-                  <td className="px-4 py-3 print:hidden w-12">
+                <tr key={item.id} className={cn(TR, 'group')}>
+                  <td className={cn(TD, 'print:hidden w-12')}>
                     <input type="checkbox" aria-label={`Pilih ${periodeLabel(item.month, item.year)} #${item.id}`} checked={selection.isSelected(item.id)} onChange={() => selection.toggle(item)} className="w-4 h-4 accent-blue-600 cursor-pointer" />
                   </td>
-                  <td className="px-6 py-3 text-gray-500 text-center">{index + 1}.</td>
-                  <td className="px-6 py-3 font-bold text-gray-900">{periodeLabel(item.month, item.year)}</td>
-                  <td className="px-6 py-3">{item.status ? STATUS_LABEL[item.status] : '-'}</td>
-                  <td className="px-6 py-3">{item.progress ? `${item.progress.filled} / ${item.progress.total}` : '-'}</td>
-                  <td className="px-6 py-3 text-center">
+                  <td className={cn(TD, 'text-gray-500 text-center')}>{index + 1}.</td>
+                  <td className={cn(TD, 'font-bold text-gray-900')}>{periodeLabel(item.month, item.year)}</td>
+                  <td className={TD}>{item.status ? STATUS_LABEL[item.status] : '-'}</td>
+                  <td className={TD}>{item.progress ? `${item.progress.filled} / ${item.progress.total}` : '-'}</td>
+                  <td className={cn(TD, 'text-center')}>
                     <div className="flex items-center justify-center">
                       <RowActions label={`Aksi stok opname ${item.id}`} items={[
                         { key: 'detail', label: mode === 'gudang' && item.status === 'OPEN' ? 'Isi Opname' : 'Detail', href: actionHref(item.id, item.status), icon: <ActionIcon action={mode === 'gudang' && item.status === 'OPEN' ? 'edit' : 'detail'} /> },
@@ -222,8 +225,8 @@ export function StockOpnameList({ basePath, mode }: Props) {
 
       {showOpen && (
         <Modal title="Buka Periode Stok Opname" onClose={() => { if (!opening) setShowOpen(false); }} footer={<>
-          <button type="button" disabled={opening} onClick={() => setShowOpen(false)} className="px-4 py-2 rounded-lg border border-gray-200 disabled:opacity-60">Batal</button>
-          <button type="button" disabled={opening} onClick={() => void handleOpen()} className="px-4 py-2 rounded-lg bg-[#ff8a00] text-white disabled:opacity-60">{opening ? 'Membuka...' : 'Buka Periode'}</button>
+          <Button type="button" disabled={opening} onClick={() => setShowOpen(false)} variant="outline">Batal</Button>
+          <Button type="button" disabled={opening} onClick={() => void handleOpen()}>{opening ? 'Membuka...' : 'Buka Periode'}</Button>
         </>}>
           <p className="mb-4 text-sm text-gray-700">Satu bulan hanya boleh punya satu stok opname. Gudang akan mengisi jumlah fisik setelah periode dibuka.</p>
           <div className="flex gap-3">
@@ -239,8 +242,8 @@ export function StockOpnameList({ basePath, mode }: Props) {
       )}
       {closingRow && (
         <Modal title="Tutup Sesi Stok Opname?" onClose={() => { if (!closing) setClosingRow(null); }} footer={<>
-          <button type="button" disabled={closing} onClick={() => setClosingRow(null)} className="px-4 py-2 rounded-lg border border-gray-200 disabled:opacity-60">Batal</button>
-          <button type="button" disabled={closing} onClick={() => void handleCloseSession()} className="px-4 py-2 rounded-lg bg-[#ff8a00] text-white disabled:opacity-60">{closing ? 'Menutup...' : 'Ya, Tutup Sesi'}</button>
+          <Button type="button" disabled={closing} onClick={() => setClosingRow(null)} variant="outline">Batal</Button>
+          <Button type="button" disabled={closing} onClick={() => void handleCloseSession()}>{closing ? 'Menutup...' : 'Ya, Tutup Sesi'}</Button>
         </>}>
           <p className="text-sm text-gray-700">Tutup sesi {periodeLabel(closingRow.month, closingRow.year)}? Gudang tidak bisa lagi mengisi jumlah fisik setelah sesi ditutup.</p>
           <p className="mt-2 text-sm text-gray-500">Stok sistem belum berubah. Selisih diproses lewat pemutihan.</p>

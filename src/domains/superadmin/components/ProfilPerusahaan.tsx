@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
 import { useState, type FormEvent } from "react";
 import { AlertCircle } from "lucide-react";
 import { getCompanyProfile, listUsers, updateCompanyProfile } from "@/domains/superadmin/api";
@@ -9,7 +10,7 @@ import { fetchAllPages } from "@/shared/lib/fetch-all";
 import { useApiData } from "@/shared/lib/use-api-data";
 import SearchableSelect from "@/shared/components/SearchableSelect";
 
-const fieldClass = "w-full px-3 py-2 bg-white border border-gray-300 rounded-xl text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500";
+const fieldClass = "w-full px-3 py-2 bg-white border border-gray-300 rounded-xl text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary";
 const labelClass = "block text-xs font-bold text-gray-700 uppercase mb-1";
 
 export default function ProfilPerusahaan() {
@@ -118,9 +119,9 @@ function ProfilForm({ profile, users, usersError, onSaved }: {
         </div>
       )}
       {notice && <p role="status" className="text-xs text-green-700">{notice}</p>}
-      <button type="submit" disabled={saving} className="px-5 py-2.5 bg-blue-600 text-white rounded-xl font-bold shadow-lg shadow-blue-200 hover:bg-blue-700 active:scale-95 transition-all text-sm disabled:opacity-60">
+      <Button type="submit" disabled={saving} className="font-bold">
         {saving ? "Menyimpan..." : "Simpan"}
-      </button>
+      </Button>
     </form>
   );
 }

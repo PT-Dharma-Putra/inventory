@@ -1,5 +1,6 @@
 "use client";
 
+import { Button, buttonVariants } from '@/components/ui/button';
 import { useRef, useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
@@ -15,9 +16,9 @@ import { purchaseOrderTotals } from '../po-totals';
 import type { PurchaseOrder, PurchaseOrderLineInput, Supplier } from '../types';
 import { PurchaseOrderParties, PurchaseOrderTotalsSection } from './PurchaseOrderSections';
 
-const fieldClass = 'w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-orange-500/20';
+const fieldClass = 'w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-primary/20';
 const cellClass = 'px-3 py-2 border-b border-r border-gray-300';
-const cellInputClass = 'w-full min-w-24 px-2 py-1 bg-white border border-gray-300 rounded-md text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500';
+const cellInputClass = 'w-full min-w-24 px-2 py-1 bg-white border border-gray-300 rounded-md text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary';
 const dividerClass = 'border-t border-gray-400 my-6';
 type DraftLine = { lineIndex?: number; noSpk?: string | null; kodeBarang: string; namaBarang: string; satuan: string; jumlah: string; hargaSatuan: string; diskon: string };
 
@@ -128,8 +129,8 @@ function FormEditPO({ po }: { po: PurchaseOrder }) {
     {saved.status === 'DRAFT' && <p className="mt-3 text-sm text-amber-700">Submit PO untuk membekukan harga dan mengizinkan penerimaan barang.</p>}
     {submitError && <p role="alert" className="mt-3 text-sm text-red-600">{submitError}</p>}
     <div className="mt-4 flex flex-wrap gap-3">
-      <Link href={detailPoPath(saved.id)} className="rounded-lg bg-orange-500 px-4 py-2 text-white">Lihat Detail PO</Link>
-      {saved.status === 'DRAFT' && <button type="button" onClick={() => void submitPo()} disabled={submittingPo} className="rounded-lg border border-orange-500 px-4 py-2 text-orange-600 disabled:opacity-50">{submittingPo ? 'Mengirim...' : 'Submit PO'}</button>}
+      <Link href={detailPoPath(saved.id)} className={buttonVariants()}>Lihat Detail PO</Link>
+      {saved.status === 'DRAFT' && <Button type="button" variant="outline" onClick={() => void submitPo()} disabled={submittingPo} className="border-primary text-primary">{submittingPo ? 'Mengirim...' : 'Submit PO'}</Button>}
     </div>
   </div>;
 
@@ -182,8 +183,8 @@ function FormEditPO({ po }: { po: PurchaseOrder }) {
         <div className="border-t-4 border-double border-gray-400 mt-6" />
         {error && <p role="alert" className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-600">{error}</p>}
         <div className="mt-6 flex justify-end gap-3">
-          <Link href={po_barang_path} aria-disabled={saving} onClick={(event) => { if (saving) event.preventDefault(); }} className="rounded-lg border px-5 py-2">Batal</Link>
-          <button type="submit" disabled={saving} className="rounded-lg bg-orange-500 px-5 py-2 font-semibold text-white disabled:opacity-50">{saving ? 'Menyimpan...' : 'Simpan Perubahan'}</button>
+          <Link href={po_barang_path} aria-disabled={saving} onClick={(event) => { if (saving) event.preventDefault(); }} className={buttonVariants({ variant: 'outline' })}>Batal</Link>
+          <Button type="submit" disabled={saving}>{saving ? 'Menyimpan...' : 'Simpan Perubahan'}</Button>
         </div>
       </fieldset>
     </form>

@@ -17,6 +17,9 @@ import { useApiData } from '@/shared/lib/use-api-data';
 import { ImportExcelButton } from '@/shared/components/ImportExcelButton';
 import BatchLokasiModal from './BatchLokasiModal';
 import BarangLokasi from './BarangLokasi';
+import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
+import { TD, TD_EMPTY, TH, THEAD } from '@/shared/components/table-styles';
 
 // ---------- Import Excel ----------
 export type LocationDataImportRow = {
@@ -214,7 +217,7 @@ export function DataLokasi() {
               maxLength={100}
               onChange={(e) => { const query = e.target.value; leaveRows(() => { setSearchQuery(query); setPage(1); }); }}
               placeholder="Cari..."
-              className="w-full border border-gray-200 rounded-full py-2.5 pl-5 pr-10 shadow-sm focus:outline-none focus:ring-2 focus:ring-orange-500/30 focus:border-orange-500 text-sm text-gray-700 placeholder-gray-400 transition-all duration-200"
+              className="w-full border border-gray-200 rounded-full py-2.5 pl-5 pr-10 shadow-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary text-sm text-gray-700 placeholder-gray-400 transition-all duration-200"
             />
             <div className="absolute inset-y-0 right-0 pr-4 flex items-center pointer-events-none">
               <Search className="h-4 w-4 text-gray-400" strokeWidth={2.5} />
@@ -242,22 +245,16 @@ export function DataLokasi() {
               />
             )}
             {canCreate && (
-              <button
-                onClick={() => setIsBatchOpen(true)}
-                className="flex items-center gap-2 px-5 py-2.5 border border-[#ff8a00] text-[#ff8a00] rounded-lg hover:bg-orange-50 transition-all duration-200 font-semibold text-sm"
-              >
+              <Button onClick={() => setIsBatchOpen(true)} variant="outline" className="flex items-center gap-2">
                 <Plus className="w-4 h-4" strokeWidth={2.5} />
                 Batch
-              </button>
+              </Button>
             )}
             {canCreate && (
-              <button
-                onClick={() => { setModalData(emptyModal); setFormError(""); setIsModalOpen(true); }}
-                className="flex items-center gap-2 px-5 py-2.5 bg-[#ff8a00] text-white rounded-lg hover:bg-[#eb7d00] hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 font-semibold text-sm shadow-sm"
-              >
+              <Button onClick={() => { setModalData(emptyModal); setFormError(""); setIsModalOpen(true); }} className="flex items-center gap-2">
                 <Plus className="w-4 h-4" strokeWidth={2.5} />
                 Data
-              </button>
+              </Button>
             )}
           </div>
         </div>
@@ -286,44 +283,44 @@ export function DataLokasi() {
                 <col className="w-[24%]" />
                 <col />
               </colgroup>
-              <thead className="bg-gray-50/80 text-gray-600 font-semibold border-b border-gray-100">
+              <thead className={THEAD}>
                 <tr>
-                  <th scope="col" className="px-4 py-4 text-center">No</th>
+                  <th scope="col" className={cn(TH, 'text-center')}>No</th>
                   <SortableTh label="Kode Lokasi" sortKey="code" sort={sort} onSort={sortBy} className="px-4 py-4 whitespace-nowrap" />
                   <SortableTh label="Nama Rak" sortKey="rackName" sort={sort} onSort={sortBy} className="px-4 py-4 whitespace-nowrap" />
                   <SortableTh label="Nomer Rak" sortKey="rackNumber" sort={sort} onSort={sortBy} className="px-4 py-4 whitespace-nowrap" />
                   <SortableTh label="Keterangan" sortKey="description" sort={sort} onSort={sortBy} className="px-4 py-4 text-left whitespace-nowrap" />
-                  <th scope="col" className="px-4 py-4 text-left whitespace-nowrap">Informasi Barang</th>
+                  <th scope="col" className={cn(TH, 'text-left whitespace-nowrap')}>Informasi Barang</th>
                   {dataLokasi.length !== 0 && (
-                    <th className="px-4 py-4 text-center whitespace-nowrap">Aksi</th>
+                    <th className={cn(TH, 'text-center whitespace-nowrap')}>Aksi</th>
                   )}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-50">
+              <tbody>
                 {loading && (
-                  <tr><td colSpan={7} className="px-6 py-6 text-center text-gray-400">Memuat data...</td></tr>
+                  <tr><td colSpan={7} className={TD_EMPTY}>Memuat data...</td></tr>
                 )}
                 {!loading && dataLokasi.length === 0 && (
-                  <tr><td colSpan={7} className="px-6 py-6 text-center text-gray-400">Belum ada data lokasi.</td></tr>
+                  <tr><td colSpan={7} className={TD_EMPTY}>Belum ada data lokasi.</td></tr>
                 )}
                 {!loading && dataLokasi.map((item, i) => {
                   const isEditing = canUpdate && editingId === item.id;
                   const nama = edit.value(item.id, "rackName", item.rackName);
                   const nomor = edit.value(item.id, "rackNumber", item.rackNumber);
-                  const sel = "w-full border border-gray-200 rounded-lg py-1.5 px-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500";
+                  const sel = "w-full border border-gray-200 rounded-lg py-1.5 px-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary";
                   return (
-                    <tr key={item.id} className={`${edit.isDirty(item.id) ? "bg-amber-50" : i % 2 ? "bg-gray-50" : "bg-white"} hover:bg-orange-50/50 transition-colors duration-200`}>
-                      <td className="px-4 py-4 text-center text-gray-500">{(page - 1) * pageSize + i + 1}</td>
-                      <td className="px-4 py-4 h-13 text-gray-700 font-medium whitespace-normal wrap-break-word">
+                    <tr key={item.id} className={`${edit.isDirty(item.id) ? "bg-amber-50" : i % 2 ? "bg-gray-50" : "bg-white"} hover:bg-primary-tint/50 transition-colors duration-200`}>
+                      <td className={cn(TD, 'text-center text-gray-500')}>{(page - 1) * pageSize + i + 1}</td>
+                      <td className={cn(TD, 'h-13 text-gray-700 font-medium whitespace-normal wrap-break-word')}>
                         {isEditing ? `${nama}.${nomor}` : item.code}
                         {edit.errors[item.id] && <p className="text-xs font-normal text-red-600">{edit.errors[item.id]}</p>}
                       </td>
-                      <td className="px-4 py-3 text-gray-600 whitespace-normal wrap-break-word">
+                      <td className={cn(TD, 'text-gray-600 whitespace-normal wrap-break-word')}>
                         {isEditing ? (
                           <input disabled={edit.saving} aria-label={`Nama rak ${item.code}`} className={sel} maxLength={10} value={nama} onChange={(e) => edit.set(item.id, "rackName", e.target.value.toUpperCase(), item.rackName)} />
                         ) : item.rackName}
                       </td>
-                      <td className="px-4 py-3 text-gray-600 whitespace-normal wrap-break-word">
+                      <td className={cn(TD, 'text-gray-600 whitespace-normal wrap-break-word')}>
                         {isEditing ? (
                           <input disabled={edit.saving} aria-label={`Nomer rak ${item.code}`} className={sel} maxLength={10} placeholder="Kolom.Baris" value={nomor} onChange={(e) => edit.set(item.id, "rackNumber", e.target.value, item.rackNumber)} />
                         ) : item.rackNumber}
@@ -337,8 +334,8 @@ export function DataLokasi() {
                           </span>
                         )}
                       </td>
-                      <td className="px-4 py-4 text-gray-600"><BarangLokasi location={item} /></td>
-                      <td className="px-4 py-4 text-center text-gray-600 whitespace-nowrap">
+                      <td className={cn(TD, 'text-gray-600')}><BarangLokasi location={item} /></td>
+                      <td className={cn(TD, 'text-center text-gray-600 whitespace-nowrap')}>
                         <div className="flex flex-wrap items-center justify-center gap-2">
                           {isEditing ? (
                             <>
@@ -380,8 +377,8 @@ export function DataLokasi() {
       {pendingLeave && (
         <Modal title="Perubahan belum disimpan" onClose={() => setPendingLeave(null)} footer={
           <>
-            <button type="button" onClick={() => setPendingLeave(null)} className="px-4 py-2 border rounded-lg">Lanjut edit</button>
-            <button type="button" onClick={() => { cancelEdit(); setPendingLeave(null); pendingLeave(); }} className="px-4 py-2 bg-orange-500 text-white rounded-lg">Buang perubahan</button>
+            <Button type="button" onClick={() => setPendingLeave(null)} variant="outline">Lanjut edit</Button>
+            <Button type="button" onClick={() => { cancelEdit(); setPendingLeave(null); pendingLeave(); }}>Buang perubahan</Button>
           </>
         }>
           <p className="text-sm text-gray-600">Ada perubahan yang belum disimpan. Buang perubahan dan lanjutkan?</p>
@@ -400,13 +397,9 @@ export function DataLokasi() {
           title="TAMBAH DATA LOKASI"
           onClose={closeModal}
           footer={
-            <button
-              onClick={handleSimpan}
-              disabled={saving}
-              className="px-8 py-2.5 bg-[#ff8a00] text-white rounded-lg shadow-sm hover:shadow-md hover:bg-[#f08000] hover:-translate-y-0.5 transition-all duration-200 font-semibold text-sm disabled:opacity-60"
-            >
+            <Button onClick={handleSimpan} disabled={saving}>
               {saving ? "Menyimpan..." : "Simpan"}
-            </button>
+            </Button>
           }
         >
           <div className="mb-6">
@@ -421,7 +414,7 @@ export function DataLokasi() {
               value={modalData.kode}
               onChange={(e) => setModalData({ ...modalData, kode: e.target.value.toUpperCase().replace(/[^A-Z0-9.]/g, '') })}
               onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); void handleSimpan(); } }}
-              className="w-full border border-gray-200 bg-gray-50/50 rounded-lg py-3 px-4 font-mono text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-orange-500/30 focus:border-orange-500 focus:bg-white text-sm transition-all duration-200"
+              className="w-full border border-gray-200 bg-gray-50/50 rounded-lg py-3 px-4 font-mono text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary focus:bg-white text-sm transition-all duration-200"
             />
             {modalData.kode && (
               kodePreview ? (
@@ -444,7 +437,7 @@ export function DataLokasi() {
               type="text"
               maxLength={255}
               placeholder="Contoh: Rak A baris 1, bahan lembaran"
-              className="w-full border border-gray-200 bg-gray-50/50 rounded-lg py-3 px-4 text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-orange-500/30 focus:border-orange-500 focus:bg-white text-sm transition-all duration-200"
+              className="w-full border border-gray-200 bg-gray-50/50 rounded-lg py-3 px-4 text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary focus:bg-white text-sm transition-all duration-200"
               value={modalData.keterangan}
               onChange={(e) => setModalData({ ...modalData, keterangan: e.target.value })}
             />

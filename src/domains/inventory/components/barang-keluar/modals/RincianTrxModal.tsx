@@ -6,6 +6,8 @@ import { AksiPengajuan, TombolEdit } from "../AksiEdit";
 import { bisaEdit, PESAN_TIDAK_BISA_EDIT } from "../edit-rules";
 import { detailItemTampil } from "../form-utils";
 import { formatDate, formatDateTime } from "@/shared/lib/format-date";
+import { cn } from '@/lib/utils';
+import { TABLE, TD, TH, THEAD } from '@/shared/components/table-styles';
 
 // Pop-up rincian transaksi: header, semua barang, dan status edit
 export default function RincianTrxModal({
@@ -58,24 +60,24 @@ export default function RincianTrxModal({
         </dl>
 
         <div className="overflow-x-auto border border-gray-200 rounded-lg">
-          <table className="w-full text-left text-sm">
-            <thead className="bg-gray-50 text-gray-600 font-semibold">
+          <table className={TABLE}>
+            <thead className={THEAD}>
               <tr>
-                <th scope="col" className="px-4 py-2.5">No</th>
-                <th scope="col" className="px-4 py-2.5">Nama Barang</th>
-                <th scope="col" className="px-4 py-2.5">Kode</th>
-                <th scope="col" className="px-4 py-2.5 text-right">Jumlah</th>
-                <th scope="col" className="px-4 py-2.5 text-center">Action</th>
+                <th scope="col" className={TH}>No</th>
+                <th scope="col" className={TH}>Nama Barang</th>
+                <th scope="col" className={TH}>Kode</th>
+                <th scope="col" className={cn(TH, 'text-right')}>Jumlah</th>
+                <th scope="col" className={cn(TH, 'text-center')}>Action</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-100">
+            <tbody>
               {trx.lines.map((line, i) => (
                 <tr key={i}>
-                  <td className="px-4 py-2.5 text-gray-500">{i + 1}</td>
-                  <td className="px-4 py-2.5 font-medium text-gray-900">{line.itemName}</td>
-                  <td className="px-4 py-2.5 font-mono text-xs text-gray-500">{line.itemCode ?? "-"}</td>
-                  <td className="px-4 py-2.5 text-right font-bold text-gray-800">{line.qty}</td>
-                  <td className="px-4 py-2.5">
+                  <td className={cn(TD, 'text-gray-500')}>{i + 1}</td>
+                  <td className={cn(TD, 'font-medium text-gray-900')}>{line.itemName}</td>
+                  <td className={cn(TD, 'font-mono text-xs text-gray-500')}>{line.itemCode ?? "-"}</td>
+                  <td className={cn(TD, 'text-right font-bold text-gray-800')}>{line.qty}</td>
+                  <td className={TD}>
                     <div className="flex justify-center">
                       <TombolEdit trx={trx} lineIndex={i} canUpdate={canUpdate} userId={userId} onEdit={onEdit} onBuka={onClose} />
                     </div>

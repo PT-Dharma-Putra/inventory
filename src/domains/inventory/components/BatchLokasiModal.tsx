@@ -5,6 +5,7 @@ import Modal from '@/shared/components/Modal';
 import { importLocationData, listLocations } from '../api';
 import { fetchAllPages } from '@/shared/lib/fetch-all';
 import type { LocationDataImportRow } from './DataLokasi';
+import { Button } from '@/components/ui/button';
 
 export const MAX_LOKASI = 2000;
 const MAX_KOLOM_BARIS = 99;
@@ -38,7 +39,7 @@ export function generateLocations(raks: string[], kolom: [number, number], baris
   return rows;
 }
 
-const input = "w-full border border-gray-200 bg-gray-50/50 rounded-lg py-2.5 px-3 text-gray-700 focus:outline-none focus:ring-2 focus:ring-orange-500/30 focus:border-orange-500 focus:bg-white text-sm";
+const input = "w-full border border-gray-200 bg-gray-50/50 rounded-lg py-2.5 px-3 text-gray-700 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary focus:bg-white text-sm";
 
 export default function BatchLokasiModal({ onClose, onSaved }: { onClose: () => void; onSaved: (notice: string) => void }) {
   const [raks, setRaks] = useState("");
@@ -106,9 +107,9 @@ export default function BatchLokasiModal({ onClose, onSaved }: { onClose: () => 
       title="TAMBAH LOKASI BATCH"
       onClose={onClose}
       footer={
-        <button onClick={simpan} disabled={saving || checking || newRows.length === 0} className="px-8 py-2.5 bg-[#ff8a00] text-white rounded-lg shadow-sm hover:bg-[#f08000] font-semibold text-sm disabled:opacity-60">
+        <Button onClick={simpan} disabled={saving || checking || newRows.length === 0}>
           {saving ? "Menyimpan..." : `Simpan ${newRows.length} lokasi`}
-        </button>
+        </Button>
       }
     >
         <div className="mb-5">
@@ -138,7 +139,7 @@ export default function BatchLokasiModal({ onClose, onSaved }: { onClose: () => 
         <div className="flex flex-wrap gap-1.5 max-h-40 overflow-y-auto mb-4 p-2 border border-gray-100 rounded-lg min-h-10">
           {rows.map((r) => {
             const dup = existing?.has(r.code!) ?? false;
-            return <span key={r.code} title={dup ? "Sudah ada" : undefined} className={`px-2 py-0.5 rounded text-xs font-medium ${dup ? "bg-red-50 text-red-600 line-through" : "bg-orange-50 text-orange-700"}`}>{r.code}</span>;
+            return <span key={r.code} title={dup ? "Sudah ada" : undefined} className={`px-2 py-0.5 rounded text-xs font-medium ${dup ? "bg-red-50 text-red-600 line-through" : "bg-primary-tint text-primary"}`}>{r.code}</span>;
           })}
         </div>
 

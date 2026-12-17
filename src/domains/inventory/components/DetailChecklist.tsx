@@ -7,6 +7,8 @@ import { getChecklistDokubah, saveChecklistDokubah } from "@/domains/inventory/a
 import type { ChecklistDokubahDetail } from "@/domains/inventory/types";
 import { ApiError } from "@/shared/lib/api-client";
 import { useApiData } from "@/shared/lib/use-api-data";
+import { Button } from '@/components/ui/button';
+import { TABLE } from '@/shared/components/table-styles';
 
 type DataRealisasi = {
   tanggal: string;
@@ -33,13 +35,11 @@ const toNumber = (value: string) => {
 };
 const formatJumlah = (n: number) => n.toLocaleString("id-ID", { maximumFractionDigits: 2 });
 
-const fieldClass = "w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-xs text-gray-800 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 transition-colors";
-const subInputClass = "w-full px-2 py-1.5 bg-white border border-gray-300 rounded-md text-[11px] font-normal text-gray-800 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 transition-colors";
+const fieldClass = "w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-xs text-gray-800 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors";
+const subInputClass = "w-full px-2 py-1.5 bg-white border border-gray-300 rounded-md text-xs font-normal text-gray-800 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors";
 const cellClass = "border-b border-r border-gray-300";
 const headCellClass = `${cellClass} px-3 py-3 text-center font-bold text-gray-900`;
-const cellInputClass = "w-full px-2 py-2 bg-transparent border-0 text-xs text-gray-800 focus:outline-none focus:bg-orange-50/40 focus:ring-1 focus:ring-orange-500/40 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none";
-const orangeButtonClass = "min-w-24 px-8 py-2.5 bg-[#FF8A00] text-white font-semibold rounded-xl hover:bg-orange-600 shadow-sm shadow-orange-500/20 transition-all text-sm text-center";
-const textButtonClass = "inline-flex items-center gap-1 text-xs font-semibold text-[#FF8A00] hover:underline";
+const cellInputClass = "w-full px-2 py-2 bg-transparent border-0 text-xs text-gray-800 focus:outline-none focus:bg-orange-50/40 focus:ring-1 focus:ring-primary/40 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none";
 
 function Field({ id, label, colon = false, labelClass = "w-32 text-left", children }: {
   id: string;
@@ -266,7 +266,7 @@ function ChecklistForm({ detail }: { detail: ChecklistDokubahDetail }) {
         {/* Tabel material */}
         <div className="overflow-x-auto mt-6">
           <div className="border-t border-l border-gray-300 rounded-sm w-max min-w-full">
-            <table className="w-full text-left text-sm border-collapse">
+            <table className={TABLE}>
               <thead className="text-xs">
                 <tr>
                   <th scope="col" className={`${headCellClass} w-12`}>No</th>
@@ -275,7 +275,7 @@ function ChecklistForm({ detail }: { detail: ChecklistDokubahDetail }) {
                   <th scope="colgroup" colSpan={form.kolom.length} className={`${headCellClass} min-w-[400px]`}>
                     <div className="flex items-center justify-center gap-2">
                       Realisasi
-                      <button type="button" onClick={tambahKolom} title="Tambah Kolom Realisasi" className="p-1 bg-orange-100 text-orange-600 rounded-full hover:bg-orange-200">
+                      <button type="button" onClick={tambahKolom} title="Tambah Kolom Realisasi" className="p-1 bg-orange-100 text-primary rounded-full hover:bg-orange-200">
                         <Plus className="w-3 h-3" />
                       </button>
                     </div>
@@ -361,10 +361,10 @@ function ChecklistForm({ detail }: { detail: ChecklistDokubahDetail }) {
         </div>
 
         <div className="mt-3">
-          <button type="button" onClick={tambahBaris} className={textButtonClass}>
+          <Button type="button" onClick={tambahBaris} variant="link" size="xs">
             <Plus className="w-3 h-3" />
             Tambah baris
-          </button>
+          </Button>
         </div>
 
         {formError && (
@@ -372,7 +372,7 @@ function ChecklistForm({ detail }: { detail: ChecklistDokubahDetail }) {
         )}
 
         <div className="flex justify-end mt-10">
-          <button type="submit" disabled={saving} className={orangeButtonClass}>Simpan</button>
+          <Button type="submit" disabled={saving}>Simpan</Button>
         </div>
       </form>
     </div>

@@ -35,7 +35,7 @@ import { confirmAction } from '@/shared/components/ConfirmHost';
 export { MasterData, mstrDataTemplateExample, mstrDataTemplateHeaders };
 export type { MasterDataImportRow };
 
-const cellInput = 'w-full min-w-28 border border-gray-200 rounded-lg py-1.5 px-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500';
+const cellInput = 'w-full min-w-28 border border-gray-200 rounded-lg py-1.5 px-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary';
 const idText = (v: number | null) => (v === null ? '' : String(v));
 
 // Layar Data Barang Superadmin: sama dengan Gudang, ditambah edit massal inline, ganti kode, hapus, sesuaikan stok, dan import Excel master data.
@@ -286,7 +286,7 @@ export default function DataBarangGudang() {
         </select>
       ) : (
         <span className="inline-flex items-center gap-1 text-gray-600 font-medium">
-          <div className="w-1.5 h-1.5 rounded-full bg-[#FF8A00]"></div>
+          <div className="w-1.5 h-1.5 rounded-full bg-primary"></div>
           {locationCode(item.locationId)}
         </span>
       )
@@ -432,11 +432,11 @@ export default function DataBarangGudang() {
             allSelected,
             onToggleRow: toggleRow,
             onToggleAll: toggleAll,
-            checkboxClassName: 'w-4 h-4 rounded border-gray-300 text-[#FF8A00] focus:ring-[#FF8A00]',
+            checkboxClassName: 'w-4 h-4 rounded border-gray-300 text-primary focus:ring-primary',
           } : undefined}
           rowActions={showAksi ? renderRowActions : undefined}
           onRowClick={canView ? (item) => router.push(`/dashboard/superadmin/master/data-barang/${item.id}`) : undefined}
-          rowClassName={(item, index) => `${edit.isDirty(item.id) ? 'bg-amber-50' : index % 2 ? 'bg-gray-50' : 'bg-white'} hover:bg-[#FF8A00]/5 transition-colors group${canView ? ' cursor-pointer' : ''}`}
+          rowClassName={(item, index) => `${edit.isDirty(item.id) ? 'bg-amber-50' : index % 2 ? 'bg-gray-50' : 'bg-white'} hover:bg-primary/5 transition-colors group${canView ? ' cursor-pointer' : ''}`}
         />
 
         <TableFooter total={total} unit="barang" />

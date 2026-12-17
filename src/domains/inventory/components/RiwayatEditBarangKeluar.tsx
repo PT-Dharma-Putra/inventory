@@ -5,6 +5,7 @@ import { getOutboundEditHistory } from "../api";
 import { outboundEditChanges } from "../outbound-edit-history";
 import { useApiData } from "@/shared/lib/use-api-data";
 import { formatDateTime } from "@/shared/lib/format-date";
+import { THEAD } from '@/shared/components/table-styles';
 
 export default function RiwayatEditBarangKeluar({
   id,
@@ -85,7 +86,7 @@ export default function RiwayatEditBarangKeluar({
                       aria-label="Data yang diubah oleh gudang"
                       className="w-full text-left text-sm"
                     >
-                      <thead className="bg-gray-50">
+                      <thead className={THEAD}>
                         <tr>
                           <th scope="col" className="p-3">
                             Data

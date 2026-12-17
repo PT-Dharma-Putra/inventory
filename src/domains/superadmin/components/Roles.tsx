@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
 import { useState, type FormEvent } from "react";
 import { KeyRound, ShieldCheck, Trash2 } from "lucide-react";
 import { createRole, deleteRole, listDomains, listPermissions, listRoles, updateRole, updateRolePermissions } from "@/domains/superadmin/api";
@@ -16,7 +17,7 @@ const sortIds = (ids: number[]) => [...ids].sort((a, b) => a - b);
 const toDomainValue = (domainId: number | null) => (domainId === null ? "" : String(domainId));
 const fromDomainValue = (value: string) => (value === "" ? null : Number(value));
 
-const inputClass = "w-full px-3 py-2 rounded-xl border border-gray-200 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-50";
+const inputClass = "w-full px-3 py-2 rounded-xl border border-gray-200 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-primary disabled:opacity-50";
 const labelClass = "block text-xs font-bold text-gray-500 mb-1";
 
 export default function RolesPage() {
@@ -210,13 +211,12 @@ export default function RolesPage() {
                   ))}
                 </select>
               </div>
-              <button
+              <Button
                 type="submit"
                 disabled={creating}
-                className="w-full px-4 py-2 bg-blue-600 text-white rounded-xl font-bold hover:bg-blue-700 transition-colors text-sm disabled:opacity-50"
-              >
+                className="w-full font-bold">
                 {creating ? "Menambah..." : "Tambah"}
-              </button>
+              </Button>
             </form>
           )}
         </div>
@@ -237,14 +237,13 @@ export default function RolesPage() {
                   )}
                 </div>
                 {!selected.isSuperadmin && (
-                  <button
+                  <Button variant="ghost"
                     type="button"
                     onClick={handleDelete}
-                    className="flex items-center gap-2 px-4 py-2 text-sm font-bold text-red-600 rounded-xl hover:bg-red-50 transition-colors"
-                  >
+                    className="font-bold text-red-600 hover:bg-red-50 hover:text-red-600">
                     <Trash2 className="w-4 h-4" />
                     Hapus Role
-                  </button>
+                  </Button>
                 )}
               </div>
 
@@ -276,13 +275,12 @@ export default function RolesPage() {
                     </select>
                   </div>
                   <div className="sm:col-span-2 flex justify-end">
-                    <button
+                    <Button
                       type="submit"
                       disabled={!roleDirty || savingRole}
-                      className="px-5 py-2.5 bg-blue-600 text-white rounded-xl font-bold shadow-lg shadow-blue-200 hover:bg-blue-700 active:scale-95 transition-all text-sm disabled:opacity-50 disabled:shadow-none"
-                    >
+                      className="font-bold">
                       {savingRole ? "Menyimpan..." : "Simpan Role"}
-                    </button>
+                    </Button>
                   </div>
                 </form>
               )}
@@ -301,7 +299,7 @@ export default function RolesPage() {
                           checked={draft.includes(p.id)}
                           disabled={locked || saving}
                           onChange={() => togglePermission(p.id)}
-                          className="w-4 h-4 accent-blue-600"
+                          className="w-4 h-4 accent-primary"
                         />
                         <span>{permissionLabel(p)}</span>
                       </label>
@@ -315,14 +313,13 @@ export default function RolesPage() {
                   <p className="text-xs text-gray-500">
                     Simpan mengganti seluruh daftar permission role ini. Perubahan berlaku setelah user refresh sesi berikutnya.
                   </p>
-                  <button
+                  <Button
                     type="button"
                     onClick={handleSave}
                     disabled={!dirty || saving}
-                    className="px-5 py-2.5 bg-blue-600 text-white rounded-xl font-bold shadow-lg shadow-blue-200 hover:bg-blue-700 active:scale-95 transition-all text-sm disabled:opacity-50 disabled:shadow-none"
-                  >
+                    className="font-bold">
                     {saving ? "Menyimpan..." : "Simpan"}
-                  </button>
+                  </Button>
                 </div>
               )}
             </div>

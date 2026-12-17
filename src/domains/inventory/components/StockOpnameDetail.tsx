@@ -11,6 +11,9 @@ import { useApiData } from '@/shared/lib/use-api-data';
 import { ApiError } from '@/shared/lib/api-client';
 import ScrollableTable, { STICKY_HEAD_CLASS } from '@/shared/components/ScrollableTable';
 import { KategoriBadge } from '@/domains/inventory/components/data-barang/DataBarangTable';
+import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
+import { TABLE, TD, THEAD, TR } from '@/shared/components/table-styles';
 
 const BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 const STATUS_LABEL: Record<StockOpnameStatus, string> = { OPEN: 'Open', SUBMITTED: 'Disubmit', POSTED: 'Diposting' };
@@ -47,31 +50,31 @@ function Detail({ id }: { id: number }) {
         {detail.progress && <p className="mt-1 text-sm text-gray-500">Progress: {detail.progress.filled} / {detail.progress.total} barang</p>}
         {detail.notes && <p className="mt-3 text-sm text-gray-600">{detail.notes}</p>}
         {canOpen && detail.status === 'SUBMITTED' && (
-          <button type="button" onClick={() => void handleReopen()} disabled={reopening} className="mt-4 rounded-lg border border-orange-300 px-4 py-2 text-sm font-semibold text-orange-700 disabled:opacity-60">
+          <Button type="button" onClick={() => void handleReopen()} disabled={reopening} variant="outline" className="mt-4">
             {reopening ? 'Membuka...' : 'Reopen Opname'}
-          </button>
+          </Button>
         )}
         {actionError && <p role="alert" className="mt-3 text-sm text-red-600">{actionError}</p>}
       </div>
       <ScrollableTable ariaLabel="Tabel detail stok opname">
-          <table className="w-full text-left text-sm whitespace-nowrap">
-            <thead className={`${STICKY_HEAD_CLASS} bg-gray-50 text-gray-600 font-semibold border-b border-gray-100`}>
+          <table className={cn(TABLE, 'whitespace-nowrap')}>
+            <thead className={`${STICKY_HEAD_CLASS} ${THEAD}`}>
               <tr>
                 {['No', 'Kode Barang', 'Nama Barang', 'Kategori', 'Satuan', 'Jumlah Administrasi', 'Jumlah Fisik', 'Jumlah Selisih', 'Keterangan'].map((label) => <th key={label} scope="col" className={`px-6 py-3 ${label.startsWith('Jumlah') ? 'text-right' : ''} ${label === 'Jumlah Fisik' ? 'w-24 whitespace-normal' : ''} ${label === 'Nama Barang' ? 'w-48' : ''}`}>{label}</th>)}
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-50">
+            <tbody>
               {detail.lines.map((line, index) => (
-                <tr key={line.itemId} className="hover:bg-[#FF8A00]/5 transition-colors">
-                  <td className="px-6 py-3 text-gray-500">{index + 1}</td>
-                  <td className="px-6 py-3 font-mono text-xs text-gray-600">{line.itemCode ?? '-'}</td>
-                  <td className="px-6 py-3 font-bold text-gray-900 whitespace-normal break-words">{line.itemName}</td>
-                  <td className="px-6 py-3"><KategoriBadge category={line.category} /></td>
-                  <td className="px-6 py-3 text-gray-700">{line.unit}</td>
-                  <td className="px-6 py-3 text-right text-gray-700">{fmt(line.systemQty)}</td>
-                  <td className="px-6 py-3 text-right font-bold text-gray-900 w-24">{fmt(line.physicalQty)}</td>
+                <tr key={line.itemId} className={TR}>
+                  <td className={cn(TD, 'text-gray-500')}>{index + 1}</td>
+                  <td className={cn(TD, 'font-mono text-xs text-gray-600')}>{line.itemCode ?? '-'}</td>
+                  <td className={cn(TD, 'font-bold text-gray-900 whitespace-normal break-words')}>{line.itemName}</td>
+                  <td className={TD}><KategoriBadge category={line.category} /></td>
+                  <td className={cn(TD, 'text-gray-700')}>{line.unit}</td>
+                  <td className={cn(TD, 'text-right text-gray-700')}>{fmt(line.systemQty)}</td>
+                  <td className={cn(TD, 'text-right font-bold text-gray-900 w-24')}>{fmt(line.physicalQty)}</td>
                   <td className={`px-6 py-3 text-right font-bold ${line.difference != null && line.difference < 0 ? 'text-red-600' : 'text-gray-700'}`}>{line.difference == null ? '-' : `${line.difference > 0 ? '+' : ''}${line.difference.toLocaleString('id-ID')}`}</td>
-                  <td className="px-6 py-3 whitespace-normal text-gray-700">{line.note ?? '-'}</td>
+                  <td className={cn(TD, 'whitespace-normal text-gray-700')}>{line.note ?? '-'}</td>
                 </tr>
               ))}
               {detail.lines.length === 0 && <tr><td colSpan={9} className="px-6 py-8 text-center text-gray-400">Tidak ada detail barang.</td></tr>}

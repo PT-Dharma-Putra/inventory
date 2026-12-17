@@ -16,6 +16,9 @@ import { useApiData } from '@/shared/lib/use-api-data';
 import { PHYSICAL_QTY_INPUT, decimalOnlyMax, physicalQtyValid } from '@/shared/lib/input';
 import ScrollableTable, { STICKY_HEAD_CLASS } from '@/shared/components/ScrollableTable';
 import { KategoriBadge } from '@/domains/inventory/components/data-barang/DataBarangTable';
+import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
+import { TABLE, TD, TD_EMPTY, THEAD, TR } from '@/shared/components/table-styles';
 
 const BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 const fmt = (value: number | null | undefined) => value == null ? '-' : value.toLocaleString('id-ID');
@@ -114,7 +117,7 @@ function FormBody({ detail }: { detail: StockReconciliationDetail | null }) {
                 {[new Date().getFullYear() - 1, new Date().getFullYear(), new Date().getFullYear() + 1].map((value) => <option key={value} value={value}>{value}</option>)}
               </select>
             </label>
-            {!editing && <button type="button" onClick={() => void loadSuggestions()} disabled={loadingRows} className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-60">{loadingRows ? 'Memuat...' : 'Muat Saran'}</button>}
+            {!editing && <Button type="button" onClick={() => void loadSuggestions()} disabled={loadingRows} variant="outline">{loadingRows ? 'Memuat...' : 'Muat Saran'}</Button>}
             <label className="flex min-w-64 flex-1 flex-col gap-1 text-sm text-gray-600">Catatan
               <input value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={500} className="rounded-lg border border-gray-300 px-3 py-2" />
             </label>
@@ -123,36 +126,36 @@ function FormBody({ detail }: { detail: StockReconciliationDetail | null }) {
         </div>
 
         <ScrollableTable ariaLabel="Tabel pemutihan stok">
-          <table className="w-full text-left text-sm whitespace-nowrap">
-            <thead className={`${STICKY_HEAD_CLASS} bg-gray-50 text-gray-600 font-semibold border-b border-gray-100`}>
+          <table className={cn(TABLE, 'whitespace-nowrap')}>
+            <thead className={`${STICKY_HEAD_CLASS} ${THEAD}`}>
               <tr>
                 {['No', 'Kode Barang', 'Nama Barang', 'Kategori', 'Satuan', 'Stok Sistem', 'Jumlah Fisik', 'Selisih', 'Harga Satuan', 'Keterangan'].map((label) => <th key={label} scope="col" className={`px-6 py-3 ${label.startsWith('Stok') || label.startsWith('Jumlah') || label.startsWith('Selisih') || label.startsWith('Harga') ? 'text-right' : ''}`}>{label}</th>)}
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-50">
+            <tbody>
               {rows.map((row, index) => {
                 const system = row.reviewedSystemQty ?? row.systemQty;
                 const diff = row.jumlah === '' ? null : toNum(row.jumlah) - (system ?? 0);
                 return (
-                  <tr key={row.itemId} className="hover:bg-[#FF8A00]/5 transition-colors">
-                    <td className="px-6 py-3 text-gray-500">{index + 1}</td>
-                    <td className="px-6 py-3 font-mono text-xs text-gray-600">{row.itemCode ?? '-'}</td>
-                    <td className="px-6 py-3 font-bold text-gray-900">{row.itemName}</td>
-                    <td className="px-6 py-3"><KategoriBadge category={row.category} /></td>
-                    <td className="px-6 py-3 text-gray-700">{row.unit}</td>
-                    <td className="px-6 py-3 text-right text-gray-700">{fmt(system)}</td>
+                  <tr key={row.itemId} className={TR}>
+                    <td className={cn(TD, 'text-gray-500')}>{index + 1}</td>
+                    <td className={cn(TD, 'font-mono text-xs text-gray-600')}>{row.itemCode ?? '-'}</td>
+                    <td className={cn(TD, 'font-bold text-gray-900')}>{row.itemName}</td>
+                    <td className={TD}><KategoriBadge category={row.category} /></td>
+                    <td className={cn(TD, 'text-gray-700')}>{row.unit}</td>
+                    <td className={cn(TD, 'text-right text-gray-700')}>{fmt(system)}</td>
                     <td className="px-4 py-2 w-32">
                       <input {...PHYSICAL_QTY_INPUT} aria-label={`Jumlah fisik ${row.itemName}`} value={row.jumlah} onChange={(e) => patchRow(row.itemId, { jumlah: decimalOnlyMax(e.target.value, 3) })} className="w-full rounded-lg border border-gray-300 px-3 py-2 text-right" />
                     </td>
                     <td className={`px-6 py-3 text-right font-bold ${diff != null && diff < 0 ? 'text-red-600' : 'text-gray-700'}`}>{diff == null ? '-' : diff.toLocaleString('id-ID')}</td>
-                    <td className="px-6 py-3 text-right text-gray-700">{fmt(row.unitPrice)}</td>
+                    <td className={cn(TD, 'text-right text-gray-700')}>{fmt(row.unitPrice)}</td>
                     <td className="px-4 py-2 min-w-44">
                       <input aria-label={`Keterangan ${row.itemName}`} value={row.keterangan} maxLength={255} onChange={(e) => patchRow(row.itemId, { keterangan: e.target.value })} className="w-full rounded-lg border border-gray-300 px-3 py-2" />
                     </td>
                   </tr>
                 );
               })}
-              {rows.length === 0 && <tr><td colSpan={10} className="px-6 py-10 text-center text-gray-400">Belum ada barang. Muat saran untuk periode ini.</td></tr>}
+              {rows.length === 0 && <tr><td colSpan={10} className={TD_EMPTY}>Belum ada barang. Muat saran untuk periode ini.</td></tr>}
             </tbody>
           </table>
         </ScrollableTable>
@@ -160,7 +163,7 @@ function FormBody({ detail }: { detail: StockReconciliationDetail | null }) {
 
       {error && <p role="alert" className="mt-4 text-sm text-red-600">{error}</p>}
       <div className="mt-6 flex justify-end">
-        <button type="button" onClick={() => void handleSave()} disabled={saving || rows.length === 0} className="inline-flex items-center gap-2 rounded-lg bg-[#ff8a00] px-6 py-2.5 text-sm font-semibold text-white disabled:opacity-60"><Save className="w-4 h-4" />{saving ? 'Menyimpan...' : editing ? 'Simpan Perubahan' : 'Simpan Draft'}</button>
+        <Button type="button" onClick={() => void handleSave()} disabled={saving || rows.length === 0} className="inline-flex items-center gap-2"><Save className="w-4 h-4" />{saving ? 'Menyimpan...' : editing ? 'Simpan Perubahan' : 'Simpan Draft'}</Button>
       </div>
     </div>
   );

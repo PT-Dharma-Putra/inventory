@@ -20,6 +20,9 @@ import { ExportExcellButton, PrintPdfButton } from '@/shared/components/Tombol';
 import SortableTh, { useSort } from '@/shared/components/SortableTh';
 import Modal from '@/shared/components/Modal';
 import { formatDate } from '@/shared/lib/format-date';
+import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
+import { TD, TH, THEAD } from '@/shared/components/table-styles';
 
 const SUMBER_LABEL: Record<InboundSource, string> = {
   SUPPLIER: 'Supplier External',
@@ -321,18 +324,18 @@ export default function LaporanBarangMasuk() {
 
         <ScrollableTable ariaLabel="Tabel rekap barang masuk">
         <table className="min-w-full divide-y divide-gray-100 text-sm">
-          <thead className={`${STICKY_HEAD_CLASS} bg-gray-50/95 text-xs font-semibold uppercase tracking-wider text-gray-500 border-b border-gray-100`}>
+          <thead className={`${STICKY_HEAD_CLASS} ${THEAD}`}>
             <tr>
-              <th scope="col" className="px-4 py-3 text-center w-12">
+              <th scope="col" className={cn(TH, 'text-center w-12')}>
                 No
               </th>
               <SortableTh label="Tanggal & Jam Penerimaan" sortKey="date" sort={sort} onSort={toggle} />
               <SortableTh label="No. Referensi" sortKey="referenceNo" sort={sort} onSort={toggle} />
               <SortableTh label="Sumber / Pemasok" sortKey="supplierName" sort={sort} onSort={toggle} />
-              <th className="px-4 py-3 text-right">Total Volume Item (Qty)</th>
-              <th className="px-4 py-3 text-center">Status QC</th>
-              <th className="px-4 py-3 text-center">Lokasi</th>
-              <th className="px-4 py-3 text-center print:hidden">Aksi</th>
+              <th className={cn(TH, 'text-right')}>Total Volume Item (Qty)</th>
+              <th className={cn(TH, 'text-center')}>Status QC</th>
+              <th className={cn(TH, 'text-center')}>Lokasi</th>
+              <th className={cn(TH, 'text-center print:hidden')}>Aksi</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-100 bg-white">
@@ -373,30 +376,30 @@ export default function LaporanBarangMasuk() {
             ) : (
               rows.map((item, index) => (
                 <tr key={item.id} className="hover:bg-blue-50/30 transition-colors">
-                  <td className="px-4 py-3 text-center text-gray-400 tabular-nums">{index + 1}</td>
-                  <td className="px-4 py-3 text-gray-700 font-medium whitespace-nowrap">{displayDateTime(item.date, item.createdAt)}</td>
-                  <td className="px-4 py-3">
+                  <td className={cn(TD, 'text-center text-gray-400 tabular-nums')}>{index + 1}</td>
+                  <td className={cn(TD, 'text-gray-700 font-medium whitespace-nowrap')}>{displayDateTime(item.date, item.createdAt)}</td>
+                  <td className={TD}>
                     <span className="font-mono font-semibold text-blue-600">{item.referenceNo ?? '-'}</span>
                     {item.supplierDeliveryNo && (
                       <span className="block text-xs text-gray-400 mt-0.5">SJ: {item.supplierDeliveryNo}</span>
                     )}
                   </td>
-                  <td className="px-4 py-3">
+                  <td className={TD}>
                     <span className="font-medium text-gray-900">{sumberName(item)}</span>
                     <span className="block text-xs text-gray-400 mt-0.5">{SUMBER_LABEL[item.source]}</span>
                     <BadgeDibatalkan row={item} />
                   </td>
-                  <td className="px-4 py-3 text-right font-bold text-gray-900 tabular-nums">
+                  <td className={cn(TD, 'text-right font-bold text-gray-900 tabular-nums')}>
                     {item.qtyArrived.toLocaleString('id-ID')}
                   </td>
-                  <td className="px-4 py-3 text-center">
+                  <td className={cn(TD, 'text-center')}>
                     {item.statusQc ? (
                       <StatusBadge tone={QC_STATUS[item.statusQc].tone}>{QC_STATUS[item.statusQc].label}</StatusBadge>
                     ) : (
                       <span className="text-gray-400">-</span>
                     )}
                   </td>
-                  <td className="px-4 py-3 text-center">
+                  <td className={cn(TD, 'text-center')}>
                     {item.locationCode ? (
                       <span className="inline-flex px-2 py-0.5 rounded-md bg-gray-100 text-gray-700 font-mono text-xs font-medium">
                         {item.locationCode}
@@ -405,7 +408,7 @@ export default function LaporanBarangMasuk() {
                       <span className="text-gray-400">-</span>
                     )}
                   </td>
-                  <td className="px-4 py-3 text-center print:hidden">
+                  <td className={cn(TD, 'text-center print:hidden')}>
                     <button
                       type="button"
                       onClick={() => setSelectedDetail(item)}
@@ -437,13 +440,9 @@ export default function LaporanBarangMasuk() {
                 label="barang masuk"
                 onDone={(updated) => { setSelectedDetail(updated); reload(); }}
               />
-              <button
-                type="button"
-                onClick={() => setSelectedDetail(null)}
-                className="bg-slate-800 hover:bg-slate-900 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors"
-              >
+              <Button type="button" onClick={() => setSelectedDetail(null)}>
                 Tutup
-              </button>
+              </Button>
             </>
           }
         >

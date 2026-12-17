@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from '@/components/ui/button';
 import { useState, type ReactNode } from "react";
 import { Ban } from "lucide-react";
 import Modal from "@/shared/components/Modal";
@@ -32,14 +33,16 @@ export default function BatalkanPermintaan({ id, onDone, renderTrigger }: { id: 
 
   return (
     <>
-      {renderTrigger ? renderTrigger(() => setOpen(true)) : <button
+      {renderTrigger ? renderTrigger(() => setOpen(true)) : <Button
         type="button"
+        variant="outline"
+        size="xs"
         onClick={() => setOpen(true)}
-        className="inline-flex items-center gap-1.5 rounded-lg border border-red-500 px-3 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50"
+        className="border-red-500 text-red-600 hover:bg-red-50 hover:text-red-600"
       >
         <Ban className="h-3.5 w-3.5" />
         Batalkan
-      </button>}
+      </Button>}
       {open && (
         <Modal
           title="Batalkan Permintaan Pembelian"
@@ -47,17 +50,17 @@ export default function BatalkanPermintaan({ id, onDone, renderTrigger }: { id: 
           onClose={() => setOpen(false)}
           footer={
             <>
-              <button type="button" onClick={() => setOpen(false)} className="rounded-lg border px-4 py-2 text-sm">
+              <Button type="button" variant="outline" onClick={() => setOpen(false)}>
                 Batal
-              </button>
-              <button
+              </Button>
+              <Button
                 type="submit"
+                variant="destructive"
                 form="batalkan-permintaan-form"
                 disabled={saving}
-                className="rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
               >
                 {saving ? "Membatalkan..." : "Batalkan Permintaan"}
-              </button>
+              </Button>
             </>
           }
         >

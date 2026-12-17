@@ -3,6 +3,8 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { Filter, Search } from 'lucide-react';
+import DataTable from '@/shared/components/DataTable';
+import { Button, buttonVariants } from '@/components/ui/button';
 import DateFilter from '@/shared/components/DateFilter';
 import { toDateRange } from '@/domains/inventory/date';
 import Pagination from '@/shared/components/Pagination';
@@ -89,7 +91,7 @@ export function RekapPembelianReport({
   );
   const total = result?.total ?? 0;
   const filteredData = (localFilter ? result?.rows.slice((page - 1) * 20, page * 20) : result?.rows) ?? [];
-  const columnCount = 5 + Number(showKedatangan) + Number(splitRequestColumns);
+  type PermintaanRow = (typeof filteredData)[number];
 
   const idKey = filteredData.map((item) => item.id).join(',');
   const { data: kedatanganMap } = useApiData(
@@ -123,22 +125,23 @@ export function RekapPembelianReport({
             maxLength={100}
             placeholder="Cari"
             aria-label="Cari pembelian"
-            className="w-full pl-3 pr-10 py-2 border border-gray-300 rounded-lg text-sm text-gray-800 bg-white placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 transition-colors"
+            className="w-full pl-3 pr-10 py-2 border border-gray-300 rounded-lg text-sm text-gray-800 bg-white placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors"
           />
           <Search className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-800 pointer-events-none" />
         </div>
 
         {showFilters && (
           <div className="mb-4">
-            <button
+            <Button
               type="button"
+              variant="outline"
               onClick={() => setShowFilter((v) => !v)}
               aria-expanded={showFilter}
-              className={`flex items-center gap-2 px-3 py-2 border rounded-lg text-sm font-medium ${showFilter || activeCount > 0 ? 'bg-orange-50 border-orange-300 text-orange-700' : 'bg-white border-gray-200 text-gray-600 hover:bg-gray-50'}`}
+              className={showFilter || activeCount > 0 ? 'border-primary bg-primary-tint text-primary' : undefined}
             >
               <Filter className="w-4 h-4" />
               <span>Filter{activeCount > 0 ? ` (${activeCount})` : ''}</span>
-            </button>
+            </Button>
             {showFilter && <>
               <DateFilter
                 day={day}
@@ -165,71 +168,31 @@ export function RekapPembelianReport({
 
         {/* Tabel */}
         <div className="overflow-x-auto">
-          <table className={`w-full ${splitRequestColumns ? 'min-w-[80rem]' : showKedatangan ? 'min-w-[60rem]' : 'min-w-[52rem]'} table-fixed text-left text-sm whitespace-nowrap`}>
-            <colgroup>
-              <col className="w-16" />
-              <col className={splitRequestColumns ? 'w-[12%]' : 'w-[20%]'} />
-              {splitRequestColumns && <col className="w-[12%]" />}
-              <col className={splitRequestColumns ? 'w-[24%]' : 'w-[26%]'} />
-              <col className={splitRequestColumns ? 'w-[14%]' : 'w-[26%]'} />
-              {showKedatangan && <col className={splitRequestColumns ? 'w-[18%]' : 'w-[16%]'} />}
-              <col />
-            </colgroup>
-            <thead className="bg-gray-50/80 text-gray-600 font-semibold border-b border-gray-100">
-              <tr>
-                <th scope="col" className="px-6 py-4 w-16 text-center">No</th>
-                <th scope="col" className="px-6 py-4">Tanggal</th>
-                {splitRequestColumns && <th scope="col" className="px-6 py-4 whitespace-normal">Divisi Pengajuan</th>}
-                <th scope="col" className="px-6 py-4">{splitRequestColumns ? 'Detail Barang' : 'Permintaan'}</th>
-                <th scope="col" className="px-6 py-4">Status</th>
-                {showKedatangan && <th scope="col" className="px-6 py-4">Kedatangan</th>}
-                <th scope="col" className="px-6 py-4">Aksi</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-50">
-              {filteredData.map((item, index) => (
-                <tr key={item.id} className="hover:bg-[#FF8A00]/5 transition-colors">
-                  <td className="px-6 py-4 text-gray-500 text-center font-medium">{(page - 1) * 20 + index + 1}.</td>
-                  <td className="px-6 py-4 text-gray-500 font-bold">{formatDate(item.tanggal)}</td>
-                  {splitRequestColumns && <td className="px-6 py-4 text-gray-700 whitespace-normal break-words">{item.bagian.trim() || '-'}</td>}
-                  <td className="px-6 py-4 text-gray-700 whitespace-normal break-words">{splitRequestColumns ? <>
-                    <p className="mb-1 text-xs text-gray-500">{item.barang.length} barang</p>
-                    <ListRingkas gap="space-y-1" items={item.barang.map((barang) => `${barang.namaBarang || '-'} — ${barang.qty ?? '-'} ${barang.satuan || '-'}`)} />
-                    {item.catatan && <p className="mt-1 text-xs text-gray-500">{item.catatan}</p>}
-                  </> : item.permintaan}</td>
-                  <td className="px-6 py-4">
-                    <StatusBadge tone={STATUS_TONE[item.statusApi]}>{item.status}</StatusBadge>
-                  </td>
-                  {showKedatangan && (() => {
-                    const status = kedatangan(kedatanganMap?.get(item.id));
-                    return <td className="px-6 py-4"><StatusBadge tone={status.tone}>{status.label}</StatusBadge></td>;
-                  })()}
-                  <td className="px-6 py-4">
-                    <Link
-                      href={lihatPath(item.id)}
-                      className="inline-block px-3 py-1 bg-[#FF8A00] text-white text-xs font-semibold rounded-md hover:bg-orange-600 transition-colors"
-                    >
-                      Lihat Permintaan
-                    </Link>
-                  </td>
-                </tr>
-              ))}
-              {(loading || error) && (
-                <tr>
-                  <td colSpan={columnCount} className={`px-6 py-10 text-center ${error ? 'text-red-500' : 'text-gray-400 italic'}`}>
-                    {error || 'Memuat data...'}
-                  </td>
-                </tr>
-              )}
-              {!loading && !error && filteredData.length === 0 && (
-                <tr>
-                  <td colSpan={columnCount} className="px-6 py-10 text-center text-gray-400 italic">
-                    Data tidak ditemukan.
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
+          <DataTable<PermintaanRow>
+            className={`table-fixed whitespace-nowrap ${splitRequestColumns ? 'min-w-[80rem]' : showKedatangan ? 'min-w-[60rem]' : 'min-w-[52rem]'}`}
+            rows={error ? [] : filteredData}
+            rowKey={(item) => item.id}
+            loading={loading}
+            empty={error ? <span className="text-red-500">{error}</span> : 'Data tidak ditemukan.'}
+            columns={[
+              { key: 'no', label: 'No', width: '4rem', align: 'center', className: 'text-gray-500 font-medium', render: (item) => `${(page - 1) * 20 + filteredData.indexOf(item) + 1}.` },
+              { key: 'tanggal', label: 'Tanggal', width: splitRequestColumns ? '12%' : '20%', className: 'text-gray-500 font-bold', render: (item) => formatDate(item.tanggal) },
+              ...(splitRequestColumns ? [{ key: 'bagian', label: 'Divisi Pengajuan', width: '12%', className: 'whitespace-normal break-words', render: (item: PermintaanRow) => item.bagian.trim() || '-' }] : []),
+              { key: 'detail', label: splitRequestColumns ? 'Detail Barang' : 'Permintaan', width: splitRequestColumns ? '24%' : '26%', className: 'whitespace-normal break-words', render: (item) => splitRequestColumns ? <>
+                <p className="mb-1 text-xs text-gray-500">{item.barang.length} barang</p>
+                <ListRingkas gap="space-y-1" items={item.barang.map((barang) => `${barang.namaBarang || '-'} — ${barang.qty ?? '-'} ${barang.satuan || '-'}`)} />
+                {item.catatan && <p className="mt-1 text-xs text-gray-500">{item.catatan}</p>}
+              </> : item.permintaan },
+              { key: 'status', label: 'Status', width: splitRequestColumns ? '14%' : '26%', render: (item) => <StatusBadge tone={STATUS_TONE[item.statusApi]}>{item.status}</StatusBadge> },
+              ...(showKedatangan ? [{ key: 'kedatangan', label: 'Kedatangan', width: splitRequestColumns ? '18%' : '16%', render: (item: PermintaanRow) => {
+                const status = kedatangan(kedatanganMap?.get(item.id));
+                return <StatusBadge tone={status.tone}>{status.label}</StatusBadge>;
+              } }] : []),
+              { key: 'aksi', label: 'Aksi', render: (item) => (
+                <Link href={lihatPath(item.id)} className={buttonVariants({ size: 'xs' })}>Lihat Permintaan</Link>
+              ) },
+            ]}
+          />
         </div>
         <Pagination page={page} pageSize={20} total={total} onPageChange={setPage} />
       </div>

@@ -1,5 +1,7 @@
 "use client";
 
+import { TABLE, THEAD, TH, TD } from '@/shared/components/table-styles';
+import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
 import { escapeHtml } from '@/shared/lib/escape-html';
 import React, { useState } from 'react';
@@ -31,11 +33,11 @@ export const getStatusBadge =(status: StatusDokubah) => {
   }
 };
 
-const cellClass = 'px-4 py-3 border-b border-r border-gray-200';
-const lastCellClass = 'px-4 py-3 border-b border-gray-200';
-const checkboxClass = 'w-4 h-4 accent-[#FF8A00] cursor-pointer disabled:cursor-not-allowed';
-const orangeButtonClass = 'flex items-center justify-center gap-2 px-5 py-2.5 bg-[#FF8A00] text-white font-semibold rounded-xl hover:bg-orange-600 shadow-sm shadow-orange-500/20 transition-all text-sm disabled:opacity-50 disabled:cursor-not-allowed';
-const filterInputClass = 'border border-gray-200 rounded-lg px-3 py-2 text-sm text-gray-700 bg-white focus:outline-none focus:ring-2 focus:ring-[#FF8A00]/20 focus:border-[#FF8A00]';
+const cellClass = TD;
+const lastCellClass = TD;
+const checkboxClass = 'w-4 h-4 accent-primary cursor-pointer disabled:cursor-not-allowed';
+const orangeButtonClass = 'flex items-center justify-center gap-2 px-5 py-2.5 bg-primary text-white font-semibold rounded-xl hover:bg-primary/90 shadow-sm shadow-orange-500/20 transition-all text-sm disabled:opacity-50 disabled:cursor-not-allowed';
+const filterInputClass = 'border border-gray-200 rounded-lg px-3 py-2 text-sm text-gray-700 bg-white focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary';
 
 export default function DokubahPPIC() {
   const canCreate = useCan('dokubah.create');
@@ -170,7 +172,7 @@ export default function DokubahPPIC() {
                 value={searchQuery}
                 maxLength={100}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="block w-full pl-4 pr-10 py-2.5 border border-gray-200 rounded-xl leading-5 bg-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#FF8A00]/20 focus:border-[#FF8A00] sm:text-sm transition-all shadow-sm"
+                className="block w-full pl-4 pr-10 py-2.5 border border-gray-200 rounded-xl leading-5 bg-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary sm:text-sm transition-all shadow-sm"
                 placeholder="Cari No. SPK / Proyek atau nama client..."
               />
               <div className="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
@@ -178,19 +180,20 @@ export default function DokubahPPIC() {
               </div>
             </div>
 
-            <button
+            <Button
+              variant="outline"
               onClick={() => setShowFilter((v) => !v)}
               aria-expanded={showFilter}
-              className={`flex items-center justify-center gap-2 px-5 py-2.5 border rounded-xl text-sm font-semibold shadow-sm transition-all shrink-0 ${
+              className={`gap-2 px-5 shrink-0 ${
                 showFilter || isFilterActive
-                  ? 'border-[#FF8A00] text-[#FF8A00] bg-orange-50'
-                  : 'border-gray-300 text-gray-700 bg-white hover:bg-gray-50'
+                  ? 'border-primary text-primary bg-primary-tint'
+                  : 'text-gray-700'
               }`}
             >
               <Funnel className="w-4 h-4" />
               <span>Filter</span>
-              {isFilterActive && <span className="w-2 h-2 rounded-full bg-[#FF8A00]" />}
-            </button>
+              {isFilterActive && <span className="w-2 h-2 rounded-full bg-primary" />}
+            </Button>
           </div>
 
           {showFilter && (
@@ -219,9 +222,9 @@ export default function DokubahPPIC() {
               </div>
 
               {isFilterActive && (
-                <button onClick={resetFilter} className="text-xs text-orange-600 font-bold hover:underline pb-2.5">
+                <Button variant="link" size="xs" onClick={resetFilter} className="font-bold mb-2.5">
                   Reset
-                </button>
+                </Button>
               )}
             </div>
           )}
@@ -247,17 +250,17 @@ export default function DokubahPPIC() {
 
         {/* Tabel */}
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm whitespace-nowrap border-collapse">
-            <thead className="bg-gray-100 text-gray-700 font-semibold">
+          <table className={`${TABLE} whitespace-nowrap`}>
+            <thead className={THEAD}>
               <tr>
-                <th scope="col" className={`${cellClass} w-14 text-center`}>No.</th>
-                <th scope="col" className={cellClass}>No. SPK / Proyek</th>
-                <th scope="col" className={cellClass}>Nama Client</th>
-                <th scope="col" className={cellClass}>Tanggal Mulai</th>
-                <th scope="col" className={cellClass}>Tanggal Selesai</th>
-                <th scope="col" className={cellClass}>Status</th>
-                <th scope="col" className={`${cellClass} text-center`}>Aksi</th>
-                <th scope="col" className={`${lastCellClass} text-center`}>
+                <th scope="col" className={`${TH} w-14 text-center`}>No.</th>
+                <th scope="col" className={TH}>No. SPK / Proyek</th>
+                <th scope="col" className={TH}>Nama Client</th>
+                <th scope="col" className={TH}>Tanggal Mulai</th>
+                <th scope="col" className={TH}>Tanggal Selesai</th>
+                <th scope="col" className={TH}>Status</th>
+                <th scope="col" className={`${TH} text-center`}>Aksi</th>
+                <th scope="col" className={`${TH} text-center`}>
                   <label className="inline-flex items-center gap-2 cursor-pointer">
                     <span>Check</span>
                     <input
@@ -276,7 +279,7 @@ export default function DokubahPPIC() {
               {filteredData.map((item, index) => (
                 <tr
                   key={item.id}
-                  className={`transition-colors ${selectedIds.has(item.id) ? 'bg-orange-50/60' : 'hover:bg-orange-50/20'}`}
+                  className={`transition-colors ${selectedIds.has(item.id) ? 'bg-primary-tint/60' : 'hover:bg-primary-tint/20'}`}
                 >
                   <td className={`${cellClass} text-center text-gray-700`}>{index + 1}</td>
                   <td className={`${cellClass} font-semibold text-gray-900`}>{item.noSpk}</td>

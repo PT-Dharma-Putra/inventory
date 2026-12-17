@@ -1,7 +1,9 @@
 "use client";
 
+import { Button, buttonVariants } from '@/components/ui/button';
 import React, { useId, useRef, useState } from 'react';
 import Link from 'next/link';
+import { cn } from '@/lib/utils';
 import { useParams, useSearchParams } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
 import { formatAngka } from '@/domains/ppic/data/dokubah';
@@ -25,9 +27,8 @@ import { groupPoPreparation, readPoPreparation, type PreparedPoLine } from '../p
 type BarisHarga = { kodeBarang: string; harga: string; diskon: string };
 
 const cellClass = 'px-3 py-2 border-b border-r border-gray-300';
-const fieldClass = 'w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-sm text-gray-800 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 transition-colors';
-const cellInputClass = 'w-full min-w-24 px-2 py-1 bg-white border border-gray-300 rounded-md text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 transition-colors';
-const orangeButtonClass = 'min-w-24 px-8 py-2.5 bg-[#FF8A00] text-white font-semibold rounded-xl hover:bg-orange-600 shadow-sm shadow-orange-500/20 transition-all text-sm text-center';
+const fieldClass = 'w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-sm text-gray-800 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors';
+const cellInputClass = 'w-full min-w-24 px-2 py-1 bg-white border border-gray-300 rounded-md text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors';
 const dividerClass = 'border-t border-gray-400 my-6';
 
 // Input kosong atau bukan angka dihitung 0
@@ -314,12 +315,12 @@ function FormPemesanan({ permintaan, proyek, noSpk, showHeader, poState, initial
           {isDraft && <p className="mt-4 text-sm text-amber-700">Harga masih bisa diedit. Submit PO untuk membekukan harga dan mengizinkan penerimaan barang.</p>}
           {submitError && <p role="alert" className="mt-4 text-sm text-red-600">{submitError}</p>}
           {!preparedLines && sisaBarang.length > 0 && (
-            <button type="button" onClick={() => { setDibuat(null); setDipilih({}); setSupplier(initialSupplier ?? null); setPicSupplier(''); setJasa(''); }} className={`${orangeButtonClass} inline-block mt-6`}>Simpan Draft PO berikutnya untuk proyek ini ({sisaBarang.length} barang tersisa)</button>
+            <Button type="button" onClick={() => { setDibuat(null); setDipilih({}); setSupplier(initialSupplier ?? null); setPicSupplier(''); setJasa(''); }} className="mt-6">Simpan Draft PO berikutnya untuk proyek ini ({sisaBarang.length} barang tersisa)</Button>
           )}
           {printError && <p role="alert" className="mt-4 text-sm text-red-600">{printError}</p>}
-          <button type="button" onClick={() => void handlePrint(dibuat)} disabled={printing} className={`${orangeButtonClass} inline-block mt-6 disabled:opacity-50`}>{printing ? 'Menyiapkan cetak...' : 'Cetak PO'}</button>
-          {isDraft && canUpdate && <button type="button" onClick={() => void handleSubmit(dibuat)} disabled={submitting} className={`${orangeButtonClass} inline-block mt-6 ml-3 disabled:opacity-50`}>{submitting ? 'Mengirim...' : 'Submit PO'}</button>}
-          <Link href={backPath} className={`${orangeButtonClass} inline-block mt-6 ml-3`}>Kembali ke {from === 'po-barang' ? 'PO Barang' : 'Detail Permintaan'}</Link>
+          <Button type="button" onClick={() => void handlePrint(dibuat)} disabled={printing} className="mt-6">{printing ? 'Menyiapkan cetak...' : 'Cetak PO'}</Button>
+          {isDraft && canUpdate && <Button type="button" onClick={() => void handleSubmit(dibuat)} disabled={submitting} className="mt-6 ml-3">{submitting ? 'Mengirim...' : 'Submit PO'}</Button>}
+          <Link href={backPath} className={cn(buttonVariants(), 'mt-6 ml-3')}>Kembali ke {from === 'po-barang' ? 'PO Barang' : 'Detail Permintaan'}</Link>
         </div>
       </div>
     );
@@ -374,7 +375,7 @@ function FormPemesanan({ permintaan, proyek, noSpk, showHeader, poState, initial
 
         {/* Daftar barang */}
         <h3 className="text-xs font-bold text-gray-900 mb-3">Daftar / Spesifikasi Barang Yang Dipesan :</h3>
-        {poError && <p role="alert" className="mb-3 text-sm text-red-600">{poError} <button type="button" onClick={reload} className="underline">Coba lagi</button></p>}
+        {poError && <p role="alert" className="mb-3 text-sm text-red-600">{poError} <Button type="button" variant="link" onClick={reload} className="h-auto p-0 text-sm text-red-600 underline">Coba lagi</Button></p>}
         {!proyek && <p role="alert" className="mb-3 text-sm text-red-600">Proyek barang belum diisi. Perbaiki permintaan pembelian terlebih dahulu.</p>}
         {poLoading && <p className="mb-3 text-sm text-gray-500">Memuat PO sebelumnya...</p>}
         <div className="overflow-x-auto border-t border-l border-gray-300 rounded-sm">
@@ -480,7 +481,7 @@ function FormPemesanan({ permintaan, proyek, noSpk, showHeader, poState, initial
         )}
 
         <div className="flex justify-end mt-8">
-          <button type="submit" disabled={saving || poLoading || !!poError || sisaBarang.length === 0 || !proyek} className={`${orangeButtonClass} disabled:opacity-60`}>{saving ? 'Menyimpan...' : 'Simpan Draft'}</button>
+          <Button type="submit" disabled={saving || poLoading || !!poError || sisaBarang.length === 0 || !proyek}>{saving ? 'Menyimpan...' : 'Simpan Draft'}</Button>
         </div>
         </fieldset>
       </form>

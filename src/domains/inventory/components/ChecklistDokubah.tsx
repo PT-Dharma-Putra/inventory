@@ -8,6 +8,7 @@ import Pagination from "@/shared/components/Pagination";
 import { listChecklistDokubah } from "@/domains/inventory/api";
 import { useApiData } from "@/shared/lib/use-api-data";
 import { useDebouncedValue } from "@/shared/lib/use-debounced-value";
+import DataTable from '@/shared/components/DataTable';
 
 const PAGE_SIZE = 20;
 
@@ -47,59 +48,28 @@ export default function CeklistDokubahPage() {
               }}
               placeholder="Silahkan cari data"
               aria-label="Cari checklist Dokubah"
-              className="block w-full pl-10 pr-3 py-2.5 border border-gray-200 rounded-xl leading-5 bg-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#FF8A00]/20 focus:border-[#FF8A00] sm:text-sm transition-all shadow-sm"
+              className="block w-full pl-10 pr-3 py-2.5 border border-gray-200 rounded-xl leading-5 bg-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary sm:text-sm transition-all shadow-sm"
             />
           </div>
         </div>
 
         {/* Tabel */}
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm whitespace-nowrap">
-            <thead className="bg-gray-50/80 text-gray-600 font-semibold border-b border-gray-100">
-              <tr>
-                <th scope="col" className="px-6 py-4 w-20">No.</th>
-                <th scope="col" className="px-6 py-4">Kode Dokubah</th>
-                <th scope="col" className="px-6 py-4">Nama Client</th>
-                <th scope="col" className="px-6 py-4">Nama Item/Proyek</th>
-                <th scope="col" className="px-6 py-4 text-center">Action</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-50">
-              {pageRows.length > 0 ? (
-                pageRows.map((row, index) => {
-                  const no = (page - 1) * PAGE_SIZE + index + 1;
-                  return (
-                    <tr
-                      key={row.dokubahId}
-                      className={`transition-colors hover:bg-[#FF8A00]/5 ${no % 2 === 0 ? "bg-gray-50/60" : "bg-white"}`}
-                    >
-                      <td className="px-6 py-4 text-gray-500">{no}.</td>
-                      <td className="px-6 py-4 font-semibold text-gray-900">{row.kodeDokubah}</td>
-                      <td className="px-6 py-4 text-gray-900">{row.namaClient}</td>
-                      <td className="px-6 py-4 text-gray-600">{row.namaItem}</td>
-                      <td className="px-6 py-4">
-                        <div className="flex items-center justify-center">
-                          {/* Membuka halaman Checklist Dokubah: [alamat halaman ini]/[id] */}
-                          <Link
-                            href={`${pathname}/${row.dokubahId}`}
-                            className="inline-block px-4 py-1.5 bg-[#FF8A00] text-white text-xs font-semibold rounded-lg hover:bg-orange-600 transition-colors"
-                          >
-                            Detail
-                          </Link>
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })
-              ) : (
-                <tr>
-                  <td colSpan={5} className="px-6 py-10 text-center text-gray-400 italic">
-                    Data checklist Dokubah tidak ditemukan.
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
+          <DataTable
+            rows={pageRows}
+            rowKey={(row) => row.dokubahId}
+            empty="Data checklist Dokubah tidak ditemukan."
+            columns={[
+              { key: 'no', label: 'No.', width: '5rem', render: (row) => `${(page - 1) * PAGE_SIZE + pageRows.indexOf(row) + 1}.` },
+              { key: 'kodeDokubah', label: 'Kode Dokubah', render: (row) => <span className="font-semibold text-gray-900">{row.kodeDokubah}</span> },
+              { key: 'namaClient', label: 'Nama Client', render: (row) => <span className="text-gray-900">{row.namaClient}</span> },
+              { key: 'namaItem', label: 'Nama Item/Proyek', render: (row) => row.namaItem },
+              { key: 'action', label: 'Action', align: 'center', render: (row) => (
+                // Membuka halaman Checklist Dokubah: [alamat halaman ini]/[id]
+                <Link href={`${pathname}/${row.dokubahId}`} className="inline-block px-4 py-1.5 bg-primary text-white text-xs font-semibold rounded-lg hover:bg-primary/90 transition-colors">Detail</Link>
+              ) },
+            ]}
+          />
         </div>
 
         <Pagination page={page} pageSize={PAGE_SIZE} total={total} onPageChange={setPage} />

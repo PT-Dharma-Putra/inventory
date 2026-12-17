@@ -1,5 +1,6 @@
 "use client";
 
+import DataTable from '@/shared/components/DataTable';
 import React, { useEffect, useRef } from 'react';
 import { useCan } from '@/domains/auth/user-context';
 import Link from 'next/link';
@@ -21,7 +22,6 @@ const STATUS_TONE: Record<ApprovalStatus, BadgeTone> = {
   cancelled: 'gray',
 };
 
-const cellClass = 'px-4 py-3 border-b border-r border-gray-300';
 const readOnlyFieldClass = 'w-full px-3 py-2 border border-gray-300 rounded-lg text-sm text-gray-800 bg-gray-50 cursor-default focus:outline-none';
 const dividerClass = 'border-t border-gray-400 my-6';
 
@@ -126,40 +126,21 @@ export default function PermintaanPembelianPPIC({ backPath = rekap_pembelian_pat
         {detailBarang ? detailBarang(permintaan) : (<>
         {/* Detail barang */}
         <h2 className="text-base font-bold text-gray-900 mb-4">Detail Barang</h2>
-        <div className="overflow-x-auto border-t border-l border-gray-300 rounded-sm max-w-4xl">
-          <table className="w-full text-left text-sm whitespace-nowrap border-collapse">
-            <thead className="bg-gray-100 text-gray-800 font-semibold text-xs">
-              <tr>
-                <th scope="col" className={`${cellClass} w-14`}>No.</th>
-                <th scope="col" className={`${cellClass} text-center`}>Nama Barang</th>
-                <th scope="col" className={`${cellClass} text-center`}>QTY</th>
-                {canSeeRealisasi && <th scope="col" className={`${cellClass} text-center`}>Qty Realisasi</th>}
-                <th scope="col" className={`${cellClass} text-center`}>Satuan</th>
-                <th scope="col" className={`${cellClass} text-center`}>Proyek</th>
-                <th scope="col" className={`${cellClass} text-center`}>No SPK</th>
-              </tr>
-            </thead>
-            <tbody className="text-gray-600">
-              {permintaan.barang.map((b, index) => (
-                <tr key={`${b.namaBarang}-${index}`}>
-                  <td className={cellClass}>{index + 1}.</td>
-                  <td className={`${cellClass} font-semibold text-gray-900`}>{b.namaBarang}</td>
-                  <td className={`${cellClass} text-center`}>{formatAngka(b.qty)}</td>
-                  {canSeeRealisasi && <td className={`${cellClass} text-center`}>{mapping ? formatAngka(mapping.lines.find((line) => line.lineIndex === index)?.mappedQty ?? 0) : '-'}</td>}
-                  <td className={`${cellClass} text-center`}>{b.satuan}</td>
-                  <td className={`${cellClass} text-center`}>{b.proyek}</td>
-                  <td className={`${cellClass} text-center`}>{b.noSpk || '-'}</td>
-                </tr>
-              ))}
-              {permintaan.barang.length === 0 && (
-                <tr>
-                  <td colSpan={canSeeRealisasi ? 7 : 6} className={`${cellClass} px-6 py-10 text-center text-gray-400 italic`}>
-                    Belum ada barang pada permintaan ini.
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
+        <div className="overflow-x-auto max-w-4xl">
+          <DataTable
+            columns={[
+              { key: 'no', label: 'No.', width: '56px', render: (b) => `${permintaan.barang.indexOf(b) + 1}.` },
+              { key: 'namaBarang', label: 'Nama Barang', align: 'center', className: 'font-semibold text-gray-900' },
+              { key: 'qty', label: 'QTY', align: 'center', render: (b) => formatAngka(b.qty) },
+              ...(canSeeRealisasi ? [{ key: 'realisasi', label: 'Qty Realisasi', align: 'center' as const, render: (b: (typeof permintaan.barang)[number]) => mapping ? formatAngka(mapping.lines.find((line) => line.lineIndex === permintaan.barang.indexOf(b))?.mappedQty ?? 0) : '-' }] : []),
+              { key: 'satuan', label: 'Satuan', align: 'center' },
+              { key: 'proyek', label: 'Proyek', align: 'center' },
+              { key: 'noSpk', label: 'No SPK', align: 'center', render: (b) => b.noSpk || '-' },
+            ]}
+            rows={permintaan.barang}
+            rowKey={(b) => `${b.namaBarang}-${permintaan.barang.indexOf(b)}`}
+            empty="Belum ada barang pada permintaan ini."
+          />
         </div>
 
         </>)}
@@ -179,36 +160,27 @@ export default function PermintaanPembelianPPIC({ backPath = rekap_pembelian_pat
           <>
             <hr className={dividerClass} />
             <h2 className="text-base font-bold text-gray-900 mb-4">Riwayat Persetujuan</h2>
-            <div className="overflow-x-auto border-t border-l border-gray-300 rounded-sm max-w-4xl">
-              <table className="w-full text-left text-sm border-collapse">
-                <thead className="bg-gray-100 text-gray-800 font-semibold text-xs">
-                  <tr>
-                    <th scope="col" className={cellClass}>Tanggal</th>
-                    <th scope="col" className={`${cellClass} text-center`}>Putaran</th>
-                    <th scope="col" className={`${cellClass} text-center`}>Aksi</th>
-                    <th scope="col" className={cellClass}>Oleh</th>
-                    <th scope="col" className={cellClass}>Catatan</th>
-                  </tr>
-                </thead>
-                <tbody className="text-gray-600">
-                  {permintaan.riwayat?.map((r) => (
-                    <tr key={r.id}>
-                      <td className={cellClass}>{formatDateTime(r.createdAt)}</td>
-                      <td className={`${cellClass} text-center`}>{r.cycle}</td>
-                      <td className={`${cellClass} text-center font-semibold text-gray-900`}>{AKSI_LABEL[r.action] ?? r.action}</td>
-                      <td className={cellClass}>
-                        <div>{r.actorName ?? r.actor?.name ?? '-'}</div>
-                        {(r.actor?.position || r.actor?.department) && (
-                          <div className="text-xs text-gray-500">
-                            {[r.actor.position, r.actor.department].filter(Boolean).join(' / ')}
-                          </div>
-                        )}
-                      </td>
-                      <td className={cellClass}>{r.note ?? '-'}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+            <div className="overflow-x-auto max-w-4xl">
+              <DataTable
+                columns={[
+                  { key: 'tanggal', label: 'Tanggal', render: (r) => formatDateTime(r.createdAt) },
+                  { key: 'cycle', label: 'Putaran', align: 'center', render: (r) => r.cycle },
+                  { key: 'action', label: 'Aksi', align: 'center', className: 'font-semibold text-gray-900', render: (r) => AKSI_LABEL[r.action] ?? r.action },
+                  { key: 'oleh', label: 'Oleh', render: (r) => (
+                    <>
+                      <div>{r.actorName ?? r.actor?.name ?? '-'}</div>
+                      {(r.actor?.position || r.actor?.department) && (
+                        <div className="text-xs text-gray-500">
+                          {[r.actor.position, r.actor.department].filter(Boolean).join(' / ')}
+                        </div>
+                      )}
+                    </>
+                  ) },
+                  { key: 'note', label: 'Catatan', render: (r) => r.note ?? '-' },
+                ]}
+                rows={permintaan.riwayat ?? []}
+                rowKey={(r) => r.id}
+              />
             </div>
           </>
         )}
@@ -220,7 +192,7 @@ export default function PermintaanPembelianPPIC({ backPath = rekap_pembelian_pat
           <>
             <p className="text-sm text-gray-600">Status permintaan: <span className="font-bold text-gray-900">{permintaan.status}</span></p>
             {canResubmit && permintaan.statusApi === 'revision_requested' && (
-              <Link href={revisiPath(permintaan.id)} className="min-w-24 px-8 py-2.5 bg-[#FF8A00] text-white font-semibold rounded-xl hover:bg-orange-600 shadow-sm shadow-orange-500/20 transition-all text-sm text-center">
+              <Link href={revisiPath(permintaan.id)} className="min-w-24 px-8 py-2.5 bg-primary text-white font-semibold rounded-xl hover:bg-primary/90 shadow-sm shadow-orange-500/20 transition-all text-sm text-center">
                 Perbaiki dan Kirim Ulang
               </Link>
             )}

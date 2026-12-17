@@ -1,5 +1,7 @@
 'use client';
 
+import { TABLE, THEAD, TH, TD_COMPACT, TD_EMPTY } from "@/shared/components/table-styles";
+import { Button } from "@/components/ui/button";
 import { useState } from 'react';
 import Modal from '@/shared/components/Modal';
 import { importItems } from '@/domains/inventory/api';
@@ -81,8 +83,8 @@ export default function ImportBarangMapping({ rows, options, canSetSupplier = tr
       onClose={onClose}
       footer={
         <>
-          <button type="button" onClick={onClose} className="px-4 py-2 text-sm font-medium text-gray-600 border border-gray-200 rounded-lg hover:bg-gray-50">Batal</button>
-          <button type="button" onClick={save} disabled={incomplete > 0 || saving} className="px-5 py-2 text-sm font-semibold text-white bg-[#FF8A00] rounded-lg hover:bg-orange-600 disabled:opacity-50 disabled:cursor-not-allowed">{saving ? 'Menyimpan...' : 'Simpan'}</button>
+          <Button variant="outline" type="button" onClick={onClose} className="font-medium">Batal</Button>
+          <Button type="button" onClick={save} disabled={incomplete > 0 || saving} className="font-semibold">{saving ? 'Menyimpan...' : 'Simpan'}</Button>
         </>
       }
     >
@@ -102,29 +104,29 @@ export default function ImportBarangMapping({ rows, options, canSetSupplier = tr
                 {[...new Set(options[opt])].map((o) => <option key={o} value={o}>{o}</option>)}
               </select>
             ))}
-            <button type="button" onClick={apply} disabled={selected.size === 0} className="px-3 py-2 text-sm font-semibold text-white bg-gray-800 rounded-lg disabled:opacity-50">Terapkan ke yang dipilih</button>
+            <Button variant="secondary" type="button" onClick={apply} disabled={selected.size === 0} className="font-semibold bg-gray-800 text-white hover:bg-gray-700">Terapkan ke yang dipilih</Button>
           </div>
         </div>
 
         <div className="overflow-auto flex-1">
-          <table className="w-full text-xs text-left whitespace-nowrap border-collapse">
-            <thead className="bg-gray-100 text-gray-700 font-semibold sticky top-0">
+          <table className={`${TABLE} whitespace-nowrap`}>
+            <thead className={`${THEAD} sticky top-0`}>
               <tr>
-                <th className="px-3 py-2"><input type="checkbox" aria-label="Pilih semua yang tampil" checked={allVisibleSelected} onChange={toggleVisible} /></th>
-                <th className="px-3 py-2">Nama Barang</th><th className="px-3 py-2">Kode Bawaan</th><th className="px-3 py-2">Stok</th>
-                {fields.map(([k, label]) => <th key={k} className="px-3 py-2">{k === 'supplier' ? 'Supplier (opsional)' : label}</th>)}
+                <th className={TH}><input type="checkbox" aria-label="Pilih semua yang tampil" checked={allVisibleSelected} onChange={toggleVisible} /></th>
+                <th className={TH}>Nama Barang</th><th className={TH}>Kode Bawaan</th><th className={TH}>Stok</th>
+                {fields.map(([k, label]) => <th key={k} className={TH}>{k === 'supplier' ? 'Supplier (opsional)' : label}</th>)}
               </tr>
             </thead>
-            <tbody className="text-gray-600">
+            <tbody>
               {shown.map((i, pos) => (
-                <tr key={i} data-active={active === i} onFocus={() => setActive(i)} className={`${active === i ? 'bg-orange-100' : pos % 2 ? 'bg-gray-50' : 'bg-white'} hover:bg-orange-50/60`}>
-                  <td className={`px-3 py-2 border-b border-gray-100 border-l-4 ${active === i ? 'border-l-orange-600' : complete(maps[i]) ? 'border-l-transparent' : 'border-l-orange-300'}`}><input type="checkbox" aria-label={`Pilih ${rows[i].name}`} checked={selected.has(i)} onChange={() => toggle(i)} /></td>
-                  <td className="px-3 py-2 border-b border-gray-100">{rows[i].name}</td>
-                  <td className="px-3 py-2 border-b border-gray-100">{rows[i].code}</td>
-                  <td className="px-3 py-2 border-b border-gray-100">{rows[i].stock}</td>
+                <tr key={i} data-active={active === i} onFocus={() => setActive(i)} className={`${active === i ? 'bg-primary-tint' : pos % 2 ? 'bg-gray-50' : 'bg-white'} hover:bg-primary-tint`}>
+                  <td className={`${TD_COMPACT} border-l-4 ${active === i ? 'border-l-primary' : complete(maps[i]) ? 'border-l-transparent' : 'border-l-orange-300'}`}><input type="checkbox" aria-label={`Pilih ${rows[i].name}`} checked={selected.has(i)} onChange={() => toggle(i)} /></td>
+                  <td className={TD_COMPACT}>{rows[i].name}</td>
+                  <td className={TD_COMPACT}>{rows[i].code}</td>
+                  <td className={TD_COMPACT}>{rows[i].stock}</td>
                   {fields.map(([k, label, opt]) => (
-                    <td key={k} className="px-1 py-1 border-b border-gray-100">
-                      <select aria-label={`${label} ${rows[i].name}`} value={maps[i][k]} onChange={(e) => setCell(i, k, e.target.value)} onKeyDown={(e) => fillDown(e, pos, k)} className={`${selectClass} w-full min-w-32 text-xs focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500`}>
+                    <td key={k} className="px-1 py-1">
+                      <select aria-label={`${label} ${rows[i].name}`} value={maps[i][k]} onChange={(e) => setCell(i, k, e.target.value)} onKeyDown={(e) => fillDown(e, pos, k)} className={`${selectClass} w-full min-w-32 text-xs focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary`}>
                         <option value="">-</option>
                         {[...new Set(options[opt])].map((o) => <option key={o} value={o}>{o}</option>)}
                       </select>
@@ -132,7 +134,7 @@ export default function ImportBarangMapping({ rows, options, canSetSupplier = tr
                   ))}
                 </tr>
               ))}
-              {shown.length === 0 && <tr><td colSpan={fields.length + 4} className="px-3 py-6 text-center text-gray-400">Tidak ada barang.</td></tr>}
+              {shown.length === 0 && <tr><td colSpan={fields.length + 4} className={TD_EMPTY}>Tidak ada barang.</td></tr>}
             </tbody>
           </table>
         </div>
@@ -140,9 +142,9 @@ export default function ImportBarangMapping({ rows, options, canSetSupplier = tr
         {error && <p className="mx-4 mt-3 p-3 text-xs text-red-700 bg-red-50 border border-red-200 rounded-xl">{error}</p>}
         <div className="flex items-center gap-2 pt-3 text-sm text-gray-600">
           <div className="flex items-center gap-2">
-            <button type="button" disabled={page <= 0} onClick={() => setPage(page - 1)} className="px-3 py-1.5 border border-gray-200 rounded-lg disabled:opacity-40">Sebelumnya</button>
+            <Button type="button" variant="outline" size="sm" disabled={page <= 0} onClick={() => setPage(page - 1)}>Sebelumnya</Button>
             <span>{Math.min(page, pages - 1) + 1} / {pages}</span>
-            <button type="button" disabled={page >= pages - 1} onClick={() => setPage(page + 1)} className="px-3 py-1.5 border border-gray-200 rounded-lg disabled:opacity-40">Berikutnya</button>
+            <Button type="button" variant="outline" size="sm" disabled={page >= pages - 1} onClick={() => setPage(page + 1)}>Berikutnya</Button>
           </div>
         </div>
     </Modal>

@@ -15,6 +15,9 @@ import Modal from '@/shared/components/Modal';
 import ScrollableTable, { STICKY_HEAD_CLASS } from '@/shared/components/ScrollableTable';
 import { KategoriBadge } from '@/domains/inventory/components/data-barang/DataBarangTable';
 import QrCameraScanner from '@/domains/inventory/components/QrCameraScanner';
+import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
+import { TABLE, TD, TD_EMPTY, THEAD, TR } from '@/shared/components/table-styles';
 
 const BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 const STATUS_LABEL: Record<StockOpnameStatus, string> = { OPEN: 'Open', SUBMITTED: 'Disubmit', POSTED: 'Diposting' };
@@ -183,7 +186,7 @@ function FormIsi({ detail, base }: { detail: StockOpnameDetail; base: string }) 
 
       {editable && (
         <div className="mb-6">
-          <button type="button" onClick={toggleCamera} aria-pressed={cameraOn} className={`flex items-center justify-center gap-2 px-4 py-2.5 border rounded-xl text-sm font-medium ${cameraOn ? 'bg-orange-50 border-orange-300 text-orange-700' : 'border-gray-300 text-gray-700 hover:bg-gray-50'}`}>
+          <button type="button" onClick={toggleCamera} aria-pressed={cameraOn} className={`flex items-center justify-center gap-2 px-4 py-2.5 border rounded-xl text-sm font-medium ${cameraOn ? 'bg-primary-tint border-primary/30 text-primary' : 'border-gray-300 text-gray-700 hover:bg-gray-50'}`}>
             <Camera className="w-4 h-4" />{cameraOn ? 'Matikan kamera' : 'Scan QR'}
           </button>
           {cameraOn && (
@@ -197,7 +200,7 @@ function FormIsi({ detail, base }: { detail: StockOpnameDetail; base: string }) 
                   <label className="mt-3 flex flex-col gap-1 text-gray-500">Jumlah fisik
                     <input {...PHYSICAL_QTY_INPUT} aria-label="Jumlah fisik scan" value={scanned.jumlah} placeholder="0" onChange={(e) => setScanned((value) => value && { ...value, jumlah: decimalOnlyMax(e.target.value, 3) })} className="border border-gray-200 rounded-lg px-3 py-2 text-center text-gray-900" />
                   </label>
-                  <button type="button" onClick={masukkanScan} disabled={scanned.jumlah === ''} className="mt-3 w-full px-4 py-2.5 bg-[#ff8a00] text-white rounded-lg font-semibold disabled:opacity-60">Masukkan ke opname</button>
+                  <Button type="button" onClick={masukkanScan} disabled={scanned.jumlah === ''} className="mt-3 w-full">Masukkan ke opname</Button>
                 </div>
               )}
             </div>
@@ -207,32 +210,32 @@ function FormIsi({ detail, base }: { detail: StockOpnameDetail; base: string }) 
 
       <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
         <ScrollableTable ariaLabel="Tabel isi stok opname">
-          <table className="w-full text-left text-sm whitespace-nowrap">
-            <thead className={`${STICKY_HEAD_CLASS} bg-gray-50 text-gray-600 font-semibold border-b border-gray-100`}>
+          <table className={cn(TABLE, 'whitespace-nowrap')}>
+            <thead className={`${STICKY_HEAD_CLASS} ${THEAD}`}>
               <tr>
                 {['No', 'Kode Barang', 'Nama Barang', 'Kategori', 'Satuan', 'Jumlah Fisik', 'Keterangan', 'Aksi'].map((label) => <th key={label} scope="col" className={`px-6 py-3 ${['Jumlah Fisik', 'Aksi'].includes(label) ? 'text-center' : ''} ${label === 'Jumlah Fisik' ? 'w-24 whitespace-normal' : ''} ${label === 'Nama Barang' ? 'w-48' : ''}`}>{label}</th>)}
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-50">
+            <tbody>
               {rows.map((row, index) => (
-                <tr key={row.itemId} className="hover:bg-[#FF8A00]/5 transition-colors">
-                  <td className="px-6 py-3 text-gray-500">{index + 1}</td>
-                  <td className="px-6 py-3 font-mono text-xs text-gray-600">{row.itemCode ?? '-'}</td>
-                  <td className="px-6 py-3 font-bold text-gray-900 whitespace-normal break-words">{row.itemName}</td>
-                  <td className="px-6 py-3"><KategoriBadge category={row.category} /></td>
-                  <td className="px-6 py-3 text-gray-700">{row.unit}</td>
+                <tr key={row.itemId} className={TR}>
+                  <td className={cn(TD, 'text-gray-500')}>{index + 1}</td>
+                  <td className={cn(TD, 'font-mono text-xs text-gray-600')}>{row.itemCode ?? '-'}</td>
+                  <td className={cn(TD, 'font-bold text-gray-900 whitespace-normal break-words')}>{row.itemName}</td>
+                  <td className={TD}><KategoriBadge category={row.category} /></td>
+                  <td className={cn(TD, 'text-gray-700')}>{row.unit}</td>
                   <td className="px-4 py-2 w-24">
                     {readOnly ? <p className="px-2 text-right">{row.jumlah || '-'}</p> : <input {...PHYSICAL_QTY_INPUT} aria-label={`Jumlah fisik ${row.itemName}`} value={row.jumlah} placeholder="0" onChange={(e) => patchRow(row.itemId, { jumlah: decimalOnlyMax(e.target.value, 3) })} className="w-full rounded-lg border border-gray-300 px-3 py-2 text-right" />}
                   </td>
                   <td className="px-4 py-2 min-w-44">
                     {readOnly ? <p className="px-2">{row.keterangan || '-'}</p> : <input type="text" aria-label={`Keterangan ${row.itemName}`} maxLength={255} value={row.keterangan} onChange={(e) => patchRow(row.itemId, { keterangan: e.target.value })} className="w-full rounded-lg border border-gray-300 px-3 py-2" />}
                   </td>
-                  <td className="px-6 py-3 text-center">
+                  <td className={cn(TD, 'text-center')}>
                     {!readOnly && <button type="button" aria-label={`Hapus isian ${row.itemName}`} onClick={() => patchRow(row.itemId, { jumlah: '', keterangan: '' })} className="inline-flex items-center gap-1 text-xs text-red-600 hover:underline"><Trash2 className="w-3.5 h-3.5" />Hapus</button>}
                   </td>
                 </tr>
               ))}
-              {rows.length === 0 && <tr><td colSpan={8} className="px-6 py-10 text-center text-gray-400">Tidak ada barang pada opname ini.</td></tr>}
+              {rows.length === 0 && <tr><td colSpan={8} className={TD_EMPTY}>Tidak ada barang pada opname ini.</td></tr>}
             </tbody>
           </table>
         </ScrollableTable>
@@ -242,14 +245,14 @@ function FormIsi({ detail, base }: { detail: StockOpnameDetail; base: string }) 
       {notice && <p role="status" className="mt-4 text-sm text-green-700">{notice}</p>}
 
       <div className="flex justify-end gap-3 mt-6">
-        {editable && <button type="button" onClick={() => void handleSave()} disabled={saving || submitting || !dirty} className="px-6 py-2.5 border border-orange-300 text-orange-700 rounded-lg font-semibold text-sm disabled:opacity-60">{saving ? 'Menyimpan...' : 'Draft'}</button>}
-        {editable && <button type="button" onClick={() => void handleSubmit()} disabled={saving || submitting} className="px-8 py-2.5 bg-[#ff8a00] text-white rounded-lg font-semibold text-sm disabled:opacity-60">{submitting ? 'Mengirim...' : 'Submit'}</button>}
+        {editable && <Button type="button" onClick={() => void handleSave()} disabled={saving || submitting || !dirty} variant="outline">{saving ? 'Menyimpan...' : 'Draft'}</Button>}
+        {editable && <Button type="button" onClick={() => void handleSubmit()} disabled={saving || submitting}>{submitting ? 'Mengirim...' : 'Submit'}</Button>}
       </div>
 
       {confirmSubmit && (
         <Modal title="Submit Stok Opname?" onClose={() => { if (!submitting) setConfirmSubmit(false); }} footer={<>
-          <button type="button" disabled={submitting} onClick={() => setConfirmSubmit(false)} className="px-4 py-2 rounded-lg border border-gray-200 disabled:opacity-60">Batal</button>
-          <button type="button" disabled={submitting} onClick={() => void handleSubmit(true)} className="px-4 py-2 rounded-lg bg-[#ff8a00] text-white disabled:opacity-60">{submitting ? 'Mengirim...' : 'Ya, Submit'}</button>
+          <Button type="button" disabled={submitting} onClick={() => setConfirmSubmit(false)} variant="outline">Batal</Button>
+          <Button type="button" disabled={submitting} onClick={() => void handleSubmit(true)}>{submitting ? 'Mengirim...' : 'Ya, Submit'}</Button>
         </>}>
           <p className="text-sm text-gray-700">Stok sistem belum berubah. Selisih akan diproses setelah PPIC memposting pemutihan.</p>
           <p className="mt-2 text-sm text-gray-500">{filled} dari {total} barang sudah diisi. Pastikan seluruh barang aktif sudah dihitung; barang yang tidak ditemukan harus diisi 0.</p>
@@ -261,5 +264,5 @@ function FormIsi({ detail, base }: { detail: StockOpnameDetail; base: string }) 
 }
 
 export default function StockOpnameTambahGudang() {
-  return <div className="p-6"><p className="text-sm text-gray-700">Stok opname dibuka oleh PPIC. Pilih periode berstatus <strong>Open</strong> dari daftar untuk mulai mengisi.</p><Link href="/dashboard/gudang/transaksi/stock-opname" className="mt-4 inline-block rounded-lg bg-[#ff8a00] px-4 py-2 text-sm font-semibold text-white">Kembali ke daftar</Link></div>;
+  return <div className="p-6"><p className="text-sm text-gray-700">Stok opname dibuka oleh PPIC. Pilih periode berstatus <strong>Open</strong> dari daftar untuk mulai mengisi.</p><Link href="/dashboard/gudang/transaksi/stock-opname" className="mt-4 inline-block rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white">Kembali ke daftar</Link></div>;
 }

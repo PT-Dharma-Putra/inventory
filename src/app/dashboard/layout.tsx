@@ -10,6 +10,7 @@ import AccessDenied from '@/domains/auth/components/AccessDenied';
 import { canAccess } from '@/domains/auth/nav';
 import { AuthUserProvider } from '@/domains/auth/user-context';
 import NotificationBell from '@/domains/notification/components/NotificationBell';
+import TextSizeControl from '@/shared/components/TextSizeControl';
 
 export default function DashboardLayout({
   children,
@@ -84,6 +85,7 @@ export default function DashboardLayout({
         </div>
 
         <div className="p-4 border-t border-gray-100">
+          <TextSizeControl />
           <button 
             onClick={handleLogout}
             className="flex items-center gap-3 px-4 py-3 w-full text-red-500 rounded-xl hover:bg-red-50 transition-all duration-200 group"
@@ -114,6 +116,7 @@ export default function DashboardLayout({
               <SidebarNav user={user} pathname={pathname} onNavigate={() => setMobileNavOpen(false)} />
             </div>
             <div className="p-4 border-t border-gray-100">
+              <TextSizeControl />
               <button
                 onClick={handleLogout}
                 className="flex items-center gap-3 px-4 py-3 w-full text-red-500 rounded-xl hover:bg-red-50 transition-all duration-200"

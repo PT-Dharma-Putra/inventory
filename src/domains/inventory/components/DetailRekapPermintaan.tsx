@@ -13,6 +13,8 @@ import { QUOTA_TONE } from "../status";
 import StatusBadge from "@/shared/components/StatusBadge";
 import type { MaterialRequestDetail } from "../types";
 import { formatDate } from "@/shared/lib/format-date";
+import { cn } from '@/lib/utils';
+import { TD, TH } from '@/shared/components/table-styles';
 
 interface InfoRowProps {
   label: string;
@@ -100,7 +102,7 @@ export default function DetailRekapPermintaan() {
         </h1>
       </div>
 
-      <h2 className="mb-6 text-center text-[18px] font-bold text-gray-900">
+      <h2 className="mb-6 text-center text-lg font-bold text-gray-900">
         Permintaan Pengambilan Bahan
       </h2>
 
@@ -130,16 +132,16 @@ export default function DetailRekapPermintaan() {
         <table className="min-w-full divide-y divide-gray-200 text-sm">
           <thead className="bg-gray-100 font-semibold text-gray-700">
             <tr>
-              <th className="px-4 py-3 text-center w-12">No</th>
-              <th className="px-4 py-3 text-left">Item Bahan</th>
-              <th className="px-4 py-3 text-center">Jumlah Permintaan</th>
-              <th className="px-4 py-3 text-center">Sisa Kuota Dokubah</th>
-              <th className="px-4 py-3 text-center">Stok Gudang</th>
-              <th className="px-4 py-3 text-center">Status</th>
-              <th className="px-4 py-3 text-center">Aksi</th>
+              <th className={cn(TH, 'text-center w-12')}>No</th>
+              <th className={cn(TH, 'text-left')}>Item Bahan</th>
+              <th className={cn(TH, 'text-center')}>Jumlah Permintaan</th>
+              <th className={cn(TH, 'text-center')}>Sisa Kuota Dokubah</th>
+              <th className={cn(TH, 'text-center')}>Stok Gudang</th>
+              <th className={cn(TH, 'text-center')}>Status</th>
+              <th className={cn(TH, 'text-center')}>Aksi</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-200">
+          <tbody>
             {loading ? (
                 <tr><td colSpan={7} className="px-4 py-8 text-center text-gray-500">Memuat data...</td></tr>
                 ) : error ? (
@@ -149,15 +151,15 @@ export default function DetailRekapPermintaan() {
                 ) : (
                 rows.map((row, index) => (
                     <tr key={row.itemId} className="hover:bg-gray-50 transition-colors">
-                    <td className="px-4 py-3 text-center text-gray-500">{index + 1}</td>
-                    <td className="px-4 py-3 text-gray-700 font-medium">{row.itemName}</td>
-                    <td className="px-4 py-3 text-center">{row.qty}</td>
-                    <td className="px-4 py-3 text-center">{row.sisaKuota ?? "-"}</td>
-                    <td className="px-4 py-3 text-center">{row.stokGudang ?? "-"}</td>
-                    <td className="px-4 py-3 text-center">
+                    <td className={cn(TD, 'text-center text-gray-500')}>{index + 1}</td>
+                    <td className={cn(TD, 'text-gray-700 font-medium')}>{row.itemName}</td>
+                    <td className={cn(TD, 'text-center')}>{row.qty}</td>
+                    <td className={cn(TD, 'text-center')}>{row.sisaKuota ?? "-"}</td>
+                    <td className={cn(TD, 'text-center')}>{row.stokGudang ?? "-"}</td>
+                    <td className={cn(TD, 'text-center')}>
                         <StatusBadge tone={QUOTA_TONE[row.status]}>{row.status}</StatusBadge>
                     </td>
-                    <td className="px-4 py-3 text-center">
+                    <td className={cn(TD, 'text-center')}>
                         <button className="text-blue-500 hover:text-blue-700">Edit</button>
                     </td>
                     </tr>

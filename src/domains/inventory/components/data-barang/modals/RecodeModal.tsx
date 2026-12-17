@@ -1,4 +1,5 @@
 import { QrCode } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
 type Props = { headline: string; lines: string[]; onPrint: () => void };
 
@@ -14,14 +15,10 @@ export default function RecodeNotice({ headline, lines, onPrint }: Props) {
           </ul>
         )}
       </div>
-      <button
-        type="button"
-        onClick={onPrint}
-        className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border border-green-300 text-green-700 text-xs font-bold rounded-lg hover:bg-green-100 transition-colors"
-      >
+      <Button type="button" onClick={onPrint} variant="outline" size="sm" className="inline-flex items-center gap-1.5">
         <QrCode className="w-3.5 h-3.5" strokeWidth={2.5} />
         Cetak label
-      </button>
+      </Button>
     </div>
   );
 }

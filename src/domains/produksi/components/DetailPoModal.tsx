@@ -1,5 +1,6 @@
 "use client";
 
+import { TABLE, THEAD, TH, TD_COMPACT, TR } from "@/shared/components/table-styles";
 import { QC_STATUS } from "@/domains/inventory/status";
 import type { StatusQc } from "@/domains/inventory/types";
 import { formatAngka } from "@/domains/ppic/data/dokubah";
@@ -35,17 +36,17 @@ export default function DetailPoModal({ po, line, onClose }: { po: PurchaseOrder
       <h3 className="mb-2 mt-6 text-sm font-bold text-gray-900">Riwayat Penerimaan</h3>
       {receipts.length === 0 ? <p className="text-sm text-gray-400">Belum ada penerimaan.</p> : (
         <div className="overflow-x-auto">
-          <table className="w-full whitespace-nowrap text-left text-sm">
-            <thead className="bg-gray-50 text-gray-600">
-              <tr>{["Tanggal Datang", "Qty", "Status QC", "No Referensi"].map((label) => <th key={label} scope="col" className="px-4 py-2">{label}</th>)}</tr>
+          <table className={`${TABLE} whitespace-nowrap`}>
+            <thead className={THEAD}>
+              <tr>{["Tanggal Datang", "Qty", "Status QC", "No Referensi"].map((label) => <th key={label} scope="col" className={TH}>{label}</th>)}</tr>
             </thead>
-            <tbody className="divide-y divide-gray-50">
+            <tbody>
               {receipts.map((receipt) => (
-                <tr key={receipt.inboundId}>
-                  <td className="px-4 py-2">{formatDate(receipt.date)}</td>
-                  <td className="px-4 py-2">{formatAngka(receipt.qtyArrived)}</td>
-                  <td className="px-4 py-2">{QC_STATUS[receipt.statusQc as StatusQc]?.label ?? receipt.statusQc ?? "-"}</td>
-                  <td className="px-4 py-2">{receipt.referenceNo || "-"}</td>
+                <tr key={receipt.inboundId} className={TR}>
+                  <td className={TD_COMPACT}>{formatDate(receipt.date)}</td>
+                  <td className={TD_COMPACT}>{formatAngka(receipt.qtyArrived)}</td>
+                  <td className={TD_COMPACT}>{QC_STATUS[receipt.statusQc as StatusQc]?.label ?? receipt.statusQc ?? "-"}</td>
+                  <td className={TD_COMPACT}>{receipt.referenceNo || "-"}</td>
                 </tr>
               ))}
             </tbody>

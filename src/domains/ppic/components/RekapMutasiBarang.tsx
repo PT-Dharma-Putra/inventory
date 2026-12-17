@@ -1,5 +1,6 @@
 "use client";
 
+import { TABLE, THEAD, TH, TD } from '@/shared/components/table-styles';
 import { toast } from 'sonner';
 import { escapeHtml } from '@/shared/lib/escape-html';
 import React, { useRef, useState } from 'react';
@@ -27,11 +28,11 @@ type MutasiBarang = {
 
 const TIPE_OPTIONS: TipeMutasi[] = ['Masuk', 'Keluar'];
 
-const cellClass = 'px-4 py-3 border-b border-r border-gray-300';
+const cellClass = TD;
 const cardClass = 'bg-white rounded-sm border border-gray-100 shadow-md p-6 min-h-32';
 const labelClass = 'w-24 shrink-0 text-sm font-medium text-gray-800';
-const fieldClass = 'w-full pl-3 pr-10 py-2 border border-gray-300 rounded-lg text-sm text-gray-800 bg-white placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 transition-colors';
-const checkboxClass = 'w-4 h-4 accent-[#FF8A00] cursor-pointer disabled:cursor-not-allowed';
+const fieldClass = 'w-full pl-3 pr-10 py-2 border border-gray-300 rounded-lg text-sm text-gray-800 bg-white placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors';
+const checkboxClass = 'w-4 h-4 accent-primary cursor-pointer disabled:cursor-not-allowed';
 
 const formatAngka = (n: number) => n.toLocaleString('id-ID');
 // The API only has the date (no time of day), so a date-only value is shown without a time
@@ -293,17 +294,17 @@ export default function RekapMutasiBarang() {
         </div>
 
         <div className="overflow-x-auto border-t border-l border-gray-300 rounded-sm">
-          <table className="w-full text-left text-sm whitespace-nowrap border-collapse">
-            <thead className="bg-gray-100 text-gray-800 font-semibold text-xs">
+          <table className={`${TABLE} whitespace-nowrap`}>
+            <thead className={THEAD}>
               <tr>
-                <th scope="col" className={`${cellClass} w-14`}>No.</th>
-                <th scope="col" className={cellClass}>Tanggal &amp; Jam</th>
-                <th scope="col" className={cellClass}>No. Referensi SPK</th>
-                <th scope="col" className={cellClass}>Kode Barang</th>
-                <th scope="col" className={cellClass}>Nama Item</th>
-                <th scope="col" className={cellClass}>Tipe</th>
-                <th scope="col" className={cellClass}>Qty Mutasi</th>
-                <th scope="col" className={`${cellClass} w-24`}>
+                <th scope="col" className={`${TH} w-14`}>No.</th>
+                <th scope="col" className={TH}>Tanggal &amp; Jam</th>
+                <th scope="col" className={TH}>No. Referensi SPK</th>
+                <th scope="col" className={TH}>Kode Barang</th>
+                <th scope="col" className={TH}>Nama Item</th>
+                <th scope="col" className={TH}>Tipe</th>
+                <th scope="col" className={TH}>Qty Mutasi</th>
+                <th scope="col" className={`${TH} w-24`}>
                   <label className="flex items-center justify-between gap-2 cursor-pointer">
                     <span>Check</span>
                     <input
@@ -322,7 +323,7 @@ export default function RekapMutasiBarang() {
               {filteredData.map((item, index) => (
                 <tr
                   key={item.id}
-                  className={`transition-colors ${selectedIds.has(item.id) ? 'bg-orange-50/60' : 'hover:bg-orange-50/20'}`}
+                  className={`transition-colors ${selectedIds.has(item.id) ? 'bg-primary-tint/60' : 'hover:bg-primary-tint/20'}`}
                 >
                   <td className={cellClass}>{index + 1}</td>
                   <td className={cellClass}>{formatTanggalJam(item.tanggal)}</td>

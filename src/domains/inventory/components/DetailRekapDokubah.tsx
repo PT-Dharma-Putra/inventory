@@ -9,12 +9,14 @@ import { formatAngka, formatRupiah } from '@/domains/ppic/data/dokubah';
 import { getDokubah } from '@/domains/ppic/api';
 import { useApiData } from '@/shared/lib/use-api-data';
 import StatusBadge, { type BadgeTone } from '@/shared/components/StatusBadge';
+import { cn } from '@/lib/utils';
+import { TABLE } from '@/shared/components/table-styles';
 
 type StatusMaterial = 'Aman' | 'Habis' | 'Overbudget';
 
 const cellClass = 'px-4 py-3 border-b border-r border-gray-300';
 const readOnlyFieldClass = 'w-full px-3 py-2 border border-gray-300 rounded-lg text-sm text-gray-800 bg-gray-50 placeholder:text-gray-400 cursor-default focus:outline-none';
-const orangeButtonClass = 'min-w-24 px-8 py-2.5 bg-[#FF8A00] text-white font-semibold rounded-xl hover:bg-orange-600 shadow-sm shadow-orange-500/20 transition-all text-sm text-center';
+const orangeButtonClass = 'min-w-24 px-8 py-2.5 bg-primary text-white font-semibold rounded-xl hover:bg-primary/90 shadow-sm shadow-primary/20 transition-all text-sm text-center';
 
 const statusTone: Record<StatusMaterial, BadgeTone> = {
   Aman: 'green',
@@ -87,7 +89,7 @@ export default function DetailRekapDokubahPPIC() {
 
         {/* Tabel realisasi material */}
         <div className="overflow-x-auto border-t border-l border-gray-300 rounded-sm">
-          <table className="w-full text-left text-sm whitespace-nowrap border-collapse">
+          <table className={cn(TABLE, 'whitespace-nowrap')}>
             <thead className="bg-gray-100 text-gray-800 font-semibold text-xs">
               <tr>
                 <th scope="col" className={`${cellClass} w-14`}>No.</th>

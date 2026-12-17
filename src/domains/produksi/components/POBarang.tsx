@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { Filter, Search } from "lucide-react";
 import { useCan } from "@/domains/auth/user-context";
@@ -9,7 +10,8 @@ import { getPurchaseOrder, listPurchaseOrders } from "@/domains/purchasing/api";
 import { PO_STATUS_LABEL, STATUS_TONE } from "@/domains/purchasing/components/POBarang";
 import DateFilter from "@/shared/components/DateFilter";
 import Pagination from "@/shared/components/Pagination";
-import SortableTh, { useSort } from "@/shared/components/SortableTh";
+import { useSort } from "@/shared/components/SortableTh";
+import DataTable from "@/shared/components/DataTable";
 import StatusBadge from "@/shared/components/StatusBadge";
 import { ExportExcellButton } from "@/shared/components/Tombol";
 import ActionIcon from "@/shared/components/ActionIcon";
@@ -83,21 +85,22 @@ export default function RealisasiSPK() {
               maxLength={100}
               placeholder="Cari PO"
               aria-label="Cari PO"
-              className="w-full pl-3 pr-10 py-2 border border-gray-300 rounded-lg text-sm text-gray-800 bg-white placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 transition-colors"
+              className="w-full pl-3 pr-10 py-2 border border-gray-300 rounded-lg text-sm text-gray-800 bg-white placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors"
             />
             <Search className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-800 pointer-events-none" />
           </div>
           <div className="flex items-center gap-2">
             <ExportExcellButton onClick={handleExport} disabled={rows.length === 0} />
-            <button
+            <Button
               type="button"
+              variant="outline"
               onClick={() => setShowFilter((v) => !v)}
               aria-expanded={showFilter}
-              className={`flex items-center gap-2 px-3 py-2 border rounded-lg transition-colors text-sm font-medium ${showFilter || activeCount > 0 ? "bg-orange-50 border-orange-300 text-orange-700" : "bg-white border-gray-200 text-gray-600 hover:bg-gray-50"}`}
+              className={showFilter || activeCount > 0 ? "bg-primary-tint border-primary/30 text-primary" : "text-gray-600"}
             >
               <Filter className="w-4 h-4" />
               <span>Filter{activeCount > 0 ? ` (${activeCount})` : ""}</span>
-            </button>
+            </Button>
           </div>
         </div>
 
@@ -117,43 +120,39 @@ export default function RealisasiSPK() {
         {error && <p role="alert" className="mx-5 mt-5 p-3 bg-red-50 text-red-600 text-sm rounded-lg">{error}</p>}
 
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm whitespace-nowrap">
-            <thead className="bg-gray-50/80 text-gray-600 font-semibold border-b border-gray-100">
-              <tr>
-                {HEADERS.map((label) =>
-                  label === "Tanggal" ? <SortableTh key={label} label={label} sortKey="date" sort={sort} onSort={toggle} />
-                    : label === "Status" ? <SortableTh key={label} label={label} sortKey="status" sort={sort} onSort={toggle} />
-                      : <th key={label} scope="col" className="px-6 py-4">{label}</th>,
-                )}
-                <th scope="col" className="px-6 py-4 text-center">Aksi</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-50">
-              {loading && <tr><td colSpan={HEADERS.length + 1} className="px-6 py-6 text-center text-gray-400">Memuat data...</td></tr>}
-              {!loading && !error && rows.length === 0 && <tr><td colSpan={HEADERS.length + 1} className="px-6 py-6 text-center text-gray-400">Belum ada barang PO.</td></tr>}
-              {rows.map(({ po, line }, i) => (
-                <tr key={line.id} className="hover:bg-purple-50/30 transition-colors">
-                  <td className="px-6 py-4 text-gray-500">{i + 1}</td>
-                  <td className="px-6 py-4 font-bold text-gray-900">{formatDate(po.tanggalPo)}</td>
-                  <td className="px-6 py-4 font-bold text-gray-900">{po.nomorPo}</td>
-                  <td className="px-6 py-4">{line.noSpk || "-"}</td>
-                  <td className="px-6 py-4">{line.kodeBarang}</td>
-                  <td className="px-6 py-4">{line.namaBarang}</td>
-                  <td className="px-6 py-4">{line.satuan}</td>
-                  <td className="px-6 py-4">{formatAngka(line.jumlah)}</td>
-                  <td className="px-6 py-4">{formatAngka(line.qtyReceived ?? 0)}</td>
-                  <td className="px-6 py-4">{formatAngka(line.sisa ?? line.jumlah)}</td>
-                  <td className="px-6 py-4">{po.supplierName}</td>
-                  <td className="px-6 py-4"><StatusBadge tone={STATUS_TONE[po.status] ?? "gray"}>{PO_STATUS_LABEL[po.status] ?? po.status}</StatusBadge></td>
-                  <td className="px-6 py-4">
-                    <div className="flex justify-center">
-                      <RowActions label={`Aksi ${line.namaBarang}`} items={[{ key: "detail", label: `Lihat Detail ${line.namaBarang} ${po.nomorPo}`, icon: <ActionIcon action="detail" />, onClick: () => setDetail({ po, line }) }]} />
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <DataTable<{ po: PurchaseOrder; line: PurchaseOrderLine }>
+            columns={[
+              { key: "no", label: "No", className: "text-gray-500", render: (r) => rows.indexOf(r) + 1 },
+              { key: "tanggal", label: "Tanggal", sortKey: "date", className: "font-bold text-gray-900", render: ({ po }) => formatDate(po.tanggalPo) },
+              { key: "nomorPo", label: "Nomor PO", className: "font-bold text-gray-900", render: ({ po }) => po.nomorPo },
+              { key: "noSpk", label: "No SPK", render: ({ line }) => line.noSpk || "-" },
+              { key: "kodeBarang", label: "Kode Barang", render: ({ line }) => line.kodeBarang },
+              { key: "namaBarang", label: "Nama Barang", render: ({ line }) => line.namaBarang },
+              { key: "satuan", label: "Satuan", render: ({ line }) => line.satuan },
+              { key: "jumlah", label: "Qty PO", render: ({ line }) => formatAngka(line.jumlah) },
+              { key: "diterima", label: "Diterima", render: ({ line }) => formatAngka(line.qtyReceived ?? 0) },
+              { key: "sisa", label: "Sisa", render: ({ line }) => formatAngka(line.sisa ?? line.jumlah) },
+              { key: "supplier", label: "Supplier", render: ({ po }) => po.supplierName },
+              { key: "status", label: "Status", sortKey: "status", render: ({ po }) => <StatusBadge tone={STATUS_TONE[po.status] ?? "gray"}>{PO_STATUS_LABEL[po.status] ?? po.status}</StatusBadge> },
+              {
+                key: "aksi",
+                label: "Aksi",
+                align: "center",
+                render: ({ po, line }) => (
+                  <div className="flex justify-center">
+                    <RowActions label={`Aksi ${line.namaBarang}`} items={[{ key: "detail", label: `Lihat Detail ${line.namaBarang} ${po.nomorPo}`, icon: <ActionIcon action="detail" />, onClick: () => setDetail({ po, line }) }]} />
+                  </div>
+                ),
+              },
+            ]}
+            rows={rows}
+            rowKey={({ line }) => line.id}
+            sort={sort}
+            onSort={toggle}
+            loading={loading}
+            empty="Belum ada barang PO."
+            className="whitespace-nowrap"
+          />
         </div>
         {detail && <DetailPoModal po={detail.po} line={detail.line} onClose={() => setDetail(null)} />}
         <Pagination page={page} pageSize={PAGE_SIZE} total={data?.total ?? 0} onPageChange={setPage} />

@@ -6,6 +6,7 @@ import Modal from '@/shared/components/Modal';
 import { runPhotoBatches, type PairState, type Progress } from '@/domains/inventory/photo-batch';
 import { PHOTO_TYPES, photoError } from '@/domains/inventory/components/ItemPhoto';
 import { fileUrl } from '@/shared/lib/api-client';
+import { Button } from '@/components/ui/button';
 
 type Item = { id: number; code: string | null; name: string; photo?: { thumb: string; display: string } | null };
 type Entry = { file: File; url: string };
@@ -18,7 +19,7 @@ function StatusChip({ s }: { s: PairState }) {
   const cls =
     s.status === 'done' ? 'bg-green-50 text-green-700'
     : s.status === 'failed' ? 'bg-red-50 text-red-600'
-    : s.status === 'uploading' ? 'bg-orange-50 text-orange-700'
+    : s.status === 'uploading' ? 'bg-primary-tint text-primary'
     : 'bg-gray-100 text-gray-600';
   const label =
     s.status === 'done' ? 'Berhasil'
@@ -207,7 +208,6 @@ export default function BulkPhotoModal({ items, onClose, onDone }: Props) {
   const pairedKeys = new Set(pairs.values());
   const remaining = waiting === null ? 0 : Math.max(0, Math.ceil((waiting - nowTick) / 1000));
   const pct = total ? (finished / total) * 100 : 0;
-  const btnTool = 'px-3 py-1.5 border border-gray-200 bg-white text-gray-700 rounded-lg text-sm font-medium hover:bg-gray-50 disabled:opacity-50 transition-colors';
 
   return (
     <Modal
@@ -216,35 +216,22 @@ export default function BulkPhotoModal({ items, onClose, onDone }: Props) {
       onClose={() => { if (!running) onClose(); }}
       footer={
         <>
-        <button
-          type="button"
-          onClick={() => (running ? abortRef.current?.abort() : onClose())}
-          className="px-5 py-2 border border-orange-500 text-orange-500 font-medium rounded-xl hover:bg-orange-50 transition-colors text-sm"
-        >
+        <Button type="button" onClick={() => (running ? abortRef.current?.abort() : onClose())} variant="outline">
           Batal
-        </button>
+        </Button>
         {failedIds.length > 0 && !running && (
-          <button
-            type="button"
-            onClick={() => start(failedIds)}
-            className="px-5 py-2 border border-red-500 text-red-600 font-medium rounded-xl hover:bg-red-50 transition-colors text-sm"
-          >
+          <Button type="button" onClick={() => start(failedIds)} variant="destructive">
             Coba ulang yang gagal
-          </button>
+          </Button>
         )}
         {progress && !running && (
-          <button type="button" onClick={onClose} className="px-5 py-2 border border-gray-300 text-gray-700 font-medium rounded-xl hover:bg-gray-100 transition-colors text-sm">
+          <Button type="button" onClick={onClose} variant="outline">
             Tutup
-          </button>
+          </Button>
         )}
-        <button
-          type="button"
-          onClick={() => start()}
-          disabled={running || pendingCount === 0}
-          className="px-5 py-2.5 bg-orange-500 text-white font-medium rounded-xl hover:bg-orange-600 shadow-sm shadow-orange-500/30 transition-all text-sm disabled:opacity-60"
-        >
+        <Button type="button" onClick={() => start()} disabled={running || pendingCount === 0}>
           Mulai Upload
-        </button>
+        </Button>
         </>
       }
     >
@@ -258,15 +245,10 @@ export default function BulkPhotoModal({ items, onClose, onDone }: Props) {
               className="border-2 border-dashed border-gray-200 rounded-xl p-5 text-center bg-gray-50/50"
             >
               <p className="text-sm text-gray-500 mb-3">Seret foto ke sini (JPG, PNG, WEBP, maks 10 MB per foto)</p>
-              <button
-                type="button"
-                disabled={running}
-                onClick={() => inputRef.current?.click()}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-orange-50 text-orange-700 rounded-lg text-sm font-semibold hover:bg-orange-100 disabled:opacity-60 transition-colors"
-              >
+              <Button type="button" disabled={running} onClick={() => inputRef.current?.click()} variant="outline" size="sm" className="inline-flex items-center gap-1.5">
                 <Upload className="w-3.5 h-3.5" />
                 Pilih foto
-              </button>
+              </Button>
               <input
                 ref={inputRef}
                 type="file"
@@ -304,7 +286,7 @@ export default function BulkPhotoModal({ items, onClose, onDone }: Props) {
                       role="button"
                       tabIndex={0}
                       aria-pressed={isSel}
-                      className={`relative aspect-square rounded-xl overflow-hidden border-2 cursor-pointer bg-gray-50 ${isSel ? 'border-[#FF8A00] ring-2 ring-[#FF8A00]/30' : 'border-gray-200'} ${paired ? 'opacity-40' : ''}`}
+                      className={`relative aspect-square rounded-xl overflow-hidden border-2 cursor-pointer bg-gray-50 ${isSel ? 'border-primary ring-2 ring-primary/30' : 'border-gray-200'} ${paired ? 'opacity-40' : ''}`}
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element -- blob URL lokal, bukan aset Next */}
                       <img src={url} alt={file.name} loading="lazy" className="w-full h-full object-cover" />
@@ -333,9 +315,9 @@ export default function BulkPhotoModal({ items, onClose, onDone }: Props) {
           <section className="flex flex-col min-h-0">
             <h3 className="font-semibold text-gray-800 mb-3">{`Barang terpilih (${items.length})`}</h3>
             <div className="flex flex-wrap gap-2 mb-3">
-              <button type="button" className={btnTool} disabled={running || files.size === 0} onClick={pairSequential}>Pasangkan berurutan</button>
-              <button type="button" className={btnTool} disabled={running || files.size === 0} onClick={matchCode}>Cocokkan kode</button>
-              <button type="button" className={btnTool} disabled={running || pairs.size === 0} onClick={clearAll}>Lepas semua</button>
+              <Button type="button" disabled={running || files.size === 0} onClick={pairSequential} variant="outline" size="sm">Pasangkan berurutan</Button>
+              <Button type="button" disabled={running || files.size === 0} onClick={matchCode} variant="outline" size="sm">Cocokkan kode</Button>
+              <Button type="button" disabled={running || pairs.size === 0} onClick={clearAll} variant="outline" size="sm">Lepas semua</Button>
             </div>
             <ul className="space-y-2 overflow-y-auto min-h-0 pr-1">
               {items.map((item) => {
@@ -373,7 +355,7 @@ export default function BulkPhotoModal({ items, onClose, onDone }: Props) {
                         const k = e.dataTransfer.getData('text/plain');
                         if (files.has(k)) pairTo(item.id, k);
                       }}
-                      className={`relative shrink-0 w-24 h-24 rounded-xl border-2 border-dashed flex items-center justify-center text-xs text-center overflow-hidden ${selected && !paired ? 'border-[#FF8A00] bg-orange-50 text-orange-700 cursor-pointer' : 'border-gray-200 bg-gray-50 text-gray-400'} ${running ? 'pointer-events-none' : ''}`}
+                      className={`relative shrink-0 w-24 h-24 rounded-xl border-2 border-dashed flex items-center justify-center text-xs text-center overflow-hidden ${selected && !paired ? 'border-primary bg-primary-tint text-primary cursor-pointer' : 'border-gray-200 bg-gray-50 text-gray-400'} ${running ? 'pointer-events-none' : ''}`}
                     >
                       {paired ? (
                         <>
@@ -409,7 +391,7 @@ export default function BulkPhotoModal({ items, onClose, onDone }: Props) {
             )}
           </div>
           <div role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={finished} className="h-2 bg-gray-200 rounded-full overflow-hidden">
-            <div className="h-full bg-[#FF8A00] transition-all" style={{ width: `${pct}%` }} />
+            <div className="h-full bg-primary transition-all" style={{ width: `${pct}%` }} />
           </div>
           {waiting !== null && (
             <p className="text-sm text-amber-700">{`Menunggu batas server, lanjut dalam ${fmt(remaining)}`}</p>

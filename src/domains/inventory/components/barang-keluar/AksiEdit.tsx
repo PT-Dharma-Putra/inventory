@@ -4,6 +4,7 @@ import { Pencil } from "lucide-react";
 import type { OutboundRow } from "@/domains/inventory/types";
 import { batasEdit, bisaEdit } from "./edit-rules";
 import { formatDateTime } from "@/shared/lib/format-date";
+import { Button } from '@/components/ui/button';
 
 // Jadwalkan persis pada akhir 24 jam agar tombol hilang tanpa memuat ulang halaman.
 function WithNow({ deadline, children }: { deadline: number; children: (now: number) => ReactNode }) {
@@ -35,18 +36,10 @@ export function TombolEdit({
 }) {
   if (trx.cancelledAt || !canUpdate || !trx.lines[lineIndex] || !bisaEdit(trx, userId)) return null;
   return (
-    <button
-      type="button"
-      onClick={() => {
-        onBuka?.();
-        onEdit(trx, lineIndex);
-      }}
-      aria-label={`Edit barang keluar ${trx.id} ${trx.lines[lineIndex].itemName}`}
-      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#FF8A00] text-[#FF8A00] text-xs font-semibold hover:bg-orange-50"
-    >
+    <Button type="button" onClick={() => { onBuka?.(); onEdit(trx, lineIndex); }} aria-label={`Edit barang keluar ${trx.id} ${trx.lines[lineIndex].itemName}`} variant="outline" size="sm" className="inline-flex items-center gap-1.5">
       <Pencil className="w-3.5 h-3.5" />
       Edit
-    </button>
+    </Button>
   );
 }
 
@@ -71,16 +64,9 @@ export function AksiPengajuan({
         <WithNow deadline={batasEdit(trx)}>
           {(now) =>
             now < batasEdit(trx) ? (
-              <button
-                type="button"
-                disabled={requesting !== null}
-                onClick={() => onAjukan(trx)}
-                title={`Ajukan edit sebelum ${formatDateTime(new Date(batasEdit(trx)))}`}
-                aria-label={`Ajukan edit barang keluar ${trx.id}`}
-                className="rounded-lg border border-orange-400 px-3 py-1.5 text-xs font-semibold text-orange-600 disabled:opacity-50"
-              >
+              <Button type="button" disabled={requesting !== null} onClick={() => onAjukan(trx)} title={`Ajukan edit sebelum ${formatDateTime(new Date(batasEdit(trx)))}`} aria-label={`Ajukan edit barang keluar ${trx.id}`} variant="outline" size="sm">
                 {requesting === trx.id ? "Mengajukan..." : "Ajukan Edit"}
-              </button>
+              </Button>
             ) : null
           }
         </WithNow>

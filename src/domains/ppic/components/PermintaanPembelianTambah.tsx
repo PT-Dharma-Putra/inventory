@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from '@/components/ui/button';
 import React, { useState, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { useCan } from '@/domains/auth/user-context';
@@ -249,19 +250,19 @@ export default function TambahPermintaanPembelianPPIC({ permintaan, basePath = p
           <div className="absolute top-0 left-0 w-full h-1 bg-linear-to-r from-orange-400 to-amber-300 rounded-t-xl"></div>
 
           <div className="text-center mb-10 w-full">
-            <h2 className="text-[18px] font-bold text-gray-900 tracking-wide">FORM PERMINTAAN PEMBELIAN BAHAN BAKU</h2>
+            <h2 className="text-lg font-bold text-gray-900 tracking-wide">FORM PERMINTAAN PEMBELIAN BAHAN BAKU</h2>
           </div>
 
           {/* Form Inputs Header shrinked left align */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-5 mb-10 w-full">
             <div className="flex flex-col gap-5">
               <div className="flex items-center">
-                <span className="w-45 text-[15px] font-semibold text-gray-700">Nama</span>
+                <span className="w-45 text-base font-semibold text-gray-700">Nama</span>
                 <span className="w-8 text-center text-gray-700 font-semibold">:</span>
                 {readOnlyPemohon ? (
                   <input aria-label="Nama pemohon" type="text" readOnly value={header.namaPemohon} className="flex-1 max-w-xs border border-gray-200 bg-gray-50/50 rounded-lg py-2 px-4 text-sm text-gray-800 focus:outline-none" />
                 ) : (
-                <select aria-label="Nama pemohon" value={header.namaPemohon} onChange={(e) => setHeader({ ...header, namaPemohon: e.target.value })} className="flex-1 max-w-xs border border-gray-200 bg-gray-50/50 rounded-lg py-2 px-4 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500/30 focus:border-orange-500 focus:bg-white text-gray-800 placeholder-gray-400 transition-all duration-200">
+                <select aria-label="Nama pemohon" value={header.namaPemohon} onChange={(e) => setHeader({ ...header, namaPemohon: e.target.value })} className="flex-1 max-w-xs border border-gray-200 bg-gray-50/50 rounded-lg py-2 px-4 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary focus:bg-white text-gray-800 placeholder-gray-400 transition-all duration-200">
                   <option value="">Pilih nama</option>
                   {header.namaPemohon && !PILIHAN_PEMOHON_PEMBELIAN.namaPemohon.includes(header.namaPemohon) && <option value={header.namaPemohon}>{header.namaPemohon}</option>}
                   {PILIHAN_PEMOHON_PEMBELIAN.namaPemohon.map((value) => <option key={value} value={value}>{value}</option>)}
@@ -269,12 +270,12 @@ export default function TambahPermintaanPembelianPPIC({ permintaan, basePath = p
                 )}
               </div>
               <div className="flex items-center">
-                <span className="w-45 text-[15px] font-semibold text-gray-700">Jabatan</span>
+                <span className="w-45 text-base font-semibold text-gray-700">Jabatan</span>
                 <span className="w-8 text-center text-gray-700 font-semibold">:</span>
                 {readOnlyPemohon ? (
                   <input aria-label="Jabatan" type="text" readOnly value={header.jabatan} className="flex-1 max-w-xs border border-gray-200 bg-gray-50/50 rounded-lg py-2 px-4 text-sm text-gray-800 focus:outline-none" />
                 ) : (
-                <select aria-label="Jabatan" value={header.jabatan} onChange={(e) => setHeader({ ...header, jabatan: e.target.value })} className="flex-1 max-w-xs border border-gray-200 bg-gray-50/50 rounded-lg py-2 px-4 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500/30 focus:border-orange-500 focus:bg-white text-gray-800 placeholder-gray-400 transition-all duration-200">
+                <select aria-label="Jabatan" value={header.jabatan} onChange={(e) => setHeader({ ...header, jabatan: e.target.value })} className="flex-1 max-w-xs border border-gray-200 bg-gray-50/50 rounded-lg py-2 px-4 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary focus:bg-white text-gray-800 placeholder-gray-400 transition-all duration-200">
                   <option value="">Pilih jabatan</option>
                   {header.jabatan && !PILIHAN_PEMOHON_PEMBELIAN.jabatan.includes(header.jabatan) && <option value={header.jabatan}>{header.jabatan}</option>}
                   {PILIHAN_PEMOHON_PEMBELIAN.jabatan.map((value) => <option key={value} value={value}>{value}</option>)}
@@ -284,12 +285,12 @@ export default function TambahPermintaanPembelianPPIC({ permintaan, basePath = p
             </div>
             <div className="flex flex-col gap-5">
               <div className="flex items-center">
-                <span className="w-45 text-[15px] font-semibold text-gray-700">Bagian/Sub bagian</span>
+                <span className="w-45 text-base font-semibold text-gray-700">Bagian/Sub bagian</span>
                 <span className="w-8 text-center text-gray-700 font-semibold">:</span>
                 {readOnlyPemohon ? (
                   <input aria-label="Bagian / Sub Bagian" type="text" readOnly value={header.bagian} className="flex-1 max-w-xs border border-gray-200 bg-gray-50/50 rounded-lg py-2 px-4 text-sm text-gray-800 focus:outline-none" />
                 ) : (
-                <select aria-label="Bagian / Sub Bagian" value={header.bagian} onChange={(e) => setHeader({ ...header, bagian: e.target.value })} className="flex-1 max-w-xs border border-gray-200 bg-gray-50/50 rounded-lg py-2 px-4 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500/30 focus:border-orange-500 focus:bg-white text-gray-800 placeholder-gray-400 transition-all duration-200">
+                <select aria-label="Bagian / Sub Bagian" value={header.bagian} onChange={(e) => setHeader({ ...header, bagian: e.target.value })} className="flex-1 max-w-xs border border-gray-200 bg-gray-50/50 rounded-lg py-2 px-4 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary focus:bg-white text-gray-800 placeholder-gray-400 transition-all duration-200">
                   <option value="">Pilih bagian / sub bagian</option>
                   {header.bagian && !PILIHAN_PEMOHON_PEMBELIAN.bagian.includes(header.bagian) && <option value={header.bagian}>{header.bagian}</option>}
                   {PILIHAN_PEMOHON_PEMBELIAN.bagian.map((value) => <option key={value} value={value}>{value}</option>)}
@@ -297,9 +298,9 @@ export default function TambahPermintaanPembelianPPIC({ permintaan, basePath = p
                 )}
               </div>
               <div className="flex items-center">
-                <span className="w-45 text-[15px] font-semibold text-gray-700">Tanggal Pengajuan</span>
+                <span className="w-45 text-base font-semibold text-gray-700">Tanggal Pengajuan</span>
                 <span className="w-8 text-center text-gray-700 font-semibold">:</span>
-                <input aria-label="Tanggal Pengajuan" type="date" placeholder="DD/MM/YYYY" value={header.tanggalPengajuan} onChange={(e) => setHeader({ ...header, tanggalPengajuan: e.target.value })} className="flex-1 max-w-xs border border-gray-200 bg-gray-50/50 rounded-lg py-2 px-4 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500/30 focus:border-orange-500 focus:bg-white text-gray-800 placeholder-gray-400 transition-all duration-200" />
+                <input aria-label="Tanggal Pengajuan" type="date" placeholder="DD/MM/YYYY" value={header.tanggalPengajuan} onChange={(e) => setHeader({ ...header, tanggalPengajuan: e.target.value })} className="flex-1 max-w-xs border border-gray-200 bg-gray-50/50 rounded-lg py-2 px-4 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary focus:bg-white text-gray-800 placeholder-gray-400 transition-all duration-200" />
               </div>
             </div>
           </div>
@@ -310,8 +311,8 @@ export default function TambahPermintaanPembelianPPIC({ permintaan, basePath = p
           <RekomendasiStokMinimum existingItemIds={itemIdsTerpilih} onAdd={tambahDariRekomendasi} />
 
           <div className="mb-4 text-left">
-            <h3 className="text-[16px] font-bold text-gray-900 flex items-center gap-2">
-              <span className="w-2 h-6 bg-[#FF8A00] rounded-full"></span>
+            <h3 className="text-base font-bold text-gray-900 flex items-center gap-2">
+              <span className="w-2 h-6 bg-primary rounded-full"></span>
               Rincian Daftar Barang
             </h3>
           </div>
@@ -332,7 +333,7 @@ export default function TambahPermintaanPembelianPPIC({ permintaan, basePath = p
                 </thead>
                 <tbody className="text-gray-800">
                   {tableData.map((row, i) => (
-                    <tr key={i} className="group bg-white hover:bg-orange-50/20 transition-colors duration-150">
+                    <tr key={i} className="group bg-white hover:bg-primary-tint/20 transition-colors duration-150">
                       <td className="p-0 text-center text-gray-700 h-11 border border-gray-300">{i + 1}</td>
                       <td className="p-0 border border-gray-300">
                         <div className="w-full">
@@ -375,7 +376,7 @@ export default function TambahPermintaanPembelianPPIC({ permintaan, basePath = p
                               setBarisAktif(i);
                               searchItems(keyword);
                             }}
-                            className="w-full h-full min-h-11 px-2 text-left bg-transparent focus:outline-none focus:ring-1 focus:ring-inset focus:ring-orange-500/50 placeholder-gray-300 not-italic"
+                            className="w-full h-full min-h-11 px-2 text-left bg-transparent focus:outline-none focus:ring-1 focus:ring-inset focus:ring-primary/50 placeholder-gray-300 not-italic"
                           />
 
                           {barisAktif === i &&
@@ -412,7 +413,7 @@ export default function TambahPermintaanPembelianPPIC({ permintaan, basePath = p
                                           setBarisAktif(null);
                                         }
                                       }}
-                                      className="block w-full px-3 py-2 text-left hover:bg-orange-50 cursor-pointer"
+                                      className="block w-full px-3 py-2 text-left hover:bg-primary-tint cursor-pointer"
                                     >
                                       <p className="text-sm font-medium text-gray-900">
                                         {item.name}
@@ -437,23 +438,23 @@ export default function TambahPermintaanPembelianPPIC({ permintaan, basePath = p
                         <input aria-label={`Stok baris ${i + 1}`} readOnly tabIndex={-1} value={row.stok ?? ''} placeholder="-" className="w-full h-full min-h-11 cursor-default bg-gray-50/60 px-1 text-center text-gray-600 focus:outline-none" />
                       </td>
                       <td className="p-0 border border-gray-300">
-                        <input aria-label={`QTY baris ${i + 1}`} {...INTEGER_INPUT} maxLength={9} value={row.qty} placeholder="0" onChange={(e) => handleChange(i, 'qty', digitsOnly(e.target.value))} className="w-full h-full min-h-11 px-1 text-center bg-transparent focus:outline-none focus:ring-1 focus:ring-inset focus:ring-orange-500/50 placeholder-gray-300 not-italic [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none" />
+                        <input aria-label={`QTY baris ${i + 1}`} {...INTEGER_INPUT} maxLength={9} value={row.qty} placeholder="0" onChange={(e) => handleChange(i, 'qty', digitsOnly(e.target.value))} className="w-full h-full min-h-11 px-1 text-center bg-transparent focus:outline-none focus:ring-1 focus:ring-inset focus:ring-primary/50 placeholder-gray-300 not-italic [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none" />
                       </td>
                       <td className="p-0 border border-gray-300">
                         {/* Barang Gudang baru memilih satuan dari master; barang dari master dan form PPIC tetap mengisi bebas. */}
                         {isGudang && row.itemId === undefined ? (
-                          <select aria-label={`Satuan baris ${i + 1}`} value={row.satuan} onChange={(e) => handleChange(i, 'satuan', e.target.value)} className="w-full h-full min-h-11 px-1 bg-transparent text-sm focus:outline-none focus:ring-1 focus:ring-inset focus:ring-orange-500/50">
+                          <select aria-label={`Satuan baris ${i + 1}`} value={row.satuan} onChange={(e) => handleChange(i, 'satuan', e.target.value)} className="w-full h-full min-h-11 px-1 bg-transparent text-sm focus:outline-none focus:ring-1 focus:ring-inset focus:ring-primary/50">
                             <option value="">Pilih satuan</option>
                             {opsiSatuan(row.satuan).map((nama) => <option key={nama} value={nama}>{nama}</option>)}
                           </select>
                         ) : (
-                          <input aria-label={`Satuan baris ${i + 1}`} type="text" value={row.satuan} maxLength={50} placeholder="SAT" onChange={(e) => handleChange(i, 'satuan', e.target.value)} className="w-full h-full min-h-11 px-1 text-center bg-transparent focus:outline-none focus:ring-1 focus:ring-inset focus:ring-orange-500/50 placeholder-gray-300 not-italic" />
+                          <input aria-label={`Satuan baris ${i + 1}`} type="text" value={row.satuan} maxLength={50} placeholder="SAT" onChange={(e) => handleChange(i, 'satuan', e.target.value)} className="w-full h-full min-h-11 px-1 text-center bg-transparent focus:outline-none focus:ring-1 focus:ring-inset focus:ring-primary/50 placeholder-gray-300 not-italic" />
                         )}
                       </td>
                       {isGudang && (
                         <td className="p-0 border border-gray-300">
                           {/* Barang yang dipilih dari master sudah punya kategori; hanya barang baru yang mengisi. */}
-                          <select aria-label={`Kategori baris ${i + 1}`} disabled={row.itemId !== undefined} value={row.itemId !== undefined ? '' : row.kategori} onChange={(e) => handleChange(i, 'kategori', e.target.value)} className="w-full h-full min-h-11 px-1 bg-transparent text-sm focus:outline-none focus:ring-1 focus:ring-inset focus:ring-orange-500/50 disabled:bg-gray-50/60 disabled:text-gray-400">
+                          <select aria-label={`Kategori baris ${i + 1}`} disabled={row.itemId !== undefined} value={row.itemId !== undefined ? '' : row.kategori} onChange={(e) => handleChange(i, 'kategori', e.target.value)} className="w-full h-full min-h-11 px-1 bg-transparent text-sm focus:outline-none focus:ring-1 focus:ring-inset focus:ring-primary/50 disabled:bg-gray-50/60 disabled:text-gray-400">
                             <option value="">{row.itemId !== undefined ? '-' : 'Pilih kategori'}</option>
                             {(daftarKategori ?? []).map((k) => <option key={k.id} value={k.name}>{k.name}</option>)}
                           </select>
@@ -494,7 +495,7 @@ export default function TambahPermintaanPembelianPPIC({ permintaan, basePath = p
               </table>
             </div>
           </div>
-          <button type="button" onClick={() => setTableData((rows) => [...rows, { ...emptyRow }])} className="mb-6 text-sm font-semibold text-orange-600">+ Baris</button>
+          <Button type="button" variant="link" onClick={() => setTableData((rows) => [...rows, { ...emptyRow }])} className="mb-6 font-semibold">+ Baris</Button>
         </div>
         <div className="grid grid-cols-2 gap-8 mb-8 text-center text-sm text-gray-600">
           <div>Dibuat<p className="mt-12 font-semibold">{header.namaPemohon}</p><p className="text-xs">{header.jabatan || (header.namaPemohon ? '' : 'Kepala Gudang')}</p></div>
@@ -506,10 +507,10 @@ export default function TambahPermintaanPembelianPPIC({ permintaan, basePath = p
         {identitasBelumLengkap && <p role="alert" className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-4 py-3 mb-3">Identitas belum lengkap (nama lengkap/jabatan). Hubungi Superadmin untuk melengkapi.</p>}
         {Object.entries(rowErrors).map(([i, msg]) => <p key={i} className="text-sm text-red-500 text-right mb-1">Baris {Number(i) + 1}: {msg}</p>)}
         <div className="flex justify-end w-full gap-3">
-          {basePath === permintaan_pembelian_path && <button type="button" onClick={() => void handleCetak()} className="px-6 py-2.5 border border-[#ff8a00] text-[#ff8a00] rounded-lg hover:bg-orange-50 transition-colors font-semibold text-[14px]">Cetak</button>}
-          <button onClick={handleSubmit} disabled={saving || identitasBelumLengkap} className="disabled:opacity-60 px-8 py-2.5 bg-[#ff8a00] text-white rounded-lg hover:bg-[#eb7d00] transition-all duration-200 font-semibold text-[14px] shadow-sm hover:shadow-md hover:-translate-y-0.5">
+          {basePath === permintaan_pembelian_path && <Button type="button" variant="outline" onClick={() => void handleCetak()} className="px-6 border-primary text-primary hover:bg-primary-tint">Cetak</Button>}
+          <Button onClick={handleSubmit} disabled={saving || identitasBelumLengkap} className="px-8">
             {saving ? 'Menyimpan...' : editing ? 'Simpan Perubahan' : permintaan ? 'Kirim Ulang' : 'Ajukan Permintaan Pembelian'}
-          </button>
+          </Button>
         </div>
       </div>
     </div>

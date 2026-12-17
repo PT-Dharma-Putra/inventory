@@ -1,5 +1,6 @@
 "use client";
 
+import { TABLE, THEAD, TH, TD, TD_EMPTY, TR, CELL_NUMBER } from '@/shared/components/table-styles';
 import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
@@ -17,10 +18,9 @@ import { ExportExcellButton, PrintPdfButton } from '@/shared/components/Tombol';
 const SEMUA = '__semua__';
 const SUMBER_DATA_NOTICE =
     'Total SPK dihitung dari dokubah, sedangkan biaya per item dihitung dari transaksi barang keluar. Angka keduanya bisa berbeda.';
-const th = 'px-4 py-3';
 const selectClass =
     'w-full px-3 py-2 border border-gray-300 rounded-lg text-sm text-gray-800 bg-white ' +
-    'focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 transition-colors';
+    'focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors';
 
 type Mode = 'biaya' | 'material';
 
@@ -206,7 +206,7 @@ export function RincianSpkDetail({ noSpk, mode, backHref }: {
                                 type="checkbox"
                                 checked={hanyaTerpakai}
                                 onChange={(e) => setHanyaTerpakai(e.target.checked)}
-                                className="w-4 h-4 accent-[#FF8A00]"
+                                className="w-4 h-4 accent-primary"
                             />
                             Hanya yang terpakai
                         </label>
@@ -229,46 +229,46 @@ export function RincianSpkDetail({ noSpk, mode, backHref }: {
                 )}
 
                 <div className="overflow-x-auto">
-                    <table className="w-full text-left text-sm whitespace-nowrap">
-                        <thead className="bg-gray-50/80 text-gray-600 font-semibold border-b border-gray-100">
+                    <table className={`${TABLE} whitespace-nowrap`}>
+                        <thead className={THEAD}>
                             <tr>
-                                <th className={`${th} w-14`}>No</th>
-                                <th className={th}>Kode Barang</th>
-                                <th className={th}>{mode === 'biaya' ? 'Nama Barang' : 'Nama Bahan'}</th>
-                                <th className={th}>Satuan</th>
+                                <th className={`${TH} w-14`}>No</th>
+                                <th className={TH}>Kode Barang</th>
+                                <th className={TH}>{mode === 'biaya' ? 'Nama Barang' : 'Nama Bahan'}</th>
+                                <th className={TH}>Satuan</th>
                                 {mode === 'biaya' ? (
                                     <>
-                                        <th className={`${th} text-right`}>Harga Satuan</th>
-                                        <th className={`${th} text-right`}>Jumlah</th>
-                                        <th className={`${th} text-right`}>Biaya</th>
+                                        <th className={`${TH} text-right`}>Harga Satuan</th>
+                                        <th className={`${TH} text-right`}>Jumlah</th>
+                                        <th className={`${TH} text-right`}>Biaya</th>
                                     </>
                                 ) : (
-                                    <th className={`${th} text-right`}>Terpakai</th>
+                                    <th className={`${TH} text-right`}>Terpakai</th>
                                 )}
                             </tr>
                         </thead>
-                        <tbody className="divide-y divide-gray-50">
+                        <tbody>
                             {(memuat || galat || rows.length === 0) && (
                                 <tr>
-                                    <td colSpan={mode === 'biaya' ? 7 : 5} className={`px-6 py-10 text-center ${galat ? 'text-red-500' : 'text-gray-400'} ${!memuat && !galat ? 'italic' : ''}`}>
+                                    <td colSpan={mode === 'biaya' ? 7 : 5} className={`${TD_EMPTY} ${galat ? 'text-red-500' : ''}`}>
                                         {memuat ? 'Memuat data...' : galat || 'Tidak ada barang untuk SPK ini.'}
                                     </td>
                                 </tr>
                             )}
                             {!memuat && !galat && rows.map((r, i) => (
-                                <tr key={`${r.kode}-${i}`} className="hover:bg-[#FF8A00]/5 transition-colors">
-                                    <td className={`${th} text-gray-500`}>{i + 1}</td>
-                                    <td className={`${th} font-mono text-xs text-gray-600`}>{r.kode}</td>
-                                    <td className={`${th} font-medium text-gray-900`}>{r.nama}</td>
-                                    <td className={`${th} text-gray-600`}>{r.satuan}</td>
+                                <tr key={`${r.kode}-${i}`} className={TR}>
+                                    <td className={`${TD} text-gray-500`}>{i + 1}</td>
+                                    <td className={`${TD} font-mono text-xs text-gray-600`}>{r.kode}</td>
+                                    <td className={`${TD} font-medium text-gray-900`}>{r.nama}</td>
+                                    <td className={`${TD} text-gray-600`}>{r.satuan}</td>
                                     {mode === 'biaya' ? (
                                         <>
-                                            <td className={`${th} text-right tabular-nums`}>{formatRupiah(r.harga)}</td>
-                                            <td className={`${th} text-right tabular-nums`}>{r.qty.toLocaleString('id-ID')}</td>
-                                            <td className={`${th} text-right tabular-nums font-semibold text-gray-900`}>{formatRupiah(r.biaya)}</td>
+                                            <td className={`${TD} ${CELL_NUMBER}`}>{formatRupiah(r.harga)}</td>
+                                            <td className={`${TD} ${CELL_NUMBER}`}>{r.qty.toLocaleString('id-ID')}</td>
+                                            <td className={`${TD} ${CELL_NUMBER} font-semibold text-gray-900`}>{formatRupiah(r.biaya)}</td>
                                         </>
                                     ) : (
-                                        <td className={`${th} text-right tabular-nums font-semibold`}>{r.qty.toLocaleString('id-ID')}</td>
+                                        <td className={`${TD} ${CELL_NUMBER} font-semibold`}>{r.qty.toLocaleString('id-ID')}</td>
                                     )}
                                 </tr>
                             ))}
@@ -276,10 +276,10 @@ export function RincianSpkDetail({ noSpk, mode, backHref }: {
                         {mode === 'biaya' && !memuat && !galat && rows.length > 0 && (
                             <tfoot className="bg-gray-50 border-t-2 border-gray-200 font-bold text-gray-900">
                                 <tr>
-                                    <td colSpan={6} className={th}>
+                                    <td colSpan={6} className={TD}>
                                         Total biaya{labelItem ? ` · ${labelItem}` : ''}
                                     </td>
-                                    <td className={`${th} text-right tabular-nums`}>{formatRupiah(totalTampil)}</td>
+                                    <td className={`${TD} ${CELL_NUMBER}`}>{formatRupiah(totalTampil)}</td>
                                 </tr>
                             </tfoot>
                         )}

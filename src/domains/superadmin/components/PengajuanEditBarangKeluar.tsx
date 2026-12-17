@@ -7,8 +7,10 @@ import {
   listOutboundEditRequests,
   rejectOutboundEdit,
 } from "@/domains/inventory/api";
-import type { OutboundEditRequest } from "@/domains/inventory/types";
+import type { OutboundEditRequest, OutboundEditRequestRow as OutboundEditRow } from "@/domains/inventory/types";
 import RiwayatEditBarangKeluar from "@/domains/inventory/components/RiwayatEditBarangKeluar";
+import DataTable from "@/shared/components/DataTable";
+import { Button } from "@/components/ui/button";
 import { useApiData } from "@/shared/lib/use-api-data";
 import Pagination from "@/shared/components/Pagination";
 import { formatDateTime } from "@/shared/lib/format-date";
@@ -74,7 +76,7 @@ export function DaftarPengajuanEdit({ riwayatHref }: { riwayatHref?: string }) {
     <div className="pb-10">
       <h1 className="mb-3 text-xl font-extrabold uppercase">PENGAJUAN EDIT BARANG KELUAR</h1>
       {riwayatHref && (
-        <Link href={riwayatHref} className="mb-4 inline-flex text-sm font-semibold text-indigo-600">
+        <Link href={riwayatHref} className="mb-4 inline-flex text-sm font-semibold text-primary">
           Lihat Riwayat Edit Gudang
         </Link>
       )}
@@ -113,112 +115,78 @@ export function DaftarPengajuanEdit({ riwayatHref }: { riwayatHref?: string }) {
               </option>
             ))}
           </select>
-          <button
-            type="button"
-            onClick={reload}
-            disabled={loading}
-            className="ml-auto text-sm font-semibold text-indigo-600 disabled:opacity-50"
-          >
+          <Button type="button" variant="link" onClick={reload} disabled={loading} className="ml-auto font-semibold">
             Muat ulang
-          </button>
+          </Button>
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
-            <thead className="bg-gray-50 text-gray-500">
-              <tr>
-                {[
-                  "Transaksi",
-                  "Client / SPK",
-                  "Produk/Proyek",
-                  "Pengaju",
-                  "Waktu Pengajuan",
-                  "Status",
-                  "Action",
-                ].map((label) => (
-                  <th key={label} className="px-5 py-4">
-                    {label}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-100">
-              {loading && (
-                <tr>
-                  <td colSpan={7} className="p-8 text-center text-gray-400">
-                    Memuat pengajuan...
-                  </td>
-                </tr>
-              )}
-              {!loading && error && (
-                <tr>
-                  <td role="alert" colSpan={7} className="p-8 text-center text-red-600">
-                    {error}
-                  </td>
-                </tr>
-              )}
-              {!loading &&
-                !error &&
-                data?.rows.map(({ request, outbound, requestedByName }) => (
-                  <tr key={request.id}>
-                    <td className="px-5 py-4 font-semibold">
-                      {outbound.noTransaksi ?? outbound.id}
-                    </td>
-                    <td className="px-5 py-4">
-                      {outbound.clientName}
-                      <br />
-                      <span className="text-xs text-gray-500">{outbound.spk}</span>
-                    </td>
-                    <td className="px-5 py-4">{outbound.itemName}</td>
-                    <td className="px-5 py-4">{requestedByName}</td>
-                    <td className="px-5 py-4 whitespace-nowrap">
-                      {formatDateTime(request.requestedAt)}
-                    </td>
-                    <td className="px-5 py-4">{statuses[request.status]}</td>
-                    <td className="px-5 py-4">
-                      <div className="flex flex-wrap items-center gap-2">
-                        {request.status === "PENDING" && (
-                          <>
-                            <button
-                              type="button"
-                              disabled={busy !== null}
-                              onClick={() => void review(outbound.id, true)}
-                              aria-label={`Setujui edit barang keluar ${outbound.id}`}
-                              className="rounded-lg bg-indigo-600 px-3 py-2 text-xs font-semibold text-white disabled:opacity-50"
-                            >
-                              {busy === outbound.id ? "Memproses..." : "Setujui"}
-                            </button>
-                            <button
-                              type="button"
-                              disabled={busy !== null}
-                              onClick={() => void review(outbound.id, false)}
-                              aria-label={`Tolak edit barang keluar ${outbound.id}`}
-                              className="rounded-lg border border-red-200 px-3 py-2 text-xs font-semibold text-red-600 disabled:opacity-50"
-                            >
-                              Tolak
-                            </button>
-                          </>
-                        )}
-                        <button
+          <DataTable<OutboundEditRow>
+            columns={[
+              { key: "noTransaksi", label: "Transaksi", className: "font-semibold", render: ({ outbound }) => outbound.noTransaksi ?? outbound.id },
+              {
+                key: "client",
+                label: "Client / SPK",
+                render: ({ outbound }) => (
+                  <>
+                    {outbound.clientName}
+                    <br />
+                    <span className="text-xs text-gray-500">{outbound.spk}</span>
+                  </>
+                ),
+              },
+              { key: "itemName", label: "Produk/Proyek", render: ({ outbound }) => outbound.itemName },
+              { key: "requestedByName", label: "Pengaju" },
+              { key: "requestedAt", label: "Waktu Pengajuan", className: "whitespace-nowrap", render: ({ request }) => formatDateTime(request.requestedAt) },
+              { key: "status", label: "Status", render: ({ request }) => statuses[request.status] },
+              {
+                key: "action",
+                label: "Action",
+                render: ({ request, outbound }) => (
+                  <div className="flex flex-wrap items-center gap-2">
+                    {request.status === "PENDING" && (
+                      <>
+                        <Button
                           type="button"
-                          onClick={() => setHistoryId(outbound.id)}
-                          aria-label={`Riwayat edit barang keluar ${outbound.id}`}
-                          className="text-xs text-blue-600 underline"
+                          size="sm"
+                          disabled={busy !== null}
+                          onClick={() => void review(outbound.id, true)}
+                          aria-label={`Setujui edit barang keluar ${outbound.id}`}
+                          className="font-semibold"
                         >
-                          Riwayat Edit
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              {!loading && !error && data?.rows.length === 0 && (
-                <tr>
-                  <td colSpan={7} className="p-8 text-center text-gray-400">
-                    Tidak ada pengajuan edit.
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
+                          {busy === outbound.id ? "Memproses..." : "Setujui"}
+                        </Button>
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="destructive"
+                          disabled={busy !== null}
+                          onClick={() => void review(outbound.id, false)}
+                          aria-label={`Tolak edit barang keluar ${outbound.id}`}
+                          className="font-semibold"
+                        >
+                          Tolak
+                        </Button>
+                      </>
+                    )}
+                    <Button
+                      type="button"
+                      variant="link"
+                      size="xs"
+                      onClick={() => setHistoryId(outbound.id)}
+                      aria-label={`Riwayat edit barang keluar ${outbound.id}`}
+                      className="text-blue-600"
+                    >
+                      Riwayat Edit
+                    </Button>
+                  </div>
+                ),
+              },
+            ]}
+            rows={error ? [] : (data?.rows ?? [])}
+            rowKey={({ request }) => request.id}
+            loading={loading}
+            empty={error ? <span role="alert" className="text-red-600">{error}</span> : "Tidak ada pengajuan edit."}
+          />
         </div>
         <Pagination page={page} total={data?.total ?? 0} pageSize={20} onPageChange={setPage} />
       </div>

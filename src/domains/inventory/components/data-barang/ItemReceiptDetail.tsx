@@ -10,6 +10,9 @@ import { useApiData } from '@/shared/lib/use-api-data';
 import SearchableSelect from '@/shared/components/SearchableSelect';
 import { SupplierCell } from './DataBarangTable';
 import { formatDate } from '@/shared/lib/format-date';
+import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
+import { TABLE, TD, TD_EMPTY, TH, THEAD } from '@/shared/components/table-styles';
 
 const rupiah = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 });
 
@@ -45,38 +48,38 @@ function ReceiptDetail({ itemId }: { itemId: number }) {
           <span className="mb-1 block text-xs text-gray-600">Supplier</span>
           <SearchableSelect aria-label="Filter supplier" value={supplier} onChange={setSupplier} options={[{ value: '', label: 'Semua supplier' }, ...supplierOptions]} placeholder="Semua supplier" className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-700" />
         </div>
-        {hasFilter && <button type="button" onClick={() => { setStartDate(''); setEndDate(''); setSupplier(''); }} className="py-2 text-sm font-medium text-orange-600 hover:underline">Reset filter</button>}
+        {hasFilter && <Button type="button" onClick={() => { setStartDate(''); setEndDate(''); setSupplier(''); }} variant="link">Reset filter</Button>}
       </div>
       <div className="overflow-x-auto rounded-xl border border-gray-100">
-        <table className="w-full text-left text-sm whitespace-nowrap">
+        <table className={cn(TABLE, 'whitespace-nowrap')}>
           <caption className="sr-only">Riwayat penerimaan {item.name}</caption>
-          <thead className="bg-gray-50/80 text-gray-600 font-semibold border-b border-gray-100">
+          <thead className={THEAD}>
             <tr>
-              <th scope="col" className="px-6 py-4">Tanggal Masuk</th>
-              <th scope="col" className="px-6 py-4 text-right">Jumlah</th>
-              <th scope="col" className="px-6 py-4 text-right">Sisa Stok</th>
-              <th scope="col" className="px-6 py-4 text-right">Harga per Satuan</th>
-              <th scope="col" className="px-6 py-4 text-right">Nilai Stok</th>
-              <th scope="col" className="px-6 py-4">Supplier</th>
+              <th scope="col" className={TH}>Tanggal Masuk</th>
+              <th scope="col" className={cn(TH, 'text-right')}>Jumlah</th>
+              <th scope="col" className={cn(TH, 'text-right')}>Sisa Stok</th>
+              <th scope="col" className={cn(TH, 'text-right')}>Harga per Satuan</th>
+              <th scope="col" className={cn(TH, 'text-right')}>Nilai Stok</th>
+              <th scope="col" className={TH}>Supplier</th>
             </tr>
           </thead>
           <tbody>
-            {receipts.length === 0 && <tr><td colSpan={6} className="px-6 py-6 text-center text-gray-500">{hasFilter ? 'Tidak ada penerimaan yang sesuai filter.' : 'Belum ada riwayat penerimaan barang.'}</td></tr>}
+            {receipts.length === 0 && <tr><td colSpan={6} className={TD_EMPTY}>{hasFilter ? 'Tidak ada penerimaan yang sesuai filter.' : 'Belum ada riwayat penerimaan barang.'}</td></tr>}
             {receipts.map((receipt, index) => (
-              <tr key={receipt.id} className={`h-20 ${index % 2 ? 'bg-gray-50' : 'bg-white'} hover:bg-[#FF8A00]/5 transition-colors`}>
-                <td className="px-6 py-4 text-gray-600">{formatDate(receipt.date)}</td>
-                <td className="px-6 py-4 text-right font-bold text-gray-900">{receipt.qty} {item.unit}</td>
-                <td className="px-6 py-4 text-right font-bold text-gray-900">{receipt.remainingQty} {item.unit}</td>
-                <td className="px-6 py-4 text-right font-mono text-gray-700">{rupiah.format(receipt.unitPrice)}</td>
-                <td className="px-6 py-4 text-right font-mono text-gray-700">{rupiah.format(receipt.remainingQty * receipt.unitPrice)}</td>
-                <td className="px-6 py-4">{receipt.supplierName ? <SupplierCell name={receipt.supplierName} /> : <span className="text-gray-400">-</span>}</td>
+              <tr key={receipt.id} className={`h-20 ${index % 2 ? 'bg-gray-50' : 'bg-white'} hover:bg-primary/5 transition-colors`}>
+                <td className={cn(TD, 'text-gray-600')}>{formatDate(receipt.date)}</td>
+                <td className={cn(TD, 'text-right font-bold text-gray-900')}>{receipt.qty} {item.unit}</td>
+                <td className={cn(TD, 'text-right font-bold text-gray-900')}>{receipt.remainingQty} {item.unit}</td>
+                <td className={cn(TD, 'text-right font-mono text-gray-700')}>{rupiah.format(receipt.unitPrice)}</td>
+                <td className={cn(TD, 'text-right font-mono text-gray-700')}>{rupiah.format(receipt.remainingQty * receipt.unitPrice)}</td>
+                <td className={TD}>{receipt.supplierName ? <SupplierCell name={receipt.supplierName} /> : <span className="text-gray-400">-</span>}</td>
               </tr>
             ))}
           </tbody>
           <tfoot className="border-t border-gray-100 bg-gray-50 font-bold text-gray-900">
             <tr>
-              <th scope="row" colSpan={4} className="px-6 py-4 text-right">Total Nilai Stok{hasFilter && <span className="block text-xs font-normal text-gray-500">Seluruh penerimaan</span>}</th>
-              <td className="px-6 py-4 text-right font-mono">{rupiah.format(stockValue)}</td>
+              <th scope="row" colSpan={4} className={cn(TH, 'text-right')}>Total Nilai Stok{hasFilter && <span className="block text-xs font-normal text-gray-500">Seluruh penerimaan</span>}</th>
+              <td className={cn(TD, 'text-right font-mono')}>{rupiah.format(stockValue)}</td>
               <td />
             </tr>
           </tfoot>

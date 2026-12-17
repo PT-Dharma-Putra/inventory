@@ -5,6 +5,7 @@ import Modal from '@/shared/components/Modal';
 import { INTEGER_INPUT, digitsOnly } from '@/shared/lib/input';
 import { printItemLabels } from '@/domains/inventory/label-print';
 import type { ItemListRow } from '@/domains/inventory/types';
+import { Button } from '@/components/ui/button';
 
 const MAX_COPIES = 100;
 
@@ -32,8 +33,8 @@ export default function PrintQrModal({ items, onClose }: { items: ItemListRow[];
   return (
     <Modal title="Cetak label QR" onClose={onClose} size="sm" footer={
       <>
-        <button type="button" disabled={printing} onClick={onClose} className="rounded-lg border border-gray-200 px-4 py-2 text-sm text-gray-600 disabled:opacity-50">Batal</button>
-        <button type="button" disabled={printing || !valid} onClick={() => void cetak()} className="rounded-lg bg-orange-500 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">{printing ? 'Menyiapkan...' : `Cetak ${total} label`}</button>
+        <Button type="button" disabled={printing} onClick={onClose} variant="outline">Batal</Button>
+        <Button type="button" disabled={printing || !valid} onClick={() => void cetak()}>{printing ? 'Menyiapkan...' : `Cetak ${total} label`}</Button>
       </>
     }>
       <ul className="mb-4 max-h-32 overflow-y-auto rounded-lg bg-gray-50 px-3 py-2 text-sm text-gray-600">

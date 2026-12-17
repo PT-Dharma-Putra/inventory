@@ -21,6 +21,7 @@ import { useDataBarang } from './data-barang/useDataBarang';
 import DataBarangTable, { type BarangColumn, KategoriBadge, StokCell } from './data-barang/DataBarangTable';
 import DataBarangToolbar, { FilterToggle } from './data-barang/DataBarangToolbar';
 import { LokasiBulkModal, LokasiModal } from './data-barang/modals/LokasiModal';
+import { Button } from '@/components/ui/button';
 
 export default function DataBarangGudang() {
   const canAssign = useCan('item.assign-location');
@@ -111,7 +112,7 @@ export default function DataBarangGudang() {
     { label: 'Kategori', sortKey: 'category', cell: (item) => <KategoriBadge category={item.category} /> },
     { label: 'Lokasi', sortKey: 'locationCode', cell: (item) => (
       <span className="inline-flex items-center gap-1 text-gray-600 font-medium">
-        <div className="w-1.5 h-1.5 rounded-full bg-[#FF8A00]"></div>
+        <div className="w-1.5 h-1.5 rounded-full bg-primary"></div>
         {locationCode(item.locationId)}
       </span>
     ) },
@@ -141,25 +142,15 @@ export default function DataBarangGudang() {
           searchValue={d.searchQuery}
           onSearchChange={d.setSearchQuery}
           bulkActions={<>
-            <button
-              type="button"
-              onClick={() => setQrItems(selectedPrintable)}
-              disabled={selectedPrintable.length === 0}
-              className="flex items-center gap-2 px-3 py-2 border border-gray-200 rounded-lg bg-white text-gray-600 hover:bg-gray-50 transition-colors text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed"
-            >
+            <Button type="button" onClick={() => setQrItems(selectedPrintable)} disabled={selectedPrintable.length === 0} variant="outline" className="flex items-center gap-2">
               <QrCode className="w-4 h-4" />
-              <span>Cetak Label QR{selectedPrintable.length > 0 ? ` (${selectedPrintable.length})` : ''}</span>
-            </button>
+              <span>Cetak Label QR{selectedPrintable.length> 0 ? ` (${selectedPrintable.length})` : ''}</span>
+            </Button>
             {canAssign && (
-              <button
-                type="button"
-                onClick={() => { setBulkLocationId(""); setModalError(""); setBulkOpen(true); }}
-                disabled={selected.size === 0}
-                className="flex items-center gap-2 px-3 py-2 border border-[#FF8A00] rounded-lg bg-white text-[#FF8A00] hover:bg-orange-50 transition-colors text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed"
-              >
+              <Button type="button" onClick={() => { setBulkLocationId(""); setModalError(""); setBulkOpen(true); }} disabled={selected.size === 0} variant="outline" className="flex items-center gap-2">
                 <Plus className="w-4 h-4" />
-                <span>Atur Lokasi{selected.size > 0 ? ` (${selected.size})` : ''}</span>
-              </button>
+                <span>Atur Lokasi{selected.size> 0 ? ` (${selected.size})` : ''}</span>
+              </Button>
             )}
             <ExportExcellButton onClick={handleExportExcel} disabled={d.loading || dataBarang.length === 0} />
           </>}
@@ -205,7 +196,7 @@ export default function DataBarangGudang() {
             disableAllWhenEmpty: true,
           }}
           rowActions={renderRowActions}
-          rowClassName={() => 'hover:bg-[#FF8A00]/5 transition-colors group'}
+          rowClassName={() => 'hover:bg-primary/5 transition-colors group'}
           tbodyClassName="divide-y divide-gray-50"
         />
 

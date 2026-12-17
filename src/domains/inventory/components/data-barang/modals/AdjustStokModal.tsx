@@ -1,6 +1,7 @@
 import Modal from '@/shared/components/Modal';
 import { decimalOnlyMax } from '@/shared/lib/input';
 import type { ItemListRow } from '@/domains/inventory/types';
+import { Button } from '@/components/ui/button';
 
 type Props = {
   item: ItemListRow;
@@ -21,13 +22,9 @@ export default function AdjustStokModal({ item, delta, setDelta, reason, setReas
       title={`SESUAIKAN STOK · ${item.name}`}
       onClose={onClose}
       footer={
-        <button
-          onClick={onSave}
-          disabled={saving}
-          className="px-6 py-2.5 bg-blue-600 text-white font-medium rounded-xl hover:bg-blue-700 shadow-sm shadow-blue-500/20 transition-all text-sm disabled:opacity-60"
-        >
+        <Button onClick={onSave} disabled={saving}>
           {saving ? "Menyimpan..." : "Simpan"}
-        </button>
+        </Button>
       }
     >
         <p className="text-sm text-gray-500 mb-6">

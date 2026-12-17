@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from 'react';
+import { Button } from '@/components/ui/button';
 
 // The scan box covers this share of the frame's shorter side. Only QRs inside it are decoded.
 const SCAN_RATIO = 2 / 3;
@@ -96,9 +97,9 @@ export default function QrCameraScanner({ onScan, lockedLabel, rejected = false,
         )}
         {state === 'rejected' && <p role="alert" className="font-semibold text-red-600">Kode tidak bisa dipakai. Tekan Scan lagi.</p>}
         {state !== 'idle' && (
-          <button type="button" onClick={rescan} className="shrink-0 px-4 py-2 border border-gray-300 rounded-lg text-sm font-semibold text-gray-700 hover:bg-gray-50">
+          <Button type="button" onClick={rescan} variant="outline" className="shrink-0">
             Scan lagi
-          </button>
+          </Button>
         )}
       </div>
     </div>

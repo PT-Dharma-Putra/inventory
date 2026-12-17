@@ -1,5 +1,7 @@
 "use client";
 
+import DataTable from '@/shared/components/DataTable';
+import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
 import { escapeHtml } from '@/shared/lib/escape-html';
 import React from 'react';
@@ -18,8 +20,7 @@ import { useDokubahSearch } from '@/domains/ppic/use-dokubah-search';
 import { cetakHtml } from '@/shared/lib/print-html';
 import { formatDate, formatDateTime } from '@/shared/lib/format-date';
 
-const cellClass = 'px-4 py-3 border-b border-r border-gray-200';
-const fieldClass = 'w-full px-3 py-2 border border-gray-300 rounded-lg text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 transition-colors';
+const fieldClass = 'w-full px-3 py-2 border border-gray-300 rounded-lg text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors';
 const readOnlyFieldClass = `${fieldClass} bg-gray-50 cursor-default`;
 const cardClass = 'bg-white rounded-xl border border-gray-100 shadow-md p-6 min-h-32';
 
@@ -35,7 +36,6 @@ function Field({ id, label, children }: { id: string; label: string; children: R
 }
 
 const AKSI_RIWAYAT: Record<string, string> = { SUBMITTED: 'Diajukan', APPROVED: 'Disetujui', REJECTED: 'Ditolak' };
-const actionBtn = 'px-5 py-2.5 font-semibold rounded-xl text-sm transition-all disabled:opacity-50 disabled:cursor-not-allowed';
 
 export default function ViewDokubahPPIC() {
   const canUpdate = useCan('dokubah.update');
@@ -229,7 +229,7 @@ export default function ViewDokubahPPIC() {
           <div className='flex justify-end mb-3 me-2'>
             <Link
               href={`${editMaterialPath(dokubah.id)}?from=dokubah`}
-              className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 bg-[#FF8A00]/10 text-[#FF8A00] text-xs font-bold rounded-lg hover:bg-[#FF8A00]/20 transition-all duration-200 opacity-90 group-hover:opacity-100"
+              className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 bg-primary/10 text-primary text-xs font-bold rounded-lg hover:bg-primary/20 transition-all duration-200 opacity-90 group-hover:opacity-100"
             >
               <Edit2 className="w-3.5 h-3.5"/>
                 Edit Dokubah
@@ -238,81 +238,48 @@ export default function ViewDokubahPPIC() {
         )}
 
         {/* Tabel bahan */}
-        <div className="overflow-x-auto border-t border-l border-gray-200">
-          <table className="w-full text-left text-sm whitespace-nowrap border-collapse">
-            <thead className="bg-gray-100 text-gray-700 font-semibold">
-              <tr>
-                <th scope="col" className={`${cellClass} w-14 text-center`}>No.</th>
-                <th scope="col" className={cellClass}>Kode Barang</th>
-                <th scope="col" className={cellClass}>Nama &amp; Spesifikasi Bahan</th>
-                <th scope="col" className={cellClass}>Kuota Alokasi (Dokubah)</th>
-                <th scope="col" className={cellClass}>Realisasi Pengambilan</th>
-                <th scope="col" className={cellClass}>Sisa Jatah Kuota</th>
-                {canUpdate && dokubah.status !== 'Approved' && (
-                  <th scope="col" className={`${cellClass} text-center`}>Action</th>
-                )}
-              </tr>
-            </thead>
-            <tbody className="text-gray-600">
-              {dokubah.bahan.map((b, index) => {
+        <div className="overflow-x-auto">
+          <DataTable
+            columns={[
+              { key: 'no', label: 'No.', width: '56px', align: 'center', render: (b) => dokubah.bahan.indexOf(b) + 1 },
+              { key: 'kodeBarang', label: 'Kode Barang', className: 'font-semibold text-gray-900' },
+              { key: 'namaBahan', label: 'Nama & Spesifikasi Bahan' },
+              { key: 'kuota', label: 'Kuota Alokasi (Dokubah)', render: (b) => `${formatAngka(b.kuota)} ${b.satuan}` },
+              { key: 'realisasi', label: 'Realisasi Pengambilan', render: (b) => `${formatAngka(b.realisasi)} ${b.satuan}` },
+              { key: 'sisa', label: 'Sisa Jatah Kuota', render: (b) => {
                 const sisa = b.kuota - b.realisasi;
-                return (
-                  <tr key={b.kodeBarang} className="hover:bg-orange-50/20 transition-colors">
-                    <td className={`${cellClass} text-center text-gray-700`}>{index + 1}</td>
-                    <td className={`${cellClass} font-semibold text-gray-900`}>{b.kodeBarang}</td>
-                    <td className={cellClass}>{b.namaBahan}</td>
-                    <td className={cellClass}>{formatAngka(b.kuota)} {b.satuan}</td>
-                    <td className={cellClass}>{formatAngka(b.realisasi)} {b.satuan}</td>
-                    <td className={`${cellClass} ${sisa < 0 ? 'text-red-600 font-semibold' : ''}`}>{formatAngka(sisa)} {b.satuan}</td>
-                    {canUpdate && dokubah.status !== 'Approved' && (
-                      <td className={`${cellClass} text-center gap-0.5 flex justify-center`}>
-                        <button
-                          type="button"
-                          aria-label={`Hapus material ${b.kodeBarang}`}
-                          className="px-4 py-1.5 bg-[#FF8A00] text-white text-xs font-semibold rounded-lg hover:bg-orange-600 transition-colors"
-                        >
-                          Hapus Material
-                        </button>
-                      </td>
-                      )}
-                  </tr>
-                );
-              })}
-              {dokubah.bahan.length === 0 && (
-                <tr>
-                  <td colSpan={7} className={`${cellClass} px-6 py-10 text-center text-gray-400 italic`}>
-                    Belum ada bahan pada Dokubah ini.
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
+                return <span className={sisa < 0 ? 'text-red-600 font-semibold' : undefined}>{formatAngka(sisa)} {b.satuan}</span>;
+              } },
+              ...(canUpdate && dokubah.status !== 'Approved' ? [{ key: 'action', label: 'Action', align: 'center' as const, render: (b: (typeof dokubah.bahan)[number]) => (
+                <Button
+                  type="button"
+                  size="sm"
+                  aria-label={`Hapus material ${b.kodeBarang}`}
+                >
+                  Hapus Material
+                </Button>
+              ) }] : []),
+            ]}
+            rows={dokubah.bahan}
+            rowKey={(b) => b.kodeBarang}
+            empty="Belum ada bahan pada Dokubah ini."
+          />
         </div>
 
         {riwayat.length > 0 && (
           <div className="mt-8">
             <h2 className="text-base font-bold text-gray-900 mb-4">Riwayat Persetujuan</h2>
-            <div className="overflow-x-auto border-t border-l border-gray-300 rounded-sm max-w-4xl">
-              <table className="w-full text-left text-sm border-collapse">
-                <thead className="bg-gray-100 text-gray-800 font-semibold text-xs">
-                  <tr>
-                    <th scope="col" className={cellClass}>Tanggal</th>
-                    <th scope="col" className={`${cellClass} text-center`}>Aksi</th>
-                    <th scope="col" className={cellClass}>Oleh</th>
-                    <th scope="col" className={cellClass}>Catatan</th>
-                  </tr>
-                </thead>
-                <tbody className="text-gray-600">
-                  {riwayat.map((r, i) => (
-                    <tr key={i}>
-                      <td className={cellClass}>{formatDateTime(r.createdAt)}</td>
-                      <td className={`${cellClass} text-center font-semibold ${r.aksi === 'REJECTED' ? 'text-red-600' : 'text-gray-900'}`}>{AKSI_RIWAYAT[r.aksi] ?? r.aksi}</td>
-                      <td className={cellClass}>{r.actorName}</td>
-                      <td className={`${cellClass} ${r.aksi === 'REJECTED' ? 'text-red-700 font-medium' : ''}`}>{r.catatan ?? '-'}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+            <div className="overflow-x-auto max-w-4xl">
+              <DataTable
+                columns={[
+                  { key: 'tanggal', label: 'Tanggal', render: (r) => formatDateTime(r.createdAt) },
+                  { key: 'aksi', label: 'Aksi', align: 'center', render: (r) => <span className={`font-semibold ${r.aksi === 'REJECTED' ? 'text-red-600' : 'text-gray-900'}`}>{AKSI_RIWAYAT[r.aksi] ?? r.aksi}</span> },
+                  { key: 'oleh', label: 'Oleh', render: (r) => r.actorName },
+                  { key: 'catatan', label: 'Catatan', render: (r) => <span className={r.aksi === 'REJECTED' ? 'text-red-700 font-medium' : undefined}>{r.catatan ?? '-'}</span> },
+                ]}
+                rows={riwayat}
+                rowKey={(r) => riwayat.indexOf(r)}
+              />
             </div>
           </div>
         )}
@@ -333,25 +300,25 @@ export default function ViewDokubahPPIC() {
                   className={fieldClass}
                 />
                 <div className="flex gap-3 mt-2">
-                  <button type="button" disabled={busy} onClick={() => { setRejecting(false); setNote(''); setActionError(''); }} className={`${actionBtn} border border-gray-300 text-gray-700 hover:bg-gray-50`}>Batal</button>
-                  <button type="button" disabled={busy} onClick={handleKirimTolak} className={`${actionBtn} bg-red-600 text-white hover:bg-red-700`}>Kirim</button>
+                  <Button type="button" variant="outline" disabled={busy} onClick={() => { setRejecting(false); setNote(''); setActionError(''); }} className="px-5">Batal</Button>
+                  <Button type="button" variant="destructive" disabled={busy} onClick={handleKirimTolak} className="px-5">Kirim</Button>
                 </div>
               </div>
             )}
             <div className="flex justify-end gap-3">
               {canSubmit && (
-                <button type="button" disabled={busy} onClick={() => {
+                <Button type="button" disabled={busy} onClick={() => {
                   if (dokubah.bahan.length === 0) {
                     setActionError('Tambahkan minimal satu bahan sebelum mengirim untuk approval.');
                     return;
                   }
                   run(() => submitDokubah(dokubah.id));
-                }} className={`${actionBtn} bg-[#FF8A00] text-white hover:bg-orange-600`}>Kirim untuk Approval</button>
+                }} className="px-5">Kirim untuk Approval</Button>
               )}
               {canDecide && !rejecting && (
                 <>
-                  <button type="button" disabled={busy} onClick={() => { setActionError(''); setRejecting(true); }} className={`${actionBtn} bg-red-600 text-white hover:bg-red-700`}>Tolak</button>
-                  <button type="button" disabled={busy} onClick={() => run(() => approveDokubah(dokubah.id))} className={`${actionBtn} bg-green-600 text-white hover:bg-green-700`}>Setuju</button>
+                  <Button type="button" variant="destructive" disabled={busy} onClick={() => { setActionError(''); setRejecting(true); }} className="px-5">Tolak</Button>
+                  <Button type="button" disabled={busy} onClick={() => run(() => approveDokubah(dokubah.id))} className="px-5 bg-green-600 hover:bg-green-700">Setuju</Button>
                 </>
               )}
             </div>

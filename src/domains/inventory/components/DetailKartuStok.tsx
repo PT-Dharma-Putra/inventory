@@ -12,6 +12,9 @@ import { roundQty } from '@/shared/lib/input';
 import { useApiData } from '@/shared/lib/use-api-data';
 import { ExportExcellButton } from '@/shared/components/Tombol';
 import { formatDate } from '@/shared/lib/format-date';
+import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
+import { TABLE, TD, TD_EMPTY, TH, THEAD, TR } from '@/shared/components/table-styles';
 
 const fmt = (n: number) => n.toLocaleString('id-ID');
 
@@ -93,7 +96,7 @@ export default function KartuStokDetail() {
                             aria-expanded={showFilter}
                             aria-controls="kartu-stok-detail-filters"
                             className={`flex items-center gap-2 px-3 py-2 border rounded-lg transition-colors text-sm font-medium ${showFilter || activeFilters > 0
-                                    ? 'bg-orange-50 border-orange-300 text-orange-700'
+                                    ? 'bg-primary-tint border-primary/30 text-primary'
                                     : 'bg-white border-gray-200 text-gray-600 hover:bg-gray-50'
                                 }`}
                         >
@@ -106,7 +109,7 @@ export default function KartuStokDetail() {
                             aria-expanded={showPeriod}
                             aria-controls="kartu-stok-detail-period"
                             className={`flex items-center gap-2 px-3 py-2 border rounded-lg transition-colors text-sm font-medium ${showPeriod || activeDateFilters > 0
-                                    ? 'bg-orange-50 border-orange-300 text-orange-700'
+                                    ? 'bg-primary-tint border-primary/30 text-primary'
                                     : 'bg-white border-gray-200 text-gray-600 hover:bg-gray-50'
                                 }`}
                         >
@@ -114,18 +117,13 @@ export default function KartuStokDetail() {
                             <span>Filter Tanggal</span>
                         </button>
                         <ExportExcellButton onClick={() => exportData && filteredKartu && exportKartuExcel(exportData, filteredKartu)} disabled={exportDisabled} />
-                        <button
-                            type="button"
-                            onClick={handlePrint}
-                            disabled={exportDisabled}
-                            className="flex items-center gap-2 px-3 py-2 bg-white border border-gray-200 text-gray-600 rounded-lg hover:bg-gray-50 transition-colors text-sm font-medium disabled:opacity-50"
-                        >
+                        <Button type="button" onClick={handlePrint} disabled={exportDisabled} variant="outline" className="flex items-center gap-2">
                             <Printer className="w-4 h-4" />
                             <span className="hidden sm:inline">Print PDF</span>
-                        </button>
-                        <button type="button" onClick={reload} className="px-3 py-2 text-sm font-medium text-gray-600 border border-gray-200 rounded-lg hover:bg-gray-50">
+                        </Button>
+                        <Button type="button" onClick={reload} variant="outline">
                             Muat ulang
-                        </button>
+                        </Button>
                     </div>
                 </div>
 
@@ -136,17 +134,17 @@ export default function KartuStokDetail() {
                         <div className="w-full sm:w-60">
                             <label htmlFor="ks-proyek" className="block text-xs text-gray-600 mb-1">Nama Proyek/Item</label>
                             <input id="ks-proyek" type="text" value={project} maxLength={191} onChange={(e) => setProject(e.target.value)} placeholder="Cari nama proyek/item..."
-                                className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white text-gray-800 focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500" />
+                                className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white text-gray-800 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" />
                         </div>
                         <div className="w-full sm:w-60">
                             <label htmlFor="ks-penggunaan" className="block text-xs text-gray-600 mb-1">Penggunaan</label>
                             <input id="ks-penggunaan" type="text" value={usage} maxLength={191} onChange={(e) => setUsage(e.target.value)} placeholder="Cari nama perusahaan/klien..."
-                                className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white text-gray-800 focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500" />
+                                className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white text-gray-800 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" />
                         </div>
                         {activeFilters > 0 && (
-                            <button type="button" onClick={() => { setProject(''); setUsage(''); }} className="pb-2.5 text-xs text-orange-600 font-bold hover:underline">
+                            <Button type="button" onClick={() => { setProject(''); setUsage(''); }} variant="link" size="sm" className="pb-2.5">
                                 Reset filter
-                            </button>
+                            </Button>
                         )}
                     </div>
                 )}
@@ -156,18 +154,18 @@ export default function KartuStokDetail() {
                         <div>
                             <label htmlFor="ks-mulai" className="block text-xs text-gray-600 mb-1">Dari tanggal</label>
                             <input id="ks-mulai" type="date" value={startDate} max={endDate || undefined} onChange={(e) => setStartDate(e.target.value)}
-                                className="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white text-gray-800 focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500" />
+                                className="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white text-gray-800 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" />
                         </div>
                         <span className="pb-2.5 text-xs text-gray-500 font-medium">s/d</span>
                         <div>
                             <label htmlFor="ks-akhir" className="block text-xs text-gray-600 mb-1">Sampai tanggal</label>
                             <input id="ks-akhir" type="date" value={endDate} min={startDate || undefined} onChange={(e) => setEndDate(e.target.value)}
-                                className="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white text-gray-800 focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500" />
+                                className="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white text-gray-800 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" />
                         </div>
                         {activeDateFilters > 0 ? (
-                            <button type="button" onClick={() => { setStartDate(''); setEndDate(''); }} className="pb-2.5 text-xs text-orange-600 font-bold hover:underline">
+                            <Button type="button" onClick={() => { setStartDate(''); setEndDate(''); }} variant="link" size="sm" className="pb-2.5">
                                 Reset tanggal
-                            </button>
+                            </Button>
                         ) : (
                             <span className="pb-2.5 text-xs text-gray-500">Semua tanggal</span>
                         )}
@@ -194,40 +192,40 @@ export default function KartuStokDetail() {
                 )}
 
                 <div className="overflow-x-auto">
-                    <table className="w-full text-left text-sm whitespace-nowrap">
-                        <thead className="bg-gray-50/80 text-gray-600 font-semibold border-b border-gray-100">
+                    <table className={cn(TABLE, 'whitespace-nowrap')}>
+                        <thead className={THEAD}>
                             <tr>
-                                <th rowSpan={2} scope="col" className="px-6 py-4 w-16 align-middle">No</th>
-                                <th rowSpan={2} scope="col" className="px-6 py-4 align-middle">Tanggal</th>
-                                <th colSpan={2} scope="colgroup" className="px-6 py-3 text-center border-b border-gray-200">Informasi Mutasi</th>
-                                <th rowSpan={2} scope="col" className="px-6 py-4 text-right align-middle">Masuk</th>
-                                <th rowSpan={2} scope="col" className="px-6 py-4 text-right align-middle">Keluar</th>
-                                <th rowSpan={2} scope="col" className="px-6 py-4 text-right align-middle">Saldo</th>
-                                <th rowSpan={2} scope="col" className="px-6 py-4 align-middle">Keterangan</th>
+                                <th rowSpan={2} scope="col" className={cn(TH, 'w-16 align-middle')}>No</th>
+                                <th rowSpan={2} scope="col" className={cn(TH, 'align-middle')}>Tanggal</th>
+                                <th colSpan={2} scope="colgroup" className={cn(TH, 'text-center border-b border-gray-200')}>Informasi Mutasi</th>
+                                <th rowSpan={2} scope="col" className={cn(TH, 'text-right align-middle')}>Masuk</th>
+                                <th rowSpan={2} scope="col" className={cn(TH, 'text-right align-middle')}>Keluar</th>
+                                <th rowSpan={2} scope="col" className={cn(TH, 'text-right align-middle')}>Saldo</th>
+                                <th rowSpan={2} scope="col" className={cn(TH, 'align-middle')}>Keterangan</th>
                             </tr>
                             <tr>
-                                <th scope="col" className="px-6 py-3">Nama Proyek/Item</th>
-                                <th scope="col" className="px-6 py-3">Penggunaan</th>
+                                <th scope="col" className={TH}>Nama Proyek/Item</th>
+                                <th scope="col" className={TH}>Penggunaan</th>
                             </tr>
                         </thead>
-                        <tbody className="divide-y divide-gray-50">
-                            {loading && <tr><td colSpan={8} className="px-6 py-10 text-center text-gray-400">Memuat data...</td></tr>}
+                        <tbody>
+                            {loading && <tr><td colSpan={8} className={TD_EMPTY}>Memuat data...</td></tr>}
                             {!loading && error && <tr><td colSpan={8} className="px-6 py-10 text-center text-red-500">{error}</td></tr>}
                             {!loading && !error && periodData && filteredKartu && (
                                 <>
                                     <tr className="bg-gray-50/60">
-                                        <td colSpan={4} className="px-6 py-3 font-semibold text-gray-700">Saldo awal</td>
-                                        <td className="px-6 py-3" />
-                                        <td className="px-6 py-3" />
-                                        <td className="px-6 py-3 text-right font-bold text-gray-800">{fmt(periodData.openingBalance)}</td>
-                                        <td className="px-6 py-3" />
+                                        <td colSpan={4} className={cn(TD, 'font-semibold text-gray-700')}>Saldo awal</td>
+                                        <td className={TD} />
+                                        <td className={TD} />
+                                        <td className={cn(TD, 'text-right font-bold text-gray-800')}>{fmt(periodData.openingBalance)}</td>
+                                        <td className={TD} />
                                     </tr>
 
                                     {filteredKartu.rows.map((r, i) => (
-                                        <tr key={r.id} className="hover:bg-[#FF8A00]/5 transition-colors">
-                                            <td className="px-6 py-4 text-gray-500">{i + 1}</td>
-                                            <td className="px-6 py-4 text-gray-600">{formatDate(r.date)}</td>
-                                            <td className="px-6 py-4">
+                                        <tr key={r.id} className={TR}>
+                                            <td className={cn(TD, 'text-gray-500')}>{i + 1}</td>
+                                            <td className={cn(TD, 'text-gray-600')}>{formatDate(r.date)}</td>
+                                            <td className={TD}>
                                                 <div className="flex flex-col">
                                                     <span className="font-medium text-gray-900">{r.project ?? '-'}</span>
                                                     {(r.spk) && (
@@ -235,11 +233,11 @@ export default function KartuStokDetail() {
                                                     )}
                                                 </div>
                                             </td>
-                                            <td className="px-6 py-4 text-gray-600">{r.client || '-'}</td>
-                                            <td className="px-6 py-4 text-right font-semibold text-green-600">{r.qtyIn ? fmt(r.qtyIn) : ''}</td>
-                                            <td className="px-6 py-4 text-right font-semibold text-red-600">{r.qtyOut ? fmt(r.qtyOut) : ''}</td>
-                                            <td className="px-6 py-4 text-right font-bold text-gray-900">{fmt(r.saldo)}</td>
-                                            <td className="px-6 py-4">
+                                            <td className={cn(TD, 'text-gray-600')}>{r.client || '-'}</td>
+                                            <td className={cn(TD, 'text-right font-semibold text-green-600')}>{r.qtyIn ? fmt(r.qtyIn) : ''}</td>
+                                            <td className={cn(TD, 'text-right font-semibold text-red-600')}>{r.qtyOut ? fmt(r.qtyOut) : ''}</td>
+                                            <td className={cn(TD, 'text-right font-bold text-gray-900')}>{fmt(r.saldo)}</td>
+                                            <td className={TD}>
                                                 <div className="flex flex-col">
                                                     <span className="font-medium text-gray-900">{r.noTransaksi ?? r.note ?? '-'}</span>
                                                     {(r.usage) && (
@@ -255,11 +253,11 @@ export default function KartuStokDetail() {
                                     )}
 
                                     <tr className="bg-gray-50/60 border-t border-gray-200">
-                                        <td colSpan={4} className="px-6 py-3 font-semibold text-gray-700">{hasTextFilters ? 'Total hasil filter / Saldo akhir periode' : 'Total / Saldo akhir'}</td>
-                                        <td className="px-6 py-3 text-right font-bold text-green-600">{fmt(filteredKartu.totalIn)}</td>
-                                        <td className="px-6 py-3 text-right font-bold text-red-600">{fmt(filteredKartu.totalOut)}</td>
-                                        <td className="px-6 py-3 text-right font-bold text-gray-900">{fmt(filteredKartu.saldoAkhir)}</td>
-                                        <td className="px-6 py-3" />
+                                        <td colSpan={4} className={cn(TD, 'font-semibold text-gray-700')}>{hasTextFilters ? 'Total hasil filter / Saldo akhir periode' : 'Total / Saldo akhir'}</td>
+                                        <td className={cn(TD, 'text-right font-bold text-green-600')}>{fmt(filteredKartu.totalIn)}</td>
+                                        <td className={cn(TD, 'text-right font-bold text-red-600')}>{fmt(filteredKartu.totalOut)}</td>
+                                        <td className={cn(TD, 'text-right font-bold text-gray-900')}>{fmt(filteredKartu.saldoAkhir)}</td>
+                                        <td className={TD} />
                                     </tr>
                                 </>
                             )}

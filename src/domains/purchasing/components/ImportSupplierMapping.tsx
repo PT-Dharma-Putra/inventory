@@ -1,5 +1,7 @@
 "use client";
 
+import { TABLE, THEAD, TH, TR, TD_COMPACT } from '@/shared/components/table-styles';
+import { Button } from '@/components/ui/button';
 import { useMemo, useState } from 'react';
 import Modal from '@/shared/components/Modal';
 import { ApiError } from '@/shared/lib/api-client';
@@ -11,9 +13,9 @@ type Map_ = { bank: string; pajak: Pajak; phone: string; code: string };
 type Mapped = SupplierImportRow & Map_;
 
 const BANK_OPTIONS = ['BCA', 'BRI', 'BNI', 'Mandiri', 'BSI', 'CIMB Niaga', 'Lainnya'];
-const sel = 'w-full px-2 py-1.5 border border-gray-300 rounded-md text-xs bg-white focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500';
-const inp = 'w-full px-2 py-1.5 border border-gray-300 rounded-md text-xs focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500';
-const selTabel = 'min-w-36 px-2 py-1.5 border border-gray-300 rounded-md text-xs bg-white focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500';
+const sel = 'w-full px-2 py-1.5 border border-gray-300 rounded-md text-xs bg-white focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary';
+const inp = 'w-full px-2 py-1.5 border border-gray-300 rounded-md text-xs focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary';
+const selTabel = 'min-w-36 px-2 py-1.5 border border-gray-300 rounded-md text-xs bg-white focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary';
 
 export default function ImportSupplierMapping({ rows, onClose, onDone }: {
     rows: SupplierImportRow[];
@@ -91,14 +93,12 @@ export default function ImportSupplierMapping({ rows, onClose, onDone }: {
             size="xl"
             footer={
                 <>
-                    <button type="button" onClick={onClose} disabled={saving}
-                        className="px-4 py-2 text-sm font-medium text-gray-600 border border-gray-200 rounded-lg hover:bg-gray-50 disabled:opacity-50">
+                    <Button type="button" variant="outline" onClick={onClose} disabled={saving}>
                         Kembali
-                    </button>
-                    <button type="button" onClick={handleSimpan} disabled={saving}
-                        className="px-5 py-2 text-sm font-semibold text-white bg-[#FF8A00] rounded-lg hover:bg-orange-600 disabled:opacity-60">
+                    </Button>
+                    <Button type="button" onClick={handleSimpan} disabled={saving}>
                         {saving ? 'Menyimpan...' : `Simpan ${rows.length} Supplier`}
-                    </button>
+                    </Button>
                 </>
             }
         >
@@ -108,7 +108,7 @@ export default function ImportSupplierMapping({ rows, onClose, onDone }: {
 
             <div className="flex flex-wrap items-center gap-3 mb-3">
                 <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Cari nama atau NPWP"
-                    className="w-64 px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500" />
+                    className="w-64 px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" />
                 <label className="inline-flex items-center gap-2 text-sm text-gray-700">
                     <input type="checkbox" checked={onlyIncomplete} onChange={(e) => setOnlyIncomplete(e.target.checked)} />
                     Belum lengkap saja
@@ -126,42 +126,41 @@ export default function ImportSupplierMapping({ rows, onClose, onDone }: {
                     <option value="NON_PKP">Non PKP</option>
                     <option value="PKP">PKP</option>
                 </select>
-                <button type="button" onClick={applyBulk} disabled={checked.size === 0 || Object.keys(bulk).length === 0}
-                    className="px-4 py-2 text-sm font-semibold text-white bg-[#FF8A00] rounded-lg hover:bg-orange-600 disabled:opacity-40">
+                <Button type="button" onClick={applyBulk} disabled={checked.size === 0 || Object.keys(bulk).length === 0}>
                     Terapkan ke yang dipilih
-                </button>
+                </Button>
             </div>
 
             <div className="max-h-[55vh] overflow-auto border border-gray-200 rounded-xl">
-                <table className="w-full text-left whitespace-nowrap">
-                    <thead className="bg-gray-100 text-gray-700 font-semibold text-xs sticky top-0 z-10">
+                <table className={`${TABLE} whitespace-nowrap`}>
+                    <thead className={`${THEAD} sticky top-0 z-10`}>
                         <tr>
-                            <th className="px-3 py-2"><input type="checkbox" checked={allVisibleChecked} onChange={toggleAll} aria-label="Pilih semua" /></th>
-                            <th className="px-3 py-2">Nama Supplier</th>
-                            <th className="px-3 py-2">NPWP Badan</th>
-                            <th className="px-3 py-2">NIK</th>
-                            <th className="px-3 py-2">Kode</th>
-                            <th className="px-3 py-2">Telepon</th>
-                            <th className="px-3 py-2">Bank</th>
-                            <th className="px-3 py-2">Pajak</th>
+                            <th className={TH}><input type="checkbox" checked={allVisibleChecked} onChange={toggleAll} aria-label="Pilih semua" /></th>
+                            <th className={TH}>Nama Supplier</th>
+                            <th className={TH}>NPWP Badan</th>
+                            <th className={TH}>NIK</th>
+                            <th className={TH}>Kode</th>
+                            <th className={TH}>Telepon</th>
+                            <th className={TH}>Bank</th>
+                            <th className={TH}>Pajak</th>
                         </tr>
                     </thead>
-                    <tbody className="text-xs text-gray-700">
+                    <tbody>
                         {visible.map(({ r, i }) => (
-                            <tr key={i} className="border-t border-gray-100">
-                                <td className="px-3 py-2"><input type="checkbox" checked={checked.has(i)} onChange={() => toggle(i)} aria-label={`Pilih ${r.name}`} /></td>
-                                <td className="px-3 py-2 font-medium text-gray-900">{r.name}</td>
-                                <td className="px-3 py-2 font-mono">{r.npwp || '-'}</td>
-                                <td className="px-3 py-2 font-mono">{r.nik || '-'}</td>
-                                <td className="px-3 py-2">
+                            <tr key={i} className={TR}>
+                                <td className={TD_COMPACT}><input type="checkbox" checked={checked.has(i)} onChange={() => toggle(i)} aria-label={`Pilih ${r.name}`} /></td>
+                                <td className={`${TD_COMPACT} font-medium text-gray-900`}>{r.name}</td>
+                                <td className={`${TD_COMPACT} font-mono`}>{r.npwp || '-'}</td>
+                                <td className={`${TD_COMPACT} font-mono`}>{r.nik || '-'}</td>
+                                <td className={TD_COMPACT}>
                                     <input className={inp} maxLength={20} value={mapped[i].code} placeholder="Kode"
                                         onChange={(e) => patch(i, { code: e.target.value })} onKeyDown={copyFromAbove(i, 'code')} />
                                 </td>
-                                <td className="px-3 py-2">
+                                <td className={TD_COMPACT}>
                                     <input className={inp} maxLength={30} inputMode="tel" value={mapped[i].phone} placeholder="-"
                                         onChange={(e) => patch(i, { phone: e.target.value.replace(/[^\d\s+\-()]/g, '') })} onKeyDown={copyFromAbove(i, 'phone')} />
                                 </td>
-                                <td className="px-3 py-2">
+                                <td className={TD_COMPACT}>
                                     <div className="flex items-center">
                                         <select className={selTabel} value={mapped[i].bank} onChange={(e) => patch(i, { bank: e.target.value })} onKeyDown={copyFromAbove(i, 'bank')}>
                                             <option value="">-</option>
@@ -169,7 +168,7 @@ export default function ImportSupplierMapping({ rows, onClose, onDone }: {
                                         </select>
                                     </div>
                                 </td>
-                                <td className="px-3 py-2">
+                                <td className={TD_COMPACT}>
                                     <div className="flex items-center">
                                         <select className={selTabel} value={mapped[i].pajak} onChange={(e) => patch(i, { pajak: e.target.value as Pajak })} onKeyDown={copyFromAbove(i, 'pajak')}>
                                             <option value="NON_PKP">Non PKP</option>

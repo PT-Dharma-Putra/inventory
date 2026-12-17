@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
@@ -151,34 +152,31 @@ export default function NotificationBell() {
   return (
     <>
       <div ref={wrapRef} className="relative">
-        <button
+        <Button
           type="button"
+          variant="ghost"
+          size="icon"
           aria-label="Notifikasi"
           aria-haspopup="true"
           aria-expanded={open}
           onClick={toggle}
-          className="relative rounded-full p-2 text-gray-600 hover:bg-gray-100"
+          className="relative rounded-full text-gray-600"
         >
           <Bell key={`bell-${ringKey}`} className={`h-5 w-5 origin-top ${ringKey ? "motion-safe:animate-bell-ring" : ""}`} />
           {count > 0 && (
-            <span key={`badge-${ringKey}`} className={`absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-bold text-white ${ringKey ? "motion-safe:animate-badge-pulse" : ""}`}>
+            <span key={`badge-${ringKey}`} className={`absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-xs font-bold text-white ${ringKey ? "motion-safe:animate-badge-pulse" : ""}`}>
               {count > 9 ? "9+" : count}
             </span>
           )}
-        </button>
+        </Button>
 
         {open && (
           <div className="absolute right-0 top-full z-30 mt-2 flex max-h-96 w-80 flex-col overflow-hidden rounded-xl border border-gray-100 bg-white shadow-xl">
             <div className="flex items-center justify-between border-b border-gray-100 px-4 py-3">
               <span className="text-sm font-bold text-gray-800">Notifikasi</span>
-              <button
-                type="button"
-                onClick={markAll}
-                disabled={count === 0}
-                className="text-xs font-semibold text-indigo-600 disabled:opacity-50"
-              >
+              <Button type="button" variant="link" size="xs" onClick={markAll} disabled={count === 0} className="font-semibold">
                 Tandai semua dibaca
-              </button>
+              </Button>
             </div>
             <div className="overflow-y-auto">
               {rowsError && (
@@ -194,7 +192,7 @@ export default function NotificationBell() {
                 <NotificationItem key={n.id} notification={n} onOpen={openRow} compact />
               ))}
             </div>
-            <Link href="/dashboard/notifications" onClick={() => setOpen(false)} className="border-t border-gray-100 px-4 py-3 text-center text-xs font-semibold text-indigo-600 hover:bg-indigo-50">
+            <Link href="/dashboard/notifications" onClick={() => setOpen(false)} className="border-t border-gray-100 px-4 py-3 text-center text-xs font-semibold text-primary hover:bg-primary-tint">
               Show all
             </Link>
           </div>

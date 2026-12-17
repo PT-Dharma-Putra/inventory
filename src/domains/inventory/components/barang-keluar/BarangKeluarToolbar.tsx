@@ -1,8 +1,8 @@
 import PilihJenisBarangKeluarModal from "./PilihJenisBarangKeluarModal";
 import { FileUp, Filter, Plus, Printer, Search } from "lucide-react";
 import DateFilter from "@/shared/components/DateFilter";
-import { orangeButtonClass } from "./styles";
 import type { ModeKeluar } from "./types";
+import { Button } from '@/components/ui/button';
 
 type Props = {
   searchQuery: string;
@@ -50,27 +50,27 @@ export default function BarangKeluarToolbar(p: Props) {
             onChange={(e) => p.onSearch(e.target.value)}
             placeholder="Silahkan cari data"
             aria-label="Cari barang keluar"
-            className="block w-full pl-10 pr-3 py-2.5 border border-gray-200 rounded-xl leading-5 bg-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#FF8A00]/20 focus:border-[#FF8A00] sm:text-sm transition-all shadow-sm"
+            className="block w-full pl-10 pr-3 py-2.5 border border-gray-200 rounded-xl leading-5 bg-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary sm:text-sm transition-all shadow-sm"
           />
         </div>
 
         <div className="flex flex-wrap items-center gap-3 w-full lg:w-auto lg:justify-end">
-          <button type="button" onClick={p.onPrint} disabled={p.printDisabled} className={orangeButtonClass}>
+          <Button type="button" onClick={p.onPrint} disabled={p.printDisabled}>
             <Printer className="w-4 h-4" />
             <span>{p.printing ? "Menyiapkan cetak..." : "Print"}</span>
-          </button>
+          </Button>
           {p.canCreate && (
-            <button type="button" onClick={() => p.onPilihJenis(true)} className={orangeButtonClass}>
+            <Button type="button" onClick={() => p.onPilihJenis(true)}>
               <Plus className="w-4 h-4" />
               <span>Barang Keluar</span>
-            </button>
+            </Button>
           )}
 
           {p.canExport && (
-            <button type="button" onClick={p.onExport} disabled={p.exportDisabled} className={orangeButtonClass}>
+            <Button type="button" onClick={p.onExport} disabled={p.exportDisabled}>
               <FileUp className="h-4 w-4" />
               <span>{p.downloading ? "Mengekspor..." : "Export"}</span>
-            </button>
+            </Button>
           )}
 
           <button
@@ -78,7 +78,7 @@ export default function BarangKeluarToolbar(p: Props) {
             onClick={p.onToggleFilter}
             aria-expanded={p.showFilter}
             className={`flex items-center gap-2 px-4 py-2.5 border rounded-xl transition-colors text-sm font-semibold ${p.showFilter || activeDateFilters > 0
-              ? "bg-orange-50 border-orange-300 text-orange-700"
+              ? "bg-primary-tint border-primary/30 text-primary"
               : "bg-white border-gray-200 text-gray-600 hover:bg-gray-50"
               }`}
           >

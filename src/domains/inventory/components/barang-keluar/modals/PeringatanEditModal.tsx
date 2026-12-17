@@ -1,6 +1,6 @@
 import { Lock } from "lucide-react";
 import Modal from "@/shared/components/Modal";
-import { orangeButtonClass } from "../styles";
+import { Button } from '@/components/ui/button';
 
 // Peringatan data sudah tidak bisa diedit
 export default function PeringatanEditModal({ pesan, onClose }: { pesan: string; onClose: () => void }) {
@@ -10,9 +10,9 @@ export default function PeringatanEditModal({ pesan, onClose }: { pesan: string;
       onClose={onClose}
       size="sm"
       footer={
-        <button type="button" onClick={onClose} className={`${orangeButtonClass} w-full`}>
+        <Button type="button" onClick={onClose} className="w-full">
           Mengerti
-        </button>
+        </Button>
       }
     >
       <div className="text-center">

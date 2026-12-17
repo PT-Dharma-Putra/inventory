@@ -1,5 +1,7 @@
 "use client";
 
+import StatusBadge, { type BadgeTone } from '@/shared/components/StatusBadge';
+import DataTable from '@/shared/components/DataTable';
 import React from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
@@ -10,15 +12,10 @@ import { useApiData } from '@/shared/lib/use-api-data';
 
 type StatusMaterial = 'Aman' | 'Habis' | 'Overbudget';
 
-const cellClass = 'px-4 py-3 border-b border-r border-gray-300';
 const readOnlyFieldClass = 'w-full px-3 py-2 border border-gray-300 rounded-lg text-sm text-gray-800 bg-gray-50 placeholder:text-gray-400 cursor-default focus:outline-none';
-const orangeButtonClass = 'min-w-24 px-8 py-2.5 bg-[#FF8A00] text-white font-semibold rounded-xl hover:bg-orange-600 shadow-sm shadow-orange-500/20 transition-all text-sm text-center';
+const orangeButtonClass = 'min-w-24 px-8 py-2.5 bg-primary text-white font-semibold rounded-xl hover:bg-primary/90 shadow-sm shadow-orange-500/20 transition-all text-sm text-center';
 
-const statusBadgeClass: Record<StatusMaterial, string> = {
-  Aman: 'bg-green-100 text-green-700 border-green-200',
-  Habis: 'bg-amber-100 text-amber-700 border-amber-200',
-  Overbudget: 'bg-red-100 text-red-700 border-red-200',
-};
+const STATUS_TONE: Record<StatusMaterial, BadgeTone> = { Aman: 'green', Habis: 'amber', Overbudget: 'red' };
 
 // Sisa kuota minus berarti pengambilan sudah melebihi kuota dokubah
 const getStatusMaterial = (sisaKuota: number): StatusMaterial => {
@@ -83,46 +80,27 @@ export default function DetailRekapDokubahPPIC() {
         </div>
 
         {/* Tabel realisasi material */}
-        <div className="overflow-x-auto border-t border-l border-gray-300 rounded-sm">
-          <table className="w-full text-left text-sm whitespace-nowrap border-collapse">
-            <thead className="bg-gray-100 text-gray-800 font-semibold text-xs">
-              <tr>
-                <th scope="col" className={`${cellClass} w-14`}>No.</th>
-                <th scope="col" className={cellClass}>Kode Material</th>
-                <th scope="col" className={cellClass}>Nama Item / Bahan</th>
-                <th scope="col" className={cellClass}>Kuota Dokubah Awal</th>
-                <th scope="col" className={cellClass}>Realisasi Pengambilan</th>
-                <th scope="col" className={cellClass}>Sisa Anggaran</th>
-                <th scope="col" className={cellClass}>Status</th>
-              </tr>
-            </thead>
-            <tbody className="text-gray-600">
-              {dokubah.bahan.map((b, index) => {
+        <div className="overflow-x-auto">
+          <DataTable
+            columns={[
+              { key: 'no', label: 'No.', width: '56px', render: (b) => dokubah.bahan.indexOf(b) + 1 },
+              { key: 'kodeBarang', label: 'Kode Material', className: 'font-semibold text-gray-900' },
+              { key: 'namaBahan', label: 'Nama Item / Bahan' },
+              { key: 'kuota', label: 'Kuota Dokubah Awal', render: (b) => `${formatAngka(b.kuota)} ${b.satuan}` },
+              { key: 'realisasi', label: 'Realisasi Pengambilan', render: (b) => `${formatAngka(b.realisasi)} ${b.satuan}` },
+              { key: 'sisa', label: 'Sisa Anggaran', render: (b) => {
                 const sisaKuota = b.kuota - b.realisasi;
-                const status = getStatusMaterial(sisaKuota);
-                return (
-                  <tr key={b.kodeBarang}>
-                    <td className={cellClass}>{index + 1}</td>
-                    <td className={`${cellClass} font-semibold text-gray-900`}>{b.kodeBarang}</td>
-                    <td className={cellClass}>{b.namaBahan}</td>
-                    <td className={cellClass}>{formatAngka(b.kuota)} {b.satuan}</td>
-                    <td className={cellClass}>{formatAngka(b.realisasi)} {b.satuan}</td>
-                    <td className={`${cellClass} ${sisaKuota < 0 ? 'text-red-600 font-semibold' : ''}`}>{formatRupiah(sisaKuota * b.hargaSatuan)}</td>
-                    <td className={cellClass}>
-                      <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium border ${statusBadgeClass[status]}`}>{status}</span>
-                    </td>
-                  </tr>
-                );
-              })}
-              {dokubah.bahan.length === 0 && (
-                <tr>
-                  <td colSpan={7} className={`${cellClass} px-6 py-10 text-center text-gray-400 italic`}>
-                    Belum ada material pada Dokubah ini.
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
+                return <span className={sisaKuota < 0 ? 'text-red-600 font-semibold' : undefined}>{formatRupiah(sisaKuota * b.hargaSatuan)}</span>;
+              } },
+              { key: 'status', label: 'Status', render: (b) => {
+                const status = getStatusMaterial(b.kuota - b.realisasi);
+                return <StatusBadge tone={STATUS_TONE[status]}>{status}</StatusBadge>;
+              } },
+            ]}
+            rows={dokubah.bahan}
+            rowKey={(b) => b.kodeBarang}
+            empty="Belum ada material pada Dokubah ini."
+          />
         </div>
 
         <div className="flex justify-end mt-10">

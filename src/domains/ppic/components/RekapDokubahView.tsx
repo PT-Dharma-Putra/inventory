@@ -1,5 +1,6 @@
 "use client";
 
+import { TABLE, THEAD, TH, TD } from '@/shared/components/table-styles';
 import { toast } from 'sonner';
 import { escapeHtml } from '@/shared/lib/escape-html';
 import React, { useState } from 'react';
@@ -17,11 +18,11 @@ import { useSelection } from '@/shared/lib/use-selection';
 import SortableTh, { useSort } from '@/shared/components/SortableTh';
 import SelectionBanner from '@/shared/components/SelectionBanner';
 
-const cellClass = 'px-4 py-3 border-b border-r border-gray-300';
+const cellClass = TD;
 const cardClass = 'bg-white rounded-sm border border-gray-100 shadow-md p-6 min-h-32';
 const labelClass = 'shrink-0 text-sm font-medium text-gray-800';
-const fieldClass = 'w-full pl-3 pr-9 py-2 border border-gray-300 rounded-lg text-sm text-gray-800 bg-white placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 transition-colors';
-const checkboxClass = 'w-4 h-4 accent-[#FF8A00] cursor-pointer disabled:cursor-not-allowed';
+const fieldClass = 'w-full pl-3 pr-9 py-2 border border-gray-300 rounded-lg text-sm text-gray-800 bg-white placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors';
+const checkboxClass = 'w-4 h-4 accent-primary cursor-pointer disabled:cursor-not-allowed';
 
 type Props = {
   detailPath: (id: number) => string;
@@ -228,32 +229,32 @@ export default function RekapDokubahView({ detailPath, showAnggaran = false, sor
           </div>
         </div>
         <div className="overflow-x-auto border-t border-l border-gray-300 rounded-sm">
-          <table className="w-full text-left text-sm whitespace-nowrap border-collapse">
-            <thead className="bg-gray-100 text-gray-800 font-semibold text-xs">
+          <table className={`${TABLE} whitespace-nowrap`}>
+            <thead className={THEAD}>
               <tr>
-                <th scope="col" className={`${cellClass} w-14`}>No.</th>
+                <th scope="col" className={`${TH} w-14`}>No.</th>
                 {sortable ? (
                   <>
-                    <SortableTh label="No. SPK" sortKey="noSpk" sort={sort} onSort={toggle} className={cellClass} />
-                    <SortableTh label="Klien & Proyek" sortKey="client" sort={sort} onSort={toggle} className={cellClass} />
+                    <SortableTh label="No. SPK" sortKey="noSpk" sort={sort} onSort={toggle} className={TH} />
+                    <SortableTh label="Klien & Proyek" sortKey="client" sort={sort} onSort={toggle} className={TH} />
                   </>
                 ) : (
                   <>
-                    <th scope="col" className={cellClass}>No. SPK</th>
-                    <th scope="col" className={cellClass}>Klien &amp; Proyek</th>
+                    <th scope="col" className={TH}>No. SPK</th>
+                    <th scope="col" className={TH}>Klien &amp; Proyek</th>
                   </>
                 )}
                 {showAnggaran && (
                   <>
-                    <th scope="col" className={cellClass}>Anggaran</th>
-                    <th scope="col" className={cellClass}>Realisasi</th>
-                    <th scope="col" className={cellClass}>Sisa Anggaran</th>
+                    <th scope="col" className={TH}>Anggaran</th>
+                    <th scope="col" className={TH}>Realisasi</th>
+                    <th scope="col" className={TH}>Sisa Anggaran</th>
                   </>
                 )}
                 {sortable
-                  ? <SortableTh label="Status" sortKey="status" sort={sort} onSort={toggle} className={cellClass} />
-                  : <th scope="col" className={cellClass}>Status</th>}
-                <th scope="col" className={`${cellClass} w-24`}>
+                  ? <SortableTh label="Status" sortKey="status" sort={sort} onSort={toggle} className={TH} />
+                  : <th scope="col" className={TH}>Status</th>}
+                <th scope="col" className={`${TH} w-24`}>
                   <label className="flex items-center justify-between gap-2 cursor-pointer">
                     <span>Check</span>
                     <input
@@ -273,7 +274,7 @@ export default function RekapDokubahView({ detailPath, showAnggaran = false, sor
                 <tr
                   key={item.id}
                   onClick={() => router.push(detailPath(item.id))}
-                  className={`cursor-pointer transition-colors ${selection.isSelected(item.id) ? 'bg-orange-50/60' : 'hover:bg-orange-50/20'}`}
+                  className={`cursor-pointer transition-colors ${selection.isSelected(item.id) ? 'bg-primary-tint/60' : 'hover:bg-primary-tint/20'}`}
                 >
                   <td className={cellClass}>{(page - 1) * 20 + index + 1}</td>
                   <td className={`${cellClass} font-semibold text-gray-900`}>

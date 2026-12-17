@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { ImagePlus, Info } from "lucide-react";
 import Modal from "@/shared/components/Modal";
@@ -78,22 +79,12 @@ export default function LaporMasalahModal({ onClose, onSent }: { onClose: () => 
       onClose={close}
       footer={
         <>
-                  <button
-                    type="button"
-                    onClick={close}
-                    disabled={sending}
-                    className="rounded-xl bg-gray-100 px-5 py-2.5 text-sm font-semibold text-gray-600 hover:bg-gray-200 disabled:opacity-50"
-                  >
+                  <Button type="button" variant="outline" onClick={close} disabled={sending} className="font-semibold">
                     Batal
-                  </button>
-                  <button
-                    type="submit"
-                    form="lapor-masalah-form"
-                    disabled={sending || !description.trim()}
-                    className="rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm shadow-blue-200 hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
-                  >
+                  </Button>
+                  <Button type="submit" form="lapor-masalah-form" disabled={sending || !description.trim()} className="font-semibold">
                     {sending ? "Mengirim..." : "Kirim Laporan"}
-                  </button>
+                  </Button>
         </>
       }
     >
@@ -113,7 +104,7 @@ export default function LaporMasalahModal({ onClose, onSent }: { onClose: () => 
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
                     placeholder={"Apa yang terjadi? Apa yang sedang Anda lakukan?\nContoh: Klik Simpan di Barang Keluar, muncul error \"Stok tidak cukup\" padahal stok 20."}
-                    className="w-full resize-none rounded-xl border border-gray-200 px-3 py-2.5 text-sm placeholder:text-gray-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
+                    className="w-full resize-none rounded-xl border border-gray-200 px-3 py-2.5 text-sm placeholder:text-gray-400 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
                   />
                   <p className="mt-1 text-right text-xs text-gray-400">
                     {description.length}/{MAX_DESCRIPTION}
@@ -132,13 +123,9 @@ export default function LaporMasalahModal({ onClose, onSent }: { onClose: () => 
                         <p className="truncate text-sm text-gray-800">{screenshot.name || "Tempelan clipboard"}</p>
                         <p className="text-xs text-gray-500">{(screenshot.size / 1024 / 1024).toFixed(2)} MB</p>
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => gantiScreenshot(undefined)}
-                        className="rounded-lg px-3 py-1.5 text-sm font-semibold text-red-600 hover:bg-red-50"
-                      >
+                      <Button type="button" variant="ghost" size="sm" onClick={() => gantiScreenshot(undefined)} className="font-semibold text-red-600 hover:bg-red-50 hover:text-red-600">
                         Hapus
-                      </button>
+                      </Button>
                     </div>
                   ) : (
                     <label className="flex cursor-pointer flex-col items-center gap-1 rounded-xl border-2 border-dashed border-gray-200 px-4 py-5 text-center transition-colors hover:border-blue-300 hover:bg-blue-50/40 focus-within:border-blue-400">

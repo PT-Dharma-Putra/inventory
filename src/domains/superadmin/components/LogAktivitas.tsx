@@ -1,5 +1,7 @@
 "use client";
 
+import { TABLE, THEAD, TH, TD, TR, TD_EMPTY } from "@/shared/components/table-styles";
+import { Button } from "@/components/ui/button";
 import { Fragment, useState } from "react";
 import { ChevronDown, RotateCw } from "lucide-react";
 import { useApiData } from "@/shared/lib/use-api-data";
@@ -146,7 +148,7 @@ export default function LogAktivitas() {
   };
 
   const field =
-    "h-10 rounded-lg border border-gray-200 bg-white px-3 text-sm text-gray-800 outline-none transition focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100";
+    "h-10 rounded-lg border border-gray-200 bg-white px-3 text-sm text-gray-800 outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20";
   const label = "flex flex-col gap-1.5 text-xs font-medium text-gray-500";
 
   return (
@@ -156,15 +158,14 @@ export default function LogAktivitas() {
           <h1 className="text-xl font-bold text-gray-900 uppercase">LOG AKTIVITAS</h1>
           <p className="mt-1 text-sm text-gray-500">Jejak setiap perubahan data: siapa, kapan, dan apa yang berubah.</p>
         </div>
-        <button
+        <Button variant="outline"
           type="button"
           onClick={reload}
           disabled={loading}
-          className="inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-3.5 py-2 text-sm font-medium text-gray-700 shadow-sm transition hover:bg-gray-50 disabled:opacity-50"
-        >
+          className="font-medium">
           <RotateCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
           Muat ulang
-        </button>
+        </Button>
       </div>
 
       <div className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
@@ -213,36 +214,36 @@ export default function LogAktivitas() {
             <input type="date" value={endDate} min={startDate || undefined} onChange={(e) => setEndDate(e.target.value)} className={field} />
           </label>
           {filtered && (
-            <button type="button" onClick={reset} className="h-10 px-2 text-sm font-medium text-gray-500 hover:text-gray-800">
+            <Button type="button" variant="ghost" onClick={reset} className="px-2 text-gray-500 hover:text-gray-800">
               Hapus filter
-            </button>
+            </Button>
           )}
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
-            <thead className="bg-gray-50/80 text-xs uppercase tracking-wide text-gray-500">
+          <table className={TABLE}>
+            <thead className={THEAD}>
               <tr>
-                <th className="px-5 py-3 font-semibold">Waktu</th>
-                <th className="px-5 py-3 font-semibold">Pengguna</th>
-                <th className="px-5 py-3 font-semibold">Aksi</th>
-                <th className="px-5 py-3 font-semibold">Data</th>
-                <th className="w-12 px-5 py-3">
+                <th scope="col" className={TH}>Waktu</th>
+                <th scope="col" className={TH}>Pengguna</th>
+                <th scope="col" className={TH}>Aksi</th>
+                <th scope="col" className={TH}>Data</th>
+                <th scope="col" className={`${TH} w-12`}>
                   <span className="sr-only">Detail</span>
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-100">
+            <tbody>
               {loading && (
                 <tr>
-                  <td colSpan={5} className="p-10 text-center text-gray-400">
+                  <td colSpan={5} className={TD_EMPTY}>
                     Memuat log...
                   </td>
                 </tr>
               )}
               {!loading && error && (
                 <tr>
-                  <td role="alert" colSpan={5} className="p-10 text-center text-red-600">
+                  <td role="alert" colSpan={5} className={`${TD_EMPTY} text-red-600`}>
                     {error}
                   </td>
                 </tr>
@@ -255,27 +256,27 @@ export default function LogAktivitas() {
                   const toggle = () => setOpen(isOpen ? null : r.id);
                   return (
                     <Fragment key={r.id}>
-                      <tr onClick={toggle} className={`cursor-pointer transition-colors hover:bg-gray-50 ${isOpen ? "bg-indigo-50/40" : ""}`}>
-                        <td className="px-5 py-3.5 whitespace-nowrap">
+                      <tr onClick={toggle} className={`${TR} cursor-pointer ${isOpen ? "bg-primary-tint" : ""}`}>
+                        <td className={`${TD} whitespace-nowrap`}>
                           <div className="font-medium text-gray-900">{formatDateTime(r.createdAt)}</div>
                         </td>
-                        <td className="px-5 py-3.5">
+                        <td className={TD}>
                           <div className="flex items-center gap-2.5">
-                            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-xs font-semibold uppercase text-indigo-700">
+                            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary-tint text-xs font-semibold uppercase text-primary">
                               {(r.username ?? "?").slice(0, 1)}
                             </span>
                             <span className="font-medium text-gray-800">{r.username ?? "Pengguna terhapus"}</span>
                           </div>
                         </td>
-                        <td className="px-5 py-3.5">
+                        <td className={TD}>
                           <StatusBadge tone={a.tone}>{a.label}</StatusBadge>
                         </td>
-                        <td className="px-5 py-3.5">
+                        <td className={TD}>
                           <div className="font-medium text-gray-800">
                             {tableLabel(r.tableName)} <span className="font-normal text-gray-400">#{r.recordId}</span>
                           </div>
                         </td>
-                        <td className="px-5 py-3.5 text-right">
+                        <td className={`${TD} text-right`}>
                           <button
                             type="button"
                             aria-expanded={isOpen}
@@ -302,7 +303,7 @@ export default function LogAktivitas() {
                 })}
               {!loading && !error && data?.rows.length === 0 && (
                 <tr>
-                  <td colSpan={5} className="p-10 text-center text-gray-400">
+                  <td colSpan={5} className={TD_EMPTY}>
                     {filtered ? "Tidak ada log yang cocok dengan filter." : "Belum ada log."}
                   </td>
                 </tr>

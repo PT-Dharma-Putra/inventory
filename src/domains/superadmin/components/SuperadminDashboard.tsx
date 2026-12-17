@@ -1,5 +1,7 @@
 "use client";
 
+import DataTable from "@/shared/components/DataTable";
+import StatusBadge from "@/shared/components/StatusBadge";
 import React from "react";
 import Link from "next/link";
 import { 
@@ -62,7 +64,7 @@ export default function SuperAdminDashboard() {
         </div>
         <Link 
           href="/dashboard/superadmin/users"
-          className="flex items-center justify-center gap-2 px-6 py-3 bg-blue-600 text-white rounded-xl font-bold shadow-lg shadow-blue-200 hover:bg-blue-700 active:scale-95 transition-all"
+          className="flex items-center justify-center gap-2 px-6 py-3 bg-primary text-white rounded-xl font-bold shadow-lg hover:bg-primary/90 active:scale-95 transition-all"
         >
           <UserPlus className="w-5 h-5" />
           Kelola Data User
@@ -112,44 +114,28 @@ export default function SuperAdminDashboard() {
           </Link>
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full text-left">
-            <thead className="bg-gray-50/50">
-              <tr>
-                <th className="px-6 py-4 text-xs font-bold text-gray-400 uppercase tracking-wider">Nama</th>
-                <th className="px-6 py-4 text-xs font-bold text-gray-400 uppercase tracking-wider">Role</th>
-                <th className="px-6 py-4 text-xs font-bold text-gray-400 uppercase tracking-wider">Email</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-100">
-              {loading && (
-                <tr><td colSpan={3} className="px-6 py-8 text-center text-gray-400">Memuat data...</td></tr>
-              )}
-              {!loading && error && (
-                <tr><td colSpan={3} className="px-6 py-8 text-center text-red-500">{error}</td></tr>
-              )}
-              {!loading && !error && members.map((member) => (
-                <tr key={member.id} className="hover:bg-gray-50/50 transition-colors">
-                  <td className="px-6 py-4">
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 font-bold">
-                        {member.username.charAt(0).toUpperCase()}
-                      </div>
-                      <span className="font-semibold text-gray-700">{member.username}</span>
+          <DataTable
+            columns={[
+              {
+                key: "username",
+                label: "Nama",
+                render: (member) => (
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 font-bold">
+                      {member.username.charAt(0).toUpperCase()}
                     </div>
-                  </td>
-                  <td className="px-6 py-4">
-                    <span className="px-3 py-1 rounded-full text-xs font-bold bg-blue-50 text-blue-600">
-                      {member.roleName}
-                    </span>
-                  </td>
-                  <td className="px-6 py-4 text-gray-500 text-sm">{member.email}</td>
-                </tr>
-              ))}
-              {!loading && !error && members.length === 0 && (
-                <tr><td colSpan={3} className="px-6 py-8 text-center text-gray-400 italic">Belum ada user.</td></tr>
-              )}
-            </tbody>
-          </table>
+                    <span className="font-semibold text-gray-700">{member.username}</span>
+                  </div>
+                ),
+              },
+              { key: "roleName", label: "Role", render: (member) => <StatusBadge tone="blue">{member.roleName}</StatusBadge> },
+              { key: "email", label: "Email", className: "text-gray-500" },
+            ]}
+            rows={error ? [] : members}
+            rowKey={(member) => member.id}
+            loading={loading}
+            empty={error ? <span className="text-red-500">{error}</span> : "Belum ada user."}
+          />
         </div>
       </div>
     </div>

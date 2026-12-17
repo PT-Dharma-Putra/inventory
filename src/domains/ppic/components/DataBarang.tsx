@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from '@/components/ui/button';
 import { confirmAction } from '@/shared/components/ConfirmHost';
 import StockNotificationDetail from '@/domains/inventory/components/data-barang/StockNotificationDetail';
 
@@ -161,46 +162,48 @@ export default function DataBarangPPIC() {
         <DataBarangToolbar
           searchValue={d.searchQuery}
           onSearchChange={d.setSearchQuery}
-          searchInputClassName="block w-full pl-10 pr-3 py-2 border border-gray-200 rounded-xl leading-5 bg-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500 sm:text-sm transition-all"
+          searchInputClassName="block w-full pl-10 pr-3 py-2 border border-gray-200 rounded-xl leading-5 bg-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary sm:text-sm transition-all"
           bulkActions={<>
             {canUpdate && (
-              <button
+              <Button
                 type="button"
                 onClick={() => setBulkStokOpen(true)}
                 disabled={selected.size === 0}
-                className="flex items-center gap-2 px-3 py-2 bg-orange-50 border border-orange-300 text-orange-700 rounded-lg hover:bg-orange-100 transition-colors text-sm font-medium disabled:opacity-50"
-              >
+                variant="outline"
+              className="gap-2 border-primary text-primary bg-primary-tint hover:bg-primary-tint"
+            >
                 <ListChecks className="w-4 h-4" />
                 {`Atur Stok Minimum (${selected.size})`}
-              </button>
+              </Button>
             )}
             {canUploadPhoto && (
-              <button
+              <Button
                 type="button"
                 onClick={() => setBulkOpen(true)}
                 disabled={selected.size === 0}
-                className="flex items-center gap-2 px-3 py-2 bg-orange-50 border border-orange-300 text-orange-700 rounded-lg hover:bg-orange-100 transition-colors text-sm font-medium disabled:opacity-50"
-              >
+                variant="outline"
+              className="gap-2 border-primary text-primary bg-primary-tint hover:bg-primary-tint"
+            >
                 <Images className="w-4 h-4" />
                 {`Pasang Foto Massal (${selected.size})`}
-              </button>
+              </Button>
             )}
             <ExportExcellButton onClick={handleExportCSV} disabled={d.loading || dataBarang.length === 0} />
           </>}
           filter={
-            <button className="flex items-center gap-2 px-3 py-2 bg-white border border-gray-200 text-gray-600 rounded-lg hover:bg-gray-50 transition-colors text-sm font-medium">
+            <Button variant="outline" className="gap-2 text-gray-600">
               <Filter className="w-4 h-4" />
               <span>Filter</span>
-            </button>
+            </Button>
           }
           trailing={canCreate && (
-            <button
+            <Button
               onClick={handleMulaiTambah}
-              className="flex items-center gap-2 px-5 py-2.5 bg-[#ff8a00] text-white rounded-lg hover:bg-[#eb7d00] hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 font-semibold text-sm shadow-sm"
+              className="gap-2 px-5"
             >
               <Plus className="w-4 h-4" />
               <span className="hidden sm:inline">Tambah Data</span>
-            </button>
+            </Button>
           )}
         />
 
@@ -224,7 +227,7 @@ export default function DataBarangPPIC() {
             allSelected: d.allSelected,
             onToggleRow: d.toggleRow,
             onToggleAll: d.toggleAll,
-            checkboxClassName: 'w-4 h-4 rounded border-gray-300 text-[#FF8A00] focus:ring-[#FF8A00]',
+            checkboxClassName: 'w-4 h-4 rounded border-gray-300 text-primary focus:ring-primary',
           } : undefined}
           rowActions={renderRowActions}
           rowClassName={() => 'hover:bg-purple-50/30 transition-colors group'}

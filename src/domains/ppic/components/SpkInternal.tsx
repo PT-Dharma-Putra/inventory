@@ -1,5 +1,6 @@
 "use client";
 
+import DataTable from '@/shared/components/DataTable';
 import React, { useState } from 'react';
 import { useCan } from '@/domains/auth/user-context';
 import Link from 'next/link';
@@ -9,10 +10,9 @@ import { listSpkInternal } from '@/domains/ppic/api';
 import Pagination from '@/shared/components/Pagination';
 import { useApiData } from '@/shared/lib/use-api-data';
 
-const cellClass = 'px-4 py-3 border-b border-r border-gray-300';
 const cardClass = 'bg-white rounded-sm border border-gray-100 shadow-md p-6 min-h-32';
 const actionButtonClass = 'px-3 py-1 text-xs font-semibold rounded-lg border transition-colors';
-const orangeButtonClass = 'flex items-center justify-center gap-2 px-5 py-2.5 bg-[#FF8A00] text-white font-semibold rounded-xl hover:bg-orange-600 shadow-sm shadow-orange-500/20 transition-all text-sm disabled:opacity-50 disabled:cursor-not-allowed';
+const orangeButtonClass = 'flex items-center justify-center gap-2 px-5 py-2.5 bg-primary text-white font-semibold rounded-xl hover:bg-primary/90 shadow-sm shadow-orange-500/20 transition-all text-sm disabled:opacity-50 disabled:cursor-not-allowed';
 
 const statusButtonClass: Record<StatusBarang, string> = {
   LOCKED: 'border-red-300 text-red-700 bg-red-50 hover:bg-red-100',
@@ -75,7 +75,7 @@ export default function SpkInternalMutasiStokPPIC() {
                 value={searchQuery}
                 maxLength={100}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-3 pr-10 py-2 border border-gray-300 rounded-lg text-sm text-gray-800 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 transition-colors"
+                className="w-full pl-3 pr-10 py-2 border border-gray-300 rounded-lg text-sm text-gray-800 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors"
               />
               <Search className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-800" />
             </div>
@@ -87,7 +87,7 @@ export default function SpkInternalMutasiStokPPIC() {
                   id="status-barang"
                   value={filterStatus}
                   onChange={(e) => setFilterStatus(e.target.value as '' | StatusBarang)}
-                  className="w-full appearance-none pl-3 pr-9 py-2 border border-gray-300 rounded-lg text-sm text-gray-800 bg-white cursor-pointer focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 transition-colors"
+                  className="w-full appearance-none pl-3 pr-9 py-2 border border-gray-300 rounded-lg text-sm text-gray-800 bg-white cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors"
                 >
                   <option value="">Status Barang</option>
                   <option value="BUFFER">BUFFER</option>
@@ -108,59 +108,36 @@ export default function SpkInternalMutasiStokPPIC() {
 
         {/* Tabel barang */}
         <h2 className="text-base font-bold text-gray-900 mb-4">Tabel Barang</h2>
-        <div className="overflow-x-auto border-t border-l border-gray-300 rounded-sm">
-          <table className="w-full text-left text-sm whitespace-nowrap border-collapse">
-            <thead className="bg-gray-100 text-gray-800 font-semibold text-xs">
-              <tr>
-                <th scope="col" className={`${cellClass} w-14`}>No.</th>
-                <th scope="col" className={cellClass}>No. SPK Internal</th>
-                <th scope="col" className={cellClass}>SKU & Nama Barang</th>
-                <th scope="col" className={cellClass}>Periode Pembuatan</th>
-                <th scope="col" className={cellClass}>Total Stock</th>
-                <th scope="col" className={cellClass}>Total Stock Bisa Pakai</th>
-                <th scope="col" className={cellClass}>Status</th>
-                <th scope="col" className={cellClass}>Action</th>
-              </tr>
-            </thead>
-            <tbody className="text-gray-600">
-              {rows.map((item, index) => (
-                <tr key={item.id}>
-                  <td className={cellClass}>{index + 1}</td>
-                  <td className={`${cellClass} font-semibold text-gray-900`}>{item.noSpk}</td>
-                  <td className={cellClass}>{item.sku} - {item.namaBarang}</td>
-                  <td className={cellClass}>{item.periode}</td>
-                  <td className={cellClass}>{item.totalStock} pcs</td>
-                  <td className={cellClass}>{item.totalBisaPakai} pcs</td>
-                  <td className={cellClass}> 
-                    <button type="button" className={`${actionButtonClass} ${statusButtonClass[item.status]}`}>
-                      {item.status}
-                    </button></td>
-                  <td className={cellClass}>
-                    <div className="flex items-center gap-2">
-                      
-                      {canAllocate && (
-                        <>
-                          <Link
-                            href={alokasiBarangPath(item.id)}
-                            className={`${actionButtonClass} border-[#FF8A00] bg-[#FF8A00] text-white hover:bg-orange-600`}
-                          >
-                            DETAIL
-                          </Link>
-                        </>
-                      )}
-                    </div>
-                  </td>
-                </tr>
-              ))}
-              {rows.length === 0 && (
-                <tr>
-                  <td colSpan={7} className={`${cellClass} py-10 text-center text-gray-400 italic`}>
-                    {loading ? 'Memuat data...' : error || 'Data tidak ditemukan.'}
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
+        <div className="overflow-x-auto">
+          <DataTable
+            columns={[
+              { key: 'no', label: 'No.', width: '56px', render: (item) => rows.indexOf(item) + 1 },
+              { key: 'noSpk', label: 'No. SPK Internal', className: 'font-semibold text-gray-900' },
+              { key: 'barang', label: 'SKU & Nama Barang', render: (item) => `${item.sku} - ${item.namaBarang}` },
+              { key: 'periode', label: 'Periode Pembuatan' },
+              { key: 'totalStock', label: 'Total Stock', render: (item) => `${item.totalStock} pcs` },
+              { key: 'totalBisaPakai', label: 'Total Stock Bisa Pakai', render: (item) => `${item.totalBisaPakai} pcs` },
+              { key: 'status', label: 'Status', render: (item) => (
+                <button type="button" className={`${actionButtonClass} ${statusButtonClass[item.status]}`}>
+                  {item.status}
+                </button>
+              ) },
+              { key: 'action', label: 'Action', render: (item) => canAllocate ? (
+                <div className="flex items-center gap-2">
+                  <Link
+                    href={alokasiBarangPath(item.id)}
+                    className={`${actionButtonClass} border-primary bg-primary text-white hover:bg-primary/90`}
+                  >
+                    DETAIL
+                  </Link>
+                </div>
+              ) : null },
+            ]}
+            rows={rows}
+            rowKey={(item) => item.id}
+            loading={loading}
+            empty={error || 'Data tidak ditemukan.'}
+          />
         </div>
         <Pagination page={page} pageSize={20} total={total} onPageChange={(next) => setPageState({ key: filterKey, page: next })} />
       </div>

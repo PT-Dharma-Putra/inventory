@@ -1,5 +1,6 @@
 "use client";
 
+import { TABLE, THEAD, TH, TD, TD_EMPTY, TR, CELL_NUMBER } from '@/shared/components/table-styles';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
@@ -25,26 +26,26 @@ function MaterialSuppliers({ itemId }: { itemId: number }) {
       <p className="mb-5 mt-3 text-sm text-gray-600">Harga rata-rata = total harga supplier ÷ jumlah supplier.</p>
       {suppliers.length > 0 && summary.average === null && <p role="status" className="mb-4 rounded-lg bg-amber-50 p-3 text-sm text-amber-800">Harga sebagian supplier belum tersedia. Total dan rata-rata ditampilkan setelah seluruh harga tersedia.</p>}
       <div className="overflow-x-auto rounded-xl border border-gray-100">
-        <table className="w-full text-left text-sm">
+        <table className={TABLE}>
           <caption className="sr-only">Supplier material {item.name}</caption>
-          <thead className="bg-gray-50 text-gray-600">
+          <thead className={THEAD}>
             <tr>
-              <th scope="col" className="px-4 py-3 w-16">No</th>
-              <th scope="col" className="px-4 py-3">Supplier</th>
-              <th scope="col" className="px-4 py-3 text-right whitespace-nowrap">Sisa Stok ({item.unit})</th>
-              <th scope="col" className="px-4 py-3 text-right whitespace-nowrap">Harga Material (Rp)</th>
+              <th scope="col" className={`${TH} w-16`}>No</th>
+              <th scope="col" className={TH}>Supplier</th>
+              <th scope="col" className={`${TH} text-right`}>Sisa Stok ({item.unit})</th>
+              <th scope="col" className={`${TH} text-right`}>Harga Material (Rp)</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-100">
+          <tbody>
             {suppliers.map((supplier, index) => (
-              <tr key={supplier.id} className="hover:bg-purple-50/30">
-                <td className="px-4 py-4 text-gray-500">{index + 1}</td>
-                <td className="px-4 py-4 min-w-48"><SupplierCell name={supplier.name} /></td>
-                <td className="px-4 py-4 text-right text-gray-700">{isSupplierAmount(supplier.remainingStock) ? supplier.remainingStock.toLocaleString('id-ID') : '-'}</td>
-                <td className="px-4 py-4 text-right text-gray-700">{formatSupplierAmount(supplier.price)}</td>
+              <tr key={supplier.id} className={TR}>
+                <td className={`${TD} text-gray-500`}>{index + 1}</td>
+                <td className={`${TD} min-w-48`}><SupplierCell name={supplier.name} /></td>
+                <td className={`${TD} ${CELL_NUMBER}`}>{isSupplierAmount(supplier.remainingStock) ? supplier.remainingStock.toLocaleString('id-ID') : '-'}</td>
+                <td className={`${TD} ${CELL_NUMBER}`}>{formatSupplierAmount(supplier.price)}</td>
               </tr>
             ))}
-            {suppliers.length === 0 && <tr><td colSpan={4} className="px-4 py-6 text-center text-gray-500">Belum ada supplier untuk material ini.</td></tr>}
+            {suppliers.length === 0 && <tr><td colSpan={4} className={TD_EMPTY}>Belum ada supplier untuk material ini.</td></tr>}
           </tbody>
           <tfoot className="border-t border-gray-100 bg-gray-50 text-gray-900">
             <tr><th scope="row" colSpan={3} className="px-4 py-3 text-right">Total Harga Supplier</th><td className="px-4 py-3 text-right font-semibold">{formatSupplierAmount(summary.total)}</td></tr>

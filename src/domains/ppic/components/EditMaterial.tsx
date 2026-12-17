@@ -1,5 +1,7 @@
 "use client";
 
+import { TABLE, THEAD, TH, TD } from '@/shared/components/table-styles';
+import { Button } from '@/components/ui/button';
 import React, { useState } from 'react';
 import { useCan } from '@/domains/auth/user-context';
 import NoPermission from './NoPermission';
@@ -56,11 +58,10 @@ const isAngkaValid = (value: string) => value.trim() !== '' && Number.isFinite(N
 const isRowKosong = (row: BahanDraftRow) => 
   row.kodeBarang.trim() === '' && row.namaBahan.trim() === '' && row.kuota.trim() === '' && row.satuan.trim() === '';
 
-const cellClass = 'px-4 py-3 border-b border-r border-gray-200';
+const cellClass = TD;
 const inputCellClass = 'p-0 border-b border-r border-gray-200';
-const cellInputClass = 'w-full px-4 py-3 bg-transparent text-gray-800 placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-orange-500/50';
+const cellInputClass = 'w-full px-4 py-3 bg-transparent text-gray-800 placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-primary/50';
 const readOnlyFieldClass = 'w-full px-3 py-2 border border-gray-300 rounded-lg text-sm text-gray-800 bg-gray-50 cursor-default focus:outline-none';
-const orangeButtonClass = 'px-8 py-2.5 bg-[#FF8A00] text-white font-semibold rounded-xl hover:bg-orange-600 shadow-sm shadow-orange-500/20 transition-all text-sm text-center disabled:opacity-50 cursor-pointer';
 
 export default function EditMaterialPPIC() {
   const { id } = useParams<{ id: string }>();
@@ -171,16 +172,16 @@ function EditMaterialForm({ dokubah, message }: { dokubah?: DokubahItem; message
 
         {/* Tabel material */}
         <div className="overflow-x-auto border-t border-l border-gray-200">
-          <table className="w-full text-left text-sm whitespace-nowrap border-collapse">
-            <thead className="bg-gray-100 text-gray-700 font-semibold">
+          <table className={`${TABLE} whitespace-nowrap`}>
+            <thead className={THEAD}>
               <tr>
-                <th scope="col" className={`${cellClass} w-14 text-center`}>No.</th>
-                <th scope="col" className={cellClass}>Kode Barang</th>
-                <th scope="col" className={cellClass}>Nama &amp; Spesifikasi Bahan</th>
-                <th scope="col" className={cellClass}>Kuota Alokasi (Dokubah)</th>
-                <th scope="col" className={cellClass}>Realisasi Pengambilan</th>
-                <th scope="col" className={cellClass}>Sisa Jatah Kuota</th>
-                <th scope="col" className={cellClass}><span className="sr-only">Aksi</span></th>
+                <th scope="col" className={`${TH} w-14 text-center`}>No.</th>
+                <th scope="col" className={TH}>Kode Barang</th>
+                <th scope="col" className={TH}>Nama &amp; Spesifikasi Bahan</th>
+                <th scope="col" className={TH}>Kuota Alokasi (Dokubah)</th>
+                <th scope="col" className={TH}>Realisasi Pengambilan</th>
+                <th scope="col" className={TH}>Sisa Jatah Kuota</th>
+                <th scope="col" className={TH}><span className="sr-only">Aksi</span></th>
               </tr>
             </thead>
             <tbody className="text-gray-600">
@@ -252,14 +253,15 @@ function EditMaterialForm({ dokubah, message }: { dokubah?: DokubahItem; message
         </div>
         {/* Tombol Tambah Baris */}
         <div className="flex justify-end me-2 mt-1">
-          <button
+          <Button
             type="button"
+            variant="ghost"
             onClick={tambahBaris}
-            className="inline-flex items-center gap-1.5 mt-3 text-sm font-semibold text-[#FF8A00] hover:text-orange-600 transition-colors"
+            className="mt-3 gap-1.5 text-primary hover:text-primary/90"
           >
             <Plus className="w-4 h-4" />
             Tambah Baris
-          </button>
+          </Button>
         </div>
 
         {saveError && (
@@ -268,7 +270,7 @@ function EditMaterialForm({ dokubah, message }: { dokubah?: DokubahItem; message
 
         <div className="flex justify-end mt-6 items-center gap-3">
           <Link href={backHref} replace className="text-sm text-gray-500 hover:underline">Batal</Link>
-          <button type="submit" className={orangeButtonClass}>Simpan Perubahan</button>
+          <Button type="submit" className="px-8">Simpan Perubahan</Button>
         </div>
       </form>
     </div>

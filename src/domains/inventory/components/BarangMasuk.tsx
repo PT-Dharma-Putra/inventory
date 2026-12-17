@@ -22,12 +22,13 @@ import FormBarangMasukModal from './barang-masuk/FormBarangMasukModal';
 import { cetakFormulir, dokumenFormulir, lembarFormulir, lembarPerHalaman, tabelMaterial, type KopFormulir } from '@/domains/inventory/print-formulir';
 import { escapeHtml } from '@/shared/lib/escape-html';
 import { formatDate } from '@/shared/lib/format-date';
+import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
+import { TABLE, TD, TD_EMPTY, TH, THEAD, TR } from '@/shared/components/table-styles';
 
 // Nama supplier, atau nama klien bila barang masuk dari klien.
 const namaSupplier = (r: InboundRow, kosong = '-') => r.supplierName ?? r.clientName ?? kosong;
 
-const orangeButtonClass =
-  "flex items-center justify-center gap-2 px-5 py-2.5 bg-[#FF8A00] text-white font-semibold rounded-xl hover:bg-orange-600 shadow-sm shadow-orange-500/20 transition-all text-sm disabled:opacity-50 disabled:cursor-not-allowed";
 
 // ---------- Cetak dokumen barang masuk ----------
 type BarisCetak = { name: string; code: string | null | undefined; unit?: string; qty: number };
@@ -193,33 +194,33 @@ export default function BarangMasukGudang() {
                 value={searchQuery}
                 maxLength={100}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="block w-full pl-10 pr-3 py-2.5 border border-gray-200 rounded-xl leading-5 bg-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#FF8A00]/20 focus:border-[#FF8A00] sm:text-sm transition-all shadow-sm"
+                className="block w-full pl-10 pr-3 py-2.5 border border-gray-200 rounded-xl leading-5 bg-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary sm:text-sm transition-all shadow-sm"
                 placeholder="Cari kode, nama barang, atau supplier..."
               />
             </div>
           </div>
 
           <div className="flex flex-wrap gap-2 w-full lg:w-auto lg:justify-end">
-            <button type="button" onClick={printSelected} disabled={printing || (selection.size === 0 && (loading || !!error || rows.length === 0))} className={orangeButtonClass}>
+            <Button type="button" onClick={printSelected} disabled={printing || (selection.size === 0 && (loading || !!error || rows.length === 0))}>
               <Printer className="w-4 h-4" />
               <span>{printing ? "Menyiapkan cetak..." : "Print"}</span>
-            </button>
+            </Button>
             {canCreate && (
-              <button type="button" onClick={openModal} className={orangeButtonClass}>
+              <Button type="button" onClick={openModal}>
                 <Plus className="w-4 h-4" />
                 <span>Barang Baru</span>
-              </button>
+              </Button>
             )}
-            <button type="button" onClick={handleExportCsv} className={orangeButtonClass}>
+            <Button type="button" onClick={handleExportCsv}>
               <FileUp className="w-4 h-4" />
               <span>Export</span>
-            </button>
+            </Button>
 
             <button
               type="button"
               onClick={() => setShowFilter((v) => !v)}
               aria-expanded={showFilter}
-              className={`flex items-center gap-2 px-3 py-2 border rounded-lg transition-colors text-sm font-medium ${showFilter || jumlahFilterAktif > 0 ? 'bg-orange-50 border-orange-300 text-orange-700' : 'bg-white border-gray-200 text-gray-600 hover:bg-gray-50'}`}
+              className={`flex items-center gap-2 px-3 py-2 border rounded-lg transition-colors text-sm font-medium ${showFilter || jumlahFilterAktif > 0 ? 'bg-primary-tint border-primary/30 text-primary' : 'bg-white border-gray-200 text-gray-600 hover:bg-gray-50'}`}
             >
               <Filter className="w-4 h-4" />
               <span>Filter{jumlahFilterAktif > 0 ? ` (${jumlahFilterAktif})` : ''}</span>
@@ -243,10 +244,10 @@ export default function BarangMasukGudang() {
 
         {/* Tabel */}
         <ScrollableTable ariaLabel="Tabel barang masuk">
-          <table className="w-full text-left text-sm whitespace-nowrap">
-            <thead className={`${STICKY_HEAD_CLASS} bg-gray-50 text-gray-600 font-semibold border-b border-gray-100`}>
+          <table className={cn(TABLE, 'whitespace-nowrap')}>
+            <thead className={`${STICKY_HEAD_CLASS} ${THEAD}`}>
               <tr>
-                <th scope="col" className="px-4 py-3 text-center">
+                <th scope="col" className={cn(TH, 'text-center')}>
                   <label className="inline-flex items-center gap-2 cursor-pointer">
                     <SelectAllCheckbox
                       ariaLabel="Centang semua baris"
@@ -254,38 +255,38 @@ export default function BarangMasukGudang() {
                       indeterminate={rows.some((row) => selection.isSelected(row.id))}
                       onChange={() => selection.toggleMany(rows)}
                       disabled={loading || !!error || rows.length === 0}
-                      className="w-4 h-4 accent-[#FF8A00]"
+                      className="w-4 h-4 accent-primary"
                     />
                   </label>
                 </th>
-                <th scope="col" className="px-6 py-3">No</th>
+                <th scope="col" className={TH}>No</th>
                 <SortableTh label="Tanggal" sortKey="date" sort={sort} onSort={toggle} />
                 <SortableTh label="Nomor PO" sortKey="referenceNo" sort={sort} onSort={toggle} />
-                <th scope="col" className="px-6 py-3">No. SPK</th>
+                <th scope="col" className={TH}>No. SPK</th>
                 <SortableTh label="Informasi Barang" sortKey="itemName" sort={sort} onSort={toggle} />
-                <th scope="col" className="px-6 py-3">Supplier</th>
-                <th scope="col" className="px-6 py-3 text-center">Jumlah Kedatangan</th>
-                <th scope="col" className="px-6 py-3 text-center">Jumlah Rekap</th>
+                <th scope="col" className={TH}>Supplier</th>
+                <th scope="col" className={cn(TH, 'text-center')}>Jumlah Kedatangan</th>
+                <th scope="col" className={cn(TH, 'text-center')}>Jumlah Rekap</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-50">
+            <tbody>
               {loading && (
-                <tr><td colSpan={9} className="px-6 py-10 text-center text-gray-400">Memuat data...</td></tr>
+                <tr><td colSpan={9} className={TD_EMPTY}>Memuat data...</td></tr>
               )}
               {!loading && error && (
                 <tr><td colSpan={9} className="px-6 py-10 text-center text-red-500">{error}</td></tr>
               )}
               {!loading && !error && rows.map((item, index) => (
-                <tr key={item.id} className="hover:bg-[#FF8A00]/5 transition-colors group">
-                  <td className="px-4 py-3">
-                    <input type="checkbox" aria-label={`Centang ${item.itemName}`} checked={selection.isSelected(item.id)} onChange={() => selection.toggle(item)} className="w-4 h-4 accent-[#FF8A00]" />
+                <tr key={item.id} className={cn(TR, 'group')}>
+                  <td className={TD}>
+                    <input type="checkbox" aria-label={`Centang ${item.itemName}`} checked={selection.isSelected(item.id)} onChange={() => selection.toggle(item)} className="w-4 h-4 accent-primary" />
                   </td>
-                  <td className="px-6 py-3 text-gray-500 text-center">{index + 1}.</td>
-                  <td className="px-6 py-3 text-gray-500">{formatDate(item.date)}</td>
-                  <td className="px-6 py-3 text-gray-500">{item.referenceNo ?? '-'}</td>
-                  <td className="px-6 py-3 text-gray-500">{item.spk || '-'}</td>
+                  <td className={cn(TD, 'text-gray-500 text-center')}>{index + 1}.</td>
+                  <td className={cn(TD, 'text-gray-500')}>{formatDate(item.date)}</td>
+                  <td className={cn(TD, 'text-gray-500')}>{item.referenceNo ?? '-'}</td>
+                  <td className={cn(TD, 'text-gray-500')}>{item.spk || '-'}</td>
 
-                  <td className="px-6 py-3">
+                  <td className={TD}>
                     <div className="flex flex-col">
                       <span className="font-bold text-gray-900">{item.itemName}</span>
                       <span className="text-xs font-mono text-gray-500 mt-0.5">{item.itemCode ?? '-'}</span>
@@ -293,9 +294,9 @@ export default function BarangMasukGudang() {
                     </div>
                   </td>
 
-                  <td className="px-6 py-3 text-gray-600">{item.supplierName ?? '-'}</td>
-                  <td className="px-6 py-3 text-center font-bold text-gray-800">{item.qtyArrived}</td>
-                  <td className="px-6 py-3 text-center font-bold text-[#FF8A00]">{item.qtyPurchased ?? '-'}</td>
+                  <td className={cn(TD, 'text-gray-600')}>{item.supplierName ?? '-'}</td>
+                  <td className={cn(TD, 'text-center font-bold text-gray-800')}>{item.qtyArrived}</td>
+                  <td className={cn(TD, 'text-center font-bold text-primary')}>{item.qtyPurchased ?? '-'}</td>
                 </tr>
               ))}
               {!loading && !error && rows.length === 0 && (

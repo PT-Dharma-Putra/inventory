@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
 import React, { useState, useEffect } from "react";
 import {
   Users, UserPlus, ShieldCheck,
@@ -20,7 +21,8 @@ import { useClampPage } from "@/shared/lib/use-page";
 import Pagination from "@/shared/components/Pagination";
 import RowActions from "@/shared/components/RowActions";
 import ActionIcon from "@/shared/components/ActionIcon";
-import SortableTh, { useSort } from "@/shared/components/SortableTh";
+import { useSort } from "@/shared/components/SortableTh";
+import DataTable from "@/shared/components/DataTable";
 import { formatDateTime } from "@/shared/lib/format-date";
 
 
@@ -449,13 +451,12 @@ export default function UserManagementPage() {
           <h1 className="text-xl font-bold text-gray-800 tracking-tight uppercase">KELOLA DATA USER</h1>
           <p className="text-gray-500 text-sm mt-1">Manajemen akun pengguna dan hak akses sistem.</p>
         </div>
-        {canCreate && <button
+        {canCreate && <Button
           onClick={handleMulaiTambah}
-          className="flex items-center justify-center gap-2 px-5 py-2.5 bg-blue-600 text-white rounded-xl font-bold shadow-lg shadow-blue-200 hover:bg-blue-700 active:scale-95 transition-all text-sm"
-        >
+          className="justify-center font-bold">
           <UserPlus className="w-4 h-4" />
           Tambah User Baru
-        </button>}
+        </Button>}
       </div>
 
       {/* Search & Stats */}
@@ -468,7 +469,7 @@ export default function UserManagementPage() {
             <input
               type="text"
               placeholder="Cari nama, username, email, atau role..."
-              className="w-full pl-10 pr-4 py-2.5 bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none transition-all text-sm"
+              className="w-full pl-10 pr-4 py-2.5 bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary outline-none transition-all text-sm"
               value={searchTerm}
               maxLength={100}
               onChange={(e) => { setSearchTerm(e.target.value); setPage(1); }}
@@ -478,7 +479,7 @@ export default function UserManagementPage() {
             <label className="inline-flex items-center gap-2 text-xs text-gray-600 cursor-pointer select-none">
               <input
                 type="checkbox"
-                className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                className="rounded border-gray-300 text-blue-600 focus:ring-primary"
                 checked={onlyIncomplete}
                 onChange={(e) => { setOnlyIncomplete(e.target.checked); setPage(1); }}
               />
@@ -487,7 +488,7 @@ export default function UserManagementPage() {
             <label className="inline-flex items-center gap-2 text-xs text-gray-600 cursor-pointer select-none">
               <input
                 type="checkbox"
-                className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                className="rounded border-gray-300 text-blue-600 focus:ring-primary"
                 checked={showDeleted}
                 onChange={(e) => { setShowDeleted(e.target.checked); setPage(1); }}
               />
@@ -508,84 +509,90 @@ export default function UserManagementPage() {
       {/* Users Table */}
       <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-left">
-            <thead className="bg-gray-50/50 border-b border-gray-100">
-              <tr>
-                <th scope="col" className="px-6 py-4 text-xs font-bold text-gray-400 uppercase tracking-wider">No</th>
-                <th scope="col" className="px-6 py-4 text-xs font-bold text-gray-400 uppercase tracking-wider">Nama Lengkap</th>
-                <SortableTh label="Username & Email" sortKey="username" sort={sort} onSort={handleSort} className="px-6 py-4 text-xs font-bold text-gray-400 uppercase tracking-wider" />
-                <SortableTh label="Role" sortKey="roleName" sort={sort} onSort={handleSort} className="px-6 py-4 text-xs font-bold text-gray-400 uppercase tracking-wider" />
-                <th className="px-6 py-4 text-xs font-bold text-gray-400 uppercase tracking-wider">Jabatan & Bagian</th>
-                <SortableTh label="Dibuat" sortKey="createdAt" sort={sort} onSort={handleSort} className="px-6 py-4 text-xs font-bold text-gray-400 uppercase tracking-wider" />
-                <th className="px-6 py-4 text-xs font-bold text-gray-400 uppercase tracking-wider text-right">Aksi</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-100 text-sm">
-              {loading && (
-                <tr><td colSpan={7} className="px-6 py-12 text-center text-gray-400">Memuat data...</td></tr>
-              )}
-              {!loading && users.length === 0 && (
-                <tr>
-                  <td colSpan={7} className="px-6 py-12 text-center text-gray-400">
-                    Tidak ada data user ditemukan.
-                  </td>
-                </tr>
-              )}
-              {!loading && users.map((user, i) => (
-                <tr key={user.id} className="hover:bg-gray-50/50 transition-colors group">
-                  <td className="px-6 py-4 text-gray-500 text-xs">{(page - 1) * 20 + i + 1}</td>
-                  <td className="px-6 py-4">
+          <DataTable
+            columns={[
+              { key: "no", label: "No", className: "text-xs text-gray-500", render: (user) => (page - 1) * 20 + users.indexOf(user) + 1 },
+              {
+                key: "fullName",
+                label: "Nama Lengkap",
+                render: (user) => (
+                  <>
                     <div className="font-bold text-gray-800">{user.fullName?.trim() || '-'}</div>
                     {user.deactivatedAt && (
-                      <span className="mt-1 mr-1 inline-block px-2 py-0.5 rounded-md bg-gray-200 text-gray-600 text-[10px] font-bold">
+                      <span className="mt-1 mr-1 inline-block px-2 py-0.5 rounded-md bg-gray-200 text-gray-600 text-xs font-bold">
                         Terhapus
                       </span>
                     )}
                     {isIdentityIncomplete(user) && (
-                      <span className="mt-1 inline-block px-2 py-0.5 rounded-md bg-amber-100 text-amber-700 text-[10px] font-bold">
+                      <span className="mt-1 inline-block px-2 py-0.5 rounded-md bg-amber-100 text-amber-700 text-xs font-bold">
                         Identitas belum lengkap
                       </span>
                     )}
-                  </td>
-                  <td className="px-6 py-4">
-                    <div className="flex items-center gap-3">
-                      <div className={`w-9 h-9 rounded-full ${getRoleColor(user.roleName)} flex items-center justify-center font-bold text-xs`}>
-                        {user.username.charAt(0).toUpperCase()}
-                      </div>
-                      <div>
-                        <div className="font-bold text-gray-800">{user.username}</div>
-                        <div className="text-xs text-gray-500">{user.email}</div>
-                      </div>
+                  </>
+                ),
+              },
+              {
+                key: "username",
+                label: "Username & Email",
+                sortKey: "username",
+                render: (user) => (
+                  <div className="flex items-center gap-3">
+                    <div className={`w-9 h-9 rounded-full ${getRoleColor(user.roleName)} flex items-center justify-center font-bold text-xs`}>
+                      {user.username.charAt(0).toUpperCase()}
                     </div>
-                  </td>
-                  <td className="px-6 py-4">
-                    <div className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold capitalize ${getRoleColor(user.roleName)}`}>
-                      {getRoleIcon(user.roleName)}
-                      {user.roleName}
+                    <div>
+                      <div className="font-bold text-gray-800">{user.username}</div>
+                      <div className="text-xs text-gray-500">{user.email}</div>
                     </div>
-                  </td>
-                  <td className="px-6 py-4">
+                  </div>
+                ),
+              },
+              {
+                key: "roleName",
+                label: "Role",
+                sortKey: "roleName",
+                render: (user) => (
+                  <div className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold capitalize ${getRoleColor(user.roleName)}`}>
+                    {getRoleIcon(user.roleName)}
+                    {user.roleName}
+                  </div>
+                ),
+              },
+              {
+                key: "position",
+                label: "Jabatan & Bagian",
+                render: (user) => (
+                  <>
                     <div className="text-gray-800 text-xs font-semibold">{user.position ?? '-'}</div>
                     <div className="text-xs text-gray-500">{user.department ?? '-'}</div>
                     {user.phone && <div className="text-xs text-gray-400">{user.phone}</div>}
-                  </td>
-                  <td className="px-6 py-4 text-gray-500 text-xs">
-                    {formatDateTime(user.createdAt)}
-                  </td>
-                  <td className="px-6 py-4 text-right">
-                    <div className="flex items-center justify-end">
-                      <RowActions label={`Aksi user ${user.username}`} items={user.deactivatedAt ? [
-                        { key: 'restore', label: 'Pulihkan', icon: <RotateCcw className="w-4 h-4 text-green-600" />, onClick: () => handleReactivate(user), hidden: !canUpdate },
-                      ] : [
-                        { key: 'edit', label: 'Edit user', icon: <ActionIcon action="edit" />, onClick: () => handleEdit(user), hidden: !canUpdate },
-                        { key: 'delete', label: 'Hapus user', icon: <ActionIcon action="delete" />, onClick: () => handleDelete(user), danger: true, hidden: !canDelete },
-                      ]} />
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+                  </>
+                ),
+              },
+              { key: "createdAt", label: "Dibuat", sortKey: "createdAt", className: "text-xs text-gray-500", render: (user) => formatDateTime(user.createdAt) },
+              {
+                key: "aksi",
+                label: "Aksi",
+                align: "right",
+                render: (user) => (
+                  <div className="flex items-center justify-end">
+                    <RowActions label={`Aksi user ${user.username}`} items={user.deactivatedAt ? [
+                      { key: 'restore', label: 'Pulihkan', icon: <RotateCcw className="w-4 h-4 text-green-600" />, onClick: () => handleReactivate(user), hidden: !canUpdate },
+                    ] : [
+                      { key: 'edit', label: 'Edit user', icon: <ActionIcon action="edit" />, onClick: () => handleEdit(user), hidden: !canUpdate },
+                      { key: 'delete', label: 'Hapus user', icon: <ActionIcon action="delete" />, onClick: () => handleDelete(user), danger: true, hidden: !canDelete },
+                    ]} />
+                  </div>
+                ),
+              },
+            ]}
+            rows={users}
+            rowKey={(user) => user.id}
+            sort={sort}
+            onSort={handleSort}
+            loading={loading}
+            empty="Tidak ada data user ditemukan."
+          />
         </div>
         <Pagination page={page} pageSize={20} total={loaded?.total ?? 0} onPageChange={setPage} />
       </div>
@@ -604,7 +611,7 @@ export default function UserManagementPage() {
                 minLength={3}
                 maxLength={50}
                 placeholder="Kosongkan jika tidak diubah"
-                className="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none transition-all text-sm"
+                className="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary outline-none transition-all text-sm"
                 value={restoreForm.username}
                 onChange={(e) => setRestoreForm({ ...restoreForm, username: e.target.value.toLowerCase().replace(/\s/g, '') })}
               />
@@ -616,7 +623,7 @@ export default function UserManagementPage() {
                 aria-label="Email baru"
                 maxLength={191}
                 placeholder="Kosongkan jika tidak diubah"
-                className="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none transition-all text-sm"
+                className="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary outline-none transition-all text-sm"
                 value={restoreForm.email}
                 onChange={(e) => setRestoreForm({ ...restoreForm, email: e.target.value })}
               />
@@ -628,20 +635,15 @@ export default function UserManagementPage() {
               </div>
             )}
             <div className="flex justify-end gap-3">
-              <button
-                type="button"
-                onClick={() => setRestoring(null)}
-                className="px-4 py-2 bg-white border border-gray-200 text-gray-500 rounded-xl text-sm font-bold hover:bg-gray-50"
-              >
+              <Button type="button" variant="outline" onClick={() => setRestoring(null)} className="font-bold">
                 Batal
-              </button>
-              <button
+              </Button>
+              <Button
                 type="submit"
                 disabled={savingRestore}
-                className="px-4 py-2 bg-blue-600 text-white rounded-xl text-sm font-bold hover:bg-blue-700 disabled:opacity-60"
-              >
+                className="font-bold">
                 {savingRestore ? "Memulihkan..." : "Pulihkan"}
-              </button>
+              </Button>
             </div>
           </form>
         </Modal>
@@ -663,7 +665,7 @@ export default function UserManagementPage() {
                     minLength={3}
                     maxLength={50}
                     placeholder="johndoe"
-                    className="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none transition-all text-sm"
+                    className="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary outline-none transition-all text-sm"
                     value={formData.username}
                     onChange={(e) => setFormData({ ...formData, username: e.target.value.toLowerCase().replace(/\s/g, '') })}
                   />
@@ -676,7 +678,7 @@ export default function UserManagementPage() {
                     required
                     maxLength={191}
                     placeholder="john@example.com"
-                    className="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none transition-all text-sm"
+                    className="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary outline-none transition-all text-sm"
                     value={formData.email}
                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                   />
@@ -689,7 +691,7 @@ export default function UserManagementPage() {
                     required
                     maxLength={150}
                     placeholder="Budi Santoso"
-                    className="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none transition-all text-sm"
+                    className="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary outline-none transition-all text-sm"
                     value={formData.fullName}
                     onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
                   />
@@ -701,7 +703,7 @@ export default function UserManagementPage() {
                     <select
                       aria-label="Bagian"
                       required
-                      className="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none transition-all text-sm"
+                      className="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary outline-none transition-all text-sm"
                       value={selectedBagian?.key ?? ""}
                       onChange={(e) => handleBagianChange(e.target.value)}
                     >
@@ -716,14 +718,16 @@ export default function UserManagementPage() {
                     {canCreateRole && (
                       <div className="mt-2">
                         {!showRoleForm ? (
-                          <button
+                          <Button
                             type="button"
+                            variant="link"
+                            size="xs"
                             aria-label="Tambah Role Baru"
                             onClick={() => { setShowRoleForm(true); setQuickError(""); }}
-                            className="text-xs font-bold text-blue-600 hover:text-blue-700"
+                            className="font-bold"
                           >
                             + Tambah Role Baru
-                          </button>
+                          </Button>
                         ) : (
                           <div className="mt-2 space-y-2 p-3 bg-blue-50/60 border border-blue-100 rounded-xl">
                             <input
@@ -731,13 +735,13 @@ export default function UserManagementPage() {
                               aria-label="Nama role baru"
                               maxLength={100}
                               placeholder="Nama role"
-                              className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none transition-all text-xs"
+                              className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary outline-none transition-all text-xs"
                               value={newRoleName}
                               onChange={(e) => setNewRoleName(e.target.value)}
                             />
                             <select
                               aria-label="Divisi role baru"
-                              className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none transition-all text-xs"
+                              className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary outline-none transition-all text-xs"
                               value={newRoleDomainId}
                               onChange={(e) => setNewRoleDomainId(e.target.value)}
                             >
@@ -747,23 +751,24 @@ export default function UserManagementPage() {
                               ))}
                             </select>
                             <div className="flex gap-2">
-                              <button
+                              <Button size="sm"
                                 type="button"
                                 aria-label="Simpan Role"
                                 onClick={handleCreateRole}
                                 disabled={savingQuick}
-                                className="px-3 py-2 bg-blue-600 text-white rounded-lg text-xs font-bold hover:bg-blue-700 disabled:opacity-60"
-                              >
+                                className="font-bold">
                                 Simpan Role
-                              </button>
-                              <button
+                              </Button>
+                              <Button
                                 type="button"
+                                variant="outline"
+                                size="sm"
                                 aria-label="Batal"
                                 onClick={() => { setShowRoleForm(false); setNewRoleName(""); setNewRoleDomainId(""); setQuickError(""); }}
-                                className="px-3 py-2 bg-white border border-gray-200 text-gray-500 rounded-lg text-xs font-bold hover:bg-gray-50"
+                                className="font-bold"
                               >
                                 Batal
-                              </button>
+                              </Button>
                             </div>
                           </div>
                         )}
@@ -775,7 +780,7 @@ export default function UserManagementPage() {
                     <select
                       aria-label="Jabatan"
                       required
-                      className="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none transition-all text-sm"
+                      className="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary outline-none transition-all text-sm"
                       value={formData.position}
                       onChange={(e) => handlePositionChange(e.target.value)}
                     >
@@ -796,14 +801,16 @@ export default function UserManagementPage() {
                     {canCreate && (
                       <div className="mt-2">
                         {!showPositionForm ? (
-                          <button
+                          <Button
                             type="button"
+                            variant="link"
+                            size="xs"
                             aria-label="Tambah Jabatan"
                             onClick={() => { setShowPositionForm(true); setQuickError(""); }}
-                            className="text-xs font-bold text-blue-600 hover:text-blue-700"
+                            className="font-bold"
                           >
                             + Tambah Jabatan
-                          </button>
+                          </Button>
                         ) : (
                           <div className="mt-2 space-y-2 p-3 bg-blue-50/60 border border-blue-100 rounded-xl">
                             <input
@@ -811,7 +818,7 @@ export default function UserManagementPage() {
                               aria-label="Nama jabatan baru"
                               maxLength={100}
                               placeholder="Nama jabatan"
-                              className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none transition-all text-xs"
+                              className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary outline-none transition-all text-xs"
                               value={newPositionName}
                               onChange={(e) => setNewPositionName(e.target.value)}
                               onKeyDown={(e) => {
@@ -822,23 +829,24 @@ export default function UserManagementPage() {
                               }}
                             />
                             <div className="flex gap-2">
-                              <button
+                              <Button size="sm"
                                 type="button"
                                 aria-label="Simpan Jabatan"
                                 onClick={handleCreatePosition}
                                 disabled={savingQuick}
-                                className="px-3 py-2 bg-blue-600 text-white rounded-lg text-xs font-bold hover:bg-blue-700 disabled:opacity-60"
-                              >
+                                className="font-bold">
                                 Simpan Jabatan
-                              </button>
-                              <button
+                              </Button>
+                              <Button
                                 type="button"
+                                variant="outline"
+                                size="sm"
                                 aria-label="Batal"
                                 onClick={() => { setShowPositionForm(false); setNewPositionName(""); setQuickError(""); }}
-                                className="px-3 py-2 bg-white border border-gray-200 text-gray-500 rounded-lg text-xs font-bold hover:bg-gray-50"
+                                className="font-bold"
                               >
                                 Batal
-                              </button>
+                              </Button>
                             </div>
                           </div>
                         )}
@@ -855,7 +863,7 @@ export default function UserManagementPage() {
                     type="tel"
                     maxLength={30}
                     placeholder="0812-3456-7890"
-                    className="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none transition-all text-sm"
+                    className="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary outline-none transition-all text-sm"
                     value={formData.phone}
                     onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                   />
@@ -871,7 +879,7 @@ export default function UserManagementPage() {
                     minLength={8}
                     maxLength={100}
                     placeholder="Min. 8 karakter"
-                    className="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none transition-all text-sm"
+                    className="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary outline-none transition-all text-sm"
                     value={formData.password}
                     onChange={(e) => setFormData({ ...formData, password: e.target.value })}
                   />
@@ -891,13 +899,9 @@ export default function UserManagementPage() {
                   </div>
                 )}
                 <div className="pt-2">
-                  <button
-                    type="submit"
-                    disabled={saving}
-                    className="w-full py-3 bg-blue-600 text-white rounded-xl font-bold shadow-lg shadow-blue-200 hover:bg-blue-700 active:scale-95 transition-all text-sm disabled:opacity-60"
-                  >
+                  <Button type="submit" disabled={saving} className="w-full font-bold">
                     {saving ? "Menyimpan..." : "Simpan Akun User"}
-                  </button>
+                  </Button>
                 </div>
               </form>
         </Modal>

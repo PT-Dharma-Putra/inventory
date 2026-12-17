@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type ComponentProps } from 'react';
+import { Button } from '@/components/ui/button';
 import { downloadCsv } from '@/shared/lib/csv';
 import { ExportExcellButton } from '@/shared/components/Tombol';
 import TableFooter from '@/shared/components/TableFooter';
@@ -46,7 +47,7 @@ export function DataBarangReport({ showPrice = true, rowActions }: { showPrice?:
     ...(showPrice ? [{ label: 'Harga Terbaru', sortKey: 'price', align: 'right', tdClassName: 'px-6 py-4 text-gray-700', cell: (item) => <HargaCell price={item.price} updatedAt={item.priceUpdatedAt} currency /> } satisfies BarangColumn] : []),
     { label: 'Lokasi', sortKey: 'locationCode', cell: (item) => (
       <span className="inline-flex items-center gap-1 text-gray-600 font-medium">
-        <div className="w-1.5 h-1.5 rounded-full bg-[#FF8A00]"></div>
+        <div className="w-1.5 h-1.5 rounded-full bg-primary"></div>
         {locationCode(item.locationId)}
       </span>
     ) },
@@ -66,13 +67,13 @@ export function DataBarangReport({ showPrice = true, rowActions }: { showPrice?:
           searchValue={d.searchQuery}
           onSearchChange={d.setSearchQuery}
           bulkActions={<>
-            <button
+            <Button
               type="button"
+              variant="outline"
               onClick={printSelected}
               disabled={selectedPrintable.length === 0}
-              className="flex items-center gap-2 px-3 py-2 border border-gray-200 rounded-lg bg-white text-gray-600 hover:bg-gray-50 transition-colors text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed"
             >
-            </button>
+            </Button>
             <ExportExcellButton onClick={handleExportExcel} disabled={d.loading || dataBarang.length === 0} />
           </>}
           filter={<FilterToggle open={d.showFilter} count={countActiveFilters(d.filters)} onToggle={() => d.setShowFilter((v) => !v)} />}
@@ -110,7 +111,7 @@ export function DataBarangReport({ showPrice = true, rowActions }: { showPrice?:
             onToggleAll: d.toggleAll,
             disableAllWhenEmpty: true,
           }}
-          rowClassName={() => 'hover:bg-[#FF8A00]/5 transition-colors group'}
+          rowClassName={() => 'hover:bg-primary-tint transition-colors group'}
           tbodyClassName="divide-y divide-gray-50"
         />
 

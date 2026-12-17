@@ -5,6 +5,9 @@ import { useParams, useSearchParams } from 'next/navigation';
 import { Search, Download, ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 import { getSupplierPrices } from '@/domains/purchasing/api';
+import DataTable from '@/shared/components/DataTable';
+import StatusBadge from '@/shared/components/StatusBadge';
+import { Button } from '@/components/ui/button';
 import { useApiData } from '@/shared/lib/use-api-data';
 
 const tahunSekarang = new Date().getFullYear();
@@ -47,57 +50,36 @@ export default function DetailDataBarang() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 maxLength={100}
-                className="block w-full pl-10 pr-3 py-2 border border-gray-200 rounded-xl leading-5 bg-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#FF8A00]/20 focus:border-[#FF8A00] sm:text-sm transition-all shadow-sm"
+                className="block w-full pl-10 pr-3 py-2 border border-gray-200 rounded-xl leading-5 bg-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary sm:text-sm transition-all shadow-sm"
                 placeholder="Cari kode atau nama barang..."
               />
             </div>
           </div>
-          <button type="button" className="flex shrink-0 self-end items-center gap-1.5 rounded-lg border border-[#FF8A00] px-3 py-1.5 text-xs font-semibold text-[#FF8A00] hover:bg-orange-50 lg:self-auto">
+          <Button type="button" variant="outline" size="sm" className="shrink-0 self-end border-primary text-primary hover:bg-primary-tint lg:self-auto">
             <Download className="h-3.5 w-3.5" />
             Download PDF
-          </button>
+          </Button>
         </div>
 
 
         {error && <div className="mx-5 mt-5 p-3 bg-red-50 text-red-600 text-sm rounded-lg">{error}</div>}
 
         <div className="overflow-x-auto custom-scrollbar">
-          <table className="w-full min-w-176 table-fixed text-left text-xs whitespace-nowrap border-collapse">
-            <thead className="bg-gray-50/80 text-gray-600 font-semibold border-b border-gray-100">
-              <tr>
-                <th className="px-3 py-2.5 border-r border-gray-100 text-center align-middle w-[6%]">No</th>
-                <th className="px-3 py-2.5 border-r border-gray-100 align-middle w-[22%]">Kode Barang</th>
-                <th className="px-3 py-2.5 border-r border-gray-100 align-middle w-[36%] whitespace-normal uppercase font-bold text-gray-900">Nama Barang</th>
-                <th className="px-3 py-2.5 border-r border-gray-100 text-center align-middle whitespace-normal w-[12%]">Pajak Vendor</th>
-                <th className="px-3 py-2.5 border-r border-gray-100 align-middle w-[10%] text-center">Satuan</th>
-                <th className="px-3 py-2.5 border-r border-gray-100 align-middle w-[14%] text-center">Kategori</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-50 text-gray-600">
-              {loading && (
-                <tr><td colSpan={6} className="px-6 py-6 text-center text-gray-400">Memuat data...</td></tr>
-              )}
-              {!loading && !error && rows.length === 0 && (
-                <tr><td colSpan={6} className="px-6 py-6 text-center text-gray-400">Belum ada barang untuk supplier ini.</td></tr>
-              )}
-              {!loading && rows.map((item, index) => (
-                <tr key={item.itemId} className="hover:bg-[#FF8A00]/5 transition-colors group">
-                  <td className="px-3 py-2.5 text-gray-500 text-center font-medium">{index + 1}.</td>
-                  <td className="px-3 py-2.5 text-gray-500 font-mono text-[11px] whitespace-normal wrap-break-word">{item.kode ?? '-'}</td>
-                  <td className="px-3 py-2.5 font-bold text-gray-900 whitespace-normal wrap-break-word">{item.nama}</td>
-                  <td className="px-3 py-2.5 text-center">
-                    <span className="px-2 py-1 bg-gray-100 text-gray-600 rounded text-[10px] font-bold">
-                      {data?.pajak === 'PKP' ? 'PKP' : 'Non PKP'}
-                    </span>
-                  </td>
-                  <td className="px-3 py-2.5 text-center text-gray-500">{item.satuan}</td>
-                  <td className="px-3 py-2.5 text-center">
-                    <span className="px-2 py-1 bg-orange-50 text-[#FF8A00] rounded text-[10px] font-bold">{item.kategori}</span>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <DataTable
+            className="min-w-176 table-fixed text-xs whitespace-nowrap"
+            rows={error ? [] : rows}
+            rowKey={(item) => item.itemId}
+            loading={loading}
+            empty={error ? null : "Belum ada barang untuk supplier ini."}
+            columns={[
+              { key: 'no', label: 'No', width: '6%', align: 'center', className: 'text-gray-500 font-medium', render: (item) => `${rows.indexOf(item) + 1}.` },
+              { key: 'kode', label: 'Kode Barang', width: '22%', className: 'text-gray-500 font-mono text-xs whitespace-normal wrap-break-word', render: (item) => item.kode ?? '-' },
+              { key: 'nama', label: 'Nama Barang', width: '36%', className: 'font-bold text-gray-900 whitespace-normal wrap-break-word', render: (item) => item.nama },
+              { key: 'pajak', label: 'Pajak Vendor', width: '12%', align: 'center', className: 'whitespace-normal', render: () => <StatusBadge tone="gray">{data?.pajak === 'PKP' ? 'PKP' : 'Non PKP'}</StatusBadge> },
+              { key: 'satuan', label: 'Satuan', width: '10%', align: 'center', className: 'text-gray-500', render: (item) => item.satuan },
+              { key: 'kategori', label: 'Kategori', width: '14%', align: 'center', render: (item) => <span className="px-2 py-1 bg-primary-tint text-primary rounded text-xs font-bold">{item.kategori}</span> },
+            ]}
+          />
         </div>
 
         <div className="px-3 py-2.5 border-t border-gray-100 bg-gray-50/50 text-sm text-gray-500">

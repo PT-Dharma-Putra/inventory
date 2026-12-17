@@ -1,5 +1,7 @@
 "use client";
 
+import { TABLE, THEAD, TH, TD } from '@/shared/components/table-styles';
+import { Button } from '@/components/ui/button';
 import React, { useMemo, useState } from 'react';
 import { useCan } from '@/domains/auth/user-context';
 import NoPermission from './NoPermission';
@@ -27,12 +29,12 @@ const TUJUAN_PRODUKSI = ['STOCK'];
 const emptyForm = { tanggalTerbit: '', tujuanProduksi: '', spkKlienInduk: '', penanggungJawab: '', targetSelesai: '', catatan: '' };
 const createRow = (id: number): BarangRow => ({ id, kodeSku: '', namaBarang: '', totalQty: '', alokasiSpkKlien: '', alokasiStokBebas: '' });
 
-const cellClass = 'px-4 py-3 border-b border-r border-gray-300';
+const cellClass = TD;
 const inputCellClass = 'p-0 border-b border-r border-gray-300 bg-white';
-const cellInputClass = 'w-full px-4 py-3 bg-transparent text-gray-800 placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-orange-500/50';
-const fieldClass = 'w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 transition-colors';
+const cellInputClass = 'w-full px-4 py-3 bg-transparent text-gray-800 placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-primary/50';
+const fieldClass = 'w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors';
 const readOnlyFieldClass = 'w-full px-3 py-2 border border-gray-300 rounded-lg text-sm text-gray-800 placeholder-gray-400 bg-gray-50 cursor-default focus:outline-none';
-const orangeButtonClass = 'min-w-24 px-6 py-2.5 bg-[#FF8A00] text-white font-semibold rounded-xl hover:bg-orange-600 shadow-sm shadow-orange-500/20 transition-all text-sm text-center';
+const orangeButtonClass = 'min-w-24 px-6 py-2.5 bg-primary text-white font-semibold rounded-xl hover:bg-primary/90 shadow-sm shadow-orange-500/20 transition-all text-sm text-center';
 
 function Field({ id, label, children }: { id: string; label: string; children: React.ReactNode }) {
   return (
@@ -212,16 +214,16 @@ export default function BuatSpkInternalPPIC() {
         </datalist>
         <h2 className="text-base font-bold text-gray-900 mb-4">Tabel Barang</h2>
         <div className="overflow-x-auto border-t border-l border-gray-300 rounded-sm">
-          <table className="w-full text-left text-sm whitespace-nowrap border-collapse">
-            <thead className="bg-gray-100 text-gray-800 font-semibold text-xs">
+          <table className={`${TABLE} whitespace-nowrap`}>
+            <thead className={THEAD}>
               <tr>
-                <th scope="col" className={`${cellClass} w-14`}>No.</th>
-                <th scope="col" className={cellClass}>Kode SKU</th>
-                <th scope="col" className={cellClass}>Nama Barang &amp; Spesifikasi</th>
-                <th scope="col" className={cellClass}>Total Qty Diproduksi</th>
-                <th scope="col" className={cellClass}>Alokasi SPK Klien</th>
-                <th scope="col" className={cellClass}>Alokasi Stok Bebas</th>
-                <th scope="col" className={cellClass}>Action</th>
+                <th scope="col" className={`${TH} w-14`}>No.</th>
+                <th scope="col" className={TH}>Kode SKU</th>
+                <th scope="col" className={TH}>Nama Barang &amp; Spesifikasi</th>
+                <th scope="col" className={TH}>Total Qty Diproduksi</th>
+                <th scope="col" className={TH}>Alokasi SPK Klien</th>
+                <th scope="col" className={TH}>Alokasi Stok Bebas</th>
+                <th scope="col" className={TH}>Action</th>
               </tr>
             </thead>
             <tbody className="text-gray-600">
@@ -303,14 +305,15 @@ export default function BuatSpkInternalPPIC() {
           </table>
         </div>
 
-        <button
+        <Button
           type="button"
+          size="sm"
           onClick={tambahBaris}
-          className="inline-flex items-center gap-2 mt-3 px-3 py-1 bg-[#FF8A00] text-white text-sm font-semibold rounded-lg hover:bg-orange-600 transition-colors"
+          className="mt-3 gap-2"
         >
           Tambah Baris
           <Plus className="w-4 h-4" />
-        </button>
+        </Button>
 
         <label htmlFor="spk-internal-catatan" className="block text-sm font-medium text-gray-800 mt-6 mb-2">Catatan :</label>
         <textarea
@@ -326,7 +329,7 @@ export default function BuatSpkInternalPPIC() {
 
         <div className="flex flex-wrap items-center justify-between gap-4 mt-10">
           <Link href={spk_internal_path} className={orangeButtonClass}>Batal</Link>
-          <button type="button" onClick={handleSimpan} disabled={saving} className={`${orangeButtonClass} disabled:opacity-60`}>Simpan</button>
+          <Button type="button" onClick={handleSimpan} disabled={saving} className="min-w-24 px-6">Simpan</Button>
         </div>
       </div>
     </div>

@@ -12,6 +12,8 @@ import { getInboundReport, getOutboundReport, getRequestsReport } from "../api";
 import { gudangBasePath } from "../base-path";
 import { todayIso } from "../date";
 import { formatDate } from "@/shared/lib/format-date";
+import DataTable from '@/shared/components/DataTable';
+import StatusBadge from '@/shared/components/StatusBadge';
 
 const fmt = (n: number) => n.toLocaleString("id-ID");
 
@@ -63,8 +65,8 @@ function PergerakanTerakhir({ canIn, canOut, base }: { canIn: boolean; canOut: b
       <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between bg-gray-50/50">
         <h2 className="text-lg font-bold text-gray-800">Pergerakan Terakhir</h2>
         <div className="flex gap-4 text-sm font-semibold">
-          {canIn && <Link href={`${base}/laporan/barang-masuk`} className="text-orange-600 hover:text-orange-800">Lihat semua masuk</Link>}
-          {canOut && <Link href={`${base}/laporan/barang-keluar`} className="text-orange-600 hover:text-orange-800">Lihat semua keluar</Link>}
+          {canIn && <Link href={`${base}/laporan/barang-masuk`} className="text-primary hover:text-primary/80">Lihat semua masuk</Link>}
+          {canOut && <Link href={`${base}/laporan/barang-keluar`} className="text-primary hover:text-primary/80">Lihat semua keluar</Link>}
         </div>
       </div>
       <div className="p-6 overflow-x-auto">
@@ -75,30 +77,17 @@ function PergerakanTerakhir({ canIn, canOut, base }: { canIn: boolean; canOut: b
         ) : !data?.length ? (
           <p className="text-sm text-gray-500">Belum ada pergerakan barang.</p>
         ) : (
-          <table className="w-full text-left text-sm text-gray-500">
-            <thead className="text-xs text-gray-700 uppercase bg-gray-50">
-              <tr>
-                <th className="px-4 py-3">Tanggal</th>
-                <th className="px-4 py-3">Jenis</th>
-                <th className="px-4 py-3">Barang</th>
-                <th className="px-4 py-3">Qty</th>
-                <th className="px-4 py-3">Referensi</th>
-              </tr>
-            </thead>
-            <tbody>
-              {data.map((m) => (
-                <tr key={m.key} className="border-b border-gray-50 hover:bg-gray-50/50">
-                  <td className="px-4 py-3">{formatDate(m.date)}</td>
-                  <td className="px-4 py-3">
-                    <span className={`px-2 py-1 rounded-md text-xs font-bold ${m.jenis === "Masuk" ? "bg-blue-100 text-blue-800" : "bg-green-100 text-green-800"}`}>{m.jenis}</span>
-                  </td>
-                  <td className="px-4 py-3 font-semibold text-gray-900">{m.barang}</td>
-                  <td className="px-4 py-3">{fmt(m.qty)}</td>
-                  <td className="px-4 py-3">{m.ref}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <DataTable
+            rows={data}
+            rowKey={(m) => m.key}
+            columns={[
+              { key: 'date', label: 'Tanggal', render: (m) => formatDate(m.date) },
+              { key: 'jenis', label: 'Jenis', render: (m) => <StatusBadge tone={m.jenis === "Masuk" ? 'blue' : 'green'}>{m.jenis}</StatusBadge> },
+              { key: 'barang', label: 'Barang', render: (m) => <span className="font-semibold text-gray-900">{m.barang}</span> },
+              { key: 'qty', label: 'Qty', render: (m) => fmt(m.qty) },
+              { key: 'ref', label: 'Referensi', render: (m) => m.ref },
+            ]}
+          />
         )}
       </div>
     </div>

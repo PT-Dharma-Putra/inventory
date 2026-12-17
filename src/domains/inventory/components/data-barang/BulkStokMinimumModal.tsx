@@ -6,6 +6,7 @@ import { updateItem } from '@/domains/inventory/api';
 import type { ItemListRow } from '@/domains/inventory/types';
 import JumlahInput from '../JumlahInput';
 import { peringatanStokMinimum } from './StokMinimumCell';
+import { Button } from '@/components/ui/button';
 
 type Hasil = { berhasil: ItemListRow[]; gagal: { name: string; message: string }[] };
 
@@ -51,13 +52,13 @@ export default function BulkStokMinimumModal({ items, onClose, onApplied }: {
 
   return (
     <Modal title="Stok minimum massal" onClose={onClose} size="md" footer={hasil ? (
-      <button type="button" onClick={onClose} className="rounded-lg bg-orange-500 px-4 py-2 text-sm font-semibold text-white">Tutup</button>
+      <Button type="button" onClick={onClose}>Tutup</Button>
     ) : (
       <>
-        <button type="button" disabled={saving} onClick={onClose} className="rounded-lg border border-gray-200 px-4 py-2 text-sm text-gray-600 disabled:opacity-50">Batal</button>
-        <button type="button" disabled={saving || !!peringatanStokMinimum(value)} onClick={() => void simpan()} className="rounded-lg bg-orange-500 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">
+        <Button type="button" disabled={saving} onClick={onClose} variant="outline">Batal</Button>
+        <Button type="button" disabled={saving || !!peringatanStokMinimum(value)} onClick={() => void simpan()}>
           {saving ? 'Menyimpan...' : `Simpan ke ${items.length} barang`}
-        </button>
+        </Button>
       </>
     )}>
       {hasil ? (

@@ -7,9 +7,10 @@ import SearchableSelect from '@/shared/components/SearchableSelect';
 import QrCameraScanner from '../QrCameraScanner';
 import BarisBarangMasukTable from './BarisBarangMasukTable';
 import HasilQc from './HasilQc';
-import { inputClass, labelClass, primaryClass, rowClass, secondaryClass } from './styles';
+import { inputClass, labelClass, rowClass } from './styles';
 import { useFormBarangMasuk, type SaveBarangMasuk } from './useFormBarangMasuk';
 import { formatDate } from '@/shared/lib/format-date';
+import { Button } from '@/components/ui/button';
 
 function WaktuSekarang() {
   const [waktu, setWaktu] = useState('');
@@ -72,12 +73,12 @@ export default function FormBarangMasukModal({ onClose, onSave }: { onClose: () 
           {!f.preview && (
             <>
               <div className="flex flex-wrap gap-2">
-                <button type="button" disabled={!f.po || f.poLoading} onClick={f.bukaScan} className={primaryClass}>
+                <Button type="button" disabled={!f.po || f.poLoading} onClick={f.bukaScan}>
                   <ScanLine className="w-4 h-4" /> Scan Barang
-                </button>
-                <button type="button" disabled={!f.po || f.poLoading} onClick={f.tambahManual} className={secondaryClass}>
+                </Button>
+                <Button type="button" disabled={!f.po || f.poLoading} onClick={f.tambahManual} variant="outline">
                   <Plus className="w-4 h-4" /> Input Manual
-                </button>
+                </Button>
               </div>
               {!f.po && <p className="mt-2 text-xs text-gray-500">Pilih PO dulu</p>}
               {f.scanOpen && (
@@ -87,10 +88,10 @@ export default function FormBarangMasukModal({ onClose, onSave }: { onClose: () 
                     onChange={(event) => { f.setScanValue(event.target.value); f.setScanError(''); }}
                     onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); f.bacaInputScan(); } }}
                     className={`${inputClass} flex-1 min-w-40 border-2 border-orange-200 py-3`} />
-                  <button type="button" onClick={f.bacaInputScan} className={secondaryClass}>Baca Kode</button>
-                  <button type="button" aria-pressed={f.cameraOn} onClick={() => { f.setScanError(''); f.setCameraOn((current) => !current); }} className={secondaryClass}>
+                  <Button type="button" onClick={f.bacaInputScan} variant="outline">Baca Kode</Button>
+                  <Button type="button" aria-pressed={f.cameraOn} onClick={() => { f.setScanError(''); f.setCameraOn((current) => !current); }} variant="outline">
                     <Camera className="w-4 h-4" /> {f.cameraOn ? 'Matikan kamera' : 'Kamera'}
-                  </button>
+                  </Button>
                 </div>
               )}
               {f.cameraOn && <div className="mt-4"><QrCameraScanner onScan={(code) => void f.readCode(code)} lockedLabel={f.lockedName} rejected={!!f.scanError}
@@ -109,18 +110,18 @@ export default function FormBarangMasukModal({ onClose, onSave }: { onClose: () 
             <div className="ml-auto flex flex-wrap items-center justify-end gap-3">
               {f.preview ? (
                 <>
-                  <button type="button" disabled={f.saving} onClick={f.kembaliEdit} className={secondaryClass}>Kembali Edit</button>
-                  <button type="button" disabled={f.saving} onClick={() => void f.confirmSave()} className={primaryClass}>
+                  <Button type="button" disabled={f.saving} onClick={f.kembaliEdit} variant="outline">Kembali Edit</Button>
+                  <Button type="button" disabled={f.saving} onClick={() => void f.confirmSave()}>
                     {f.printAfter && <Printer className="w-4 h-4" />}
                     {f.saving ? 'Menyimpan...' : f.printAfter ? 'Konfirmasi + Cetak' : 'Konfirmasi Simpan'}
-                  </button>
+                  </Button>
                 </>
               ) : (
                 <>
-                  <button type="submit" disabled={f.pendingScans > 0} className={secondaryClass}>Simpan</button>
-                  <button type="button" disabled={f.pendingScans > 0} onClick={() => f.openPreview(true)} className={primaryClass}>
+                  <Button type="submit" disabled={f.pendingScans > 0} variant="outline">Simpan</Button>
+                  <Button type="button" disabled={f.pendingScans > 0} onClick={() => f.openPreview(true)}>
                     <Printer className="w-4 h-4" /> Simpan + Cetak
-                  </button>
+                  </Button>
                 </>
               )}
             </div>

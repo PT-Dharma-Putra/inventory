@@ -8,6 +8,8 @@ import SelectAllCheckbox from "@/shared/components/SelectAllCheckbox";
 import { BadgeDibatalkan } from "../BatalkanTransaksi";
 import { AksiPengajuan, TombolEdit } from "./AksiEdit";
 import { formatDate } from "@/shared/lib/format-date";
+import { cn } from '@/lib/utils';
+import { TABLE, TD, TD_EMPTY, TH, THEAD } from '@/shared/components/table-styles';
 
 type Props = {
   rows: OutboundRow[];
@@ -49,10 +51,10 @@ export default function BarangKeluarTable({
 
   return (
     <ScrollableTable ariaLabel="Tabel barang keluar">
-      <table className="w-full text-left text-sm whitespace-nowrap">
-        <thead className={`${STICKY_HEAD_CLASS} bg-gray-50 text-gray-600 font-semibold border-b border-gray-200`}>
+      <table className={cn(TABLE, 'whitespace-nowrap')}>
+        <thead className={`${STICKY_HEAD_CLASS} ${THEAD}`}>
           <tr>
-            <th scope="col" className="px-6 py-3 text-center">
+            <th scope="col" className={cn(TH, 'text-center')}>
               <label className="inline-flex items-center gap-2 cursor-pointer">
                 <SelectAllCheckbox
                   ariaLabel="Centang semua transaksi"
@@ -60,11 +62,11 @@ export default function BarangKeluarTable({
                   indeterminate={rows.some((trx) => isSelected(trx.id))}
                   onChange={onToggleAll}
                   disabled={loading || !!error || rows.length === 0}
-                  className="w-4 h-4 accent-[#FF8A00]"
+                  className="w-4 h-4 accent-primary"
                 />
               </label>
             </th>
-            <th scope="col" className="px-6 py-3">
+            <th scope="col" className={TH}>
               No
             </th>
             <SortableTh
@@ -85,26 +87,26 @@ export default function BarangKeluarTable({
               sort={sort}
               onSort={onSort}
             />
-            <th scope="col" className="px-6 py-3">
+            <th scope="col" className={TH}>
               Pengambil
             </th>
-            <th scope="col" className="px-6 py-3">
+            <th scope="col" className={TH}>
               Barang
             </th>
-            <th scope="col" className="px-6 py-3 text-right">
+            <th scope="col" className={cn(TH, 'text-right')}>
               Jumlah
             </th>
-            <th scope="col" className="px-6 py-3 text-center">
+            <th scope="col" className={cn(TH, 'text-center')}>
               Action
             </th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-gray-200">
+        <tbody>
           {loading && (
             <tr>
               <td
                 colSpan={9}
-                className="px-6 py-10 text-center text-gray-400"
+                className={TD_EMPTY}
               >
                 Memuat data...
               </td>
@@ -127,8 +129,8 @@ export default function BarangKeluarTable({
               // Satu transaksi punya satu warna zebra, satu sorotan hover, dan satu garis aksen di semua barisnya, termasuk baris rincian
               const aktif = hoverTrx === trx.id;
               const zebra = trxNo % 2 === 0 ? "bg-gray-50/60" : "bg-white";
-              const garisKiri = `border-l-[3px] ${aktif ? "border-[#FF8A00]" : "border-transparent"}`;
-              const barisClass = `transition-colors group ${aktif ? "bg-[#FF8A00]/5" : zebra}`;
+              const garisKiri = `border-l-[3px] ${aktif ? "border-primary" : "border-transparent"}`;
+              const barisClass = `transition-colors group ${aktif ? "bg-primary/5" : zebra}`;
               const hoverProps = {
                 "data-hover": aktif ? "true" : undefined,
                 onMouseEnter: () => setHoverTrx(trx.id),
@@ -158,8 +160,8 @@ export default function BarangKeluarTable({
                     {...hoverProps}
                     className={`${barisClass} border-t border-gray-200`}
                   >
-                    <td className="px-6 py-3 text-center">
-                      <input type="checkbox" aria-label={`Centang transaksi ${trx.noTransaksi ?? trx.id}`} checked={isSelected(trx.id)} onChange={() => onToggle(trx)} className="w-4 h-4 accent-[#FF8A00] cursor-pointer" />
+                    <td className={cn(TD, 'text-center')}>
+                      <input type="checkbox" aria-label={`Centang transaksi ${trx.noTransaksi ?? trx.id}`} checked={isSelected(trx.id)} onChange={() => onToggle(trx)} className="w-4 h-4 accent-primary cursor-pointer" />
                     </td>
                     <td className={`px-6 py-3 text-gray-500 ${garisKiri}`}>
                       <div className="flex items-center gap-2">
@@ -182,7 +184,7 @@ export default function BarangKeluarTable({
                       </div>
                     </td>
 
-                    <td className="px-6 py-3">
+                    <td className={TD}>
                       <div className="flex flex-col items-start">
                         {tombolRincian(
                           trx.noTransaksi ?? trx.id,
@@ -195,7 +197,7 @@ export default function BarangKeluarTable({
                       </div>
                     </td>
 
-                    <td className="px-6 py-3">
+                    <td className={TD}>
                       <div className="flex flex-col">
                         <span className="font-medium text-gray-900">
                           {trx.clientName}
@@ -206,15 +208,15 @@ export default function BarangKeluarTable({
                       </div>
                     </td>
 
-                    <td className="px-6 py-3 text-gray-600">
+                    <td className={cn(TD, 'text-gray-600')}>
                       {tombolRincian(trx.itemName, "text-gray-600")}
                     </td>
 
-                    <td className="px-6 py-3 text-gray-700">
+                    <td className={cn(TD, 'text-gray-700')}>
                       {pertama?.pic ?? "-"}
                     </td>
 
-                    <td className="px-6 py-3">
+                    <td className={TD}>
                       <div className="flex flex-col items-start">
                         {tombolRincian(
                           pertama?.itemName ?? "-",
@@ -229,11 +231,11 @@ export default function BarangKeluarTable({
                       </div>
                     </td>
 
-                    <td className="px-6 py-3 text-right font-bold text-gray-800">
+                    <td className={cn(TD, 'text-right font-bold text-gray-800')}>
                       {jumlah}
                     </td>
 
-                    <td className="px-6 py-3">
+                    <td className={TD}>
                       {/* Menggunakan kontainer flex agar tombol berjejer rapi ke samping */}
                       <div className="flex items-center justify-center gap-2">
                         {/* Aksi pengajuan selalu terlihat pada baris transaksi. */}
@@ -251,12 +253,12 @@ export default function BarangKeluarTable({
                         {...hoverProps}
                         className={barisClass}
                       >
-                        <td className="px-6 py-3" />
+                        <td className={TD} />
                         <td className={`px-6 py-3 ${garisKiri}`} />
-                        <td className="px-6 py-3" />
-                        <td className="px-6 py-3" />
-                        <td className="px-6 py-3" />
-                        <td className="px-6 py-3" />
+                        <td className={TD} />
+                        <td className={TD} />
+                        <td className={TD} />
+                        <td className={TD} />
                         <td className="py-3 pl-12 pr-6">
                           <div className="flex flex-col">
                             <span className="font-medium text-gray-900">
@@ -267,10 +269,10 @@ export default function BarangKeluarTable({
                             </span>
                           </div>
                         </td>
-                        <td className="px-6 py-3 text-right font-bold text-gray-800">
+                        <td className={cn(TD, 'text-right font-bold text-gray-800')}>
                           {line.qty}
                         </td>
-                        <td className="px-6 py-3">
+                        <td className={TD}>
                           <div className="flex items-center justify-center gap-2">
                             <TombolEdit trx={trx} lineIndex={lineIndex} {...editProps} />
                           </div>

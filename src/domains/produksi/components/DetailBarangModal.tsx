@@ -1,5 +1,6 @@
 "use client";
 
+import { TABLE, THEAD, TH, TD_COMPACT, TR } from "@/shared/components/table-styles";
 import { getStockCard } from "@/domains/inventory/api";
 import ItemPhoto from "@/domains/inventory/components/ItemPhoto";
 import { buildKartu } from "@/domains/inventory/components/KartuStok";
@@ -41,19 +42,19 @@ export default function DetailBarangModal({ item, onClose }: { item: ItemListRow
       {!loading && !error && rows.length === 0 && <p className="text-sm text-gray-400">Belum ada mutasi.</p>}
       {rows.length > 0 && (
         <div className="overflow-x-auto">
-          <table className="w-full whitespace-nowrap text-left text-sm">
-            <thead className="bg-gray-50 text-gray-600">
-              <tr>{HEADERS.map((label) => <th key={label} scope="col" className="px-4 py-2">{label}</th>)}</tr>
+          <table className={`${TABLE} whitespace-nowrap`}>
+            <thead className={THEAD}>
+              <tr>{HEADERS.map((label) => <th key={label} scope="col" className={TH}>{label}</th>)}</tr>
             </thead>
-            <tbody className="divide-y divide-gray-50">
+            <tbody>
               {rows.map((row) => (
-                <tr key={row.id}>
-                  <td className="px-4 py-2">{formatDate(row.date)}</td>
-                  <td className="px-4 py-2">{TIPE[row.type]}</td>
-                  <td className="px-4 py-2">{row.qtyIn ? formatAngka(row.qtyIn) : "-"}</td>
-                  <td className="px-4 py-2">{row.qtyOut ? formatAngka(row.qtyOut) : "-"}</td>
-                  <td className="px-4 py-2">{formatAngka(row.saldo)}</td>
-                  <td className="px-4 py-2">{[row.spk, row.project].filter(Boolean).join(" · ") || "-"}</td>
+                <tr key={row.id} className={TR}>
+                  <td className={TD_COMPACT}>{formatDate(row.date)}</td>
+                  <td className={TD_COMPACT}>{TIPE[row.type]}</td>
+                  <td className={TD_COMPACT}>{row.qtyIn ? formatAngka(row.qtyIn) : "-"}</td>
+                  <td className={TD_COMPACT}>{row.qtyOut ? formatAngka(row.qtyOut) : "-"}</td>
+                  <td className={TD_COMPACT}>{formatAngka(row.saldo)}</td>
+                  <td className={TD_COMPACT}>{[row.spk, row.project].filter(Boolean).join(" · ") || "-"}</td>
                 </tr>
               ))}
             </tbody>

@@ -16,6 +16,9 @@ import SortableTh, { useSort } from '@/shared/components/SortableTh';
 import { cetakHtml } from '@/shared/lib/print-html';
 import Modal from '@/shared/components/Modal';
 import { formatDate } from '@/shared/lib/format-date';
+import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
+import { TD, TH, THEAD } from '@/shared/components/table-styles';
 
 const PAGE_SIZE = 20;
 
@@ -233,13 +236,9 @@ export default function RekapPermintaan(){
 
                     <div className="flex flex-wrap items-center gap-2 shrink-0">
                         {anySelected && (
-                            <button
-                                type="button"
-                                onClick={() => setSelected(new Set())}
-                                className="text-xs font-semibold text-orange-600 bg-orange-50 hover:bg-orange-100 px-3 py-1.5 rounded-lg transition-colors"
-                            >
+                            <Button type="button" onClick={() => setSelected(new Set())} variant="outline" size="sm">
                                 {selected.size} dipilih · Reset
-                            </button>
+                            </Button>
                         )}
                         <ExportExcellButton onClick={handleExport} disabled={exporting || loading || rows.length === 0} />
                         <PrintPdfButton onClick={handlePrintPdf} disabled={loading || rows.length === 0} />
@@ -255,20 +254,20 @@ export default function RekapPermintaan(){
 
                 <div className="overflow-x-auto">
                     <table className="min-w-full divide-y divide-gray-100 text-sm">
-                        <thead className="bg-gray-50/95 text-xs font-semibold uppercase tracking-wider text-gray-500 border-b border-gray-100">
+                        <thead className={THEAD}>
                             <tr>
-                                <th className="px-4 py-3 text-center w-12">No</th>
+                                <th className={cn(TH, 'text-center w-12')}>No</th>
                                 <SortableTh label="Tgl Permintaan" sortKey="requestDate" sort={sort} onSort={toggle} className="px-4 py-3" align="left" />
                                 <SortableTh label="SPK" sortKey="spk" sort={sort} onSort={toggle} className="px-4 py-3" align="left" />
                                 <SortableTh label="Nama Klien" sortKey="clientName" sort={sort} onSort={toggle} className="px-4 py-3" align="left" />
                                 <SortableTh label="Item Produksi" sortKey="productionItem" sort={sort} onSort={toggle} className="px-4 py-3" align="right" />
                                 <SortableTh label="Group Tukang" sortKey="toolGroup" sort={sort} onSort={toggle} className="px-4 py-3" align="center" />
                                 <SortableTh label="Status" sortKey="status" sort={sort} onSort={toggle} className="px-4 py-3" align="center" />
-                                <th className="px-4 py-3 text-center print:hidden">Aksi</th>
-                                <th className="px-4 py-3 text-center print:hidden">
+                                <th className={cn(TH, 'text-center print:hidden')}>Aksi</th>
+                                <th className={cn(TH, 'text-center print:hidden')}>
                                     <label className="inline-flex items-center justify-center gap-1.5 cursor-pointer">
                                         <span>Check</span>
-                                        <input type="checkbox" checked={allSelected} onChange={toggleAll} className="w-4 h-4 accent-[#FF8A00] rounded cursor-pointer" />
+                                        <input type="checkbox" checked={allSelected} onChange={toggleAll} className="w-4 h-4 accent-primary rounded cursor-pointer" />
                                     </label>
                                 </th>
                             </tr>
@@ -308,21 +307,21 @@ export default function RekapPermintaan(){
                             rows.map((item, index) => (
                                 <tr
                                     key={item.id}
-                                    className={`transition-colors ${selected.has(item.id) ? 'bg-orange-50/40' : 'hover:bg-blue-50/30'} ${anySelected && !selected.has(item.id) ? 'print:hidden' : ''}`}
+                                    className={`transition-colors ${selected.has(item.id) ? 'bg-primary-tint' : 'hover:bg-blue-50/30'} ${anySelected && !selected.has(item.id) ? 'print:hidden' : ''}`}
                                 >
-                                <td className="px-4 py-3 text-center text-gray-400 tabular-nums">{(page - 1) * PAGE_SIZE + index + 1}</td>
-                                <td className="px-4 py-3 text-gray-700 font-medium whitespace-nowrap">{formatDate(item.requestDate)}</td>
-                                <td className="px-4 py-3 font-mono font-semibold text-blue-600">{item.spk}</td>
-                                <td className="px-4 py-3 font-medium text-gray-900">{item.clientName}</td>
-                                <td className="px-4 py-3 text-right text-gray-700">
+                                <td className={cn(TD, 'text-center text-gray-400 tabular-nums')}>{(page - 1) * PAGE_SIZE + index + 1}</td>
+                                <td className={cn(TD, 'text-gray-700 font-medium whitespace-nowrap')}>{formatDate(item.requestDate)}</td>
+                                <td className={cn(TD, 'font-mono font-semibold text-blue-600')}>{item.spk}</td>
+                                <td className={cn(TD, 'font-medium text-gray-900')}>{item.clientName}</td>
+                                <td className={cn(TD, 'text-right text-gray-700')}>
                                     {item.productionItem}
                                     <span className="block text-xs text-gray-400 mt-0.5">{item.lineCount} barang</span>
                                 </td>
-                                <td className="px-4 py-3 text-center text-gray-700">{item.toolGroup}</td>
-                                <td className="px-4 py-3 text-center">
+                                <td className={cn(TD, 'text-center text-gray-700')}>{item.toolGroup}</td>
+                                <td className={cn(TD, 'text-center')}>
                                     <StatusBadge tone={STATUS_LABEL[item.status].tone}>{STATUS_LABEL[item.status].label}</StatusBadge>
                                 </td>
-                                <td className="px-4 py-3 text-center print:hidden">
+                                <td className={cn(TD, 'text-center print:hidden')}>
                                     <button
                                     type="button"
                                     onClick={() => openDetail(item.id)}
@@ -332,12 +331,12 @@ export default function RekapPermintaan(){
                                     <span>Detail</span>
                                     </button>
                                 </td>
-                                <td className="px-4 py-3 text-center print:hidden">
+                                <td className={cn(TD, 'text-center print:hidden')}>
                                     <input
                                         type="checkbox"
                                         checked={selected.has(item.id)}
                                         onChange={() => toggleRow(item.id)}
-                                        className="w-4 h-4 accent-[#FF8A00] rounded cursor-pointer"
+                                        className="w-4 h-4 accent-primary rounded cursor-pointer"
                                     />
                                 </td>
                                 </tr>
@@ -357,13 +356,9 @@ export default function RekapPermintaan(){
                     title="Detail Permintaan"
                     onClose={() => setDetail(null)}
                     footer={
-                        <button
-                            type="button"
-                            onClick={() => setDetail(null)}
-                            className="bg-slate-800 hover:bg-slate-900 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors"
-                        >
+                        <Button type="button" onClick={() => setDetail(null)}>
                             Tutup
-                        </button>
+                        </Button>
                     }
                 >
                     <div className="text-sm">

@@ -1,13 +1,12 @@
 "use client";
 
+import { Button } from '@/components/ui/button';
 import { useState } from 'react';
 import { useCan } from '@/domains/auth/user-context';
 import { ApiError } from '@/shared/lib/api-client';
 import { approveApproval, rejectApproval, requestApprovalRevision } from '../api';
 import { isPemohonPpic, PPIC_STEP, PURCHASING_STEP, type PermintaanPembelian } from '../data/pembelian';
 
-const buttonClass = 'min-w-24 px-8 py-2.5 bg-[#FF8A00] text-white font-semibold rounded-xl hover:bg-orange-600 shadow-sm shadow-orange-500/20 transition-all text-sm text-center disabled:opacity-50';
-const ghostClass = 'min-w-24 px-8 py-2.5 border border-gray-300 text-gray-800 font-semibold rounded-xl hover:bg-gray-50 transition-all text-sm disabled:opacity-50';
 
 // The same decisions are available to PPIC and Purchasing, only at their own step.
 export default function AksiPersetujuanPembelian({ permintaan, reload, tahap }: { permintaan: PermintaanPembelian; reload: () => void; tahap: 'ppic' | 'purchasing' }) {
@@ -60,7 +59,7 @@ export default function AksiPersetujuanPembelian({ permintaan, reload, tahap }: 
             onChange={(e) => setNote(e.target.value)}
             maxLength={500}
             rows={3}
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500"
+            className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
           />
         </div>
       )}
@@ -68,14 +67,14 @@ export default function AksiPersetujuanPembelian({ permintaan, reload, tahap }: 
       <div className="flex flex-wrap items-center justify-end gap-4">
         {mode ? (
           <>
-            <button type="button" disabled={busy} onClick={() => { setMode(null); setError(''); }} className={ghostClass}>Batal</button>
-            <button type="button" disabled={busy} onClick={kirimCatatan} className={buttonClass}>Kirim</button>
+            <Button variant="outline" type="button" disabled={busy} onClick={() => { setMode(null); setError(''); }} className="min-w-24 px-8">Batal</Button>
+            <Button type="button" disabled={busy} onClick={kirimCatatan} className="min-w-24 px-8">Kirim</Button>
           </>
         ) : (
           <>
-            <button type="button" disabled={busy} onClick={() => setMode('tolak')} className={ghostClass}>Tolak</button>
-            <button type="button" disabled={busy} onClick={() => setMode('revisi')} className={ghostClass}>Revisi</button>
-            <button type="button" disabled={busy} onClick={() => void jalankan(() => approveApproval(permintaan.id))} className={buttonClass}>Setuju</button>
+            <Button variant="outline" type="button" disabled={busy} onClick={() => setMode('tolak')} className="min-w-24 px-8">Tolak</Button>
+            <Button variant="outline" type="button" disabled={busy} onClick={() => setMode('revisi')} className="min-w-24 px-8">Revisi</Button>
+            <Button type="button" disabled={busy} onClick={() => void jalankan(() => approveApproval(permintaan.id))} className="min-w-24 px-8">Setuju</Button>
           </>
         )}
       </div>

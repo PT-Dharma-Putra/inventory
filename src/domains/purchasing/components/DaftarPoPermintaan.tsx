@@ -6,9 +6,9 @@ import type { PermintaanPembelian } from '@/domains/ppic/data/pembelian';
 import { useCan } from '@/domains/auth/user-context';
 import { usePoPermintaan } from '../use-po-permintaan';
 import { detailPoPath } from '../data/pembelian';
+import DataTable from '@/shared/components/DataTable';
+import StatusBadge from '@/shared/components/StatusBadge';
 import { formatDate } from '@/shared/lib/format-date';
-
-const cellClass = 'px-4 py-3 border-b border-r border-gray-300';
 
 const PROGRES_LABEL: Record<string, string> = {
   NOT_PURCHASED: 'Belum dipesan',
@@ -34,9 +34,9 @@ function Isi({ permintaan }: { permintaan: PermintaanPembelian }) {
       <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
         <h2 className="text-base font-bold text-gray-900">Purchase Order</h2>
         {progres && (
-          <span className={`rounded-full px-3 py-1 text-xs font-semibold ${progres === 'PURCHASED' ? 'bg-green-100 text-green-700' : progres === 'PARTIALLY_PURCHASED' ? 'bg-amber-100 text-amber-700' : 'bg-gray-100 text-gray-600'}`}>
+          <StatusBadge tone={progres === 'PURCHASED' ? 'green' : progres === 'PARTIALLY_PURCHASED' ? 'amber' : 'gray'}>
             {PROGRES_LABEL[progres]}
-          </span>
+          </StatusBadge>
         )}
       </div>
 
@@ -48,28 +48,16 @@ function Isi({ permintaan }: { permintaan: PermintaanPembelian }) {
         <p className="text-sm text-gray-400 italic">Belum ada PO untuk permintaan ini.</p>
       ) : (
         <div className="overflow-x-auto border-t border-l border-gray-300 rounded-sm max-w-4xl">
-          <table className="w-full text-left text-sm border-collapse">
-            <thead className="bg-gray-100 text-gray-800 font-semibold text-xs">
-              <tr>
-                <th scope="col" className={cellClass}>Nomor PO</th>
-                <th scope="col" className={cellClass}>Tanggal</th>
-                <th scope="col" className={cellClass}>Supplier</th>
-                <th scope="col" className={`${cellClass} text-right`}>Grand Total</th>
-              </tr>
-            </thead>
-            <tbody className="text-gray-600">
-              {pos.map((po) => (
-                <tr key={po.id}>
-                  <td className={`${cellClass} font-semibold text-gray-900`}>
-                    {canView ? <Link href={detailPoPath(po.id)} className="text-orange-600 hover:underline">{po.nomorPo}</Link> : po.nomorPo}
-                  </td>
-                  <td className={cellClass}>{formatDate(po.tanggalPo?.slice(0, 10) ?? '')}</td>
-                  <td className={cellClass}>{po.supplierName}</td>
-                  <td className={`${cellClass} text-right`}>Rp. {formatAngka(po.grandTotal)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <DataTable
+            rows={pos}
+            rowKey={(po) => po.id}
+            columns={[
+              { key: 'nomorPo', label: 'Nomor PO', className: 'font-semibold text-gray-900', render: (po) => canView ? <Link href={detailPoPath(po.id)} className="text-primary hover:underline">{po.nomorPo}</Link> : po.nomorPo },
+              { key: 'tanggal', label: 'Tanggal', render: (po) => formatDate(po.tanggalPo?.slice(0, 10) ?? '') },
+              { key: 'supplier', label: 'Supplier', render: (po) => po.supplierName },
+              { key: 'grandTotal', label: 'Grand Total', align: 'right', render: (po) => `Rp. ${formatAngka(po.grandTotal)}` },
+            ]}
+          />
         </div>
       )}
     </>

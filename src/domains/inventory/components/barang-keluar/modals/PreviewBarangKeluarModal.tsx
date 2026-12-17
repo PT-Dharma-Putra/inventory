@@ -1,8 +1,10 @@
 import Modal from "@/shared/components/Modal";
 import { roundQty } from "@/shared/lib/input";
-import { orangeButtonClass } from "../styles";
 import type { FormBarangKeluar, ModeKeluar } from "../types";
 import { formatDate } from "@/shared/lib/format-date";
+import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
+import { TABLE, TD, TH, THEAD } from '@/shared/components/table-styles';
 
 export default function PreviewBarangKeluarModal({
   form,
@@ -36,13 +38,12 @@ export default function PreviewBarangKeluarModal({
       onClose={() => { if (!saving) onBack(); }}
       footer={
         <>
-          <button type="button" onClick={onBack} disabled={saving}
-            className="px-5 py-2.5 text-gray-600 bg-gray-100 hover:bg-gray-200 font-semibold rounded-xl transition-colors text-sm disabled:opacity-50">
+          <Button type="button" onClick={onBack} disabled={saving} variant="outline">
             Kembali Edit
-          </button>
-          <button type="button" onClick={onConfirm} disabled={saving || disabled} className={orangeButtonClass}>
+          </Button>
+          <Button type="button" onClick={onConfirm} disabled={saving || disabled}>
             {saving ? "Menyimpan..." : cetak ? "Konfirmasi + Cetak" : "Konfirmasi Simpan"}
-          </button>
+          </Button>
         </>
       }
     >
@@ -72,40 +73,40 @@ export default function PreviewBarangKeluarModal({
         )}
 
         <div className="max-h-[50vh] overflow-auto border border-gray-200 rounded-lg">
-          <table className="w-full text-left text-sm">
-            <thead className="sticky top-0 z-10 bg-gray-50 text-gray-600 font-semibold">
+          <table className={TABLE}>
+            <thead className={cn(THEAD, 'sticky top-0 z-10')}>
               <tr>
-                <th className="px-4 py-2.5">No</th>
-                <th className="px-4 py-2.5">Nama Material</th>
-                <th className="px-4 py-2.5">Kode</th>
-                <th className="px-4 py-2.5">Satuan</th>
-                <th className="px-4 py-2.5">Dokubah</th>
-                <th className="px-4 py-2.5 text-right">Jumlah</th>
-                <th className="px-4 py-2.5 text-right">Stok Sekarang</th>
-                {!requestMode && <th className="px-4 py-2.5 text-right">Sisa Setelah Keluar</th>}
+                <th className={TH}>No</th>
+                <th className={TH}>Nama Material</th>
+                <th className={TH}>Kode</th>
+                <th className={TH}>Satuan</th>
+                <th className={TH}>Dokubah</th>
+                <th className={cn(TH, 'text-right')}>Jumlah</th>
+                <th className={cn(TH, 'text-right')}>Stok Sekarang</th>
+                {!requestMode && <th className={cn(TH, 'text-right')}>Sisa Setelah Keluar</th>}
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-100">
+            <tbody>
               {form.baris.filter((b) => b.itemId !== null).map((b, i) => {
                 const qty = Number(b.qty);
                 return (
                   <tr key={b.key}>
-                    <td className="px-4 py-2.5 text-gray-500">{i + 1}</td>
-                    <td className="px-4 py-2.5 font-medium text-gray-900">{b.name}</td>
-                    <td className="px-4 py-2.5 font-mono text-xs text-gray-600">{b.code}</td>
-                    <td className="px-4 py-2.5 text-gray-600">{b.unit}</td>
-                    <td className="px-4 py-2.5 text-gray-600">{b.dokubah.replace(/\./g, ",") || "-"}</td>
-                    <td className="px-4 py-2.5 text-right font-bold text-gray-800">{roundQty(qty)}</td>
-                    <td className="px-4 py-2.5 text-right text-gray-600">{b.stock}</td>
-                    {!requestMode && <td className="px-4 py-2.5 text-right font-semibold text-gray-900">{roundQty(b.stock - qty)}</td>}
+                    <td className={cn(TD, 'text-gray-500')}>{i + 1}</td>
+                    <td className={cn(TD, 'font-medium text-gray-900')}>{b.name}</td>
+                    <td className={cn(TD, 'font-mono text-xs text-gray-600')}>{b.code}</td>
+                    <td className={cn(TD, 'text-gray-600')}>{b.unit}</td>
+                    <td className={cn(TD, 'text-gray-600')}>{b.dokubah.replace(/\./g, ",") || "-"}</td>
+                    <td className={cn(TD, 'text-right font-bold text-gray-800')}>{roundQty(qty)}</td>
+                    <td className={cn(TD, 'text-right text-gray-600')}>{b.stock}</td>
+                    {!requestMode && <td className={cn(TD, 'text-right font-semibold text-gray-900')}>{roundQty(b.stock - qty)}</td>}
                   </tr>
                 );
               })}
             </tbody>
             <tfoot className="bg-gray-50 font-bold text-gray-900">
               <tr>
-                <td colSpan={5} className="px-4 py-2.5">Total</td>
-                <td className="px-4 py-2.5 text-right">
+                <td colSpan={5} className={TD}>Total</td>
+                <td className={cn(TD, 'text-right')}>
                   {roundQty(form.baris.reduce((n, b) => n + (b.itemId !== null ? Number(b.qty) || 0 : 0), 0))}
                 </td>
                 <td colSpan={requestMode ? 1 : 2} />
