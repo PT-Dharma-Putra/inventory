@@ -170,7 +170,7 @@ export default function LaporMasalahModal({ onClose, onSent }: { onClose: () => 
 
                 <p className="flex items-start gap-2 rounded-xl bg-gray-50 px-3 py-2 text-xs text-gray-500">
                   <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-                  Hanya nama akun Anda yang ikut terkirim otomatis. Screenshot membantu tim IT memahami masalahnya.
+                  Nama akun dan info browser/perangkat Anda ikut terkirim otomatis. Screenshot membantu tim IT memahami masalahnya.
                 </p>
 
                 {error && (
