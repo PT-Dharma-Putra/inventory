@@ -2,7 +2,7 @@
 
 import { Button } from '@/components/ui/button';
 import { useMemo, useState } from 'react';
-import { ChevronDown, ChevronUp, Plus } from 'lucide-react';
+import { ChevronDown, ChevronUp, Plus, TriangleAlert } from 'lucide-react';
 import { useCan } from '@/domains/auth/user-context';
 import { listItems } from '@/domains/inventory/api';
 import type { ItemListRow } from '@/domains/inventory/types';
@@ -39,18 +39,19 @@ function Panel({ existingItemIds, onAdd }: {
   );
 
   return (
-    <div className="mb-6 overflow-hidden rounded-xl border border-amber-200 bg-amber-50/40">
-      <button type="button" aria-expanded={open} onClick={() => setOpen((v) => !v)} className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left">
-        <div>
-          <p className="text-sm font-bold text-gray-900">Rekomendasi Restock</p>
-          <p className="text-xs text-gray-600">
+    <div className="mb-6 overflow-hidden rounded-lg border border-amber-200 bg-amber-50 text-sm text-amber-800">
+      <button type="button" aria-expanded={open} onClick={() => setOpen((v) => !v)} className="flex w-full items-center gap-3 px-3.5 py-3 text-left">
+        <TriangleAlert aria-hidden="true" className="size-5 shrink-0" />
+        <div className="min-w-0 flex-1">
+          <p className="font-semibold text-amber-900">Rekomendasi Restock</p>
+          <p>
             {loading ? 'Memuat barang di bawah stok minimum...' : `${items.length} barang di bawah stok minimum`}
           </p>
         </div>
-        {open ? <ChevronUp aria-hidden="true" className="h-4 w-4 text-gray-500" /> : <ChevronDown aria-hidden="true" className="h-4 w-4 text-gray-500" />}
+        {open ? <ChevronUp aria-hidden="true" className="size-4 shrink-0" /> : <ChevronDown aria-hidden="true" className="size-4 shrink-0" />}
       </button>
       {open && (
-        <div className="border-t border-amber-200 px-5 py-4">
+        <div className="border-t border-amber-200 px-3.5 py-3">
           {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
           {!error && !loading && items.length === 0 && <p className="text-sm text-gray-600">Tidak ada barang di bawah stok minimum.</p>}
           {items.length > 0 && (

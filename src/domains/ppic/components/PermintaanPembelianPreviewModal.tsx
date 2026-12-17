@@ -2,17 +2,18 @@
 
 import Modal from '@/shared/components/Modal';
 import { Button } from '@/components/ui/button';
-import { LINE_TABLE, LINE_TD, LINE_TH, LINE_THEAD, LINE_WRAP } from '@/shared/components/form-styles';
+import { LINE_TABLE, LINE_TD, LINE_TH, LINE_THEAD, LINE_WRAP, FORM_ERROR } from '@/shared/components/form-styles';
 import { formatDate } from '@/shared/lib/format-date';
 import { barisTerisi, type Row } from './PermintaanPembelianBarisTable';
 
 // Ringkasan sebelum permintaan dikirim atau disimpan; simpan hanya terjadi saat dikonfirmasi.
-export default function PermintaanPembelianPreviewModal({ header, rows, isGudang, confirmLabel, saving, onBack, onConfirm }: {
+export default function PermintaanPembelianPreviewModal({ header, rows, isGudang, confirmLabel, saving, error, onBack, onConfirm }: {
   header: { bagian: string; namaPemohon: string; jabatan: string; tanggalPengajuan: string };
   rows: Row[];
   isGudang: boolean;
   confirmLabel: string;
   saving: boolean;
+  error?: string[];
   onBack: () => void;
   onConfirm: () => void;
 }) {
@@ -58,6 +59,7 @@ export default function PermintaanPembelianPreviewModal({ header, rows, isGudang
           </tbody>
         </table>
       </div>
+      {error && error.length > 0 && <div role="alert" className={`${FORM_ERROR} mt-4 mb-0`}>{error.map((m) => <p key={m}>{m}</p>)}</div>}
     </Modal>
   );
 }

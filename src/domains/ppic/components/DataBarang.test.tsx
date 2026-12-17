@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, waitFor, fireEvent, within } from '@testing-library/react';
 import { fail, installFakeApi, paged } from '@/test/fake-api';
+import { pickOption } from '@/test/pick-option';
 import DataBarangPPIC from './DataBarang';
 
 vi.mock('next/navigation', () => ({
@@ -31,8 +32,8 @@ async function ubahKategori(kategori: string) {
   await screen.findByText('Barang 1');
   fireEvent.click(screen.getByRole('button', { name: 'Aksi barang Barang 1' }));
   fireEvent.click(screen.getByRole('menuitem', { name: 'Edit Data' }));
-  await waitFor(() => expect(screen.getByRole('option', { name: kategori })).not.toBeNull());
-  fireEvent.change(screen.getByDisplayValue('Lembaran'), { target: { value: kategori } });
+  await waitFor(() => expect(screen.getByRole('combobox', { name: 'Kategori' }).textContent).toContain('Lembaran'));
+  await pickOption('Kategori', kategori);
   fireEvent.click(screen.getByRole('button', { name: 'Simpan' }));
 }
 
@@ -130,10 +131,9 @@ describe('DataBarang PPIC: form tambah barang', () => {
     fireEvent.click(screen.getByRole('button', { name: /Tambah Data/ }));
     expect(screen.queryByText('Harga')).toBeNull();
     expect(screen.queryByText('Supplier')).toBeNull();
-    await waitFor(() => expect(screen.getByRole('option', { name: 'Permesinan' })).not.toBeNull());
     fireEvent.change(screen.getByPlaceholderText('Masukan nama barang'), { target: { value: 'Baru' } });
-    fireEvent.change(screen.getByDisplayValue('Pilih satuan'), { target: { value: 'pcs' } });
-    fireEvent.change(screen.getByDisplayValue('Pilih Kategori'), { target: { value: 'Lembaran' } });
+    await pickOption('Satuan', 'pcs');
+    await pickOption('Kategori', 'Lembaran');
     fireEvent.click(screen.getByRole('button', { name: 'Simpan' }));
     await waitFor(() => expect(api.calls('POST /api/v1/items')).toHaveLength(1));
     expect(api.calls('POST /api/v1/items')[0].body).toEqual({ name: 'Baru', unit: 'pcs', category: 'Lembaran' });

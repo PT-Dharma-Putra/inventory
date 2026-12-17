@@ -193,7 +193,6 @@ export default function TambahPermintaanPembelianPPIC({ permintaan, basePath = p
       else await createPurchaseRequest(payload);
       router.push(basePath);
     } catch (err) {
-      setPreview(false);
       if (err instanceof ApiError && err.errors) {
         // The API indexes errors by the submitted (filled) rows; map them back to table rows.
         const filledIndexes = tableData.flatMap((row, i) => (barisTerisi(row) ? [i] : [])); // UBAH
@@ -288,7 +287,7 @@ export default function TambahPermintaanPembelianPPIC({ permintaan, basePath = p
           </div>
 
           {identitasBelumLengkap && <Notice tone="error" title="Identitas belum lengkap" className="mb-3">Nama lengkap atau jabatan belum diisi. Hubungi Superadmin untuk melengkapi.</Notice>}
-          {(pesan.length > 0 || Object.keys(rowErrors).length > 0) && (
+          {!preview && (pesan.length > 0 || Object.keys(rowErrors).length > 0) && (
             <div role="alert" className={FORM_ERROR}>
               {pesan.map((m) => <p key={m}>{m}</p>)}
               {Object.entries(rowErrors).map(([i, msg]) => <p key={i}>Baris {Number(i) + 1}: {msg}</p>)}
@@ -308,6 +307,7 @@ export default function TambahPermintaanPembelianPPIC({ permintaan, basePath = p
           isGudang={isGudang}
           confirmLabel={labelKonfirmasi}
           saving={saving}
+          error={preview ? [...pesan, ...Object.entries(rowErrors).map(([i, msg]) => `Baris ${Number(i) + 1}: ${msg}`)] : undefined}
           onBack={() => setPreview(false)}
           onConfirm={() => void handleSubmit()}
         />

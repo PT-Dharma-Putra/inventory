@@ -341,7 +341,8 @@ describe('purchase request form', () => {
     render(<Form permintaan={existing} basePath={basePath} editing />);
     change('Keterangan baris 1', 'Catatan baru');
     await kirim('simpan');
-    expect(await screen.findByText('Permintaan sudah disetujui')).toBeTruthy();
+    expect(within(await screen.findByRole('dialog')).getByRole('alert').textContent).toContain('Permintaan sudah disetujui');
+    fireEvent.click(screen.getByRole('button', { name: 'Kembali edit' }));
     expect((screen.getByLabelText('Keterangan baris 1') as HTMLInputElement).value).toBe('Catatan baru');
     expect(push).not.toHaveBeenCalled();
   });
@@ -591,6 +592,7 @@ describe('purchase request form', () => {
     await chooseProject(3, 'Client');
     await kirim();
     expect(await screen.findByText('Baris 3: Nama barang tidak valid')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Kembali edit' }));
     fireEvent.click(screen.getByRole('button', { name: 'Hapus baris 1' }));
     expect(screen.queryByText('Baris 3: Nama barang tidak valid')).toBeNull();
     expect(screen.getByText('Baris 2: Nama barang tidak valid')).toBeTruthy();
@@ -610,6 +612,7 @@ describe('purchase request form', () => {
     await chooseProject(1, 'Client');
     await kirim();
     expect(await screen.findByText('Baris 1: Unknown unit')).toBeTruthy();
+    expect(screen.getByRole('dialog')).toBeTruthy();
     expect(api.calls('POST /api/v1/approvals')[0].body).toMatchObject({ payload: { items: [{ namaBarang: 'Paku', satuan: 'lembar' }] } });
   });
 });

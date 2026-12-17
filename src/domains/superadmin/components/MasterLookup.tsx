@@ -4,7 +4,7 @@ import { TABLE, THEAD, TH, TD, TD_EMPTY, CELL_NUMBER } from "@/shared/components
 import { Button } from "@/components/ui/button";
 import { FORM_ERROR, INPUT, LABEL } from "@/shared/components/form-styles";
 import React, { useState } from "react";
-import { Plus, Search, Trash, Trash2 } from "lucide-react";
+import { Plus, Search, Trash2 } from "lucide-react";
 import type { ItemLookup } from "@/domains/inventory/api";
 import type { ListParams, PaginatedResult, SortParams } from "@/domains/inventory/types";
 import { useClampPage } from '@/shared/lib/use-page';

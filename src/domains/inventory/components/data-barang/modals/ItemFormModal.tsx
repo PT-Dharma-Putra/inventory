@@ -1,5 +1,6 @@
 import type { FormEvent } from 'react';
 import Modal from '@/shared/components/Modal';
+import SelectField from '@/shared/components/SelectField';
 import { Button } from '@/components/ui/button';
 import { FORM_ERROR, FORM_FOOTER, INPUT, LABEL } from '@/shared/components/form-styles';
 
@@ -17,7 +18,6 @@ type Props = {
 };
 
 // Form tambah/edit barang (PPIC).
-// ponytail: Satuan/Kategori tetap <select> native (tes ppic memilihnya lewat nilai); pindah ke SelectField bila tes itu ikut diubah.
 export default function ItemFormModal({ form, setForm, units, categories, error, saving, onSave, onCancel }: Props) {
   const submit = (e: FormEvent) => { e.preventDefault(); onSave(); };
   return (
@@ -41,18 +41,12 @@ export default function ItemFormModal({ form, setForm, units, categories, error,
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label htmlFor="item-unit" className={LABEL}>Satuan</label>
-                <select id="item-unit" value={form.unit} onChange={(e) => setForm({ ...form, unit: e.target.value })} className={INPUT}>
-                  <option value="" disabled>Pilih satuan</option>
-                  {units.map((u) => <option key={u} value={u}>{u}</option>)}
-                </select>
+                <div className={LABEL}>Satuan</div>
+                <SelectField aria-label="Satuan" value={form.unit} onValueChange={(v) => setForm({ ...form, unit: v })} options={units.map((u) => ({ value: u, label: u }))} placeholder="Pilih satuan" className="w-full" />
               </div>
               <div>
-                <label htmlFor="item-category" className={LABEL}>Kategori</label>
-                <select id="item-category" value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} className={INPUT}>
-                  <option value="" disabled>Pilih Kategori</option>
-                  {categories.map((c) => <option key={c} value={c}>{c}</option>)}
-                </select>
+                <div className={LABEL}>Kategori</div>
+                <SelectField aria-label="Kategori" value={form.category} onValueChange={(v) => setForm({ ...form, category: v })} options={categories.map((c) => ({ value: c, label: c }))} placeholder="Pilih Kategori" className="w-full" />
               </div>
             </div>
           </div>
