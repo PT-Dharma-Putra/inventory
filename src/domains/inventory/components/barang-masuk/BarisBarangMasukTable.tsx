@@ -44,7 +44,7 @@ export default function BarisBarangMasukTable({ f }: { f: TableForm }) {
                     <SearchableSelect value={row.purchaseOrderLineId ? String(row.purchaseOrderLineId) : ''} onChange={(id) => f.pilihMaterial(row.key, id)}
                       options={f.pilihanMaterial(row)} aria-label={`Nama material ${name}`} placeholder="Pilih material"
                       emptyText="Baris PO tidak ditemukan"
-                      className="w-full px-2 py-1.5 border border-gray-300 rounded-md text-sm bg-white focus:outline-none focus:ring-2 focus:ring-orange-100" />
+                      className="w-full px-2 py-1.5 border border-gray-300 rounded-md text-sm bg-white focus:outline-none focus:ring-2 focus:ring-primary/20" />
                   ) : row.name}
                   <p className="mt-1 text-xs font-normal text-gray-500">{row.poNumber}{row.noSpk ? ` · ${row.noSpk}` : ''}</p>
                   {overSisa && <p className="mt-1 text-xs font-normal text-red-600">Jumlah melebihi sisa PO ({row.sisa}).</p>}

@@ -469,7 +469,7 @@ export default function TambahPermintaanPembelianPPIC({ permintaan, basePath = p
                           placeholder="Pilih proyek"
                           pending={proyekLoading}
                           emptyText={proyekError || 'Belum ada proyek tersedia.'}
-                          className="w-full min-w-0 bg-transparent px-2 py-2.5 focus:outline-orange-400"
+                          className="w-full min-w-0 bg-transparent px-2 py-2.5 focus:outline-primary"
                         />
                       </td>
                       <td className="p-0 border border-gray-300">
@@ -481,13 +481,13 @@ export default function TambahPermintaanPembelianPPIC({ permintaan, basePath = p
                           placeholder={row.proyek ? 'Pilih SPK' : 'Pilih proyek dulu'}
                           pending={proyekLoading}
                           emptyText={proyekError || 'Belum ada SPK untuk proyek ini.'}
-                          className="w-full min-w-0 bg-transparent px-2 py-2.5 focus:outline-orange-400"
+                          className="w-full min-w-0 bg-transparent px-2 py-2.5 focus:outline-primary"
                         />
                         {detailSpk(row.noSpk) && <p className="px-2 pb-1 text-xs text-gray-500">{detailSpk(row.noSpk)}</p>}
                       </td>
-                      <td className="p-0 border border-gray-300"><input aria-label={`Keterangan baris ${i + 1}`} type="text" value={row.keterangan} maxLength={500} onChange={(e) => handleChange(i, 'keterangan', e.target.value)} className="w-full min-w-0 bg-transparent px-2 py-2.5 focus:outline-orange-400" /></td>
+                      <td className="p-0 border border-gray-300"><input aria-label={`Keterangan baris ${i + 1}`} type="text" value={row.keterangan} maxLength={500} onChange={(e) => handleChange(i, 'keterangan', e.target.value)} className="w-full min-w-0 bg-transparent px-2 py-2.5 focus:outline-primary" /></td>
                       <td className="p-0 border border-gray-300 text-center">
-                        <button type="button" aria-label={`Hapus baris ${i + 1}`} title="Hapus baris" onClick={() => hapusBaris(i)} className="inline-flex h-11 w-full items-center justify-center text-red-500 hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-orange-400"><Trash2 className="h-3.5 w-3.5" /></button>
+                        <button type="button" aria-label={`Hapus baris ${i + 1}`} title="Hapus baris" onClick={() => hapusBaris(i)} className="inline-flex h-11 w-full items-center justify-center text-red-500 hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-primary"><Trash2 className="h-3.5 w-3.5" /></button>
                       </td>
                     </tr>
                   ))}

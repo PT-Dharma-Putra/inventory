@@ -76,7 +76,7 @@ export function DaftarPengajuanEdit({ riwayatHref }: { riwayatHref?: string }) {
     <div className="pb-10">
       <h1 className="mb-3 text-xl font-extrabold uppercase">PENGAJUAN EDIT BARANG KELUAR</h1>
       {riwayatHref && (
-        <Link href={riwayatHref} className="mb-4 inline-flex text-sm font-semibold text-primary">
+        <Link href={riwayatHref} className="mb-4 inline-flex text-sm font-semibold text-indigo-600">
           Lihat Riwayat Edit Gudang
         </Link>
       )}

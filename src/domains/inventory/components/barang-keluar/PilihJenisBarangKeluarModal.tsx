@@ -12,7 +12,7 @@ export default function PilihJenisBarangKeluarModal({ label = "Barang Keluar", o
           <p className="-mt-3 mb-5 text-sm text-gray-500">Pilih jenis transaksi yang ingin dicatat.</p>
           <div className="flex flex-col gap-3">
             <button type="button" aria-label={`${label} SPK`} onClick={() => onSelect("spk")}
-              className="group flex w-full items-center gap-4 rounded-xl border border-gray-200 bg-white p-4 text-left transition-colors hover:border-primary/40 hover:bg-primary-tint/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 focus-visible:ring-offset-2">
+              className="group flex w-full items-center gap-4 rounded-xl border border-gray-200 bg-white p-4 text-left transition-colors hover:border-primary/40 hover:bg-primary-tint/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
               <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary-tint text-primary">
                 <ClipboardList aria-hidden="true" className="h-6 w-6" />
               </span>
@@ -23,7 +23,7 @@ export default function PilihJenisBarangKeluarModal({ label = "Barang Keluar", o
               <ArrowRight aria-hidden="true" className="h-4 w-4 shrink-0 text-gray-300 transition-colors group-hover:text-primary" />
             </button>
             <button type="button" aria-label={`${label} Stok / Internal`} onClick={() => onSelect("stok")}
-              className="group flex w-full items-center gap-4 rounded-xl border border-gray-200 bg-white p-4 text-left transition-colors hover:border-primary/40 hover:bg-primary-tint/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 focus-visible:ring-offset-2">
+              className="group flex w-full items-center gap-4 rounded-xl border border-gray-200 bg-white p-4 text-left transition-colors hover:border-primary/40 hover:bg-primary-tint/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
               <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-600">
                 <Warehouse aria-hidden="true" className="h-6 w-6" />
               </span>

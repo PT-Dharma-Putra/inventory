@@ -132,7 +132,7 @@ export default function MasterLookup({ config }: { config: LookupConfig }) {
             </div>
           </div>
           <div className="flex items-center gap-2">
-            <span className="px-3 py-1 rounded-full text-xs font-bold bg-primary-tint text-primary">
+            <span className="px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-600">
               {data?.total ?? 0} {singular.toLowerCase()}
             </span>
             {canUpdate && <EditModeBar editing={edit.editing} dirty={edit.dirty} saving={edit.saving} onToggle={edit.toggle} onSave={simpanSemua} onCancel={edit.cancel} />}
@@ -180,7 +180,7 @@ export default function MasterLookup({ config }: { config: LookupConfig }) {
                         {edit.errors[r.id] && <p className="mt-1 text-xs text-red-600">{edit.errors[r.id]}</p>}
                       </div>
                     ) : (
-                      <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium border bg-primary-tint text-primary border-primary/30">
+                      <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium border bg-indigo-50 text-indigo-700 border-indigo-200/50">
                         {r.name}
                       </span>
                     )}

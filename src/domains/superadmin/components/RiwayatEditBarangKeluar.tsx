@@ -39,7 +39,7 @@ export default function RiwayatEditBarangKeluar() {
         <h1 className="text-xl font-extrabold uppercase">RIWAYAT EDIT BARANG KELUAR</h1>
         <Link
           href="/dashboard/superadmin/transaksi/pengajuan-edit-barang-keluar"
-          className="text-sm font-semibold text-primary"
+          className="text-sm font-semibold text-indigo-600"
         >
           Lihat Pengajuan Edit
         </Link>

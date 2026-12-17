@@ -140,7 +140,7 @@ function TambahBody({ f, itemSearch, onBack, requestMode = false }: TambahProps)
             <div className="flex min-w-0 items-center gap-3">
               <button type="button" onClick={onBack} disabled={saving}
                 aria-label={requestMode ? "Kembali ke pilihan jenis permintaan barang" : "Kembali ke pilihan jenis barang keluar"} title="Kembali"
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-gray-500 transition-colors hover:bg-primary-tint hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 disabled:opacity-50">
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-gray-500 transition-colors hover:bg-primary-tint hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50">
                 <ArrowLeft aria-hidden="true" className="h-5 w-5" />
               </button>
             </div>
