@@ -16,6 +16,7 @@ describe("Pengajuan Edit Barang Keluar PPIC", () => {
       "POST /api/v1/outbound/8/edit-request/approve": {},
     });
     render(<Page />);
+    fireEvent.click(await screen.findByText("OUT-000008"));
     fireEvent.click(await screen.findByRole("button", { name: "Setujui edit barang keluar 8" }));
     await waitFor(() => expect(api.calls("POST /api/v1/outbound/8/edit-request/approve")).toHaveLength(1));
     expect(screen.queryByRole("link", { name: "Lihat Riwayat Edit Gudang" })).toBeNull();

@@ -6,15 +6,15 @@ import ItemPhoto from "@/domains/inventory/components/ItemPhoto";
 import { buildKartu } from "@/domains/inventory/components/KartuStok";
 import type { ItemListRow } from "@/domains/inventory/types";
 import { formatAngka } from "@/domains/ppic/data/dokubah";
-import Modal from "@/shared/components/Modal";
+import DetailSheet from "@/shared/components/DetailSheet";
 import { useApiData } from "@/shared/lib/use-api-data";
 import { formatDate } from "@/shared/lib/format-date";
 
 const TIPE = { MASUK: "Masuk", KELUAR: "Keluar", PENYESUAIAN: "Penyesuaian" };
 const HEADERS = ["Tanggal", "Mutasi", "Masuk", "Keluar", "Saldo", "SPK / Proyek"];
 
-// Detail barang dan riwayat mutasinya (kartu stok). Hanya lihat, tanpa harga.
-export default function DetailBarangModal({ item, onClose }: { item: ItemListRow; onClose: () => void }) {
+// Panel detail barang dan riwayat mutasinya (kartu stok). Hanya lihat, tanpa harga.
+export default function DetailBarangSheet({ item, position, onPrev, onNext, onClose }: { item: ItemListRow; position?: { index: number; total: number }; onPrev?: () => void; onNext?: () => void; onClose: () => void }) {
   const { data, loading, error } = useApiData(() => getStockCard(item.id), `produksi-kartu|${item.id}`, "Gagal memuat riwayat mutasi.");
   const rows = data && !loading && !error ? buildKartu(data).rows : [];
   const info: [string, string][] = [
@@ -29,7 +29,7 @@ export default function DetailBarangModal({ item, onClose }: { item: ItemListRow
   ];
 
   return (
-    <Modal title="Detail Barang" size="xl" onClose={onClose}>
+    <DetailSheet open onOpenChange={(open) => { if (!open) onClose(); }} title={item.name} subtitle={item.code ?? "Belum ada kode"} position={position} onPrev={onPrev} onNext={onNext} width="w-full data-[side=right]:sm:max-w-[720px]">
       <div className="mb-4"><ItemPhoto item={item} /></div>
       <dl className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
         {info.map(([label, value]) => (
@@ -61,6 +61,6 @@ export default function DetailBarangModal({ item, onClose }: { item: ItemListRow
           </table>
         </div>
       )}
-    </Modal>
+    </DetailSheet>
   );
 }

@@ -1,21 +1,27 @@
 "use client";
 
 import DatePicker from '@/shared/components/DatePicker';
-import { TABLE, THEAD, TH, TD } from '@/shared/components/table-styles';
+import { PIN_TINT, pin, TABLE, TD, TD_EMPTY, TH, THEAD, TR } from '@/shared/components/table-styles';
+import ScrollableTable, { STICKY_HEAD_CLASS } from '@/shared/components/ScrollableTable';
+import SelectAllCheckbox from '@/shared/components/SelectAllCheckbox';
+import { FilterToggle } from '@/domains/inventory/components/data-barang/DataBarangToolbar';
+import CetakIconButton from './CetakIconButton';
+import { LABEL } from '@/shared/components/form-styles';
+import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
 import { escapeHtml } from '@/shared/lib/escape-html';
 import React, { useState } from 'react';
 import { useCan } from '@/domains/auth/user-context';
 import Link from 'next/link';
-import { Search, Funnel, Plus, CircleCheck, CircleX, Clock, FilePen } from 'lucide-react';
+import { Search, Plus, CircleCheck, CircleX, Clock, FilePen } from 'lucide-react';
 import { buat_dokubah_path, editMaterialPath, type StatusDokubah, viewDokubahPath } from '@/domains/ppic/data/dokubah';
 import { listDokubah, statusToApi } from '@/domains/ppic/api';
 import Pagination from '@/shared/components/Pagination';
 import RowActions from '@/shared/components/RowActions';
 import ActionIcon from '@/shared/components/ActionIcon';
 import { useApiData } from '@/shared/lib/use-api-data';
-import { ExportExcellButton, PrintPdfButton } from '@/shared/components/Tombol';
+import { ExportExcellButton } from '@/shared/components/Tombol';
 import { cetakHtml } from '@/shared/lib/print-html';
 import { formatDate } from '@/shared/lib/format-date';
 import SelectField from '@/shared/components/SelectField';
@@ -36,10 +42,8 @@ export const getStatusBadge =(status: StatusDokubah) => {
   }
 };
 
-const cellClass = TD;
-const lastCellClass = TD;
 const checkboxClass = 'w-4 h-4 accent-primary cursor-pointer disabled:cursor-not-allowed';
-const orangeButtonClass = 'flex items-center justify-center gap-2 px-5 py-2.5 bg-primary text-white font-semibold rounded-xl hover:bg-primary/90 shadow-sm shadow-orange-500/20 transition-all text-sm disabled:opacity-50 disabled:cursor-not-allowed';
+const orangeButtonClass = 'flex items-center justify-center gap-2 px-5 h-9 bg-primary text-white font-semibold rounded-lg hover:bg-primary/90 transition-all text-sm disabled:opacity-50 disabled:cursor-not-allowed';
 
 export default function DokubahPPIC() {
   const canCreate = useCan('dokubah.create');
@@ -157,170 +161,142 @@ export default function DokubahPPIC() {
     }
   };
 
+  const WIDTHS = [44, 56, 200, 220, 130, 130, 130, 72];
+  const at = (n: number, cls = '', head = false) => {
+    const p = pin(WIDTHS, n, 3, 1, head);
+    return { className: cn(cls, p.className), style: p.style };
+  };
+  const reveal = checkedRows.length === 0 && 'opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100';
+
   return (
-    <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 pb-10">
+    <div className="-m-4 md:-m-6 flex flex-col animate-in fade-in duration-500">
       <PageTitle title="Dokubah" description="Pengajuan dan pemantauan dokumen perubahan (Dokubah) per SPK / proyek." />
 
-      <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden flex flex-col">
-        {/* Toolbar */}
-        <div className="p-5 border-b border-gray-100 bg-gray-50/50 flex flex-col gap-4">
-          <div className="flex flex-col sm:flex-row sm:items-center gap-3">
-            <div className="relative w-full sm:max-w-xl">
-              <input
-                type="text"
-                value={searchQuery}
-                maxLength={100}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="block w-full pl-4 pr-10 py-2.5 border border-gray-200 rounded-xl leading-5 bg-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary sm:text-sm transition-all shadow-sm"
-                placeholder="Cari No. SPK / Proyek atau nama client..."
-              />
-              <div className="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
-                <Search className="h-4 w-4 text-gray-400" />
-              </div>
-            </div>
-
-            <Button
-              variant="outline"
-              onClick={() => setShowFilter((v) => !v)}
-              aria-expanded={showFilter}
-              className={`gap-2 px-5 shrink-0 ${
-                showFilter || isFilterActive
-                  ? 'border-primary text-primary bg-primary-tint'
-                  : 'text-gray-700'
-              }`}
-            >
-              <Funnel className="w-4 h-4" />
-              <span>Filter</span>
-              {isFilterActive && <span className="w-2 h-2 rounded-full bg-primary" />}
-            </Button>
+      <div className="px-6 py-3 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="relative max-w-md w-full">
+          <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+            <Search className="h-4 w-4 text-gray-400" />
           </div>
-
-          {showFilter && (
-            <div className="flex flex-wrap items-end gap-4 p-4 bg-white border border-gray-200 rounded-xl">
-              <div>
-                <label className="block text-xs font-medium text-gray-600 mb-1">Status</label>
-                <SelectField
-                  aria-label="Status"
-                  className="w-48"
-                  value={filterStatus}
-                  onValueChange={(v) => setFilterStatus(v as StatusDokubah | '')}
-                  options={[{ value: '', label: 'Semua Status' }, ...STATUS_OPTIONS.map((s) => ({ value: s, label: s }))]}
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-medium text-gray-600 mb-1">Tanggal Mulai</label>
-                <div className="flex items-center gap-2">
-                  <DatePicker value={filterDari} onChange={setFilterDari} aria-label="Tanggal mulai dari" />
-                  <span className="text-xs text-gray-500">s/d</span>
-                  <DatePicker value={filterSampai} onChange={setFilterSampai} aria-label="Tanggal mulai sampai" />
-                </div>
-              </div>
-
-              {isFilterActive && (
-                <Button variant="link" size="xs" onClick={resetFilter} className="font-bold mb-2.5">
-                  Reset
-                </Button>
-              )}
-            </div>
+          <input
+            type="text"
+            value={searchQuery}
+            maxLength={100}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="block w-full pl-10 pr-3 py-1.5 border border-gray-200 rounded-lg leading-5 bg-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary sm:text-sm transition-all h-9"
+            placeholder="Cari No. SPK / Proyek atau nama client..."
+          />
+        </div>
+        <div className="flex flex-wrap items-center gap-1 sm:justify-end print:hidden">
+          {checkedRows.length > 0 && (
+            <p className="text-xs text-gray-500 mr-2">
+              {checkedRows.length} data dicentang, ekspor dan cetak hanya untuk data yang dicentang.
+            </p>
           )}
+          <ExportExcellButton iconOnly onClick={handleExportExcel} />
+          <CetakIconButton onClick={handlePrintPdf} />
+          <FilterToggle open={showFilter} count={[filterStatus, filterDari, filterSampai].filter(Boolean).length} onToggle={() => setShowFilter((v) => !v)} />
+          {canCreate && (
+            <Link href={buat_dokubah_path} className={orangeButtonClass}>
+              <Plus className="w-4 h-4" />
+              <span>Buat Dokubah</span>
+            </Link>
+          )}
+        </div>
+      </div>
 
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-end gap-3">
-            {checkedRows.length > 0 && (
-              <p className="text-xs text-gray-500 sm:mr-auto">
-                {checkedRows.length} data dicentang — Ekspor &amp; Cetak hanya untuk data yang dicentang.
-              </p>
-            )}
-            <div className="flex gap-2 items-end m-2 print:hidden">
-                <ExportExcellButton onClick={handleExportExcel} />
-                <PrintPdfButton onClick={handlePrintPdf} />
-                {canCreate && (
-                  <Link href={buat_dokubah_path} className={orangeButtonClass}>
-                    <Plus className="w-4 h-4" />
-                    <span>Buat Dokubah</span>
-                  </Link>
-                )}
+      {showFilter && (
+        <div className="flex flex-wrap items-end gap-4 px-6 py-3 border-b border-gray-100">
+          <div>
+            <label className={LABEL}>Status</label>
+            <SelectField
+              aria-label="Status"
+              className="w-48"
+              value={filterStatus}
+              onValueChange={(v) => setFilterStatus(v as StatusDokubah | '')}
+              options={[{ value: '', label: 'Semua Status' }, ...STATUS_OPTIONS.map((s) => ({ value: s, label: s }))]}
+            />
+          </div>
+
+          <div>
+            <label className={LABEL}>Tanggal Mulai</label>
+            <div className="flex items-center gap-2">
+              <DatePicker value={filterDari} onChange={setFilterDari} aria-label="Tanggal mulai dari" />
+              <span className="text-xs text-gray-500">s/d</span>
+              <DatePicker value={filterSampai} onChange={setFilterSampai} aria-label="Tanggal mulai sampai" />
             </div>
           </div>
-        </div>
 
-        {/* Tabel */}
-        <div className="overflow-x-auto">
-          <table className={`${TABLE} whitespace-nowrap`}>
-            <thead className={THEAD}>
-              <tr>
-                <th scope="col" className={`${TH} w-14 text-center`}>No.</th>
-                <th scope="col" className={TH}>No. SPK / Proyek</th>
-                <th scope="col" className={TH}>Nama Client</th>
-                <th scope="col" className={TH}>Tanggal Mulai</th>
-                <th scope="col" className={TH}>Tanggal Selesai</th>
-                <th scope="col" className={TH}>Status</th>
-                <th scope="col" className={`${TH} text-center`}>Aksi</th>
-                <th scope="col" className={`${TH} text-center`}>
-                  <label className="inline-flex items-center gap-2 cursor-pointer">
-                    <span>Check</span>
-                    <input
-                      type="checkbox"
-                      checked={allChecked}
-                      onChange={toggleAll}
-                      disabled={filteredData.length === 0}
-                      aria-label="Centang semua"
-                      className={checkboxClass}
-                    />
-                  </label>
-                </th>
-              </tr>
-            </thead>
-            <tbody className="text-gray-600">
-              {filteredData.map((item, index) => (
-                <tr
-                  key={item.id}
-                  className={`transition-colors ${selectedIds.has(item.id) ? 'bg-primary-tint' : 'hover:bg-primary/5'}`}
-                >
-                  <td className={`${cellClass} text-center text-gray-700`}>{index + 1}</td>
-                  <td className={`${cellClass} font-semibold text-gray-900`}>{item.noSpk}</td>
-                  <td className={cellClass}>{item.client}</td>
-                  <td className={cellClass}>{formatDate(item.tanggalMulai)}</td>
-                  <td className={cellClass}>{formatDate(item.tanggalSelesai)}</td>
-                  <td className={cellClass}>{getStatusBadge(item.status)}</td>
-                  {item.status === 'Approved' && (
-                    <td className={`${cellClass} text-center`}>
-                      <RowActions label={`Aksi dokumen ${item.id}`} items={[
-                        { key: 'view', label: 'View', href: viewDokubahPath(item.id), icon: <ActionIcon action="detail" /> },
-                      ]} />
-                    </td>
-                  )}
-                  {item.status !== 'Approved' && (
-                    <td className={`${cellClass} text-center`}>
-                      <RowActions label={`Aksi dokumen ${item.id}`} items={[
-                        { key: 'edit', label: 'Edit', href: `${editMaterialPath(item.id)}?from=dokubah`, icon: <ActionIcon action="edit" />, hidden: !canUpdate },
-                        { key: 'view', label: 'View', href: viewDokubahPath(item.id), icon: <ActionIcon action="detail" /> },
-                      ]} />
-                    </td>
-                  )}
-                  <td className={`${lastCellClass} text-center`}>
-                    <input
-                      type="checkbox"
-                      checked={selectedIds.has(item.id)}
-                      onChange={() => toggleOne(item.id)}
-                      aria-label={`Centang ${item.noSpk}`}
-                      className={checkboxClass}
-                    />
-                  </td>
-                </tr>
-              ))}
-              {filteredData.length === 0 && (
-                <tr>
-                  <td colSpan={8} className="px-6 py-10 text-center text-gray-400 italic border-b border-gray-200">
-                    {loading ? 'Memuat data...' : error || 'Data tidak ditemukan.'}
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
+          {isFilterActive && (
+            <Button variant="link" size="xs" onClick={resetFilter} className="font-bold mb-2.5">
+              Reset
+            </Button>
+          )}
         </div>
-        <Pagination page={page} pageSize={20} total={total} onPageChange={setPage} />
-      </div>
+      )}
+
+      <ScrollableTable ariaLabel="Tabel Dokubah" reserve={112}>
+        <table className={`${TABLE} whitespace-nowrap`}>
+          <thead className={`${STICKY_HEAD_CLASS} ${THEAD}`}>
+            <tr>
+              <th scope="col" {...at(0, cn(TH, 'text-center'), true)}>
+                <SelectAllCheckbox
+                  ariaLabel="Centang semua"
+                  checked={allChecked}
+                  indeterminate={checkedRows.length > 0}
+                  disabled={filteredData.length === 0}
+                  onChange={toggleAll}
+                  className={checkboxClass}
+                />
+              </th>
+              <th scope="col" {...at(1, TH, true)}>No</th>
+              <th scope="col" {...at(2, TH, true)}>No. SPK / Proyek</th>
+              <th scope="col" {...at(3, TH, true)}>Nama Client</th>
+              <th scope="col" {...at(4, TH, true)}>Tanggal Mulai</th>
+              <th scope="col" {...at(5, TH, true)}>Tanggal Selesai</th>
+              <th scope="col" {...at(6, TH, true)}>Status</th>
+              <th scope="col" {...at(7, cn(TH, 'text-center'), true)}>Aksi</th>
+            </tr>
+          </thead>
+          <tbody className="text-gray-600">
+            {filteredData.map((item, index) => (
+              <tr
+                key={item.id}
+                className={cn(TR, 'group transition-colors', selectedIds.has(item.id) && PIN_TINT)}
+              >
+                <td {...at(0, cn(TD, 'text-center'))}>
+                  <input
+                    type="checkbox"
+                    checked={selectedIds.has(item.id)}
+                    onChange={() => toggleOne(item.id)}
+                    aria-label={`Centang ${item.noSpk}`}
+                    className={cn(checkboxClass, reveal)}
+                  />
+                </td>
+                <td {...at(1, cn(TD, 'text-gray-500'))}>{(page - 1) * 20 + index + 1}</td>
+                <td {...at(2, cn(TD, 'font-semibold text-gray-900 truncate'))}>{item.noSpk}</td>
+                <td {...at(3, cn(TD, 'truncate'))}>{item.client}</td>
+                <td {...at(4, TD)}>{formatDate(item.tanggalMulai)}</td>
+                <td {...at(5, TD)}>{formatDate(item.tanggalSelesai)}</td>
+                <td {...at(6, TD)}>{getStatusBadge(item.status)}</td>
+                <td {...at(7, cn(TD, 'text-center'))}>
+                  <RowActions label={`Aksi dokumen ${item.id}`} items={[
+                    { key: 'edit', label: 'Edit', href: `${editMaterialPath(item.id)}?from=dokubah`, icon: <ActionIcon action="edit" />, hidden: item.status === 'Approved' || !canUpdate },
+                    { key: 'view', label: 'View', href: viewDokubahPath(item.id), icon: <ActionIcon action="detail" /> },
+                  ]} />
+                </td>
+              </tr>
+            ))}
+            {filteredData.length === 0 && (
+              <tr>
+                <td colSpan={8} className={TD_EMPTY}>
+                  {loading ? 'Memuat data...' : error || 'Data tidak ditemukan.'}
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </ScrollableTable>
+      <Pagination page={page} pageSize={20} total={total} onPageChange={setPage} />
     </div>
   );
 }

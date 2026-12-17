@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import { describe, expect, it, vi } from 'vitest';
 import PermintaanBarang from '@/app/dashboard/produksi/transaksi/permintaan-barang/page';
 import { AuthUserProvider } from '@/domains/auth/user-context';
+import { pickDate } from '@/test/pick-option';
 import { fail, installFakeApi, paged, type FakeRequest } from '@/test/fake-api';
 import type { MaterialRequestDetail } from '@/domains/inventory/types';
 import * as inventoryApi from '@/domains/inventory/api';
@@ -35,7 +36,7 @@ const choose = async (label: string, option: string) => {
 const fillForm = async () => {
   fireEvent.click(screen.getByRole('button', { name: 'Buat Permintaan' }));
   fireEvent.click(screen.getByRole('button', { name: 'Permintaan Barang SPK' }));
-  fireEvent.change(screen.getByLabelText('Tanggal'), { target: { value: '2026-12-03' } });
+  await pickDate('Tanggal', '2026-12-03');
   fireEvent.change(screen.getByLabelText('Nama Pengambil'), { target: { value: 'Kayu' } });
   await choose('Client', 'PT A');
   await choose('SPK', 'SPK-1');
@@ -55,7 +56,7 @@ describe('Permintaan Barang Produksi', () => {
     mount(['material-request.view', 'material-request.update']);
     await screen.findByText('SPK-1');
     expect(screen.queryByRole('button', { name: 'Buat Permintaan' })).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Lihat Detail' }));
+    fireEvent.click((await screen.findByText('SPK-1')).closest('tr')!);
     const dialog = screen.getByRole('dialog');
     expect(await within(dialog).findByText('Triplex')).toBeTruthy();
     expect(within(dialog).getByText('Untuk rangka')).toBeTruthy();

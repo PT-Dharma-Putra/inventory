@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { useCan } from '@/domains/auth/user-context';
 import { ApiError } from '@/shared/lib/api-client';
 import { approveApproval, rejectApproval, requestApprovalRevision } from '../api';
+import { LABEL, TEXTAREA } from '@/shared/components/form-styles';
 import { isPemohonPpic, PPIC_STEP, PURCHASING_STEP, type PermintaanPembelian } from '../data/pembelian';
 
 
@@ -49,8 +50,8 @@ export default function AksiPersetujuanPembelian({ permintaan, reload, tahap }: 
   return (
     <div className="flex flex-col items-end gap-3 w-full">
       {mode && (
-        <div className="w-full max-w-md flex flex-col gap-2">
-          <label htmlFor="catatan-keputusan" className="text-sm font-medium text-gray-800">
+        <div className="w-full flex flex-col">
+          <label htmlFor="catatan-keputusan" className={LABEL}>
             Catatan {mode === 'tolak' ? 'penolakan' : 'revisi'}
           </label>
           <textarea
@@ -59,12 +60,12 @@ export default function AksiPersetujuanPembelian({ permintaan, reload, tahap }: 
             onChange={(e) => setNote(e.target.value)}
             maxLength={500}
             rows={3}
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+            className={TEXTAREA}
           />
         </div>
       )}
       {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
-      <div className="flex flex-wrap items-center justify-end gap-4">
+      <div className="flex flex-wrap items-center justify-end gap-2">
         {mode ? (
           <>
             <Button variant="outline" type="button" disabled={busy} onClick={() => { setMode(null); setError(''); }} className="min-w-24 px-8">Batal</Button>
@@ -72,7 +73,7 @@ export default function AksiPersetujuanPembelian({ permintaan, reload, tahap }: 
           </>
         ) : (
           <>
-            <Button variant="outline" type="button" disabled={busy} onClick={() => setMode('tolak')} className="min-w-24 px-8">Tolak</Button>
+            <Button variant="outline" type="button" disabled={busy} onClick={() => setMode('tolak')} className="min-w-24 px-8 border-red-200 text-red-600 hover:bg-red-50 hover:text-red-700">Tolak</Button>
             <Button variant="outline" type="button" disabled={busy} onClick={() => setMode('revisi')} className="min-w-24 px-8">Revisi</Button>
             <Button type="button" disabled={busy} onClick={() => void jalankan(() => approveApproval(permintaan.id))} className="min-w-24 px-8">Setuju</Button>
           </>

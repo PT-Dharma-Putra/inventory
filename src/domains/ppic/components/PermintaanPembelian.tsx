@@ -14,6 +14,7 @@ import StatusBadge, { type BadgeTone } from '@/shared/components/StatusBadge';
 import type { ApprovalStatus } from '@/domains/ppic/types';
 import { formatDate, formatDateTime } from '@/shared/lib/format-date';
 import PageTitle from '@/shared/components/PageTitle';
+import { LABEL } from '@/shared/components/form-styles';
 
 const STATUS_TONE: Record<ApprovalStatus, BadgeTone> = {
   pending: 'amber',
@@ -28,9 +29,8 @@ const dividerClass = 'border-t border-gray-400 my-6';
 
 function Field({ id, label, value }: { id: string; label: string; value: string }) {
   return (
-    <div className="flex items-center gap-2">
-      <label htmlFor={id} className="w-36 shrink-0 text-sm font-medium text-gray-800">{label}</label>
-      <span className="text-gray-800">:</span>
+    <div>
+      <label htmlFor={id} className={LABEL}>{label}</label>
       <input id={id} type="text" readOnly value={value} className={readOnlyFieldClass} />
     </div>
   );

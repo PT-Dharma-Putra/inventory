@@ -1,7 +1,13 @@
 "use client";
 
 import DatePicker from '@/shared/components/DatePicker';
-import { TABLE, THEAD, TH, TD } from '@/shared/components/table-styles';
+import { PIN_TINT, pin, ROW_IGNORE, TABLE, TD, TD_EMPTY, TH, THEAD, TR } from '@/shared/components/table-styles';
+import ScrollableTable, { STICKY_HEAD_CLASS } from '@/shared/components/ScrollableTable';
+import SelectAllCheckbox from '@/shared/components/SelectAllCheckbox';
+import { FilterToggle } from '@/domains/inventory/components/data-barang/DataBarangToolbar';
+import CetakIconButton from './CetakIconButton';
+import { LABEL } from '@/shared/components/form-styles';
+import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import { escapeHtml } from '@/shared/lib/escape-html';
 import React, { useState } from 'react';
@@ -13,7 +19,7 @@ import { formatRupiah, type StatusDokubah } from '@/domains/ppic/data/dokubah';
 import { listDokubahRows, STATUS_TO_UI, statusToApi } from '@/domains/ppic/api';
 import Pagination from '@/shared/components/Pagination';
 import { useApiData } from '@/shared/lib/use-api-data';
-import { ExportExcellButton, PrintPdfButton } from '@/shared/components/Tombol';
+import { ExportExcellButton } from '@/shared/components/Tombol';
 import { cetakHtml } from '@/shared/lib/print-html';
 import { useSelection } from '@/shared/lib/use-selection';
 import SortableTh, { useSort } from '@/shared/components/SortableTh';
@@ -21,10 +27,6 @@ import SelectionBanner from '@/shared/components/SelectionBanner';
 import SelectField from '@/shared/components/SelectField';
 import PageTitle from '@/shared/components/PageTitle';
 
-const cellClass = TD;
-const cardClass = 'bg-white rounded-sm border border-gray-100 shadow-md p-6 min-h-32';
-const labelClass = 'shrink-0 text-sm font-medium text-gray-800';
-const fieldClass = 'w-full pl-3 pr-9 py-2 border border-gray-300 rounded-lg text-sm text-gray-800 bg-white placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors';
 const checkboxClass = 'w-4 h-4 accent-primary cursor-pointer disabled:cursor-not-allowed';
 
 type Props = {
@@ -38,6 +40,7 @@ type Props = {
 export default function RekapDokubahView({ detailPath, showAnggaran = false, sortable = false }: Props) {
   const router = useRouter();
   const [searchQuery, setSearchQuery] = useState('');
+  const [showFilter, setShowFilter] = useState(false);
   const [filterStatus, setFilterStatus] = useState<StatusDokubah | ''>('');
   const [filterDari, setFilterDari] = useState('');
   const [filterSampai, setFilterSampai] = useState('');
@@ -146,35 +149,64 @@ export default function RekapDokubahView({ detailPath, showAnggaran = false, sor
     }
   };
 
+  const SUMMARY: [string, string, boolean?][] = [
+    ['Total SPK Aktif', `${totalSpkAktif} Proyek`],
+    ['Penggunaan Material Total', `${persenMaterial} % dari total material`],
+    ['Peringatan SPK Overbudget', `${totalSpkOverbudget} Proyek`, totalSpkOverbudget > 0],
+  ];
+  // Kolom: centang, No, No. SPK (beku di kiri), Klien, [Anggaran, Realisasi, Sisa], Status.
+  const WIDTHS = [44, 56, 180, 260, ...(showAnggaran ? [150, 150, 150] : []), 140];
+  const PIN_LEFT = 3;
+  const at = (n: number, cls = '', head = false) => {
+    const p = pin(WIDTHS, n, PIN_LEFT, 0, head);
+    return { className: cn(cls, p.className), style: p.style };
+  };
+  const reveal = selection.size === 0 && 'opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100';
+  const nFilter = [filterStatus, filterDari, filterSampai].filter(Boolean).length;
+  const sortHead = (n: number, label: string, key: string) => sortable
+    ? <SortableTh label={label} sortKey={key} sort={sort} onSort={toggle} {...at(n, TH, true)} />
+    : <th scope="col" {...at(n, TH, true)}>{label}</th>;
+
   return (
-    <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 pb-10">
-      {/* Header */}
+    <div className="-m-4 md:-m-6 flex flex-col animate-in fade-in duration-500">
       <PageTitle title="Rekap dokubah" />
 
-      {/* Kontainer konten */}
-      <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
-        {/* Ringkasan */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
-          <div className={cardClass}>
-            <h2 className="text-lg font-bold text-gray-900 mb-3">Total SPK Aktif</h2>
-            <p className="text-base font-bold text-gray-900">{totalSpkAktif} Proyek</p>
+      <dl className="grid grid-cols-1 md:grid-cols-3 gap-px bg-gray-100 border-b border-gray-100">
+        {SUMMARY.map(([label, value, warn]) => (
+          <div key={label} className="bg-white px-6 py-3">
+            <dt className="text-sm text-gray-500">{label}</dt>
+            <dd className={`text-base font-bold ${warn ? 'text-red-600' : 'text-gray-900'}`}>{value}</dd>
           </div>
-          <div className={cardClass}>
-            <h2 className="text-lg font-bold text-gray-900 mb-3">Penggunaan Material Total</h2>
-            <p className="text-base font-bold text-gray-900">{persenMaterial} % dari total material</p>
-          </div>
-          <div className={cardClass}>
-            <h2 className="text-lg font-bold text-gray-900 mb-3">Peringatan SPK Overbudget</h2>
-            <p className={`text-base font-bold ${totalSpkOverbudget > 0 ? 'text-red-600' : 'text-gray-900'}`}>{totalSpkOverbudget} Proyek</p>
-          </div>
-        </div>
+        ))}
+      </dl>
 
-        {/* Pencarian & filter */}
-        <h2 className="text-base font-bold text-gray-900 mb-3">Cari Proyek</h2>
-        <div className="grid grid-cols-1 md:grid-cols-[auto_auto] md:justify-start gap-x-16 gap-y-3 mb-8">
-          <div className="flex items-center gap-2">
-            <label htmlFor="rekap-status" className={`${labelClass} w-20`}>Status SPK</label>
-            <span className="text-gray-800">:</span>
+      <div className="px-6 py-3 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="relative max-w-md w-full">
+          <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+            <Search className="h-4 w-4 text-gray-400" />
+          </div>
+          <input
+            id="rekap-cari"
+            type="text"
+            aria-label="Cari Data"
+            value={searchQuery}
+            maxLength={100}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="No. SPK atau klien"
+            className="block w-full pl-10 pr-3 py-1.5 border border-gray-200 rounded-lg leading-5 bg-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary sm:text-sm transition-all h-9"
+          />
+        </div>
+        <div className="flex flex-wrap items-center gap-1 sm:justify-end print:hidden">
+          <ExportExcellButton iconOnly onClick={handleExportExcel} disabled={loading || filteredData.length === 0} />
+          <CetakIconButton onClick={handlePrintPdf} disabled={loading || filteredData.length === 0} />
+          <FilterToggle open={showFilter} count={nFilter} onToggle={() => setShowFilter((v) => !v)} />
+        </div>
+      </div>
+
+      {showFilter && (
+        <div className="flex flex-wrap items-end gap-4 px-6 py-3 border-b border-gray-100">
+          <div>
+            <label className={LABEL}>Status SPK</label>
             <SelectField
               aria-label="Status SPK"
               className="w-56"
@@ -183,133 +215,92 @@ export default function RekapDokubahView({ detailPath, showAnggaran = false, sor
               options={[{ value: '', label: 'Semua Status' }, ...STATUS_OPTIONS.map((s) => ({ value: s, label: s }))]}
             />
           </div>
-
-          <div className="flex items-center gap-2">
-            <span className={labelClass}>Periode</span>
-            <span className="text-gray-800">:</span>
+          <div>
+            <span className={LABEL}>Periode</span>
             <div className="flex items-center gap-2">
               <DatePicker aria-label="Periode dari" value={filterDari} onChange={setFilterDari} />
               <span className="text-xs text-gray-500">s/d</span>
               <DatePicker aria-label="Periode sampai" value={filterSampai} onChange={setFilterSampai} />
             </div>
           </div>
-
-          <div className="flex items-center gap-2">
-            <label htmlFor="rekap-cari" className={`${labelClass} w-20`}>Cari Data</label>
-            <span className="text-gray-800">:</span>
-            <div className="relative w-56">
-              <input
-                id="rekap-cari"
-                type="text"
-                value={searchQuery}
-                maxLength={100}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="No. SPK atau klien"
-                className={fieldClass}
-              />
-              <Search className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-800 pointer-events-none" />
-            </div>
-          </div>
         </div>
+      )}
 
-        <SelectionBanner count={selection.size} onClear={selection.clear} className="mx-0 mt-0 mb-4" />
+      <SelectionBanner count={selection.size} onClear={selection.clear} />
 
-        {/* Tabel rekapitulasi */}
-        <div className="flex flex-wrap items-center justify-between gap-4 mb-4">
-          <h2 className="text-base font-bold text-gray-900">Tabel Rekapitulasi Dokubah per SPK</h2>
-          <div className="flex gap-2 items-end m-2 print:hidden">
-              <ExportExcellButton onClick={handleExportExcel} disabled={loading || filteredData.length === 0} />
-                <PrintPdfButton onClick={handlePrintPdf} disabled={loading || filteredData.length === 0} />
-          </div>
-        </div>
-        <div className="overflow-x-auto border-t border-l border-gray-300 rounded-sm">
-          <table className={`${TABLE} whitespace-nowrap`}>
-            <thead className={THEAD}>
-              <tr>
-                <th scope="col" className={`${TH} w-14`}>No.</th>
-                {sortable ? (
-                  <>
-                    <SortableTh label="No. SPK" sortKey="noSpk" sort={sort} onSort={toggle} className={TH} />
-                    <SortableTh label="Klien & Proyek" sortKey="client" sort={sort} onSort={toggle} className={TH} />
-                  </>
-                ) : (
-                  <>
-                    <th scope="col" className={TH}>No. SPK</th>
-                    <th scope="col" className={TH}>Klien &amp; Proyek</th>
-                  </>
-                )}
+      <ScrollableTable ariaLabel="Tabel rekapitulasi Dokubah per SPK" reserve={112}>
+        <table className={`${TABLE} whitespace-nowrap`}>
+          <thead className={`${STICKY_HEAD_CLASS} ${THEAD}`}>
+            <tr>
+              <th scope="col" {...at(0, cn(TH, 'text-center'), true)}>
+                <SelectAllCheckbox
+                  ariaLabel="Centang semua"
+                  checked={allChecked}
+                  indeterminate={filteredData.some((r) => selection.isSelected(r.id))}
+                  disabled={filteredData.length === 0}
+                  onChange={toggleAll}
+                  className={checkboxClass}
+                />
+              </th>
+              <th scope="col" {...at(1, TH, true)}>No</th>
+              {sortHead(2, 'No. SPK', 'noSpk')}
+              {sortHead(3, 'Klien & Proyek', 'client')}
+              {showAnggaran && (
+                <>
+                  <th scope="col" {...at(4, TH, true)}>Anggaran</th>
+                  <th scope="col" {...at(5, TH, true)}>Realisasi</th>
+                  <th scope="col" {...at(6, TH, true)}>Sisa Anggaran</th>
+                </>
+              )}
+              {sortHead(WIDTHS.length - 1, 'Status', 'status')}
+            </tr>
+          </thead>
+          <tbody className="text-gray-600">
+            {filteredData.map((item, index) => (
+              <tr
+                key={item.id}
+                onClick={(e) => { if (!(e.target as Element).closest(ROW_IGNORE)) router.push(detailPath(item.id)); }}
+                className={cn(TR, 'group cursor-pointer transition-colors', selection.isSelected(item.id) && PIN_TINT)}
+              >
+                {/* Sel centang tidak ikut membuka halaman detail */}
+                <td {...at(0, cn(TD, 'text-center'))}>
+                  <input
+                    type="checkbox"
+                    checked={selection.isSelected(item.id)}
+                    onChange={() => selection.toggle(item)}
+                    aria-label={`Centang ${item.noSpk}`}
+                    className={cn(checkboxClass, reveal)}
+                  />
+                </td>
+                <td {...at(1, cn(TD, 'text-gray-500'))}>{(page - 1) * 20 + index + 1}</td>
+                <td {...at(2, cn(TD, 'font-semibold text-gray-900 truncate'))}>
+                  {/* Link supaya baris tetap bisa dibuka lewat keyboard; klik di sel lain ditangani onClick baris */}
+                  <Link href={detailPath(item.id)} className="hover:underline">
+                    {item.noSpk}
+                  </Link>
+                </td>
+                <td {...at(3, cn(TD, 'truncate'))}>{item.client}</td>
                 {showAnggaran && (
                   <>
-                    <th scope="col" className={TH}>Anggaran</th>
-                    <th scope="col" className={TH}>Realisasi</th>
-                    <th scope="col" className={TH}>Sisa Anggaran</th>
+                    <td {...at(4, TD)}>{formatRupiah(item.totalAnggaran)}</td>
+                    <td {...at(5, TD)}>{formatRupiah(item.realisasi)}</td>
+                    <td {...at(6, cn(TD, item.sisa < 0 && 'text-red-600 font-semibold'))}>{formatRupiah(item.sisa)}</td>
                   </>
                 )}
-                {sortable
-                  ? <SortableTh label="Status" sortKey="status" sort={sort} onSort={toggle} className={TH} />
-                  : <th scope="col" className={TH}>Status</th>}
-                <th scope="col" className={`${TH} w-24`}>
-                  <label className="flex items-center justify-between gap-2 cursor-pointer">
-                    <span>Check</span>
-                    <input
-                      type="checkbox"
-                      checked={allChecked}
-                      onChange={toggleAll}
-                      disabled={filteredData.length === 0}
-                      aria-label="Centang semua"
-                      className={checkboxClass}
-                    />
-                  </label>
-                </th>
+                <td {...at(WIDTHS.length - 1, TD)}>{getStatusBadge(item.status)}</td>
               </tr>
-            </thead>
-            <tbody className="text-gray-600">
-              {filteredData.map((item, index) => (
-                <tr
-                  key={item.id}
-                  onClick={() => router.push(detailPath(item.id))}
-                  className={`cursor-pointer transition-colors ${selection.isSelected(item.id) ? 'bg-primary-tint' : 'hover:bg-primary/5'}`}
-                >
-                  <td className={cellClass}>{(page - 1) * 20 + index + 1}</td>
-                  <td className={`${cellClass} font-semibold text-gray-900`}>
-                    {/* Link supaya baris tetap bisa dibuka lewat keyboard; klik di sel lain ditangani onClick baris */}
-                    <Link href={detailPath(item.id)} onClick={(e) => e.stopPropagation()} className="hover:underline">
-                      {item.noSpk}
-                    </Link>
-                  </td>
-                  <td className={cellClass}>{item.client}</td>
-                  {showAnggaran && (
-                    <>
-                      <td className={cellClass}>{formatRupiah(item.totalAnggaran)}</td>
-                      <td className={cellClass}>{formatRupiah(item.realisasi)}</td>
-                      <td className={`${cellClass} ${item.sisa < 0 ? 'text-red-600 font-semibold' : ''}`}>{formatRupiah(item.sisa)}</td>
-                    </>
-                  )}
-                  <td className={cellClass}>{getStatusBadge(item.status)}</td>
-                  {/* Sel centang tidak ikut membuka halaman detail */}
-                  <td className={`${cellClass} text-right cursor-default`} onClick={(e) => e.stopPropagation()}>
-                    <input
-                      type="checkbox"
-                      checked={selection.isSelected(item.id)}
-                      onChange={() => selection.toggle(item)}
-                      aria-label={`Centang ${item.noSpk}`}
-                      className={`${checkboxClass} align-middle`}
-                    />
-                  </td>
-                </tr>
-              ))}
-              {filteredData.length === 0 && (
-                <tr>
-                  <td colSpan={showAnggaran ? 8 : 5} className={`${cellClass} px-6 py-10 text-center text-gray-400 italic`}>
-                    {loading ? 'Memuat data...' : error || 'Data tidak ditemukan.'}
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
-        <Pagination page={page} pageSize={20} total={total} onPageChange={setPage} />
-      </div>
+            ))}
+            {filteredData.length === 0 && (
+              <tr>
+                <td colSpan={WIDTHS.length} className={TD_EMPTY}>
+                  {loading ? 'Memuat data...' : error || 'Data tidak ditemukan.'}
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </ScrollableTable>
+      <Pagination page={page} pageSize={20} total={total} onPageChange={setPage} />
     </div>
   );
 }

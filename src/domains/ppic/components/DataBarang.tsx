@@ -8,19 +8,21 @@ import StokMinimumCell from '@/domains/inventory/components/data-barang/StokMini
 import dynamic from 'next/dynamic';
 import { useState } from 'react';
 import { useCan } from '@/domains/auth/user-context';
-import { Plus, Filter, Images, ListChecks } from 'lucide-react';
+import { Plus, Images, ListChecks } from 'lucide-react';
 import { createItem, deleteItem, updateItem } from '@/domains/inventory/api';
 import type { ItemListRow } from '@/domains/inventory/types';
 import { downloadCsv } from '@/shared/lib/csv';
 import { ApiError } from '@/shared/lib/api-client';
 import TableFooter from '@/shared/components/TableFooter';
-import RowActions from '@/shared/components/RowActions';
-import ActionIcon from '@/shared/components/ActionIcon';
+import ItemPhoto from '@/domains/inventory/components/ItemPhoto';
+import DetailSheet from '@/shared/components/DetailSheet';
+import { PIN_HOVER } from '@/shared/components/table-styles';
+import BarangFilterPanel, { countActiveFilters } from '@/domains/inventory/components/BarangFilterPanel';
 import { ExportExcellButton } from '@/shared/components/Tombol';
 import { kodeKategoriNotice } from '@/domains/inventory/item-code-notice';
 import { useDataBarang } from '@/domains/inventory/components/data-barang/useDataBarang';
 import DataBarangTable, { type BarangColumn, HargaCell, KategoriBadge, StokCell } from '@/domains/inventory/components/data-barang/DataBarangTable';
-import DataBarangToolbar from '@/domains/inventory/components/data-barang/DataBarangToolbar';
+import DataBarangToolbar, { FilterToggle } from '@/domains/inventory/components/data-barang/DataBarangToolbar';
 import ItemFormModal, { type ItemForm } from '@/domains/inventory/components/data-barang/modals/ItemFormModal';
 import BulkStokMinimumModal from '@/domains/inventory/components/data-barang/BulkStokMinimumModal';
 import SelectionBanner from '@/shared/components/SelectionBanner';
@@ -44,6 +46,10 @@ export default function DataBarangPPIC() {
   const [saving, setSaving] = useState(false);
   const [modalError, setModalError] = useState("");
   const [notice, setNotice] = useState("");
+  // Barang yang detailnya terbuka di panel kanan (diambil dari baris daftar, tanpa panggilan API baru).
+  const [detailId, setDetailId] = useState<number | null>(null);
+  const detailIndex = detailId === null ? -1 : dataBarang.findIndex((it) => it.id === detailId);
+  const detailItem = detailIndex >= 0 ? dataBarang[detailIndex] : null;
 
   const [bulkOpen, setBulkOpen] = useState(false);
   const [bulkUploaded, setBulkUploaded] = useState(false); // centangan dikosongkan hanya bila sudah ada upload
@@ -125,8 +131,8 @@ export default function DataBarangPPIC() {
   };
 
   const columns: BarangColumn[] = [
+    { label: 'Informasi Barang', sortKey: 'name', width: 260, tdClassName: 'px-6 py-3 font-semibold text-gray-900 whitespace-normal break-words', cell: (item) => item.name },
     { label: 'Kode Barang', tdClassName: 'px-6 py-4 font-mono text-xs text-gray-500', cell: (item) => item.code ?? '-' },
-    { label: 'Informasi Barang', sortKey: 'name', tdClassName: 'px-6 py-4 font-bold text-gray-900', cell: (item) => item.name },
     { label: 'Stok', sortKey: 'stock', cell: (item) => <StokCell stock={item.stock} /> },
     { label: 'Stok Minimum', cell: (item) => <StokMinimumCell item={item} onSaved={reload} /> },
     { label: 'Satuan', tdClassName: 'px-6 py-4 text-gray-600', cell: (item) => item.unit },
@@ -134,85 +140,62 @@ export default function DataBarangPPIC() {
     { label: 'Harga Terbaru', sortKey: 'price', align: 'right', tdClassName: 'px-6 py-4 text-gray-700', cell: (item) => <HargaCell price={item.price} updatedAt={item.priceUpdatedAt} currency /> },
     { label: 'Lokasi', sortKey: 'locationCode', cell: (item) => (
       <span className="inline-flex items-center gap-1 text-gray-600 font-medium">
-        <div className="w-1.5 h-1.5 rounded-full bg-blue-500"></div>
+        <div className="w-1.5 h-1.5 rounded-full bg-primary"></div>
         {locationCode(item.locationId)}
       </span>
     ) },
   ];
 
-  const renderRowActions = (item: ItemListRow) => (
-    <div className="flex items-center justify-center">
-      <RowActions label={`Aksi barang ${item.name}`} items={[
-        { key: 'edit', label: 'Edit Data', icon: <ActionIcon action="edit" />, onClick: () => handleEdit(item), hidden: !canUpdate },
-        { key: 'delete', label: 'Hapus Data', icon: <ActionIcon action="delete" />, onClick: () => handleHapus(item.id), danger: true, hidden: !canDelete },
-      ]} />
-    </div>
-  );
-
   return (
-    <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
+    <div className="-m-4 md:-m-6 flex flex-col animate-in fade-in duration-500">
       <StockNotificationDetail />
-      <div className="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-4">
-        <div>
-          <PageTitle title="Data barang" description="Kelola master data barang, material, dan stok inventaris PPIC." />
-        </div>
-      </div>
+      <PageTitle title="Data barang" description="Kelola master data barang, material, dan stok inventaris PPIC." />
 
-      <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden flex flex-col">
+      <div className="flex flex-col">
         <DataBarangToolbar
           searchValue={d.searchQuery}
           onSearchChange={d.setSearchQuery}
-          searchInputClassName="block w-full pl-10 pr-3 py-2 border border-gray-200 rounded-xl leading-5 bg-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary sm:text-sm transition-all"
           bulkActions={<>
             {canUpdate && (
-              <Button
-                type="button"
-                onClick={() => setBulkStokOpen(true)}
-                disabled={selected.size === 0}
-                variant="outline"
-              className="gap-2 border-primary text-primary bg-primary-tint hover:bg-primary-tint"
-            >
+              <Button type="button" onClick={() => setBulkStokOpen(true)} disabled={selected.size === 0} variant={selected.size > 0 ? 'outline' : 'ghost'} size="lg">
                 <ListChecks className="w-4 h-4" />
-                {`Atur Stok Minimum (${selected.size})`}
+                {`Atur Stok Minimum${selected.size > 0 ? ` (${selected.size})` : ''}`}
               </Button>
             )}
             {canUploadPhoto && (
-              <Button
-                type="button"
-                onClick={() => setBulkOpen(true)}
-                disabled={selected.size === 0}
-                variant="outline"
-              className="gap-2 border-primary text-primary bg-primary-tint hover:bg-primary-tint"
-            >
+              <Button type="button" onClick={() => setBulkOpen(true)} disabled={selected.size === 0} variant={selected.size > 0 ? 'outline' : 'ghost'} size="lg">
                 <Images className="w-4 h-4" />
-                {`Pasang Foto Massal (${selected.size})`}
+                {`Pasang Foto Massal${selected.size > 0 ? ` (${selected.size})` : ''}`}
               </Button>
             )}
-            <ExportExcellButton onClick={handleExportCSV} disabled={d.loading || dataBarang.length === 0} />
+            <ExportExcellButton iconOnly onClick={handleExportCSV} disabled={d.loading || dataBarang.length === 0} />
           </>}
-          filter={
-            <Button variant="outline" className="gap-2 text-gray-600">
-              <Filter className="w-4 h-4" />
-              <span>Filter</span>
-            </Button>
-          }
+          filter={<FilterToggle open={d.showFilter} count={countActiveFilters(d.filters)} onToggle={() => d.setShowFilter((v) => !v)} />}
           trailing={canCreate && (
-            <Button
-              onClick={handleMulaiTambah}
-              className="gap-2 px-5"
-            >
+            <Button onClick={handleMulaiTambah} className="gap-2 px-5">
               <Plus className="w-4 h-4" />
               <span className="hidden sm:inline">Tambah Data</span>
             </Button>
           )}
         />
 
+        {d.showFilter && (
+          <BarangFilterPanel
+            value={d.filters}
+            onChange={d.setFilters}
+            categories={d.categories}
+            units={d.units}
+            suppliers={d.suppliers}
+            locations={d.locations}
+          />
+        )}
+
         <SelectionBanner count={selected.size} onClear={clearSelection} />
 
-        {notice && <div className="mx-5 mt-5 p-3 bg-green-50 text-green-700 text-sm rounded-lg">{notice}</div>}
+        {notice && <div className="mx-6 mt-4 p-3 bg-green-50 text-green-700 text-sm rounded-lg">{notice}</div>}
 
         {error && (
-          <div className="mx-5 mt-5 p-3 bg-red-50 text-red-600 text-sm rounded-lg">{error}</div>
+          <div className="mx-6 mt-4 p-3 bg-red-50 text-red-600 text-sm rounded-lg">{error}</div>
         )}
 
         <DataBarangTable
@@ -221,20 +204,73 @@ export default function DataBarangPPIC() {
           columns={columns}
           sort={d.sort}
           onSort={d.toggle}
-          photo={{ canUpload: canUploadPhoto, onUploaded: reload }}
           selection={showSelection ? {
             selected,
             allSelected: d.allSelected,
             onToggleRow: d.toggleRow,
             onToggleAll: d.toggleAll,
             checkboxClassName: 'w-4 h-4 rounded border-gray-300 text-primary focus:ring-primary',
+            revealOnHover: true,
           } : undefined}
-          rowActions={renderRowActions}
-          rowClassName={() => 'hover:bg-purple-50/30 transition-colors group'}
+          rowClassName={(item) => `${PIN_HOVER} transition-colors group cursor-pointer ${item.id === detailId ? 'bg-primary-tint [--pin-bg:var(--primary-tint)]' : ''}`}
+          onRowClick={(item) => setDetailId(item.id)}
+          pinLeft={showSelection ? 3 : 2}
+          bottomReserve={40}
           tbodyClassName="divide-y divide-gray-50"
         />
-        <TableFooter total={total} unit="barang" />
+        <TableFooter total={total} unit="barang" className="px-6 py-2" />
       </div>
+
+      {detailItem && (
+        <DetailSheet
+          open
+          onOpenChange={(open) => { if (!open) setDetailId(null); }}
+          title={detailItem.name}
+          subtitle={detailItem.code ?? 'Belum ada kode'}
+          position={{ index: detailIndex, total: dataBarang.length }}
+          onPrev={detailIndex > 0 ? () => setDetailId(dataBarang[detailIndex - 1].id) : undefined}
+          onNext={detailIndex < dataBarang.length - 1 ? () => setDetailId(dataBarang[detailIndex + 1].id) : undefined}
+          footer={(canUpdate || canDelete) ? (
+            <div className="flex flex-wrap items-center justify-end gap-2">
+              {canDelete && (
+                <Button type="button" variant="outline" size="sm" className="border-red-200 text-red-600 hover:bg-red-50 hover:text-red-700" onClick={() => { setDetailId(null); void handleHapus(detailItem.id); }}>
+                  Hapus Data
+                </Button>
+              )}
+              {canUpdate && (
+                <Button type="button" size="sm" onClick={() => { setDetailId(null); handleEdit(detailItem); }}>
+                  Edit Data
+                </Button>
+              )}
+            </div>
+          ) : undefined}
+        >
+          <div className="mb-4"><ItemPhoto item={detailItem} canUpload={canUploadPhoto} onUploaded={reload} /></div>
+          <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-3 text-sm">
+            {([
+              ['Nama barang', detailItem.name],
+              ['Kode barang', detailItem.code ?? '-'],
+              ['Kategori', detailItem.category || '-'],
+              ['Satuan', detailItem.unit],
+              ['Stok', detailItem.stock],
+              ['Stok minimum', detailItem.minimumStock ?? '–'],
+              ['Harga terbaru', `Rp ${detailItem.price.toLocaleString('id-ID')}`],
+              ['Lokasi', locationCode(detailItem.locationId)],
+            ] as const).map(([k, v]) => (
+              <div key={k} className="flex flex-col">
+                <dt className="text-gray-500">{k}</dt>
+                <dd className="font-semibold text-gray-900 break-words">{v}</dd>
+              </div>
+            ))}
+            {detailItem.detail && (
+              <div className="flex flex-col sm:col-span-2">
+                <dt className="text-gray-500">Detail</dt>
+                <dd className="font-semibold text-gray-900 whitespace-pre-wrap break-words">{detailItem.detail}</dd>
+              </div>
+            )}
+          </dl>
+        </DetailSheet>
+      )}
 
       {bulkStokOpen && (
         <BulkStokMinimumModal

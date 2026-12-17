@@ -10,6 +10,7 @@ import { formatAngka, formatRupiah, rekap_dokubah_path } from '@/domains/ppic/da
 import { getDokubah } from '@/domains/ppic/api';
 import { useApiData } from '@/shared/lib/use-api-data';
 import PageTitle from '@/shared/components/PageTitle';
+import { LABEL } from '@/shared/components/form-styles';
 
 type StatusMaterial = 'Aman' | 'Habis' | 'Overbudget';
 
@@ -26,10 +27,9 @@ const getStatusMaterial = (sisaKuota: number): StatusMaterial => {
 
 function Field({ id, label, children }: { id: string; label: string; children: React.ReactNode }) {
   return (
-    <div className="flex items-center gap-2">
-      <label htmlFor={id} className="w-48 shrink-0 text-sm font-medium text-gray-800">{label}</label>
-      <span className="text-gray-800">:</span>
-      <div className="flex-1 min-w-0">{children}</div>
+    <div>
+      <label htmlFor={id} className={LABEL}>{label}</label>
+      <div className="min-w-0">{children}</div>
     </div>
   );
 }

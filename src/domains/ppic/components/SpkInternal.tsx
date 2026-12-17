@@ -12,9 +12,8 @@ import { useApiData } from '@/shared/lib/use-api-data';
 import SelectField from '@/shared/components/SelectField';
 import PageTitle from '@/shared/components/PageTitle';
 
-const cardClass = 'bg-white rounded-sm border border-gray-100 shadow-md p-6 min-h-32';
 const actionButtonClass = 'px-3 py-1 text-xs font-semibold rounded-lg border transition-colors';
-const orangeButtonClass = 'flex items-center justify-center gap-2 px-5 py-2.5 bg-primary text-white font-semibold rounded-xl hover:bg-primary/90 shadow-sm shadow-orange-500/20 transition-all text-sm disabled:opacity-50 disabled:cursor-not-allowed';
+const orangeButtonClass = 'flex items-center justify-center gap-2 px-5 h-9 bg-primary text-white font-semibold rounded-lg hover:bg-primary/90 transition-all text-sm disabled:opacity-50 disabled:cursor-not-allowed';
 
 const statusButtonClass: Record<StatusBarang, string> = {
   LOCKED: 'border-red-300 text-red-700 bg-red-50 hover:bg-red-100',
@@ -40,101 +39,88 @@ export default function SpkInternalMutasiStokPPIC() {
   const total = result?.total ?? 0;
   const summary = result?.summary ?? { totalBuffer: 0, stockUnallocated: 0, dialokasikan: 0 };
 
+  const SUMMARY: [string, string][] = [
+    ['Total Item Buffer Stock', `${summary.totalBuffer} pcs`],
+    ['Stock Unallocated', `${summary.stockUnallocated} pcs (Siap Pakai)`],
+    ['Dialokasikan ke SPK Klien', `${summary.dialokasikan} pcs (Locked)`],
+  ];
+
   return (
-    <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 pb-10">
-      {/* Header */}
+    <div className="-m-4 md:-m-6 flex flex-col animate-in fade-in duration-500">
       <PageTitle title="SPK internal & mutasi stok" />
 
-      {/* Kontainer */}
-      <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
-        {/* Ringkasan stok */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
-          <div className={cardClass}>
-            <h2 className="text-lg font-bold text-gray-900 mb-3">Total Item Buffer Stock</h2>
-            <p className="text-base font-bold text-gray-900">{summary.totalBuffer} pcs</p>
+      {/* Ringkasan stok */}
+      <dl className="grid grid-cols-1 md:grid-cols-3 gap-px bg-gray-100 border-b border-gray-100">
+        {SUMMARY.map(([label, value]) => (
+          <div key={label} className="bg-white px-6 py-3">
+            <dt className="text-sm text-gray-500">{label}</dt>
+            <dd className="text-base font-bold text-gray-900">{value}</dd>
           </div>
-          <div className={cardClass}>
-            <h2 className="text-lg font-bold text-gray-900 mb-3">Stock Unallocated</h2>
-            <p className="text-base font-bold text-gray-900">{summary.stockUnallocated} pcs (Siap Pakai)</p>
+        ))}
+      </dl>
+
+      <div className="px-6 py-3 border-b border-gray-100 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-3 flex-1">
+          <div className="relative w-full max-w-md">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
+            <input
+              type="text"
+              placeholder="Cari kode barang"
+              aria-label="Cari kode barang"
+              value={searchQuery}
+              maxLength={100}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="block w-full pl-10 pr-3 py-1.5 border border-gray-200 rounded-lg leading-5 bg-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary sm:text-sm transition-all h-9"
+            />
           </div>
-          <div className={cardClass}>
-            <h2 className="text-lg font-bold text-gray-900 mb-3">Dialokasikan ke SPK Klien</h2>
-            <p className="text-base font-bold text-gray-900">{summary.dialokasikan} pcs (Locked)</p>
-          </div>
-        </div>
-
-        {/* Pencarian & filter */}
-        <h2 className="text-base font-bold text-gray-900 mb-3">Cari Kode Barang</h2>
-        <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
-          <div className="flex flex-wrap items-center gap-8 flex-1">
-            <div className="relative w-full max-w-md">
-              <input
-                type="text"
-                placeholder="Cari"
-                aria-label="Cari kode barang"
-                value={searchQuery}
-                maxLength={100}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-3 pr-10 py-2 border border-gray-300 rounded-lg text-sm text-gray-800 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors"
-              />
-              <Search className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-800" />
-            </div>
-
-            <div className="flex items-center gap-2">
-              <label htmlFor="status-barang" className="text-sm font-medium text-gray-800">Status :</label>
-              <SelectField
-                aria-label="Status"
-                className="w-56"
-                value={filterStatus}
-                onValueChange={(v) => setFilterStatus(v as '' | StatusBarang)}
-                options={[{ value: '', label: 'Status Barang' }, { value: 'BUFFER', label: 'BUFFER' }, { value: 'LOCKED', label: 'LOCKED' }]}
-              />
-            </div>
-          </div>
-
-          {canCreate && (
-            <Link href={buat_spk_internal_path} className={orangeButtonClass}>
-              <Plus className="w-4 h-4" />
-              <span>Buat SPK Internal</span>
-            </Link>
-          )}
-        </div>
-
-        {/* Tabel barang */}
-        <h2 className="text-base font-bold text-gray-900 mb-4">Tabel Barang</h2>
-        <div className="overflow-x-auto">
-          <DataTable
-            columns={[
-              { key: 'no', label: 'No.', width: '56px', render: (item) => rows.indexOf(item) + 1 },
-              { key: 'noSpk', label: 'No. SPK Internal', className: 'font-semibold text-gray-900' },
-              { key: 'barang', label: 'SKU & Nama Barang', render: (item) => `${item.sku} - ${item.namaBarang}` },
-              { key: 'periode', label: 'Periode Pembuatan' },
-              { key: 'totalStock', label: 'Total Stock', render: (item) => `${item.totalStock} pcs` },
-              { key: 'totalBisaPakai', label: 'Total Stock Bisa Pakai', render: (item) => `${item.totalBisaPakai} pcs` },
-              { key: 'status', label: 'Status', render: (item) => (
-                <button type="button" className={`${actionButtonClass} ${statusButtonClass[item.status]}`}>
-                  {item.status}
-                </button>
-              ) },
-              { key: 'action', label: 'Aksi', render: (item) => canAllocate ? (
-                <div className="flex items-center gap-2">
-                  <Link
-                    href={alokasiBarangPath(item.id)}
-                    className={`${actionButtonClass} border-primary bg-primary text-white hover:bg-primary/90`}
-                  >
-                    DETAIL
-                  </Link>
-                </div>
-              ) : null },
-            ]}
-            rows={rows}
-            rowKey={(item) => item.id}
-            loading={loading}
-            empty={error || 'Data tidak ditemukan.'}
+          <SelectField
+            aria-label="Status"
+            className="w-44 h-9"
+            value={filterStatus}
+            onValueChange={(v) => setFilterStatus(v as '' | StatusBarang)}
+            options={[{ value: '', label: 'Status Barang' }, { value: 'BUFFER', label: 'BUFFER' }, { value: 'LOCKED', label: 'LOCKED' }]}
           />
         </div>
-        <Pagination page={page} pageSize={20} total={total} onPageChange={(next) => setPageState({ key: filterKey, page: next })} />
+
+        {canCreate && (
+          <Link href={buat_spk_internal_path} className={orangeButtonClass}>
+            <Plus className="w-4 h-4" />
+            <span>Buat SPK Internal</span>
+          </Link>
+        )}
       </div>
+
+      <div className="overflow-x-auto">
+        <DataTable
+          className="min-w-240"
+          pinLeft={2}
+          pinRight={1}
+          columns={[
+            { key: 'no', label: 'No', width: '56px', render: (item) => (page - 1) * 20 + rows.indexOf(item) + 1 },
+            { key: 'noSpk', label: 'No. SPK Internal', width: '180px', className: 'font-semibold text-gray-900' },
+            { key: 'barang', label: 'SKU & Nama Barang', width: '260px', render: (item) => `${item.sku} - ${item.namaBarang}` },
+            { key: 'periode', label: 'Periode Pembuatan', width: '160px' },
+            { key: 'totalStock', label: 'Total Stock', width: '120px', render: (item) => `${item.totalStock} pcs` },
+            { key: 'totalBisaPakai', label: 'Total Stock Bisa Pakai', width: '180px', render: (item) => `${item.totalBisaPakai} pcs` },
+            { key: 'status', label: 'Status', width: '110px', render: (item) => (
+              <span className={`${actionButtonClass} ${statusButtonClass[item.status]}`}>{item.status}</span>
+            ) },
+            { key: 'action', label: 'Aksi', width: '100px', align: 'center', render: (item) => canAllocate ? (
+              <Link
+                href={alokasiBarangPath(item.id)}
+                className={`${actionButtonClass} border-primary bg-primary text-white hover:bg-primary/90`}
+              >
+                DETAIL
+              </Link>
+            ) : null },
+          ]}
+          rows={rows}
+          rowKey={(item) => item.id}
+          loading={loading}
+          empty={error || 'Data tidak ditemukan.'}
+        />
+      </div>
+      <Pagination page={page} pageSize={20} total={total} onPageChange={(next) => setPageState({ key: filterKey, page: next })} />
     </div>
   );
 }

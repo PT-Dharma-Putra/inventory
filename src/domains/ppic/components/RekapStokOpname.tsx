@@ -1,13 +1,17 @@
 "use client";
 
-import { TABLE, THEAD, TH, TD } from '@/shared/components/table-styles';
+import { PIN_TINT, pin, TABLE, TD, TD_EMPTY, TH, THEAD, TR } from '@/shared/components/table-styles';
+import ScrollableTable, { STICKY_HEAD_CLASS } from '@/shared/components/ScrollableTable';
+import SelectAllCheckbox from '@/shared/components/SelectAllCheckbox';
+import CetakIconButton from './CetakIconButton';
+import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import { escapeHtml } from '@/shared/lib/escape-html';
 import React, { useState } from 'react';
 import { getStockOpnameSummary, listMutations } from '@/domains/ppic/api';
 import Pagination from '@/shared/components/Pagination';
 import { useApiData } from '@/shared/lib/use-api-data';
-import { ExportExcellButton, PrintPdfButton } from '@/shared/components/Tombol';
+import { ExportExcellButton } from '@/shared/components/Tombol';
 import { cetakHtml } from '@/shared/lib/print-html';
 import { formatDate, formatDateTime } from '@/shared/lib/format-date';
 import SelectField from '@/shared/components/SelectField';
@@ -27,9 +31,6 @@ type MutasiBarang = {
 
 const BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 
-const cellClass = TD;
-const cardClass = 'bg-white rounded-sm border border-gray-100 shadow-md p-6 min-h-32';
-const labelClass = 'shrink-0 text-sm font-medium text-gray-800';
 const checkboxClass = 'w-4 h-4 accent-primary cursor-pointer disabled:cursor-not-allowed';
 
 const formatAngka = (n: number) => n.toLocaleString('id-ID');
@@ -164,119 +165,106 @@ export default function RekapStokOpnameMutasiStok() {
 
   const adjustment = ringkasan.totalAdjustmentNilai;
 
+  const SUMMARY: [string, string][] = [
+    ['Total Audit Stok Opname', `${formatAngka(ringkasan.totalAudit)} kali selesai`],
+    ['Total Item Selisih', `${formatAngka(ringkasan.totalItemSelisih)} item`],
+    ['Total Adjusment Nilai (Rp)', `${adjustment < 0 ? '−' : '+'} ${formatAngka(Math.abs(adjustment))} (${adjustment < 0 ? 'Kerugian' : 'Keuntungan'})`],
+  ];
+  const WIDTHS = [44, 56, 170, 200, 130, 260, 90, 120];
+  const at = (n: number, cls = '', head = false) => {
+    const p = pin(WIDTHS, n, 3, 0, head);
+    return { className: cn(cls, p.className), style: p.style };
+  };
+  const reveal = checkedRows.length === 0 && 'opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100';
+
   return (
-    <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 pb-10">
-      {/* Header */}
+    <div className="-m-4 md:-m-6 flex flex-col animate-in fade-in duration-500">
       <PageTitle title="Rekap stok opname &amp; mutasi stok" />
 
-      {/* Kontainer konten */}
-      <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
-        {summaryError && <p role="alert" className="mb-4 p-3 bg-red-50 text-red-600 text-sm rounded-lg">{summaryError}</p>}
-        {/* Ringkasan */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
-          <div className={cardClass}>
-            <h2 className="text-lg font-bold text-gray-900 mb-3">Total Audit Stok Opname</h2>
-            <p className="text-base font-bold text-gray-900">{formatAngka(ringkasan.totalAudit)} kali selesai</p>
+      {summaryError && <p role="alert" className="mx-6 mt-4 p-3 bg-red-50 text-red-600 text-sm rounded-lg">{summaryError}</p>}
+      <dl className="grid grid-cols-1 md:grid-cols-3 gap-px bg-gray-100 border-b border-gray-100">
+        {SUMMARY.map(([label, value]) => (
+          <div key={label} className="bg-white px-6 py-3">
+            <dt className="text-sm text-gray-500">{label}</dt>
+            <dd className="text-base font-bold text-gray-900">{value}</dd>
           </div>
-          <div className={cardClass}>
-            <h2 className="text-lg font-bold text-gray-900 mb-3">Total Item Selisih</h2>
-            <p className="text-base font-bold text-gray-900">{formatAngka(ringkasan.totalItemSelisih)} item</p>
-          </div>
-          <div className={cardClass}>
-            <h2 className="text-lg font-bold text-gray-900 mb-3">Total Adjusment Nilai (Rp)</h2>
-            <p className={`text-base font-bold ${adjustment < 0 ? 'text-gray-900' : 'text-gray-900'}`}>
-              {adjustment < 0 ? '\u2212' : '+'} {formatAngka(Math.abs(adjustment))} ({adjustment < 0 ? 'Kerugian' : 'Keuntungan'})
-            </p>
-          </div>
-        </div>
+        ))}
+      </dl>
 
-        {/* Filter */}
-        <h2 className="text-base font-bold text-gray-900 mb-3">Filter Proyek</h2>
-        <div className="flex items-center gap-2 mb-12">
-          <label htmlFor="rekap-periode" className={labelClass}>Periode</label>
-          <span className="text-gray-800">:</span>
-          <SelectField
-            aria-label="Periode"
-            className="w-56"
-            value={filterPeriode}
-            onValueChange={setFilterPeriode}
-            options={[{ value: '', label: 'Semua Periode' }, ...periodeOptions.map((p) => ({ value: p, label: formatPeriode(p) }))]}
-          />
+      <div className="px-6 py-3 border-b border-gray-100 flex flex-wrap items-center justify-between gap-3">
+        <SelectField
+          aria-label="Periode"
+          className="w-56 h-9"
+          value={filterPeriode}
+          onValueChange={setFilterPeriode}
+          options={[{ value: '', label: 'Semua Periode' }, ...periodeOptions.map((p) => ({ value: p, label: formatPeriode(p) }))]}
+        />
+        <div className="flex items-center gap-1 print:hidden">
+          <ExportExcellButton iconOnly onClick={handleExportExcel} disabled={exporting || loading || filteredData.length === 0} />
+          <CetakIconButton onClick={handlePrintPdf} disabled={loading || filteredData.length === 0} />
         </div>
-
-        {/* Tabel mutasi */}
-        <div className="flex flex-wrap items-center justify-between gap-4 mb-4">
-          <h2 className="text-base font-bold text-gray-900">Tabel Mutasi Barang</h2>
-          <div className="flex gap-2 items-end m-2 print:hidden">
-              <ExportExcellButton onClick={handleExportExcel} disabled={exporting || loading || filteredData.length === 0} />
-              <PrintPdfButton onClick={handlePrintPdf} disabled={loading || filteredData.length === 0} />
-          </div>
-        </div>
-
-        <div className="overflow-x-auto border-t border-l border-gray-300 rounded-sm">
-          <table className={`${TABLE} whitespace-nowrap`}>
-            <thead className={THEAD}>
-              <tr>
-                <th scope="col" className={`${TH} w-14`}>No.</th>
-                <th scope="col" className={TH}>Tanggal &amp; Jam</th>
-                <th scope="col" className={TH}>No. Referensi SPK</th>
-                <th scope="col" className={TH}>Kode Barang</th>
-                <th scope="col" className={TH}>Nama Item</th>
-                <th scope="col" className={TH}>Tipe</th>
-                <th scope="col" className={TH}>Qty Mutasi</th>
-                <th scope="col" className={`${TH} w-24`}>
-                  <label className="flex items-center justify-between gap-2 cursor-pointer">
-                    <span>Check</span>
-                    <input
-                      type="checkbox"
-                      checked={allChecked}
-                      onChange={toggleAll}
-                      disabled={filteredData.length === 0}
-                      aria-label="Centang semua"
-                      className={checkboxClass}
-                    />
-                  </label>
-                </th>
-              </tr>
-            </thead>
-            <tbody className="text-gray-600">
-              {filteredData.map((item, index) => (
-                <tr
-                  key={item.id}
-                  className={`transition-colors ${selectedIds.has(item.id) ? 'bg-primary-tint' : 'hover:bg-primary/5'}`}
-                >
-                  <td className={cellClass}>{index + 1}</td>
-                  <td className={cellClass}>{formatTanggalJam(item.tanggal)}</td>
-                  <td className={cellClass}>{item.noReferensiSpk}</td>
-                  <td className={cellClass}>{item.kodeBarang}</td>
-                  <td className={cellClass}>{item.namaItem}</td>
-                  <td className={cellClass}>{item.tipe}</td>
-                  <td className={cellClass}>
-                    {item.tipe === 'Masuk' ? '+' : '\u2212'} {formatAngka(item.qty)}
-                  </td>
-                  <td className={`${cellClass} text-right`}>
-                    <input
-                      type="checkbox"
-                      checked={selectedIds.has(item.id)}
-                      onChange={() => toggleOne(item.id)}
-                      aria-label={`Centang ${item.noReferensiSpk}`}
-                      className={`${checkboxClass} align-middle`}
-                    />
-                  </td>
-                </tr>
-              ))}
-              {filteredData.length === 0 && (
-                <tr>
-                  <td colSpan={8} className={`${cellClass} px-6 py-10 text-center text-gray-400 italic`}>
-                    {loading ? 'Memuat data...' : error || 'Data tidak ditemukan.'}
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
-        <Pagination page={page} pageSize={20} total={total} onPageChange={(next) => setPageState({ key: filterPeriode, page: next })} />
       </div>
+
+      <ScrollableTable ariaLabel="Tabel mutasi barang" reserve={112}>
+        <table className={`${TABLE} whitespace-nowrap`}>
+          <thead className={`${STICKY_HEAD_CLASS} ${THEAD}`}>
+            <tr>
+              <th scope="col" {...at(0, cn(TH, 'text-center'), true)}>
+                <SelectAllCheckbox
+                  ariaLabel="Centang semua"
+                  checked={allChecked}
+                  indeterminate={checkedRows.length > 0}
+                  disabled={filteredData.length === 0}
+                  onChange={toggleAll}
+                  className={checkboxClass}
+                />
+              </th>
+              <th scope="col" {...at(1, TH, true)}>No</th>
+              <th scope="col" {...at(2, TH, true)}>Tanggal &amp; Jam</th>
+              <th scope="col" {...at(3, TH, true)}>No. Referensi SPK</th>
+              <th scope="col" {...at(4, TH, true)}>Kode Barang</th>
+              <th scope="col" {...at(5, TH, true)}>Nama Item</th>
+              <th scope="col" {...at(6, TH, true)}>Tipe</th>
+              <th scope="col" {...at(7, cn(TH, 'text-right'), true)}>Qty Mutasi</th>
+            </tr>
+          </thead>
+          <tbody className="text-gray-600">
+            {filteredData.map((item, index) => (
+              <tr
+                key={item.id}
+                className={cn(TR, 'group transition-colors', selectedIds.has(item.id) && PIN_TINT)}
+              >
+                <td {...at(0, cn(TD, 'text-center'))}>
+                  <input
+                    type="checkbox"
+                    checked={selectedIds.has(item.id)}
+                    onChange={() => toggleOne(item.id)}
+                    aria-label={`Centang ${item.noReferensiSpk}`}
+                    className={cn(checkboxClass, reveal)}
+                  />
+                </td>
+                <td {...at(1, cn(TD, 'text-gray-500'))}>{(page - 1) * 20 + index + 1}</td>
+                <td {...at(2, TD)}>{formatTanggalJam(item.tanggal)}</td>
+                <td {...at(3, cn(TD, 'truncate'))}>{item.noReferensiSpk}</td>
+                <td {...at(4, TD)}>{item.kodeBarang}</td>
+                <td {...at(5, cn(TD, 'truncate'))}>{item.namaItem}</td>
+                <td {...at(6, TD)}>{item.tipe}</td>
+                <td {...at(7, cn(TD, 'text-right tabular-nums'))}>
+                  {item.tipe === 'Masuk' ? '+' : '−'} {formatAngka(item.qty)}
+                </td>
+              </tr>
+            ))}
+            {filteredData.length === 0 && (
+              <tr>
+                <td colSpan={8} className={TD_EMPTY}>
+                  {loading ? 'Memuat data...' : error || 'Data tidak ditemukan.'}
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </ScrollableTable>
+      <Pagination page={page} pageSize={20} total={total} onPageChange={(next) => setPageState({ key: filterPeriode, page: next })} />
     </div>
   );
 }

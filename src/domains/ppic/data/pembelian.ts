@@ -53,7 +53,7 @@ export const statusPersetujuanPermintaan = (request: Pick<ApprovalRequest, 'stat
     : request.status === 'pending' && request.currentStepOrder === PURCHASING_STEP ? 'Menunggu Purchasing'
       : STATUS_LABEL[request.status];
 
-const toPermintaan = (req: ApprovalRequest): PermintaanPembelian => {
+export const toPermintaan = (req: ApprovalRequest): PermintaanPembelian => {
   const p = req.payload;
   const barang = p?.items ?? [];
   return {

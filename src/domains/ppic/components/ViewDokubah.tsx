@@ -21,6 +21,7 @@ import { cetakHtml } from '@/shared/lib/print-html';
 import { formatDate, formatDateTime } from '@/shared/lib/format-date';
 import Notice from "@/shared/components/Notice";
 import PageTitle from '@/shared/components/PageTitle';
+import { LABEL } from '@/shared/components/form-styles';
 
 const fieldClass = 'w-full px-3 py-2 border border-gray-300 rounded-lg text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors';
 const readOnlyFieldClass = `${fieldClass} bg-gray-50 cursor-default`;
@@ -29,10 +30,9 @@ const cardClass = 'bg-white rounded-xl border border-gray-100 shadow-md p-6 min-
 
 function Field({ id, label, children }: { id: string; label: string; children: React.ReactNode }) {
   return (
-    <div className="flex items-center gap-2">
-      <label htmlFor={id} className="w-36 shrink-0 text-sm font-medium text-gray-800">{label}</label>
-      <span className="text-gray-800">:</span>
-      <div className="flex-1 min-w-0">{children}</div>
+    <div>
+      <label htmlFor={id} className={LABEL}>{label}</label>
+      <div className="min-w-0">{children}</div>
     </div>
   );
 }

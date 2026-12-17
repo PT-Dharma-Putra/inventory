@@ -23,7 +23,7 @@ describe('cetak dan checklist permintaan disembunyikan sementara', () => {
     expect(screen.getAllByRole('columnheader')[0].textContent).toBe('No');
     expect(screen.getByRole('button', { name: 'Buat Permintaan' })).toBeTruthy();
     expect(api.calls('GET /api/v1/material-requests/1')).toHaveLength(0);
-    fireEvent.click(screen.getByRole('button', { name: 'Lihat Detail' }));
+    fireEvent.click((await screen.findByText('SPK-1')).closest('tr')!);
     expect(await screen.findByText('Triplex')).toBeTruthy();
   });
 });

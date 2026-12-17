@@ -30,8 +30,8 @@ function setup(updated: Record<string, unknown>) {
 // Buka modal edit, ganti kategori, lalu simpan.
 async function ubahKategori(kategori: string) {
   await screen.findByText('Barang 1');
-  fireEvent.click(screen.getByRole('button', { name: 'Aksi barang Barang 1' }));
-  fireEvent.click(screen.getByRole('menuitem', { name: 'Edit Data' }));
+  fireEvent.click(screen.getByText('Barang 1'));
+  fireEvent.click(await screen.findByRole('button', { name: 'Edit Data' }));
   await waitFor(() => expect(screen.getByRole('combobox', { name: 'Kategori' }).textContent).toContain('Lembaran'));
   await pickOption('Kategori', kategori);
   fireEvent.click(screen.getByRole('button', { name: 'Simpan' }));

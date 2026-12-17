@@ -5,6 +5,7 @@ import { fail, installFakeApi, paged, type FakeRequest } from '@/test/fake-api';
 import DaftarPermintaanPembelianReview from './DaftarPermintaanPembelian';
 import { DaftarPermintaanPembelian as DaftarPermintaanPembelianPPIC } from './DaftarPermintaanPembelian';
 import { withUser } from '@/test/as-user';
+import { pickOption } from '@/test/pick-option';
 import PermintaanPembelianGudang from '@/domains/inventory/components/PermintaanPembelian';
 
 const cetak = vi.hoisted(() => ({ cetakLaporan: vi.fn(async () => {}) }));
@@ -319,8 +320,8 @@ describe('DaftarPermintaanPembelian', () => {
     await screen.findByText('Paku — 1 Kg');
     fireEvent.change(screen.getByPlaceholderText('Cari rincian permintaan...'), { target: { value: 'paku' } });
     await waitFor(() => expect(api.calls('GET /api/v1/approvals').at(-1)!.query.get('search')).toBe('paku'));
-    fireEvent.change(screen.getByDisplayValue('Bulan'), { target: { value: '03' } });
-    fireEvent.change(screen.getByDisplayValue('Tahun'), { target: { value: '2026' } });
+    await pickOption('Filter bulan', 'Maret');
+    await pickOption('Filter tahun', '2026');
     await waitFor(() => {
       const last = api.calls('GET /api/v1/approvals').at(-1)!;
       expect(last.query.get('startDate')).toBe('2026-03-01');

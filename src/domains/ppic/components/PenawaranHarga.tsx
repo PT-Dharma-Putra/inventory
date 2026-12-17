@@ -11,6 +11,7 @@ import { Search, Plus } from 'lucide-react';
 import { createPenawaran, listPenawaran } from '@/domains/ppic/api';
 import { estimasiPenawaranPath, penawaranBasePath, STATUS_UI } from '@/domains/ppic/data/penawaran-harga';
 import { ApiError } from '@/shared/lib/api-client';
+import { INPUT, LABEL } from '@/shared/components/form-styles';
 import Modal from '@/shared/components/Modal';
 import Pagination from '@/shared/components/Pagination';
 import { useApiData } from '@/shared/lib/use-api-data';
@@ -69,63 +70,60 @@ export default function PenawaranHargaPPIC() {
   };
 
   return (
-    <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 pb-10">
-      {/* Header */}
+    <div className="-m-4 md:-m-6 flex flex-col animate-in fade-in duration-500">
       <PageTitle title="Estimasi penawaran harga" />
 
-      <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
-        {/* Pencarian & tambah data */}
-        <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
-          <div className="relative w-full sm:w-1/2">
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              maxLength={100}
-              placeholder="Cari No Order, Client, atau Projek"
-              aria-label="Cari penawaran harga"
-              className="w-full pl-3 pr-10 py-2 border border-gray-300 rounded-lg text-sm text-gray-800 bg-white placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors"
-            />
-            <Search className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-800 pointer-events-none" />
-          </div>
-
-          {canCreate && (
-            <Button
-              type="button"
-              onClick={bukaModal}
-              className="gap-2 px-5"
-            >
-              <Plus className="w-4 h-4" />
-              <span>Tambah Data</span>
-            </Button>
-          )}
-        </div>
-
-        {/* Tabel */}
-        <div className="overflow-x-auto">
-          <DataTable
-            columns={[
-              { key: 'noOrder', label: 'No Order', width: '128px' },
-              { key: 'namaClient', label: 'Nama Client' },
-              { key: 'namaProyek', label: 'Nama Projek' },
-              { key: 'status', label: 'Status', width: '224px', align: 'center', render: (item) => <StatusBadge tone={STATUS_UI[item.status] === 'Publish' ? 'green' : 'gray'}>{STATUS_UI[item.status]}</StatusBadge> },
-              { key: 'action', label: 'Aksi', width: '224px', render: (item) => (
-                /* Ketiga tombol membuka halaman Estimasi Penawaran Biaya yang sama */
-                <div className="flex items-center gap-2">
-                  <Link href={estimasiPenawaranPath(item.id, base)} className={`${actionButtonClass} bg-[#F5FF3D] text-black hover:bg-yellow-300`}>Edit</Link>
-                  <Link href={estimasiPenawaranPath(item.id, base)} className={`${actionButtonClass} bg-[#0000FF] text-white hover:bg-blue-800`}>Detail</Link>
-                  <Link href={estimasiPenawaranPath(item.id, base)} className={`${actionButtonClass} bg-primary text-white hover:bg-primary/90`}>Rekap</Link>
-                </div>
-              ) },
-            ]}
-            rows={data}
-            rowKey={(item) => item.id}
-            loading={loading}
-            empty={error ? <span className="text-red-600">{error}</span> : 'Data tidak ditemukan.'}
+      <div className="px-6 py-3 border-b border-gray-100 flex flex-wrap items-center justify-between gap-3">
+        <div className="relative w-full max-w-md">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            maxLength={100}
+            placeholder="Cari No Order, Client, atau Projek"
+            aria-label="Cari penawaran harga"
+            className="block w-full pl-10 pr-3 py-1.5 border border-gray-200 rounded-lg leading-5 bg-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary sm:text-sm transition-all h-9"
           />
         </div>
-        <Pagination page={page} pageSize={20} total={result?.total ?? 0} onPageChange={(next) => setPageState({ key: filterKey, page: next })} />
+
+        {canCreate && (
+          <Button type="button" onClick={bukaModal} className="gap-2 px-5">
+            <Plus className="w-4 h-4" />
+            <span>Tambah Data</span>
+          </Button>
+        )}
       </div>
+
+      <div className="overflow-x-auto">
+        <DataTable
+          className="min-w-200"
+          pinLeft={2}
+          pinRight={1}
+          // Ketiga aksi membuka halaman Estimasi Penawaran Biaya yang sama, jadi klik baris cukup.
+          onRowClick={(item) => router.push(estimasiPenawaranPath(item.id, base))}
+          columns={[
+            { key: 'no', label: 'No', width: '56px', render: (item) => (page - 1) * 20 + data.indexOf(item) + 1 },
+            { key: 'noOrder', label: 'No Order', width: '140px', className: 'font-semibold text-gray-900' },
+            { key: 'namaClient', label: 'Nama Client', width: '220px' },
+            { key: 'namaProyek', label: 'Nama Projek', width: '240px' },
+            { key: 'status', label: 'Status', width: '120px', render: (item) => <StatusBadge tone={STATUS_UI[item.status] === 'Publish' ? 'green' : 'gray'}>{STATUS_UI[item.status]}</StatusBadge> },
+            { key: 'action', label: 'Aksi', width: '224px', render: (item) => (
+              /* Ketiga tombol membuka halaman Estimasi Penawaran Biaya yang sama */
+              <div className="flex items-center gap-2">
+                <Link href={estimasiPenawaranPath(item.id, base)} className={`${actionButtonClass} bg-[#F5FF3D] text-black hover:bg-yellow-300`}>Edit</Link>
+                <Link href={estimasiPenawaranPath(item.id, base)} className={`${actionButtonClass} bg-[#0000FF] text-white hover:bg-blue-800`}>Detail</Link>
+                <Link href={estimasiPenawaranPath(item.id, base)} className={`${actionButtonClass} bg-primary text-white hover:bg-primary/90`}>Rekap</Link>
+              </div>
+            ) },
+          ]}
+          rows={data}
+          rowKey={(item) => item.id}
+          loading={loading}
+          empty={error ? <span className="text-red-600">{error}</span> : 'Data tidak ditemukan.'}
+        />
+      </div>
+      <Pagination page={page} pageSize={20} total={result?.total ?? 0} onPageChange={(next) => setPageState({ key: filterKey, page: next })} />
 
       {/* Pop up Tambah Data */}
       {showModal && (
@@ -156,7 +154,7 @@ export default function PenawaranHargaPPIC() {
         >
           <form id="modal-penawaran-form" onSubmit={handleSimpan} noValidate>
 
-            <label htmlFor="modal-nama-client" className="block text-sm font-medium text-gray-800 mb-2">Nama Client</label>
+            <label htmlFor="modal-nama-client" className={LABEL}>Nama Client</label>
             <input
               id="modal-nama-client"
               type="text"
@@ -168,10 +166,10 @@ export default function PenawaranHargaPPIC() {
                 if (modalError) setModalError('');
               }}
               placeholder="Masukan nama client"
-              className="w-full px-3 py-2 mb-4 border border-gray-300 rounded-lg text-sm text-gray-800 bg-white placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+              className={`${INPUT} mb-4`}
             />
 
-            <label htmlFor="modal-nama-projek" className="block text-sm font-medium text-gray-800 mb-2">Nama Projek</label>
+            <label htmlFor="modal-nama-projek" className={LABEL}>Nama Projek</label>
             <input
               id="modal-nama-projek"
               type="text"
@@ -183,7 +181,7 @@ export default function PenawaranHargaPPIC() {
               }}
               placeholder="Masukan nama projek"
               aria-invalid={modalError !== ''}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm text-gray-800 bg-white placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors"
+              className={INPUT}
             />
             {modalError && <p className="mt-2 text-xs text-red-600">{modalError}</p>}
           </form>

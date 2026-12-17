@@ -1,7 +1,13 @@
 "use client";
 
 import DatePicker from '@/shared/components/DatePicker';
-import { TABLE, THEAD, TH, TD } from '@/shared/components/table-styles';
+import { PIN_TINT, pin, TABLE, TD, TD_EMPTY, TH, THEAD, TR } from '@/shared/components/table-styles';
+import ScrollableTable, { STICKY_HEAD_CLASS } from '@/shared/components/ScrollableTable';
+import SelectAllCheckbox from '@/shared/components/SelectAllCheckbox';
+import { FilterToggle } from '@/domains/inventory/components/data-barang/DataBarangToolbar';
+import CetakIconButton from './CetakIconButton';
+import { LABEL } from '@/shared/components/form-styles';
+import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import { escapeHtml } from '@/shared/lib/escape-html';
 import React, { useState } from 'react';
@@ -10,7 +16,7 @@ import { listMutations } from '@/domains/ppic/api';
 import { listLocations } from '@/domains/inventory/api';
 import Pagination from '@/shared/components/Pagination';
 import { useApiData } from '@/shared/lib/use-api-data';
-import { ExportExcellButton, PrintPdfButton } from '@/shared/components/Tombol';
+import { ExportExcellButton } from '@/shared/components/Tombol';
 import { cetakHtml } from '@/shared/lib/print-html';
 import { formatDate, formatDateTime } from '@/shared/lib/format-date';
 import SelectField from '@/shared/components/SelectField';
@@ -31,22 +37,17 @@ type MutasiBarang = {
 
 const TIPE_OPTIONS: TipeMutasi[] = ['Masuk', 'Keluar'];
 
-const cellClass = TD;
-const cardClass = 'bg-white rounded-sm border border-gray-100 shadow-md p-6 min-h-32';
-const labelClass = 'w-24 shrink-0 text-sm font-medium text-gray-800';
-const fieldClass = 'w-full pl-3 pr-10 py-2 border border-gray-300 rounded-lg text-sm text-gray-800 bg-white placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors';
 const checkboxClass = 'w-4 h-4 accent-primary cursor-pointer disabled:cursor-not-allowed';
 
 const formatAngka = (n: number) => n.toLocaleString('id-ID');
 // The API only has the date (no time of day), so a date-only value is shown without a time
 const formatTanggalJam = (iso: string) => (iso.length === 10 ? formatDate(iso) : formatDateTime(iso));
-// Satu baris filter: label : isi
+// Satu kolom filter: label di atas isian
 function FilterRow({ id, label, children }: { id: string; label: string; children: React.ReactNode }) {
   return (
-    <div className="flex items-center gap-2">
-      <label htmlFor={id} className={labelClass}>{label}</label>
-      <span className="text-gray-800">:</span>
-      <div className="relative w-56">{children}</div>
+    <div className="w-56">
+      <label htmlFor={id} className={LABEL}>{label}</label>
+      <div className="relative">{children}</div>
     </div>
   );
 }
@@ -69,6 +70,7 @@ export default function RekapMutasiBarang() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [exporting, setExporting] = useState(false);
+  const [showFilter, setShowFilter] = useState(false);
 
   const filters = {
     tipe: filterTipe || undefined,
@@ -185,32 +187,57 @@ export default function RekapMutasiBarang() {
     }
   };
 
+  const SUMMARY: [string, string][] = [
+    ['Total Transaksi Mutasi', `${formatAngka(totalTransaksi)} Transaksi`],
+    ['Total Barang Masuk', `+ ${formatAngka(totalMasuk)} Unit`],
+    ['Total Barang Keluar', `− ${formatAngka(totalKeluar)} Unit`],
+  ];
+  const WIDTHS = [44, 56, 170, 200, 130, 260, 90, 120];
+  const at = (n: number, cls = '', head = false) => {
+    const p = pin(WIDTHS, n, 3, 0, head);
+    return { className: cn(cls, p.className), style: p.style };
+  };
+  const reveal = checkedRows.length === 0 && 'opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100';
+  const nFilter = [filterTipe, filterLokasi, periodeAwal, periodeAkhir].filter(Boolean).length;
+
   return (
-    <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 pb-10">
-      {/* Header */}
+    <div className="-m-4 md:-m-6 flex flex-col animate-in fade-in duration-500">
       <PageTitle title="Rekap mutasi barang" />
 
-      {/* Kontainer konten */}
-      <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
-        {/* Ringkasan */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
-          <div className={cardClass}>
-            <h2 className="text-lg font-bold text-gray-900 mb-3">Total Transaksi Mutasi</h2>
-            <p className="text-base font-bold text-gray-900">{formatAngka(totalTransaksi)} Transaksi</p>
+      <dl className="grid grid-cols-1 md:grid-cols-3 gap-px bg-gray-100 border-b border-gray-100">
+        {SUMMARY.map(([label, value]) => (
+          <div key={label} className="bg-white px-6 py-3">
+            <dt className="text-sm text-gray-500">{label}</dt>
+            <dd className="text-base font-bold text-gray-900">{value}</dd>
           </div>
-          <div className={cardClass}>
-            <h2 className="text-lg font-bold text-gray-900 mb-3">Total Barang Masuk</h2>
-            <p className="text-base font-bold text-gray-900">+ {formatAngka(totalMasuk)} Unit</p>
-          </div>
-          <div className={cardClass}>
-            <h2 className="text-lg font-bold text-gray-900 mb-3">Total Barang Keluar</h2>
-            <p className="text-base font-bold text-gray-900">&minus; {formatAngka(totalKeluar)} Unit</p>
-          </div>
-        </div>
+        ))}
+      </dl>
 
-        {/* Pencarian & filter */}
-        <h2 className="text-base font-bold text-gray-900 mb-3">Cari Proyek</h2>
-        <div className="grid grid-cols-1 md:grid-cols-[auto_auto] md:justify-start gap-x-16 gap-y-3 mb-8">
+      <div className="px-6 py-3 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="relative max-w-md w-full">
+          <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+            <Search className="h-4 w-4 text-gray-400" />
+          </div>
+          <input
+            id="mutasi-cari"
+            type="text"
+            aria-label="Cari Data"
+            placeholder="Cari data mutasi..."
+            value={searchQuery}
+            maxLength={100}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="block w-full pl-10 pr-3 py-1.5 border border-gray-200 rounded-lg leading-5 bg-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary sm:text-sm transition-all h-9"
+          />
+        </div>
+        <div className="flex flex-wrap items-center gap-1 sm:justify-end print:hidden">
+          <ExportExcellButton iconOnly onClick={handleExportExcel} disabled={exporting || loading || filteredData.length === 0} />
+          <CetakIconButton onClick={handlePrintPdf} disabled={loading || filteredData.length === 0} />
+          <FilterToggle open={showFilter} count={nFilter} onToggle={() => setShowFilter((v) => !v)} />
+        </div>
+      </div>
+
+      {showFilter && (
+        <div className="flex flex-wrap items-end gap-4 px-6 py-3 border-b border-gray-100">
           <FilterRow id="mutasi-tipe" label="Tipe Mutasi">
             <SelectField
               aria-label="Tipe Mutasi"
@@ -220,7 +247,6 @@ export default function RekapMutasiBarang() {
               options={[{ value: '', label: 'Semua Tipe' }, ...TIPE_OPTIONS.map((t) => ({ value: t, label: t }))]}
             />
           </FilterRow>
-
           <FilterRow id="mutasi-lokasi" label="Lokasi">
             <SelectField
               aria-label="Lokasi"
@@ -230,101 +256,75 @@ export default function RekapMutasiBarang() {
               options={[{ value: '', label: 'Semua Lokasi' }, ...lokasiOptions.map((l) => ({ value: l, label: l }))]}
             />
           </FilterRow>
-
           <FilterRow id="mutasi-awal" label="Periode Awal">
             <DateInput id="mutasi-awal" value={periodeAwal} onChange={setPeriodeAwal} max={periodeAkhir || undefined} />
           </FilterRow>
-
-          <FilterRow id="mutasi-cari" label="Cari Data">
-            <input
-              id="mutasi-cari"
-              type="text"
-              value={searchQuery}
-              maxLength={100}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className={fieldClass}
-            />
-            <Search className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-800 pointer-events-none" />
-          </FilterRow>
-
           <FilterRow id="mutasi-akhir" label="Periode Akhir">
             <DateInput id="mutasi-akhir" value={periodeAkhir} onChange={setPeriodeAkhir} min={periodeAwal || undefined} />
           </FilterRow>
         </div>
+      )}
 
-        {/* Tabel mutasi */}
-        <div className="flex flex-wrap items-center justify-between gap-4 mb-4">
-          <h2 className="text-base font-bold text-gray-900">Tabel Mutasi Barang</h2>
-          <div className="flex gap-2 items-end m-2 print:hidden">
-              <ExportExcellButton onClick={handleExportExcel} disabled={exporting || loading || filteredData.length === 0} />
-              <PrintPdfButton onClick={handlePrintPdf} disabled={loading || filteredData.length === 0} />
-          </div>
-        </div>
-
-        <div className="overflow-x-auto border-t border-l border-gray-300 rounded-sm">
-          <table className={`${TABLE} whitespace-nowrap`}>
-            <thead className={THEAD}>
-              <tr>
-                <th scope="col" className={`${TH} w-14`}>No.</th>
-                <th scope="col" className={TH}>Tanggal &amp; Jam</th>
-                <th scope="col" className={TH}>No. Referensi SPK</th>
-                <th scope="col" className={TH}>Kode Barang</th>
-                <th scope="col" className={TH}>Nama Item</th>
-                <th scope="col" className={TH}>Tipe</th>
-                <th scope="col" className={TH}>Qty Mutasi</th>
-                <th scope="col" className={`${TH} w-24`}>
-                  <label className="flex items-center justify-between gap-2 cursor-pointer">
-                    <span>Check</span>
-                    <input
-                      type="checkbox"
-                      checked={allChecked}
-                      onChange={toggleAll}
-                      disabled={filteredData.length === 0}
-                      aria-label="Centang semua"
-                      className={checkboxClass}
-                    />
-                  </label>
-                </th>
+      <ScrollableTable ariaLabel="Tabel mutasi barang" reserve={112}>
+        <table className={`${TABLE} whitespace-nowrap`}>
+          <thead className={`${STICKY_HEAD_CLASS} ${THEAD}`}>
+            <tr>
+              <th scope="col" {...at(0, cn(TH, 'text-center'), true)}>
+                <SelectAllCheckbox
+                  ariaLabel="Centang semua"
+                  checked={allChecked}
+                  indeterminate={checkedRows.length > 0}
+                  disabled={filteredData.length === 0}
+                  onChange={toggleAll}
+                  className={checkboxClass}
+                />
+              </th>
+              <th scope="col" {...at(1, TH, true)}>No</th>
+              <th scope="col" {...at(2, TH, true)}>Tanggal &amp; Jam</th>
+              <th scope="col" {...at(3, TH, true)}>No. Referensi SPK</th>
+              <th scope="col" {...at(4, TH, true)}>Kode Barang</th>
+              <th scope="col" {...at(5, TH, true)}>Nama Item</th>
+              <th scope="col" {...at(6, TH, true)}>Tipe</th>
+              <th scope="col" {...at(7, cn(TH, 'text-right'), true)}>Qty Mutasi</th>
+            </tr>
+          </thead>
+          <tbody className="text-gray-600">
+            {filteredData.map((item, index) => (
+              <tr
+                key={item.id}
+                className={cn(TR, 'group transition-colors', selectedIds.has(item.id) && PIN_TINT)}
+              >
+                <td {...at(0, cn(TD, 'text-center'))}>
+                  <input
+                    type="checkbox"
+                    checked={selectedIds.has(item.id)}
+                    onChange={() => toggleOne(item.id)}
+                    aria-label={`Centang ${item.noReferensiSpk}`}
+                    className={cn(checkboxClass, reveal)}
+                  />
+                </td>
+                <td {...at(1, cn(TD, 'text-gray-500'))}>{(page - 1) * 20 + index + 1}</td>
+                <td {...at(2, TD)}>{formatTanggalJam(item.tanggal)}</td>
+                <td {...at(3, cn(TD, 'truncate'))}>{item.noReferensiSpk}</td>
+                <td {...at(4, TD)}>{item.kodeBarang}</td>
+                <td {...at(5, cn(TD, 'truncate'))}>{item.namaItem}</td>
+                <td {...at(6, TD)}>{item.tipe}</td>
+                <td {...at(7, cn(TD, 'text-right tabular-nums'))}>
+                  {item.tipe === 'Masuk' ? '+' : '−'} {formatAngka(item.qty)}
+                </td>
               </tr>
-            </thead>
-            <tbody className="text-gray-600">
-              {filteredData.map((item, index) => (
-                <tr
-                  key={item.id}
-                  className={`transition-colors ${selectedIds.has(item.id) ? 'bg-primary-tint' : 'hover:bg-primary/5'}`}
-                >
-                  <td className={cellClass}>{index + 1}</td>
-                  <td className={cellClass}>{formatTanggalJam(item.tanggal)}</td>
-                  <td className={cellClass}>{item.noReferensiSpk}</td>
-                  <td className={cellClass}>{item.kodeBarang}</td>
-                  <td className={cellClass}>{item.namaItem}</td>
-                  <td className={cellClass}>{item.tipe}</td>
-                  <td className={cellClass}>
-                    {item.tipe === 'Masuk' ? '+' : '\u2212'} {formatAngka(item.qty)}
-                  </td>
-                  <td className={`${cellClass} text-right`}>
-                    <input
-                      type="checkbox"
-                      checked={selectedIds.has(item.id)}
-                      onChange={() => toggleOne(item.id)}
-                      aria-label={`Centang ${item.noReferensiSpk}`}
-                      className={`${checkboxClass} align-middle`}
-                    />
-                  </td>
-                </tr>
-              ))}
-              {filteredData.length === 0 && (
-                <tr>
-                  <td colSpan={8} className={`${cellClass} px-6 py-10 text-center text-gray-400 italic`}>
-                    {loading ? 'Memuat data...' : error || 'Data tidak ditemukan.'}
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
-        <Pagination page={page} pageSize={20} total={total} onPageChange={(next) => setPageState({ key: filterKey, page: next })} />
-      </div>
+            ))}
+            {filteredData.length === 0 && (
+              <tr>
+                <td colSpan={8} className={TD_EMPTY}>
+                  {loading ? 'Memuat data...' : error || 'Data tidak ditemukan.'}
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </ScrollableTable>
+      <Pagination page={page} pageSize={20} total={total} onPageChange={(next) => setPageState({ key: filterKey, page: next })} />
     </div>
   );
 }

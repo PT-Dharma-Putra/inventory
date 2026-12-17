@@ -6,11 +6,11 @@ import type { StatusQc } from "@/domains/inventory/types";
 import { formatAngka } from "@/domains/ppic/data/dokubah";
 import { PO_STATUS_LABEL } from "@/domains/purchasing/components/POBarang";
 import type { PurchaseOrder, PurchaseOrderLine } from "@/domains/purchasing/types";
-import Modal from "@/shared/components/Modal";
+import DetailSheet from "@/shared/components/DetailSheet";
 import { formatDate } from "@/shared/lib/format-date";
 
-// Detail satu baris PO beserta riwayat penerimaannya. Hanya lihat, tanpa harga.
-export default function DetailPoModal({ po, line, onClose }: { po: PurchaseOrder; line: PurchaseOrderLine; onClose: () => void }) {
+// Panel detail satu baris PO beserta riwayat penerimaannya. Hanya lihat, tanpa harga.
+export default function DetailPoSheet({ po, line, position, onPrev, onNext, onClose }: { po: PurchaseOrder; line: PurchaseOrderLine; position?: { index: number; total: number }; onPrev?: () => void; onNext?: () => void; onClose: () => void }) {
   const info: [string, string][] = [
     ["Nomor PO", po.nomorPo],
     ["Tanggal PO", formatDate(po.tanggalPo)],
@@ -27,7 +27,7 @@ export default function DetailPoModal({ po, line, onClose }: { po: PurchaseOrder
   const receipts = line.receipts ?? [];
 
   return (
-    <Modal title="Detail Barang PO" size="lg" onClose={onClose}>
+    <DetailSheet open onOpenChange={(open) => { if (!open) onClose(); }} title={line.namaBarang} subtitle={`${po.nomorPo} · ${po.supplierName}`} position={position} onPrev={onPrev} onNext={onNext}>
       <dl className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
         {info.map(([label, value]) => (
           <div key={label}><dt className="text-gray-500">{label}</dt><dd className="font-semibold text-gray-900">{value}</dd></div>
@@ -53,6 +53,6 @@ export default function DetailPoModal({ po, line, onClose }: { po: PurchaseOrder
           </table>
         </div>
       )}
-    </Modal>
+    </DetailSheet>
   );
 }

@@ -8,10 +8,7 @@ import { installFakeApi, paged } from '@/test/fake-api';
 import { downloadCsv } from '@/shared/lib/csv';
 
 vi.mock('@/shared/lib/csv', () => ({ downloadCsv: vi.fn() }));
-vi.mock('next/navigation', () => ({
-  usePathname: () => '/dashboard/produksi/laporan/PO-barang',
-  redirect: (path: string) => { throw new Error(`redirect:${path}`); },
-}));
+vi.mock('next/navigation', async () => (await import('../test-nav')).navMock('/dashboard/produksi/master/data-barang'));
 
 const user = (permissions: string[], isSuperadmin = false): AuthUser => ({
   id: 1, username: 'produksi', email: 'produksi@example.test', roleId: 2,
@@ -45,7 +42,7 @@ describe('menu Produksi hanya lihat', () => {
     render(asUser(<DataBarang />, ['item.view', 'item.create', 'item.update', 'item.delete', 'item.set-supplier', 'item.set-price']));
     await screen.findByText('Triplex');
     expect(screen.getByRole('heading', { name: 'Data barang' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Lihat Detail Triplex' })).toBeTruthy();
+    expect(screen.getByText('Triplex').closest('tr')?.querySelectorAll('a, button')).toHaveLength(0);
     expect(screen.queryByRole('columnheader', { name: /Harga/ })).toBeNull();
     expect(screen.queryByRole('button', { name: /Tambah|Edit|Hapus|Supplier|Upload|Unggah/i })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Ekspor Excel' }));

@@ -7,6 +7,7 @@ import type { AuthUser } from '@/domains/auth/types';
 import RealisasiSPK from './POBarang';
 
 vi.mock('@/shared/lib/download', () => ({ downloadBlob: vi.fn() }));
+vi.mock('next/navigation', async () => (await import('../test-nav')).navMock('/dashboard/produksi/laporan/PO-barang'));
 
 const po = {
   id: 1, nomorPo: 'PO-1', tanggalPo: '2026-05-01T00:00:00Z', supplierName: 'Supplier A', status: 'PARTIALLY_RECEIVED',
@@ -21,8 +22,8 @@ describe('produksi RealisasiSPK', () => {
     expect([...row.cells].map((c) => c.textContent)).toEqual(
       expect.arrayContaining(['PO-1', 'SPK-9', 'BRG-1', '10', '4', '6', 'Supplier A', 'Diterima Sebagian']),
     );
-    expect(row.querySelectorAll('a, button, input')).toHaveLength(1);
-    fireEvent.click(screen.getByRole('button', { name: 'Lihat Detail Triplex PO-1' }));
+    expect(row.querySelectorAll('a, button, input')).toHaveLength(0);
+    fireEvent.click(row);
     expect(screen.getByRole('dialog').textContent).toContain('SJ-77');
     expect(screen.getByRole('dialog').textContent).not.toMatch(/harga/i);
     fireEvent.click(screen.getByRole('button', { name: 'Tutup' }));
