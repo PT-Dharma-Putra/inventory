@@ -12,10 +12,10 @@ import { BugStatusBadge, ScreenshotPreview } from "./BugReportParts";
 
 // "" = Semua. The backend filters by one status per request, so each tab is one request.
 const TABS: { value: BugReportStatus | ""; label: string }[] = [
+  { value: "", label: "Semua" },
   { value: "OPEN", label: "Baru" },
   { value: "DIPROSES", label: "Diproses" },
   { value: "SELESAI", label: "Selesai" },
-  { value: "", label: "Semua" },
 ];
 
 // Primary drawer action: saves the note together with the status change.
