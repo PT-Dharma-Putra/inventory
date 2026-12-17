@@ -52,7 +52,7 @@ function MaterialSuppliers({ itemId }: { itemId: number }) {
           <tfoot className="border-t border-gray-100 bg-gray-50 text-gray-900">
             <tr><th scope="row" colSpan={3} className="px-4 py-3 text-right">Total Harga Supplier</th><td className="px-4 py-3 text-right font-semibold">{formatSupplierAmount(summary.total)}</td></tr>
             <tr><th scope="row" colSpan={3} className="px-4 py-3 text-right">Jumlah Supplier</th><td className="px-4 py-3 text-right">{suppliers.length}</td></tr>
-            <tr><th scope="row" colSpan={3} className="px-4 py-3 text-right">Harga Rata-rata</th><td className="px-4 py-3 text-right font-bold text-purple-700">{formatSupplierAmount(summary.average)}</td></tr>
+            <tr><th scope="row" colSpan={3} className="px-4 py-3 text-right">Harga Rata-rata</th><td className="px-4 py-3 text-right font-bold text-primary">{formatSupplierAmount(summary.average)}</td></tr>
           </tfoot>
         </table>
       </div>

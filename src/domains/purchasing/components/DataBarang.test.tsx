@@ -158,23 +158,21 @@ it('Filter stok kosong dikirim ke API daftar barang', async () => {
   await waitFor(() => expect(api.calls('GET /api/v1/items').at(-1)?.query.get('stock')).toBe('empty'));
 });
 
-it('menempatkan aksi Detail tepat di kanan Lokasi dan membuka material sesuai baris', async () => {
+it('klik baris membuka panel detail dengan tautan ke material sesuai baris', async () => {
   installFakeApi({ ...supplierRoutes, 'GET /api/v1/items': paged([item, { ...item, id: 2, name: 'Barang 2' }]) });
   render(<AuthUserProvider user={userWith(['item.view'])}><DataBarang /></AuthUserProvider>);
   await screen.findByText('Barang 1');
-  const headers = screen.getAllByRole('columnheader').map((header) => header.textContent);
-  expect(headers.slice(-2)).toEqual(['Lokasi', 'Aksi']);
-  const detail = screen.getByRole('link', { name: 'Detail supplier Barang 1' });
-  expect(detail.getAttribute('href')).toBe('/dashboard/purchasing/master/data-barang/1');
-  expect(detail.querySelector('svg')).not.toBeNull();
-  expect(detail.textContent).toBe('');
+  expect(screen.queryByRole('columnheader', { name: 'Aksi' })).toBeNull();
+  expect(screen.queryByRole('link', { name: /Detail supplier/ })).toBeNull();
+  fireEvent.click(screen.getByText('Barang 2'));
   expect(screen.getByRole('link', { name: 'Detail supplier Barang 2' }).getAttribute('href')).toBe('/dashboard/purchasing/master/data-barang/2');
 });
 
-it('menyembunyikan tombol Detail tanpa permission item.view', async () => {
+it('tidak menampilkan tautan Detail di panel tanpa permission item.view', async () => {
   installFakeApi({ ...supplierRoutes, 'GET /api/v1/items': paged([item]) });
   render(<AuthUserProvider user={userWith(['item.update', 'item.set-supplier'])}><DataBarang /></AuthUserProvider>);
   await screen.findByText('Barang 1');
+  fireEvent.click(screen.getByText('Barang 1'));
   expect(screen.queryByRole('link', { name: /Detail supplier/ })).toBeNull();
 });
 
@@ -197,10 +195,10 @@ it('mengurutkan seluruh material menurut rata-rata tanpa mengirim sort key yang 
   ]) });
   render(<DataBarang />);
   await screen.findByText('Barang 1');
-  const links = () => screen.getAllByRole('link', { name: /Detail supplier/ }).map((link) => link.getAttribute('href'));
+  const links = () => screen.getAllByRole('row').slice(1).map((row) => row.textContent?.match(/Barang \d/)?.[0]);
   fireEvent.click(screen.getByRole('button', { name: 'Harga Rata-rata' }));
-  expect(links()).toEqual(['/dashboard/purchasing/master/data-barang/2', '/dashboard/purchasing/master/data-barang/1', '/dashboard/purchasing/master/data-barang/3']);
+  expect(links()).toEqual(['Barang 2', 'Barang 1', 'Barang 3']);
   fireEvent.click(screen.getByRole('button', { name: 'Harga Rata-rata' }));
-  expect(links()).toEqual(['/dashboard/purchasing/master/data-barang/1', '/dashboard/purchasing/master/data-barang/2', '/dashboard/purchasing/master/data-barang/3']);
+  expect(links()).toEqual(['Barang 1', 'Barang 2', 'Barang 3']);
   expect(api.calls('GET /api/v1/items').every((call) => !call.query.has('sortBy'))).toBe(true);
 });

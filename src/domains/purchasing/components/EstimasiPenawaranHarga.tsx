@@ -5,13 +5,15 @@ import { listPenawaran } from "@/domains/ppic/api";
 import { estimasiPenawaranPath, penawaranBasePath, STATUS_UI } from "@/domains/ppic/data/penawaran-harga";
 import { countActiveFilters, emptyBarangFilters } from "@/domains/inventory/components/BarangFilterPanel";
 import DataTable from "@/shared/components/DataTable";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
+import { FilterToggle } from "@/domains/inventory/components/data-barang/DataBarangToolbar";
+import TableFooter from "@/shared/components/TableFooter";
 import DateFilter from "@/shared/components/DateFilter";
 import Pagination from "@/shared/components/Pagination";
 import { ExportExcellButton } from "@/shared/components/Tombol";
 import { downloadCsv } from "@/shared/lib/csv";
 import { useApiData } from "@/shared/lib/use-api-data";
-import { Filter, Plus, Search } from "lucide-react"
+import { Plus, Search } from "lucide-react"
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
@@ -46,13 +48,17 @@ export default function EstimasiPenawaranHarga() {
         filteredData.forEach((item, index) => rows.push([(page - 1) * 20 + index + 1, item.noOrder, item.namaClient, STATUS_UI[item.status]]));
         downloadCsv(`Penawaran_Harga_halaman-${page}.csv`, rows);
     };
+    const activeFilters = countActiveFilters(filters);
     return (
-        <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 pb-10">
+        <div className="-m-4 md:-m-6 flex flex-col animate-in fade-in duration-500">
             <PageTitle title="Estimasi penawaran harga pembelian" />
 
-            <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
-                <div className="p-5 border-b border-gray-100 bg-gray-50/50 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                    <div className="relative w-full max-w-md mb-2">
+            <div className="flex flex-col">
+                <div className="px-6 py-3 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div className="relative max-w-md w-full">
+                        <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <Search className="h-4 w-4 text-gray-400" />
+                        </div>
                         <input
                             type="text"
                             value={searchQuery}
@@ -60,23 +66,13 @@ export default function EstimasiPenawaranHarga() {
                             maxLength={100}
                             placeholder="Cari"
                             aria-label="Cari pembelian"
-                            className="w-full pl-3 pr-10 py-2 border border-gray-300 rounded-lg text-sm text-gray-800 bg-white placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors"
+                            className="block w-full pl-10 pr-3 py-1.5 border border-gray-200 rounded-lg leading-5 bg-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary sm:text-sm transition-all h-9"
                         />
-                        <Search className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-800 pointer-events-none" />
                     </div>
 
-                    <div className="flex items-center gap-2">
-                        <ExportExcellButton onClick={handleExportCSV} disabled={loading || filteredData.length === 0} />
-                        <Button
-                            type="button"
-                            variant="outline"
-                            onClick={() => setShowFilter((v) => !v)}
-                            aria-expanded={showFilter}
-                            className={showFilter || countActiveFilters(filters) > 0 ? 'border-primary bg-primary-tint text-primary' : undefined}
-                        >
-                            <Filter className="w-4 h-4" />
-                            <span>Filter{countActiveFilters(filters) > 0 ? ` (${countActiveFilters(filters)})` : ''}</span>
-                        </Button>
+                    <div className="flex flex-wrap items-center gap-1 sm:justify-end">
+                        <ExportExcellButton iconOnly onClick={handleExportCSV} disabled={loading || filteredData.length === 0} />
+                        <FilterToggle open={showFilter} count={activeFilters} onToggle={() => setShowFilter((v) => !v)} />
                         {canCreate && (
                             <Link
                                 href="/dashboard/purchasing/transaksi/penawaran-harga/baru"
@@ -91,6 +87,7 @@ export default function EstimasiPenawaranHarga() {
 
                 {showFilter && (
                     <DateFilter
+                        className="flex flex-wrap items-center gap-2 px-6 py-3 border-b border-gray-100 bg-white"
                         day={filterDay}
                         month={filterMonth}
                         year={filterYear}
@@ -102,21 +99,24 @@ export default function EstimasiPenawaranHarga() {
                 )}
 
                 {error && (
-                    <div className="mx-5 mt-5 p-3 bg-red-50 text-red-600 text-sm rounded-lg">{error}</div>
+                    <div className="mx-6 mt-4 p-3 bg-red-50 text-red-600 text-sm rounded-lg">{error}</div>
                 )}
 
                 <div className="overflow-x-auto">
                     <DataTable
+                        className="min-w-160"
+                        pinLeft={2}
+                        pinRight={1}
                         rows={filteredData}
                         rowKey={(item) => item.id}
                         loading={loading}
                         empty="Belum ada data Penawaran."
                         columns={[
-                            { key: 'no', label: 'No', className: 'text-gray-500', render: (item) => (page - 1) * 20 + filteredData.indexOf(item) + 1 },
-                            { key: 'noOrder', label: 'No. Order', className: 'font-bold text-gray-900', render: (item) => item.noOrder },
-                            { key: 'namaClient', label: 'Nama Client', className: 'font-bold text-gray-900', render: (item) => item.namaClient },
-                            { key: 'status', label: 'Status', className: 'font-bold text-gray-900', render: (item) => STATUS_UI[item.status] },
-                            { key: 'aksi', label: 'Aksi', render: (item) => (
+                            { key: 'no', label: 'No', width: '56px', className: 'text-gray-500', render: (item) => (page - 1) * 20 + filteredData.indexOf(item) + 1 },
+                            { key: 'noOrder', label: 'No. Order', width: '180px', className: 'font-semibold text-gray-900', render: (item) => item.noOrder },
+                            { key: 'namaClient', label: 'Nama Client', className: 'font-semibold text-gray-900', render: (item) => item.namaClient },
+                            { key: 'status', label: 'Status', className: 'font-semibold text-gray-900', render: (item) => STATUS_UI[item.status] },
+                            { key: 'aksi', label: 'Aksi', width: '96px', align: 'center', render: (item) => (
                                 <Link href={estimasiPenawaranPath(item.id, base)} className={buttonVariants({ size: 'xs' })}>
                                     Detail
                                 </Link>
@@ -125,6 +125,7 @@ export default function EstimasiPenawaranHarga() {
                     />
                 </div>
                 <Pagination page={page} pageSize={20} total={total} onPageChange={setPage} />
+                <TableFooter total={total} unit="penawaran" className="px-6 py-2" />
             </div>
         </div>
     )

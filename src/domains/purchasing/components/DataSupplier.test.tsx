@@ -26,12 +26,12 @@ describe('purchasing DataSupplier', () => {
     expect(lastQ(api).get('page')).toBe('1');
   });
 
-  it('has the same columns as superadmin: no No column, Pajak filter, or inline edit', async () => {
+  it('has no No column, Pajak filter, inline edit, or Aksi column (actions live in the detail sheet)', async () => {
     installFakeApi({ 'GET /api/v1/suppliers': paged([supplier(1)]) });
     render(<DataSupplier />);
     await screen.findByText('Supplier 1');
     expect([...screen.getAllByRole('columnheader')].map((h) => h.textContent)).toEqual(
-      ['Nama Supplier', 'Bank', 'NPWP', 'Pajak', 'PIC', 'Kontak', 'Alamat', 'Aksi'],
+      ['Nama Supplier', 'Bank', 'NPWP', 'Pajak', 'PIC', 'Kontak', 'Alamat'],
     );
     expect(screen.queryByLabelText('Filter pajak')).toBeNull();
     expect(screen.queryByText('Mode Edit')).toBeNull();
@@ -61,8 +61,8 @@ describe('purchasing DataSupplier', () => {
     await screen.findByText('Supplier 1');
     fireEvent.click(screen.getByRole('button', { name: '2' }));
     await screen.findByText('Supplier 21');
-    fireEvent.click(screen.getByRole('button', { name: 'Aksi Supplier 21' }));
-    fireEvent.click(screen.getByRole('menuitem', { name: 'Hapus' }));
+    fireEvent.click(screen.getByText('Supplier 21'));
+    fireEvent.click(screen.getByRole('button', { name: 'Hapus' }));
     await waitFor(() => expect(lastQ(api).get('page')).toBe('1'));
     expect(await screen.findByText('Supplier 1')).not.toBeNull();
   });

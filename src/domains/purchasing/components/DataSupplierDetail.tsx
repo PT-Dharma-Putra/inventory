@@ -26,8 +26,8 @@ export default function DetailDataBarang() {
   const keyword = searchQuery.trim().toLowerCase();
   const rows = (data?.rows ?? []).filter((r) => !keyword || r.nama.toLowerCase().includes(keyword) || (r.kode ?? '').toLowerCase().includes(keyword));
   return (
-    <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 pb-10">
-      <div className="flex flex-col justify-start mb-5 gap-2">
+    <div className="-m-4 md:-m-6 flex flex-col animate-in fade-in duration-500">
+      <div className="px-6 pt-4">
         <div className="flex items-center gap-3">
           <Link href={backPath} aria-label="Kembali ke Data Supplier" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-700 hover:bg-gray-50">
             <ArrowLeft className="h-4 w-4" />
@@ -36,8 +36,8 @@ export default function DetailDataBarang() {
         </div>
       </div>
 
-      <div className="w-full bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden flex flex-col">
-        <div className="p-3 border-b border-gray-100 bg-gray-50/50 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div className="w-full flex flex-col">
+        <div className="px-6 py-3 border-b border-gray-100 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="flex flex-wrap items-center gap-4 w-full lg:w-auto">
             <div className="relative w-full max-w-xs">
               <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
@@ -48,31 +48,32 @@ export default function DetailDataBarang() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 maxLength={100}
-                className="block w-full pl-10 pr-3 py-2 border border-gray-200 rounded-xl leading-5 bg-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary sm:text-sm transition-all shadow-sm"
+                className="block w-full pl-10 pr-3 py-1.5 h-9 border border-gray-200 rounded-lg leading-5 bg-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary sm:text-sm transition-all"
                 placeholder="Cari kode atau nama barang..."
               />
             </div>
           </div>
-          <Button type="button" variant="outline" size="sm" className="shrink-0 self-end border-primary text-primary hover:bg-primary-tint lg:self-auto">
+          <Button type="button" variant="outline" className="shrink-0 self-end lg:self-auto">
             <Download className="h-3.5 w-3.5" />
             Download PDF
           </Button>
         </div>
 
 
-        {error && <div className="mx-5 mt-5 p-3 bg-red-50 text-red-600 text-sm rounded-lg">{error}</div>}
+        {error && <div className="mx-6 mt-4 p-3 bg-red-50 text-red-600 text-sm rounded-lg">{error}</div>}
 
         <div className="overflow-x-auto custom-scrollbar">
           <DataTable
             className="min-w-176 table-fixed text-xs whitespace-nowrap"
+            pinLeft={3}
             rows={error ? [] : rows}
             rowKey={(item) => item.itemId}
             loading={loading}
             empty={error ? null : "Belum ada barang untuk supplier ini."}
             columns={[
-              { key: 'no', label: 'No', width: '6%', align: 'center', className: 'text-gray-500 font-medium', render: (item) => `${rows.indexOf(item) + 1}.` },
-              { key: 'kode', label: 'Kode Barang', width: '22%', className: 'text-gray-500 font-mono text-xs whitespace-normal wrap-break-word', render: (item) => item.kode ?? '-' },
-              { key: 'nama', label: 'Nama Barang', width: '36%', className: 'font-bold text-gray-900 whitespace-normal wrap-break-word', render: (item) => item.nama },
+              { key: 'no', label: 'No', width: '56px', align: 'center', className: 'text-gray-500 font-medium', render: (item) => `${rows.indexOf(item) + 1}.` },
+              { key: 'kode', label: 'Kode Barang', width: '140px', className: 'text-gray-500 font-mono text-xs whitespace-normal wrap-break-word', render: (item) => item.kode ?? '-' },
+              { key: 'nama', label: 'Nama Barang', width: '260px', className: 'font-bold text-gray-900 whitespace-normal wrap-break-word', render: (item) => item.nama },
               { key: 'pajak', label: 'Pajak Vendor', width: '12%', align: 'center', className: 'whitespace-normal', render: () => <StatusBadge tone="gray">{data?.pajak === 'PKP' ? 'PKP' : 'Non PKP'}</StatusBadge> },
               { key: 'satuan', label: 'Satuan', width: '10%', align: 'center', className: 'text-gray-500', render: (item) => item.satuan },
               { key: 'kategori', label: 'Kategori', width: '14%', align: 'center', render: (item) => <span className="px-2 py-1 bg-primary-tint text-primary rounded text-xs font-bold">{item.kategori}</span> },
@@ -80,7 +81,7 @@ export default function DetailDataBarang() {
           />
         </div>
 
-        <div className="px-3 py-2.5 border-t border-gray-100 bg-gray-50/50 text-sm text-gray-500">
+        <div className="px-6 py-2 border-t border-gray-100 text-sm text-gray-500">
           {data ? `${rows.length} barang` : ''}
         </div>
       </div>

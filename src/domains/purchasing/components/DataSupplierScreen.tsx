@@ -11,9 +11,10 @@ import { useClampPage, usePage } from '@/shared/lib/use-page';
 import Pagination from '@/shared/components/Pagination';
 import { useSort } from '@/shared/components/SortableTh';
 import DataTable from '@/shared/components/DataTable';
-import { Button } from '@/components/ui/button';
-import ActionMenu from '@/shared/components/ActionMenu';
-import ActionIcon from '@/shared/components/ActionIcon';
+import { Button, buttonVariants } from '@/components/ui/button';
+import Link from 'next/link';
+import DetailSheet from '@/shared/components/DetailSheet';
+import TableFooter from '@/shared/components/TableFooter';
 import { FORM_ERROR, FORM_FOOTER, INPUT, LABEL, TEXTAREA } from '@/shared/components/form-styles';
 import Modal from '@/shared/components/Modal';
 import { confirmAction } from '@/shared/components/ConfirmHost';
@@ -47,6 +48,8 @@ export default function DataSupplierScreen({ detailHref }: DataSupplierProps) {
 
   const [actionError, setActionError] = useState("");
   const [searchTerm, setSearchTerm] = useState("");
+  // Supplier yang detailnya terbuka di panel kanan (dari baris daftar, tanpa panggilan API baru).
+  const [detailId, setDetailId] = useState<number | null>(null);
 
   const [page, setPage] = usePage(`${searchTerm}|${JSON.stringify(sortParams)}`);
   const { data: loaded, loading, error: loadError, reload } = useApiData(
@@ -57,6 +60,8 @@ export default function DataSupplierScreen({ detailHref }: DataSupplierProps) {
   const dataSupplier = loaded?.rows ?? [];
   useClampPage(page, loaded?.total ?? 0, 20, setPage);
   const error = actionError || loadError;
+  const detailIndex = detailId === null ? -1 : dataSupplier.findIndex((it) => it.id === detailId);
+  const detail = detailIndex >= 0 ? dataSupplier[detailIndex] : null;
 
   const handleMulaiTambah = () => {
     setEditingId(null);
@@ -76,6 +81,7 @@ export default function DataSupplierScreen({ detailHref }: DataSupplierProps) {
     if (!(await confirmAction({ title: 'Apakah Anda yakin ingin menghapus data ini?', confirmLabel: 'Hapus', destructive: true }))) return;
     try {
       await deleteSupplier(id);
+      setDetailId(null);
       reload();
     } catch (err) {
       setActionError(err instanceof ApiError ? err.message : "Gagal menghapus supplier.");
@@ -107,40 +113,32 @@ export default function DataSupplierScreen({ detailHref }: DataSupplierProps) {
   };
 
   return (
-    <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 pb-10">
+    <div className="-m-4 md:-m-6 flex flex-col animate-in fade-in duration-500">
       <PageTitle title="Data supplier" description="Kelola informasi mitra pemasok dan rincian kontak mereka." />
 
-      <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden flex flex-col">
-        {/* Table Toolbar */}
-        <div className="p-5 border-b border-gray-100 bg-gray-50/50 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div className="flex flex-wrap items-center gap-4 w-full lg:w-auto">
-            <div className="relative w-full max-w-xs">
-              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                <Search className="h-4 w-4 text-gray-400" />
-              </div>
-              <input
-                type="text"
-                value={searchTerm}
-                onChange={(e) => { setSearchTerm(e.target.value); }}
-                maxLength={100}
-                className="block w-full pl-10 pr-3 py-2.5 border border-gray-200 rounded-xl leading-5 bg-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary sm:text-sm transition-all shadow-sm"
-                placeholder="Cari supplier, npwp, atau kode..."
-              />
+      <div className="flex flex-col">
+        <div className="px-6 py-3 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="relative max-w-md w-full">
+            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+              <Search className="h-4 w-4 text-gray-400" />
             </div>
+            <input
+              type="text"
+              value={searchTerm}
+              onChange={(e) => { setSearchTerm(e.target.value); }}
+              maxLength={100}
+              className="block w-full pl-10 pr-3 py-1.5 border border-gray-200 rounded-lg leading-5 bg-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary sm:text-sm transition-all h-9"
+              placeholder="Cari supplier, npwp, atau kode..."
+            />
           </div>
 
           {canCreate && (
-            <div className="flex flex-col lg:flex-row items-center gap-2 w-full lg:w-auto shrink-0">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => { setImportNote(''); setImportOpen(true); }}
-                className="w-full lg:w-auto"
-              >
+            <div className="flex flex-wrap items-center gap-2 sm:justify-end">
+              <Button type="button" variant="outline" onClick={() => { setImportNote(''); setImportOpen(true); }}>
                 <FileDown className="w-4 h-4" />
                 <span>Impor Excel</span>
               </Button>
-              
+
               {pendingSupplier && (
                 <ImportSupplierMapping
                   rows={pendingSupplier}
@@ -149,11 +147,7 @@ export default function DataSupplierScreen({ detailHref }: DataSupplierProps) {
                 />
               )}
 
-              <Button
-                type="button"
-                onClick={handleMulaiTambah}
-                className="w-full lg:w-auto"
-              >
+              <Button type="button" onClick={handleMulaiTambah}>
                 <Plus className="w-4 h-4" />
                 <span>Tambah Data</span>
               </Button>
@@ -169,48 +163,86 @@ export default function DataSupplierScreen({ detailHref }: DataSupplierProps) {
               }}
             />
           )}
-
         </div>
 
         {importNote && (
-          <div className="mx-5 mt-5 p-3 bg-green-50 text-green-700 text-sm rounded-lg">{importNote}</div>
+          <div className="mx-6 mt-4 p-3 bg-green-50 text-green-700 text-sm rounded-lg">{importNote}</div>
         )}
 
         {error && (
-          <div className="mx-5 mt-5 p-3 bg-red-50 text-red-600 text-sm rounded-lg">{error}</div>
+          <div className="mx-6 mt-4 p-3 bg-red-50 text-red-600 text-sm rounded-lg">{error}</div>
         )}
 
-        {/* Table Container */}
         <div className="overflow-x-auto">
           <DataTable<Supplier>
+            className="min-w-250 whitespace-nowrap"
+            pinLeft={1}
             rows={dataSupplier}
             rowKey={(item) => item.id}
             loading={loading}
             empty="Belum ada data supplier."
             sort={sort}
             onSort={toggle}
+            onRowClick={(item) => setDetailId(item.id)}
+            rowClassName={(item) => item.id === detailId ? 'bg-primary-tint [--pin-bg:var(--primary-tint)] shadow-[inset_3px_0_0_var(--primary)]' : undefined}
             columns={[
-              { key: 'name', label: 'Nama Supplier', sortKey: 'name', className: 'font-bold text-gray-900', render: (item) => item.name },
+              { key: 'name', label: 'Nama Supplier', width: '240px', sortKey: 'name', className: 'font-semibold text-gray-900 whitespace-normal wrap-break-word', render: (item) => item.name },
               { key: 'bank', label: 'Bank', sortKey: 'bank', align: 'center', render: (item) => item.bank },
               { key: 'npwp', label: 'NPWP', sortKey: 'npwp', align: 'center', className: 'font-mono text-xs', render: (item) => item.npwp },
               { key: 'pajak', label: 'Pajak', sortKey: 'pajak', align: 'center', className: 'text-xs', render: (item) => (item.pajak === 'PKP' ? 'PKP' : 'Non PKP') },
               { key: 'pic', label: 'PIC', align: 'center', className: 'text-xs', render: (item) => item.pic || '-' },
               { key: 'phone', label: 'Kontak', sortKey: 'phone', align: 'center', className: 'text-xs', render: (item) => item.phone },
               { key: 'address', label: 'Alamat', sortKey: 'address', clamp: true, render: (item) => item.address },
-              { key: 'aksi', label: 'Aksi', align: 'center', render: (item) => (
-                <div className="flex items-center justify-center gap-2">
-                  <ActionMenu label={`Aksi ${item.name}`} iconOnly showItemLabels items={[
-                    { key: 'detail', label: 'Detail Barang', href: detailHref(item.id), icon: <ActionIcon action="detail" /> },
-                    { key: 'edit', label: 'Edit', onClick: () => handleEdit(item), icon: <ActionIcon action="edit" />, hidden: !canUpdate },
-                    { key: 'delete', label: 'Hapus', onClick: () => { void handleHapus(item.id); }, icon: <ActionIcon action="delete" />, danger: true, hidden: !canDelete },
-                  ]} />
-                </div>
-              ) },
             ]}
           />
         </div>
         <Pagination page={page} pageSize={20} total={loaded?.total ?? 0} onPageChange={setPage} />
+        <TableFooter total={loaded?.total ?? 0} unit="supplier" className="px-6 py-2" />
       </div>
+
+      {detail && (
+        <DetailSheet
+          open
+          onOpenChange={(open) => { if (!open) setDetailId(null); }}
+          title={detail.name}
+          subtitle={detail.code}
+          position={{ index: detailIndex, total: dataSupplier.length }}
+          onPrev={detailIndex > 0 ? () => setDetailId(dataSupplier[detailIndex - 1].id) : undefined}
+          onNext={detailIndex < dataSupplier.length - 1 ? () => setDetailId(dataSupplier[detailIndex + 1].id) : undefined}
+          footer={
+            <div className="flex flex-wrap items-center justify-end gap-2">
+              <Link href={detailHref(detail.id)} className={buttonVariants({ variant: 'outline', size: 'sm' })}>Detail Barang</Link>
+              {canDelete && (
+                <Button type="button" variant="outline" size="sm" className="border-red-200 text-red-600 hover:bg-red-50" onClick={() => { void handleHapus(detail.id); }}>Hapus</Button>
+              )}
+              {canUpdate && (
+                <Button type="button" size="sm" onClick={() => { setDetailId(null); handleEdit(detail); }}>Edit</Button>
+              )}
+            </div>
+          }
+        >
+          <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-3 text-sm">
+            {([
+              ['Kode supplier', detail.code],
+              ['Nama supplier', detail.name],
+              ['Bank', detail.bank],
+              ['NPWP', detail.npwp],
+              ['Pajak', detail.pajak === 'PKP' ? 'PKP' : 'Non PKP'],
+              ['PIC', detail.pic || '-'],
+              ['Kontak', detail.phone],
+            ] as const).map(([k, v]) => (
+              <div key={k} className="flex flex-col">
+                <dt className="text-gray-500">{k}</dt>
+                <dd className="font-semibold text-gray-900 break-words">{v}</dd>
+              </div>
+            ))}
+            <div className="flex flex-col sm:col-span-2">
+              <dt className="text-gray-500">Alamat</dt>
+              <dd className="font-semibold text-gray-900 whitespace-pre-wrap break-words">{detail.address}</dd>
+            </div>
+          </dl>
+        </DetailSheet>
+      )}
 
       {/* Modal Tambah/Edit Data */}
       {isModalOpen && (

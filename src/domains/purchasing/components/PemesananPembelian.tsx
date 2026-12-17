@@ -379,6 +379,8 @@ function FormPemesanan({ permintaan, proyek, noSpk, showHeader, poState, initial
         {poError && <p role="alert" className={FORM_ERROR}>{poError} <Button type="button" variant="link" onClick={reload} className="h-auto p-0 text-sm text-red-600 underline">Coba lagi</Button></p>}
         {!proyek && <p role="alert" className={FORM_ERROR}>Proyek barang belum diisi. Perbaiki permintaan pembelian terlebih dahulu.</p>}
         {poLoading && <p className="mb-3 text-sm text-gray-500">Memuat PO sebelumnya...</p>}
+        <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_21rem] lg:items-start lg:gap-6">
+        <div className="min-w-0">
         <div className={LINE_WRAP}>
           <table className={`${LINE_TABLE} whitespace-nowrap`}>
             <thead className={LINE_THEAD}>
@@ -466,7 +468,9 @@ function FormPemesanan({ permintaan, proyek, noSpk, showHeader, poState, initial
         {permintaan.barang.length > 0 && barang.length === 0 && (
           <p className="mt-3 text-sm text-gray-500">{sisaBarang.length === 0 ? 'Semua barang pada proyek ini sudah masuk PO.' : 'Belum ada barang yang dipilih untuk PO ini.'}</p>
         )}
+        </div>
 
+        <div className="mt-6 lg:mt-0">
         <PurchaseOrderTotalsSection
           totals={{ subtotal: totalSetelahDiskon, dppLain, nilaiPpn, totalSetelahPpn, grandTotal }}
           ppn={persenPpn}
@@ -474,6 +478,8 @@ function FormPemesanan({ permintaan, proyek, noSpk, showHeader, poState, initial
           jasa={jasa}
           onJasaChange={(value) => setJasa(digitsOnly(value))}
         />
+        </div>
+        </div>
 
         <div className="border-t-4 border-double border-gray-400 mt-6" />
 

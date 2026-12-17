@@ -159,6 +159,8 @@ function FormEditPO({ po }: { po: PurchaseOrder }) {
         />
         <hr className={dividerClass} />
         <h3 className="text-sm font-semibold text-gray-900 mb-3">Daftar / Spesifikasi Barang yang Dipesan</h3>
+        <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_21rem] lg:items-start lg:gap-6">
+        <div className="min-w-0">
         <div className={LINE_WRAP}>
           <table aria-label="Daftar barang PO" className={`${LINE_TABLE} whitespace-nowrap`}>
             <thead className={LINE_THEAD}><tr>{['Pilih', 'No.', 'Kode Barang', 'Nama Item / Barang', 'Satuan', 'No SPK', 'Jumlah', 'Harga / Sat (Rp)', 'Diskon (Rp)', 'Total Harga (Rp)'].map((title) => <th scope="col" key={title} className={cn(LINE_TH, 'text-center', title === 'Pilih' && 'w-24', title === 'No.' && 'w-12')}>{title}</th>)}</tr></thead>
@@ -172,6 +174,8 @@ function FormEditPO({ po }: { po: PurchaseOrder }) {
             </tr>)}</tbody>
           </table>
         </div>
+        </div>
+        <div className="mt-6 lg:mt-0">
         <PurchaseOrderTotalsSection
           totals={totals}
           ppn={ppn}
@@ -181,6 +185,8 @@ function FormEditPO({ po }: { po: PurchaseOrder }) {
           onJasaChange={(value) => setJasa(digitsOnly(value))}
           jasaMaxLength={10}
         />
+        </div>
+        </div>
         <div className="border-t-4 border-double border-gray-400 mt-6" />
         {error && <p role="alert" className={`${FORM_ERROR} mt-4`}>{error}</p>}
         <div className={`${FORM_FOOTER} mt-6`}>

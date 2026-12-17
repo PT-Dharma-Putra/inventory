@@ -16,7 +16,10 @@ import DataBarangTable, { type BarangColumn, KategoriBadge, StokCell } from '@/d
 import DataBarangToolbar, { FilterToggle } from '@/domains/inventory/components/data-barang/DataBarangToolbar';
 import BulkSupplierAction, { type SupplierMappingResult } from '@/domains/inventory/components/data-barang/BulkSupplierAction';
 import { formatSupplierAmount, materialSuppliers, sortBySupplierAverage, supplierPriceSummary } from '../material-suppliers';
-import { Eye } from 'lucide-react';
+import { buttonVariants } from '@/components/ui/button';
+import DetailSheet from '@/shared/components/DetailSheet';
+import { PIN_HOVER } from '@/shared/components/table-styles';
+import { fileUrl } from '@/shared/lib/api-client';
 import PageTitle from '@/shared/components/PageTitle';
 
 export default function DataBarangPurchasing() {
@@ -32,6 +35,10 @@ export default function DataBarangPurchasing() {
   const [exportError, setExportError] = useState('');
   const [supplierNotice, setSupplierNotice] = useState<{ text: string; failed: boolean } | null>(null);
   const error = d.error || exportError;
+  // Barang yang detailnya terbuka di panel kanan (dari baris daftar, tanpa panggilan API baru).
+  const [detailId, setDetailId] = useState<number | null>(null);
+  const detailIndex = detailId === null ? -1 : displayedItems.findIndex((it) => it.id === detailId);
+  const detailItem = detailIndex >= 0 ? displayedItems[detailIndex] : null;
 
   const handleSupplierFinished = (result: SupplierMappingResult) => {
     const failedIds = new Set(result.failed.map((f) => f.id));
@@ -58,8 +65,8 @@ export default function DataBarangPurchasing() {
   };
 
   const columns: BarangColumn[] = [
+    { label: 'Informasi Barang', sortKey: 'name', width: 260, tdClassName: 'px-6 py-3 font-semibold text-gray-900 whitespace-normal break-words', cell: (item) => item.name },
     { label: 'Kode Barang', tdClassName: 'px-6 py-4 font-mono text-xs text-gray-500', cell: (item) => item.code ?? '-' },
-    { label: 'Informasi Barang', sortKey: 'name', tdClassName: 'px-6 py-4 font-bold text-gray-900', cell: (item) => item.name },
     { label: 'Stok', sortKey: 'stock', cell: (item) => <StokCell stock={item.stock} /> },
     // Stok minimum diatur PPIC; Purchasing hanya melihat nilainya.
     { label: 'Stok Minimum', cell: (item) => <StokMinimumCell item={item} onSaved={reload} readOnly /> },
@@ -68,31 +75,21 @@ export default function DataBarangPurchasing() {
     { label: 'Harga Rata-rata', sortKey: 'averagePrice', align: 'right', tdClassName: 'px-6 py-4 text-gray-700 text-right', cell: (item) => formatSupplierAmount(supplierPriceSummary(materialSuppliers(item)).average) },
     { label: 'Lokasi', sortKey: 'locationCode', cell: (item) => (
       <span className="inline-flex items-center gap-1 text-gray-600 font-medium">
-        <div className="w-1.5 h-1.5 rounded-full bg-blue-500"></div>
+        <div className="w-1.5 h-1.5 rounded-full bg-primary"></div>
         {locationCode(item.locationId)}
       </span>
     ) },
-    { label: 'Aksi', cell: (item) => canView ? (
-      <Link href={`/dashboard/purchasing/master/data-barang/${item.id}`} aria-label={`Detail supplier ${item.name}`} className="inline-block rounded-lg border border-purple-100 bg-purple-50 px-3 py-1.5 text-xs font-semibold text-purple-700 hover:bg-purple-100">
-        <Eye className="w-4 h-4 mr-1 inline" />
-      </Link>
-    ) : '-' },
   ];
 
   return (
-    <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
+    <div className="-m-4 md:-m-6 flex flex-col animate-in fade-in duration-500">
       <StockNotificationDetail />
-      <div className="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-4">
-        <div>
-          <PageTitle title="Data barang" description="Kelola master data barang, material, dan stok inventaris Purchasing." />
-        </div>
-      </div>
+      <PageTitle title="Data barang" description="Kelola master data barang, material, dan stok inventaris Purchasing." />
 
-      <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden flex flex-col">
+      <div className="flex flex-col">
         <DataBarangToolbar
           searchValue={d.searchQuery}
           onSearchChange={d.setSearchQuery}
-          searchInputClassName="block w-full pl-10 pr-3 py-2 border border-gray-200 rounded-xl leading-5 bg-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500 sm:text-sm transition-all"
           bulkActions={<>
             <BulkSupplierAction
               selected={selected}
@@ -100,7 +97,7 @@ export default function DataBarangPurchasing() {
               canAssignSupplier={canAssignSupplier}
               onFinished={handleSupplierFinished}
             />
-            <ExportExcellButton onClick={handleExportCSV} disabled={d.loading || dataBarang.length === 0} />
+            <ExportExcellButton iconOnly onClick={handleExportCSV} disabled={d.loading || dataBarang.length === 0} />
           </>}
           filter={<FilterToggle open={d.showFilter} count={countActiveFilters(d.filters)} onToggle={() => d.setShowFilter((v) => !v)} />}
         />
@@ -119,13 +116,13 @@ export default function DataBarangPurchasing() {
         <SelectionBanner count={selected.size} onClear={clearSelection} />
 
         {error && (
-          <div className="mx-5 mt-5 p-3 bg-red-50 text-red-600 text-sm rounded-lg">{error}</div>
+          <div className="mx-6 mt-4 p-3 bg-red-50 text-red-600 text-sm rounded-lg">{error}</div>
         )}
 
         {supplierNotice && (
           <div
             role="status"
-            className={`mx-5 mt-5 p-3 text-sm rounded-lg ${supplierNotice.failed ? 'bg-amber-50 text-amber-700' : 'bg-green-50 text-green-700'}`}
+            className={`mx-6 mt-4 p-3 text-sm rounded-lg ${supplierNotice.failed ? 'bg-amber-50 text-amber-700' : 'bg-green-50 text-green-700'}`}
           >
             {supplierNotice.text}
           </div>
@@ -137,20 +134,64 @@ export default function DataBarangPurchasing() {
           columns={columns}
           sort={d.sort}
           onSort={d.toggle}
-          photo={{ canUpload: false }}
           selection={canAssignSupplier ? {
             selected,
             allSelected,
             onToggleRow: toggleRow,
             onToggleAll: toggleAll,
             disableAllWhenEmpty: true,
+            revealOnHover: true,
           } : undefined}
-          rowClassName={() => 'hover:bg-purple-50/30 transition-colors group'}
+          rowClassName={(item) => `${PIN_HOVER} transition-colors group cursor-pointer ${item.id === detailId ? 'bg-primary-tint [--pin-bg:var(--primary-tint)]' : ''}`}
+          onRowClick={(item) => setDetailId(item.id)}
+          pinLeft={canAssignSupplier ? 3 : 2}
+          bottomReserve={40}
           tbodyClassName="divide-y divide-gray-50"
         />
-        <TableFooter total={total} unit="barang" />
+        <TableFooter total={total} unit="barang" className="px-6 py-2" />
       </div>
 
+      {detailItem && (
+        <DetailSheet
+          open
+          onOpenChange={(open) => { if (!open) setDetailId(null); }}
+          title={detailItem.name}
+          subtitle={detailItem.code ?? 'Belum ada kode'}
+          position={{ index: detailIndex, total: displayedItems.length }}
+          onPrev={detailIndex > 0 ? () => setDetailId(displayedItems[detailIndex - 1].id) : undefined}
+          onNext={detailIndex < displayedItems.length - 1 ? () => setDetailId(displayedItems[detailIndex + 1].id) : undefined}
+          footer={canView && (
+            <div className="flex justify-end">
+              <Link href={`/dashboard/purchasing/master/data-barang/${detailItem.id}`} aria-label={`Detail supplier ${detailItem.name}`} className={buttonVariants({ size: 'sm' })}>
+                Detail supplier
+              </Link>
+            </div>
+          )}
+        >
+          {detailItem.photo && (
+            // eslint-disable-next-line @next/next/no-img-element -- foto dilayani oleh host API, bukan aset Next
+            <img src={fileUrl(detailItem.photo.display)} alt={`Foto ${detailItem.name}`} className="mb-4 max-h-64 w-full rounded-lg border border-gray-200 bg-gray-50 object-contain" />
+          )}
+          <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-3 text-sm">
+            {([
+              ['Nama barang', detailItem.name],
+              ['Kode barang', detailItem.code ?? '-'],
+              ['Kategori', detailItem.category || '-'],
+              ['Satuan', detailItem.unit],
+              ['Stok', detailItem.stock],
+              ['Stok minimum', detailItem.minimumStock ?? '–'],
+              ['Harga rata-rata', formatSupplierAmount(supplierPriceSummary(materialSuppliers(detailItem)).average)],
+              ['Lokasi', locationCode(detailItem.locationId)],
+              ['Supplier', materialSuppliers(detailItem).map((sp) => sp.name).join(', ') || '-'],
+            ] as const).map(([k, v]) => (
+              <div key={k} className="flex flex-col">
+                <dt className="text-gray-500">{k}</dt>
+                <dd className="font-semibold text-gray-900 break-words">{v}</dd>
+              </div>
+            ))}
+          </dl>
+        </DetailSheet>
+      )}
     </div>
   );
 }

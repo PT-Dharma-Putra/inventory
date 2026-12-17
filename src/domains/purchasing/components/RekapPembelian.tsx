@@ -3,9 +3,11 @@
 import SelectField from '@/shared/components/SelectField';
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { Filter, Search } from 'lucide-react';
+import { Search } from 'lucide-react';
 import DataTable from '@/shared/components/DataTable';
-import { Button, buttonVariants } from '@/components/ui/button';
+import { buttonVariants } from '@/components/ui/button';
+import { FilterToggle } from '@/domains/inventory/components/data-barang/DataBarangToolbar';
+import TableFooter from '@/shared/components/TableFooter';
 import DateFilter from '@/shared/components/DateFilter';
 import { toDateRange } from '@/domains/inventory/date';
 import Pagination from '@/shared/components/Pagination';
@@ -38,7 +40,7 @@ export default function RekapPembelian() {
 // Label seperti yang tampil di kolom Status.
 const STATUS_OPTIONS: StatusPermintaan[] = ['Belum Disetujui', 'Menunggu PPIC', 'Menunggu Purchasing', 'Disetujui', 'Perlu Revisi', 'Ditolak', 'Dibatalkan'];
 const KEDATANGAN_OPTIONS = ['Belum dipesan', 'Belum datang semua', 'Sudah datang semua'];
-const selectClass = 'px-3 py-2 border border-gray-200 rounded-lg text-sm text-gray-700 bg-white';
+const selectClass = 'h-10 px-3 border border-gray-200 rounded-lg text-sm text-gray-700 bg-white';
 
 // Kedatangan dihitung dari status PO: semua PO aktif harus RECEIVED.
 function kedatangan(pos: PurchaseOrder[] | undefined) {
@@ -110,52 +112,46 @@ export function RekapPembelianReport({
   );
 
   return (
-    <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 pb-10">
-      {/* Header */}
+    <div className="-m-4 md:-m-6 flex flex-col animate-in fade-in duration-500">
       <PageTitle title="Daftar permintaan pembelian" description="Kelola pengajuan permintaan pembelian barang." />
 
-      <div className="w-full bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
-        {/* Pencarian */}
-        <div className="relative w-full max-w-md mb-6">
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            maxLength={100}
-            placeholder="Cari"
-            aria-label="Cari pembelian"
-            className="w-full pl-3 pr-10 py-2 border border-gray-300 rounded-lg text-sm text-gray-800 bg-white placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors"
-          />
-          <Search className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-800 pointer-events-none" />
+      <div className="flex flex-col">
+        <div className="px-6 py-3 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="relative max-w-md w-full">
+            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+              <Search className="h-4 w-4 text-gray-400" />
+            </div>
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              maxLength={100}
+              placeholder="Cari"
+              aria-label="Cari pembelian"
+              className="block w-full pl-10 pr-3 py-1.5 border border-gray-200 rounded-lg leading-5 bg-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary sm:text-sm transition-all h-9"
+            />
+          </div>
+          {showFilters && (
+            <div className="flex items-center gap-1 sm:justify-end">
+              <FilterToggle open={showFilter} count={activeCount} onToggle={() => setShowFilter((v) => !v)} />
+            </div>
+          )}
         </div>
 
-        {showFilters && (
-          <div className="mb-4">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => setShowFilter((v) => !v)}
-              aria-expanded={showFilter}
-              className={showFilter || activeCount > 0 ? 'border-primary bg-primary-tint text-primary' : undefined}
-            >
-              <Filter className="w-4 h-4" />
-              <span>Filter{activeCount > 0 ? ` (${activeCount})` : ''}</span>
-            </Button>
-            {showFilter && <>
-              <DateFilter
-                day={day}
-                month={month}
-                year={year}
-                onDayChange={setDay}
-                onMonthChange={setMonth}
-                onYearChange={setYear}
-                onReset={() => { setDay(''); setMonth(''); setYear(''); setStatusFilter(''); setArrivalFilter(''); }}
-              />
-              <div className="mt-3 flex flex-wrap gap-3">
-                <SelectField aria-label="Filter status" value={statusFilter} onValueChange={setStatusFilter} className={selectClass} options={[{ value: '', label: 'Semua status' }, ...STATUS_OPTIONS.map((o) => ({ value: o, label: o }))]} />
-                <SelectField aria-label="Filter kedatangan" value={arrivalFilter} onValueChange={setArrivalFilter} className={selectClass} options={[{ value: '', label: 'Semua kedatangan' }, ...KEDATANGAN_OPTIONS.map((o) => ({ value: o, label: o }))]} />
-              </div>
-            </>}
+        {showFilters && showFilter && (
+          <div className="px-6 py-3 border-b border-gray-100 flex flex-wrap items-center gap-2">
+            <DateFilter
+              className="flex flex-wrap items-center gap-2"
+              day={day}
+              month={month}
+              year={year}
+              onDayChange={setDay}
+              onMonthChange={setMonth}
+              onYearChange={setYear}
+              onReset={() => { setDay(''); setMonth(''); setYear(''); setStatusFilter(''); setArrivalFilter(''); }}
+            />
+            <SelectField aria-label="Filter status" value={statusFilter} onValueChange={setStatusFilter} className={selectClass} options={[{ value: '', label: 'Semua status' }, ...STATUS_OPTIONS.map((o) => ({ value: o, label: o }))]} />
+            <SelectField aria-label="Filter kedatangan" value={arrivalFilter} onValueChange={setArrivalFilter} className={selectClass} options={[{ value: '', label: 'Semua kedatangan' }, ...KEDATANGAN_OPTIONS.map((o) => ({ value: o, label: o }))]} />
           </div>
         )}
 
@@ -163,13 +159,15 @@ export function RekapPembelianReport({
         <div className="overflow-x-auto">
           <DataTable<PermintaanRow>
             className={`table-fixed whitespace-nowrap ${splitRequestColumns ? 'min-w-[80rem]' : showKedatangan ? 'min-w-[60rem]' : 'min-w-[52rem]'}`}
+            pinLeft={2}
+            pinRight={1}
             rows={error ? [] : filteredData}
             rowKey={(item) => item.id}
             loading={loading}
             empty={error ? <span className="text-red-500">{error}</span> : 'Data tidak ditemukan.'}
             columns={[
-              { key: 'no', label: 'No', width: '4rem', align: 'center', className: 'text-gray-500 font-medium', render: (item) => `${(page - 1) * 20 + filteredData.indexOf(item) + 1}.` },
-              { key: 'tanggal', label: 'Tanggal', width: splitRequestColumns ? '12%' : '20%', className: 'text-gray-500 font-bold', render: (item) => formatDate(item.tanggal) },
+              { key: 'no', label: 'No', width: '56px', align: 'center', className: 'text-gray-500 font-medium', render: (item) => `${(page - 1) * 20 + filteredData.indexOf(item) + 1}.` },
+              { key: 'tanggal', label: 'Tanggal', width: '130px', className: 'text-gray-900 font-semibold', render: (item) => formatDate(item.tanggal) },
               ...(splitRequestColumns ? [{ key: 'bagian', label: 'Divisi Pengajuan', width: '12%', className: 'whitespace-normal break-words', render: (item: PermintaanRow) => item.bagian.trim() || '-' }] : []),
               { key: 'detail', label: splitRequestColumns ? 'Detail Barang' : 'Permintaan', width: splitRequestColumns ? '24%' : '26%', className: 'whitespace-normal break-words', render: (item) => splitRequestColumns ? <>
                 <p className="mb-1 text-xs text-gray-500">{item.barang.length} barang</p>
@@ -181,13 +179,14 @@ export function RekapPembelianReport({
                 const status = kedatangan(kedatanganMap?.get(item.id));
                 return <StatusBadge tone={status.tone}>{status.label}</StatusBadge>;
               } }] : []),
-              { key: 'aksi', label: 'Aksi', render: (item) => (
+              { key: 'aksi', label: 'Aksi', width: '170px', align: 'center', render: (item) => (
                 <Link href={lihatPath(item.id)} className={buttonVariants({ size: 'xs' })}>Lihat Permintaan</Link>
               ) },
             ]}
           />
         </div>
         <Pagination page={page} pageSize={20} total={total} onPageChange={setPage} />
+        <TableFooter total={total} unit="permintaan" className="px-6 py-2" />
       </div>
     </div>
   );

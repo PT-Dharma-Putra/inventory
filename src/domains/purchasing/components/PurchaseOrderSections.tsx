@@ -15,7 +15,6 @@ const sectionTitleClass = 'text-sm font-semibold text-gray-900 mb-3';
 const inputClass = `${LINE_INPUT} min-w-40`;
 const readOnlyClass = `${INPUT} bg-gray-50 text-right cursor-default`;
 const totalLabelClass = 'text-sm text-gray-800';
-const totalWidthClass = 'w-64 max-w-full shrink-0';
 
 export function PurchaseOrderParties({ supplier, supplierControl, supplierError, pic, onPicChange, picId, picLabel = 'PIC / Telp', projectLabel = 'Kebutuhan Proyek', project }: {
   supplier: Supplier | null;
@@ -88,28 +87,37 @@ export function PurchaseOrderTotalsSection({ totals, ppn, onPpnChange, jasa, onJ
   jasaMaxLength?: number;
 }) {
   const id = useId();
+  // Ringkasan vertikal: di lg+ menempel di kanan tabel barang supaya total selalu terlihat (lihat pembungkus di form).
+  const row = 'flex items-center justify-between gap-3';
   return (
-    <>
-      <div className="flex items-center gap-4 mt-6">
-        <span className={`${totalLabelClass} flex-1`}>Total Harga Setelah Diskon</span>
-        <div className={totalWidthClass}><input type="text" readOnly value={formatAngka(totals.subtotal)} aria-label="Total harga setelah diskon" className={readOnlyClass} /></div>
+    <aside aria-label="Ringkasan total PO" className="rounded-lg border border-gray-200 bg-gray-50/60 p-4 space-y-3 lg:sticky lg:top-4">
+      <div className={row}>
+        <span className={totalLabelClass}>Total Harga Setelah Diskon</span>
+        <div className="w-36 shrink-0"><input type="text" readOnly value={formatAngka(totals.subtotal)} aria-label="Total harga setelah diskon" className={readOnlyClass} /></div>
       </div>
-      <div className="flex flex-wrap items-center justify-between gap-4 border-t border-gray-400 mt-4 py-4">
-        <div className="flex items-center gap-4 min-w-0">
-          <label htmlFor={`${id}-dpp`} className={`${totalLabelClass} whitespace-nowrap`}>DPP Lain</label>
-          <div className="w-64 min-w-0"><input id={`${id}-dpp`} type="text" readOnly value={formatAngka(totals.dppLain)} className={readOnlyClass} /></div>
+      <div className={`${row} border-t border-gray-200 pt-3`}>
+        <label htmlFor={`${id}-dpp`} className={`${totalLabelClass} whitespace-nowrap`}>DPP Lain</label>
+        <div className="w-36 shrink-0"><input id={`${id}-dpp`} type="text" readOnly value={formatAngka(totals.dppLain)} className={readOnlyClass} /></div>
+      </div>
+      <div className={row}>
+        <label htmlFor={`${id}-ppn`} className={`${totalLabelClass} whitespace-nowrap`}>PPN</label>
+        <div className="flex items-center gap-2">
+          <div className="w-16"><input id={`${id}-ppn`} type="text" inputMode="decimal" maxLength={6} aria-label={ppnLabel} value={ppn} onChange={(event) => onPpnChange(event.target.value)} className={`${INPUT} text-right`} /></div>
+          <div className="w-36 shrink-0"><input type="text" readOnly value={formatAngka(totals.nilaiPpn)} aria-label="Nilai PPN" className={readOnlyClass} /></div>
         </div>
-        <div className="flex items-center gap-4 min-w-0">
-          <label htmlFor={`${id}-ppn`} className={`${totalLabelClass} whitespace-nowrap`}>PPN</label>
-          <div className="w-28 min-w-0"><input id={`${id}-ppn`} type="text" inputMode="decimal" maxLength={6} aria-label={ppnLabel} value={ppn} onChange={(event) => onPpnChange(event.target.value)} className={`${INPUT} text-right`} /></div>
-        </div>
-        <div className={totalWidthClass}><input type="text" readOnly value={formatAngka(totals.nilaiPpn)} aria-label="Nilai PPN" className={readOnlyClass} /></div>
       </div>
-      <div className="flex flex-col gap-3 border-t border-gray-400 pt-3">
-        <div className="flex items-center gap-4"><span className={`${totalLabelClass} flex-1`}>Total Harga Setelah PPN</span><span className="text-sm text-gray-800">Rp.</span><div className={totalWidthClass}><input type="text" readOnly value={formatAngka(totals.totalSetelahPpn)} aria-label="Total harga setelah PPN" className={readOnlyClass} /></div></div>
-        <div className="flex items-center gap-4"><label htmlFor={`${id}-jasa`} className={`${totalLabelClass} flex-1`}>Jasa</label><div className={totalWidthClass}><input id={`${id}-jasa`} {...INTEGER_INPUT} maxLength={jasaMaxLength} value={jasa} onChange={(event) => onJasaChange(event.target.value)} className={`${INPUT} text-right`} /></div></div>
-        <div className="flex items-center gap-4"><span className={`${totalLabelClass} flex-1`}>Grand Total</span><div className={totalWidthClass}><input type="text" readOnly value={formatAngka(totals.grandTotal)} aria-label="Grand total" className={`${readOnlyClass} font-semibold`} /></div></div>
+      <div className={`${row} border-t border-gray-200 pt-3`}>
+        <span className={totalLabelClass}>Total Harga Setelah PPN</span>
+        <div className="w-36 shrink-0"><input type="text" readOnly value={formatAngka(totals.totalSetelahPpn)} aria-label="Total harga setelah PPN" className={readOnlyClass} /></div>
       </div>
-    </>
+      <div className={row}>
+        <label htmlFor={`${id}-jasa`} className={totalLabelClass}>Jasa</label>
+        <div className="w-36 shrink-0"><input id={`${id}-jasa`} {...INTEGER_INPUT} maxLength={jasaMaxLength} value={jasa} onChange={(event) => onJasaChange(event.target.value)} className={`${INPUT} text-right`} /></div>
+      </div>
+      <div className={`${row} border-t border-gray-300 pt-3`}>
+        <span className={`${totalLabelClass} font-semibold`}>Grand Total</span>
+        <div className="w-36 shrink-0"><input type="text" readOnly value={formatAngka(totals.grandTotal)} aria-label="Grand total" className={`${readOnlyClass} font-semibold`} /></div>
+      </div>
+    </aside>
   );
 }
