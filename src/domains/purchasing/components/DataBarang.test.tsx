@@ -112,9 +112,9 @@ it('memetakan supplier untuk barang yang dicentang', async () => {
   expect(screen.getByText('1 barang sudah punya supplier. Daftar suppliernya akan diganti sesuai pilihan.')).not.toBeNull();
 
   const dialog = within(screen.getByRole('dialog'));
-  fireEvent.click(dialog.getByRole('button', { name: 'Supplier' }));
+  fireEvent.click(dialog.getByRole('combobox', { name: 'Supplier' }));
   fireEvent.click(dialog.getByRole('option', { name: 'PT Kayu' }));
-  fireEvent.click(dialog.getByRole('button', { name: 'Supplier' }));
+  fireEvent.click(dialog.getByRole('combobox', { name: 'Supplier' }));
   fireEvent.click(dialog.getByRole('option', { name: 'CV Baja' }));
   fireEvent.click(dialog.getByRole('button', { name: 'Tinjau 2 Barang' }));
   expect(dialog.getByText('Barang 1')).not.toBeNull();

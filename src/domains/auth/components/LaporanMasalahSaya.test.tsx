@@ -6,7 +6,6 @@ import LaporanMasalahSaya from "./LaporanMasalahSaya";
 const report = {
   id: 1,
   description: "Tombol tidak jalan",
-  pageUrl: "http://localhost/dashboard",
   userAgent: "test",
   screenshot: null,
   status: "OPEN",

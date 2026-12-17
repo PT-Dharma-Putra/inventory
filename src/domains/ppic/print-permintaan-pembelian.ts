@@ -13,8 +13,14 @@ type PrintRow = { tanggal?: string; supplier?: string; namaBarang: string; qty: 
 
 export const penyetujuPermintaanPembelian = (bagian: string) => /^gudang(?:\s|$)/i.test(bagian.trim()) ? 'PPIC' : 'Bag. Purchasing';
 
-export function cetakFormPermintaanPembelian(header: PrintHeader, rows: PrintRow[]) {
+// Penyetuju yang tercatat di riwayat approval (snapshot saat aksi). Null = belum disetujui.
+export type PenyetujuCetak = { nama: string | null; jabatan: string | null } | null;
 
+export function cetakFormPermintaanPembelian(header: PrintHeader, rows: PrintRow[], penyetuju: PenyetujuCetak = null) {
+    // Kepala Gudang hanya dipakai bila pemohon tidak diisi sama sekali.
+    const jabatanPembuat = header.jabatan || (header.namaPemohon ? '' : 'Kepala Gudang');
+    // Tanpa snapshot penyetuju (belum disetujui), tanda tangan kosong dengan label peran.
+    const jabatanPenyetuju = penyetuju?.nama ? penyetuju.jabatan || penyetujuPermintaanPembelian(header.bagian) : penyetujuPermintaanPembelian(header.bagian);
     const isiBaris = rows.map((row, i) => `<tr>
         <td class="c">${i + 1}</td>
         <td>${row.tanggal ? escapeHtml(row.tanggal) : '-'}</td>
@@ -35,8 +41,8 @@ export function cetakFormPermintaanPembelian(header: PrintHeader, rows: PrintRow
       </table>
       <table style="border:0; margin-top:14mm; font-size:12px;">
         <tbody><tr>
-          <td style="border:0; text-align:center; width:50%;">Dibuat<div style="height:16mm"></div>Kepala Gudang</td>
-          <td style="border:0; text-align:center; width:50%;">Disetujui Oleh<div style="height:16mm"></div>${penyetujuPermintaanPembelian(header.bagian)}</td>
+          <td style="border:0; text-align:center; width:50%;">Dibuat<div style="height:16mm"></div>${header.namaPemohon ? `<div>${escapeHtml(header.namaPemohon)}</div>` : ''}<div>${escapeHtml(jabatanPembuat)}</div></td>
+          <td style="border:0; text-align:center; width:50%;">Disetujui Oleh<div style="height:16mm"></div>${penyetuju?.nama ? `<div>${escapeHtml(penyetuju.nama)}</div>` : ''}<div>${escapeHtml(jabatanPenyetuju)}</div></td>
         </tr></tbody>
       </table>`;
     return cetakLaporan('Form Permintaan Pembelian Bahan Baku', isi, {

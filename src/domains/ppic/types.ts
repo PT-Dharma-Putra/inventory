@@ -75,9 +75,18 @@ export interface TrackingSpk {
 }
 
 export interface TrackingSpkProduct {
+  id: number;
   name: string;
   qty: number;
   unit: string;
+  keterangan: string | null;
+  // Metres.
+  panjang: number | null;
+  lebar: number | null;
+  tinggi: number | null;
+  ruang: string | null;
+  // Teks detail dari server (sama dengan itemDetail transaksi); null bila produk tidak punya keterangan maupun dimensi.
+  detail: string | null;
 }
 
 export interface TrackingSpkDetail {

@@ -25,6 +25,10 @@ export default function NotificationBell() {
   const wrapRef = useRef<HTMLDivElement>(null);
   // Last unread count seen from the server. null until the first load, which never toasts.
   const knownCount = useRef<number | null>(null);
+  // Ids of the newest notifications already seen. null until the first load.
+  const seenIds = useRef<Set<number> | null>(null);
+  // Bumped when new notifications arrive; keys the bell and badge so their attention animation replays.
+  const [ringKey, setRingKey] = useState(0);
 
   const refresh = useCallback(async () => {
     try {
@@ -32,8 +36,16 @@ export default function NotificationBell() {
       const prev = knownCount.current;
       knownCount.current = next;
       setCount(next);
-      if (prev === null || next <= prev) return;
-      const page = await listNotifications({ page: 1, pageSize: 1 });
+      if (prev !== null && next <= prev) return;
+      const page = await listNotifications({ page: 1, pageSize: 20 });
+      const seen = seenIds.current ?? new Set<number>();
+      seenIds.current = new Set(page.rows.map((n) => n.id));
+      if (prev === null) return;
+      const fresh = page.rows.filter((n) => !seen.has(n.id));
+      if (fresh.length > 0) {
+        window.dispatchEvent(new CustomEvent("notifications:new", { detail: { notifications: fresh } }));
+        setRingKey((k) => k + 1);
+      }
       const newest = page.rows[0];
       if (newest) {
         setToast(next - prev === 1 ? { message: newest.title, newest } : { message: `${next - prev} notifikasi baru` });
@@ -91,6 +103,7 @@ export default function NotificationBell() {
     try {
       const page = await listNotifications({ page: 1, pageSize: 3 });
       setRows(page.rows.slice(0, 3));
+      if (seenIds.current) for (const n of page.rows) seenIds.current.add(n.id);
       knownCount.current = page.unreadCount;
       setCount(page.unreadCount);
     } catch (err) {
@@ -146,9 +159,9 @@ export default function NotificationBell() {
           onClick={toggle}
           className="relative rounded-full p-2 text-gray-600 hover:bg-gray-100"
         >
-          <Bell className="h-5 w-5" />
+          <Bell key={`bell-${ringKey}`} className={`h-5 w-5 origin-top ${ringKey ? "motion-safe:animate-bell-ring" : ""}`} />
           {count > 0 && (
-            <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-bold text-white">
+            <span key={`badge-${ringKey}`} className={`absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-bold text-white ${ringKey ? "motion-safe:animate-badge-pulse" : ""}`}>
               {count > 9 ? "9+" : count}
             </span>
           )}

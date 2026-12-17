@@ -27,7 +27,12 @@ export const tampilWaktu = (ms: number) => {
 };
 
 // Pesan kesalahan pertama pada form edit, atau "" bila lengkap.
-export function validasiEdit({ tanggal, spk, namaItem, pengambil, lines }: EditForm): string {
+// pilihProduk: Nama Item wajib dipilih dari produk SPK; produkAda: produk yang dipilih memang ada di SPK itu.
+export function validasiEdit(
+  { tanggal, spk, namaItem, pengambil, lines }: EditForm,
+  { pilihProduk, produkAda }: { pilihProduk: boolean; produkAda: boolean },
+): string {
+  if (pilihProduk && !produkAda) return "Pilih item dari SPK ini.";
   if (
     !tanggal ||
     !spk.trim() ||
@@ -43,5 +48,5 @@ export function validasiEdit({ tanggal, spk, namaItem, pengambil, lines }: EditF
 }
 
 // Baris pertama catatan transaksi baru ("Pengambil: ...") ikut diganti; catatan lain dibiarkan.
-export const catatanBaru = (notes: string | null, pengambil: string) =>
+export const catatanBaru = (notes: string | null | undefined, pengambil: string) =>
   notes ? notes.replace(/^Pengambil: [^\n]*/, `Pengambil: ${pengambil}`) : undefined;

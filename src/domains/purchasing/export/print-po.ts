@@ -1,5 +1,7 @@
 import type { PurchaseOrder } from '@/domains/purchasing/types';
-import { PEMESAN, purchaseOrderSpk } from '@/domains/purchasing/data/pembelian';
+import { PEMESAN, picPemesanText, purchaseOrderSpk } from '@/domains/purchasing/data/pembelian';
+import { getCompanyProfile } from '@/domains/superadmin/api';
+import type { CompanyProfile } from '@/domains/superadmin/types';
 import { formatAngka } from '@/domains/ppic/data/dokubah';
 import { escapeHtml } from '@/shared/lib/escape-html';
 import { dokumenLaporan, tungguGambarCetak } from '@/shared/lib/print-laporan';
@@ -20,7 +22,7 @@ const dateFormatter = new Intl.DateTimeFormat('id-ID', { day: '2-digit', month: 
 const amount = (value: number) => escapeHtml(amountFormatter.format(value));
 const infoRow = (label: string, value: string) => `<tr><td class="info-label">${escapeHtml(label)}</td><td>${escapeHtml(value)}</td></tr>`;
 
-export function buildPurchaseOrderHtml(po: PurchaseOrder): string {
+export function buildPurchaseOrderHtml(po: PurchaseOrder, profile: CompanyProfile): string {
   const rows = po.barang.map((item, index) => `<tr>
     <td class="c">${index + 1}</td><td>${escapeHtml(item.kodeBarang)}</td>
     <td>${escapeHtml(item.namaBarang)}</td><td class="c">${escapeHtml(item.satuan)}</td>
@@ -103,7 +105,7 @@ export function buildPurchaseOrderHtml(po: PurchaseOrder): string {
       ${infoRow('NPWP', PEMESAN.npwp)}
       <tr class="address-row"><td>Alamat Pengiriman</td><td>${escapeHtml(PEMESAN.alamatPengiriman)}</td></tr>
       ${infoRow('No SPK', purchaseOrderSpk(po.barang) || '-')}
-      ${infoRow('PIC / Telp', PEMESAN.pic)}
+      ${infoRow('PIC / Telp', picPemesanText(profile.poPic))}
     </tbody></table></section>
   </div>
   <h2 class="items-title">Daftar / Spesifikasi Barang yang Dipesan:</h2>
@@ -125,7 +127,7 @@ export function buildPurchaseOrderHtml(po: PurchaseOrder): string {
       <table><colgroup>${[24, 14, 16, 22, 24].map((width) => `<col style="width:${width}%">`).join('')}</colgroup><tbody>
         <tr class="sign-heading"><td colspan="2">Diajukan oleh</td><td>Diperiksa oleh</td><td colspan="2"></td></tr>
         <tr class="space"><td></td><td></td><td></td><td></td><td></td></tr>
-        <tr>${['Dept. Keu /Bag pemb', 'Marketing', 'PPIC', 'Dir Operasional', 'Direktur Utama'].map((role, index) => `<td><span class="signature-name">${index === 4 ? 'Yosef Boyke Dharma' : ''}</span><span class="signature-role">${escapeHtml(role)}</span></td>`).join('')}</tr>
+        <tr>${['Dept. Keu /Bag pemb', 'Marketing', 'PPIC', 'Dir Operasional', profile.directorTitle].map((role, index) => `<td><span class="signature-name">${index === 4 ? escapeHtml(profile.directorName) : ''}</span><span class="signature-role">${escapeHtml(role)}</span></td>`).join('')}</tr>
       </tbody></table>
     </section>
   </div>`;
@@ -133,21 +135,22 @@ export function buildPurchaseOrderHtml(po: PurchaseOrder): string {
   return dokumenLaporan('PURCHASE ORDER (PO)', [], content, false, undefined, { tampilkanKop: false });
 }
 
-export function printPurchaseOrder(po: PurchaseOrder): Promise<void> {
-  return cetakHtml(buildPurchaseOrderHtml(po), `PO ${po.nomorPo}`, tungguGambarCetak);
+export async function printPurchaseOrder(po: PurchaseOrder): Promise<void> {
+  const profile = await getCompanyProfile();
+  return cetakHtml(buildPurchaseOrderHtml(po, profile), `PO ${po.nomorPo}`, tungguGambarCetak);
 }
 
-export function buildPurchaseOrdersHtml(orders: PurchaseOrder[]): string {
+export function buildPurchaseOrdersHtml(orders: PurchaseOrder[], profile: CompanyProfile): string {
   if (orders.length === 0) throw new Error('Pilih minimal satu PO untuk dicetak.');
   const parser = new DOMParser();
-  const document = parser.parseFromString(buildPurchaseOrderHtml(orders[0]), 'text/html');
+  const document = parser.parseFromString(buildPurchaseOrderHtml(orders[0], profile), 'text/html');
   document.title = `Purchase Order (${orders.length})`;
   document.body.replaceChildren();
   const style = document.createElement('style');
   style.textContent = '.po-sheet { break-after: page; page-break-after: always; } .po-sheet:last-child { break-after: auto; page-break-after: auto; }';
   document.head.appendChild(style);
   for (const po of orders) {
-    const source = parser.parseFromString(buildPurchaseOrderHtml(po), 'text/html');
+    const source = parser.parseFromString(buildPurchaseOrderHtml(po, profile), 'text/html');
     const sheet = document.createElement('section');
     sheet.className = 'po-sheet';
     for (const node of Array.from(source.body.childNodes)) sheet.appendChild(document.importNode(node, true));
@@ -156,6 +159,7 @@ export function buildPurchaseOrdersHtml(orders: PurchaseOrder[]): string {
   return `<!doctype html>\n${document.documentElement.outerHTML}`;
 }
 
-export function printPurchaseOrders(orders: PurchaseOrder[]): Promise<void> {
-  return cetakHtml(buildPurchaseOrdersHtml(orders), `PO terpilih (${orders.length})`, tungguGambarCetak);
+export async function printPurchaseOrders(orders: PurchaseOrder[]): Promise<void> {
+  const profile = await getCompanyProfile();
+  return cetakHtml(buildPurchaseOrdersHtml(orders, profile), `PO terpilih (${orders.length})`, tungguGambarCetak);
 }

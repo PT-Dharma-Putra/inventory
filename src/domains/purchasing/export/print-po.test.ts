@@ -1,7 +1,9 @@
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { buildPurchaseOrderHtml, buildPurchaseOrdersHtml, printPurchaseOrder, printPurchaseOrders } from './print-po';
 import type { PurchaseOrder } from '@/domains/purchasing/types';
 import { tungguGambarCetak } from '@/shared/lib/print-laporan';
+import { installFakeApi } from '@/test/fake-api';
+import type { CompanyProfile } from '@/domains/superadmin/types';
 
 const print = vi.hoisted(() => ({ cetakHtml: vi.fn(async () => {}) }));
 vi.mock('@/shared/lib/print-html', () => print);
@@ -15,9 +17,19 @@ const po: PurchaseOrder = {
   barang: [{ id: 5401, kodeBarang: 'BRG-1', namaBarang: 'Triplex', satuan: 'Lembar', noSpk: 'SPK-1', jumlah: 2, hargaSatuan: 20000, diskon: 1000 }],
 };
 
+const profile: CompanyProfile = {
+  directorName: 'Yosef Boyke Dharma',
+  directorTitle: 'Direktur Utama',
+  poPic: { userId: 3, fullName: 'Betty', phone: '83104928042', inactive: false },
+};
+
 describe('Purchase order print template', () => {
+  beforeEach(() => {
+    installFakeApi({ 'GET /api/v1/company-profile': profile });
+  });
+
   it('reserves 4 cm above the PO without a letterhead or PO number and retains the saved details on A4', () => {
-    const html = buildPurchaseOrderHtml(po);
+    const html = buildPurchaseOrderHtml(po, profile);
     const doc = new DOMParser().parseFromString(html, 'text/html');
     expect(html).toContain('A4 portrait');
     expect(html).toContain('@page { size: A4 portrait; margin: 40mm 16mm 10mm; }');
@@ -31,7 +43,7 @@ describe('Purchase order print template', () => {
     expect(doc.body.textContent).not.toContain('PO-054');
     expect(doc.querySelector('.po-meta')?.textContent).toContain('20 November 2026');
     const parties = doc.querySelector('.parties')?.textContent;
-    for (const value of ['PT Kayu', 'Jl Supplier / 081234', '123.456', 'Bank A', 'Andi / 081234', 'No SPK', 'SPK-1']) expect(parties).toContain(value);
+    for (const value of ['PT Kayu', 'Jl Supplier / 081234', '123.456', 'Bank A', 'Andi / 081234', 'No SPK', 'SPK-1', 'Betty / 83104928042']) expect(parties).toContain(value);
     const items = doc.querySelector('.po-items tbody')?.textContent;
     for (const value of ['BRG-1', 'Triplex', 'Lembar', 'SPK-1', '20,000', '1,000', '39,000', '2.00']) expect(items).toContain(value);
     expect(doc.querySelector('.po-items thead')?.textContent).toContain('No SPK');
@@ -50,7 +62,7 @@ describe('Purchase order print template', () => {
   });
 
   it('escapes PO, supplier and item text rather than inserting markup', () => {
-    const html = buildPurchaseOrderHtml({ ...po, nomorPo: '<script>bad()</script>', supplierName: '<img src=x onerror=bad()>', barang: [{ ...po.barang[0], namaBarang: '<b>Triplex</b>', noSpk: 'Kantor & Gudang' }] });
+    const html = buildPurchaseOrderHtml({ ...po, nomorPo: '<script>bad()</script>', supplierName: '<img src=x onerror=bad()>', barang: [{ ...po.barang[0], namaBarang: '<b>Triplex</b>', noSpk: 'Kantor & Gudang' }] }, profile);
     const doc = new DOMParser().parseFromString(html, 'text/html');
     expect(doc.querySelector('script')).toBeNull();
     expect(doc.querySelector('[onerror]')).toBeNull();
@@ -61,7 +73,7 @@ describe('Purchase order print template', () => {
 
   it('combines selected POs into one print document with a page break between each PO', async () => {
     const second = { ...po, id: 55, nomorPo: 'PO-055', supplierName: 'Supplier kedua' };
-    const html = buildPurchaseOrdersHtml([po, second]);
+    const html = buildPurchaseOrdersHtml([po, second], profile);
     const doc = new DOMParser().parseFromString(html, 'text/html');
     const sheets = doc.querySelectorAll('.po-sheet');
     expect(sheets).toHaveLength(2);
@@ -81,23 +93,23 @@ describe('Purchase order print template', () => {
   });
 
   it('does not accept an empty selection', () => {
-    expect(() => buildPurchaseOrdersHtml([])).toThrow('Pilih minimal satu PO');
+    expect(() => buildPurchaseOrdersHtml([], profile)).toThrow('Pilih minimal satu PO');
   });
 
   it('marks cancelled POs and escapes the cancellation reason', () => {
-    const doc = new DOMParser().parseFromString(buildPurchaseOrderHtml({ ...po, status: 'CANCELLED', cancelReason: '<b>Batal</b>' }), 'text/html');
+    const doc = new DOMParser().parseFromString(buildPurchaseOrderHtml({ ...po, status: 'CANCELLED', cancelReason: '<b>Batal</b>' }, profile), 'text/html');
     expect(doc.querySelector('.cancelled')?.textContent).toBe('DIBATALKAN: <b>Batal</b>');
     expect(doc.querySelector('.cancelled b')).toBeNull();
   });
 
   it('marks draft POs as not yet submitted', () => {
-    const doc = new DOMParser().parseFromString(buildPurchaseOrderHtml({ ...po, status: 'DRAFT' }), 'text/html');
+    const doc = new DOMParser().parseFromString(buildPurchaseOrderHtml({ ...po, status: 'DRAFT' }, profile), 'text/html');
     expect(doc.querySelector('.draft')?.textContent).toBe('DRAFT — belum disubmit');
     expect(doc.querySelector('.cancelled')).toBeNull();
   });
 
   it('uses the shared print helper with the PO number only as the print dialog label', async () => {
     await printPurchaseOrder(po);
-    expect(print.cetakHtml).toHaveBeenCalledWith(buildPurchaseOrderHtml(po), 'PO PO-054', tungguGambarCetak);
+    expect(print.cetakHtml).toHaveBeenCalledWith(buildPurchaseOrderHtml(po, profile), 'PO PO-054', tungguGambarCetak);
   });
 });

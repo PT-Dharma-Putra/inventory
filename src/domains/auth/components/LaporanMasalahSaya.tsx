@@ -1,21 +1,16 @@
 "use client";
 
 import { useState } from "react";
-import { MessageSquareWarning } from "lucide-react";
-import { fileUrl } from "@/shared/lib/api-client";
+import { MessageSquareWarning, RefreshCw } from "lucide-react";
 import { useApiData } from "@/shared/lib/use-api-data";
 import Pagination from "@/shared/components/Pagination";
 import { listMyBugReports } from "@/domains/superadmin/api";
-import type { BugReport, BugReportStatus } from "@/domains/superadmin/types";
+import type { BugReport } from "@/domains/superadmin/types";
+import { BugStatusBadge, ScreenshotThumb } from "@/domains/superadmin/components/BugReportParts";
 import { waktuEdit } from "@/domains/inventory/components/RiwayatEditBarangKeluar";
 import LaporMasalahModal from "./LaporMasalahModal";
 
 const PAGE_SIZE = 20;
-const statusInfo: Record<BugReportStatus, { label: string; className: string }> = {
-  OPEN: { label: "Baru", className: "bg-gray-100 text-gray-600" },
-  DIPROSES: { label: "Diproses", className: "bg-amber-100 text-amber-700" },
-  SELESAI: { label: "Selesai", className: "bg-green-100 text-green-700" },
-};
 const COLUMNS = ["Waktu", "Deskripsi", "Screenshot", "Status", "Catatan IT"];
 
 export default function LaporanMasalahSaya() {
@@ -44,17 +39,28 @@ export default function LaporanMasalahSaya() {
           ) : (
             <span />
           )}
-          <button
-            type="button"
-            onClick={() => {
-              setSuccess("");
-              setOpen(true);
-            }}
-            className="flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm shadow-blue-200 hover:bg-blue-700"
-          >
-            <MessageSquareWarning className="h-4 w-4" />
-            Lapor Masalah
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={reload}
+              disabled={loading}
+              className="flex items-center gap-2 rounded-xl border border-indigo-200 px-4 py-2.5 text-sm font-semibold text-indigo-600 hover:bg-indigo-50 disabled:opacity-50"
+            >
+              <RefreshCw className="h-4 w-4" />
+              Muat ulang
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setSuccess("");
+                setOpen(true);
+              }}
+              className="flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm shadow-blue-200 hover:bg-blue-700"
+            >
+              <MessageSquareWarning className="h-4 w-4" />
+              Lapor Masalah
+            </button>
+          </div>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
@@ -89,21 +95,18 @@ export default function LaporanMasalahSaya() {
                     <td className="px-5 py-4 whitespace-nowrap">{waktuEdit(r.createdAt)} WIB</td>
                     <td className="px-5 py-4 max-w-sm whitespace-pre-wrap">{r.description}</td>
                     <td className="px-5 py-4">
-                      {r.screenshot ? (
-                        <a href={fileUrl(r.screenshot.display)} target="_blank" rel="noopener noreferrer">
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img src={fileUrl(r.screenshot.thumb)} alt={`Screenshot laporan ${r.id}`} className="h-16 w-16 rounded object-cover" />
-                        </a>
-                      ) : (
-                        "-"
-                      )}
+                      <ScreenshotThumb report={r} />
                     </td>
                     <td className="px-5 py-4">
-                      <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${statusInfo[r.status].className}`}>
-                        {statusInfo[r.status].label}
-                      </span>
+                      <BugStatusBadge status={r.status} />
                     </td>
-                    <td className="px-5 py-4 max-w-sm whitespace-pre-wrap">{r.itNote ?? "-"}</td>
+                    <td className="px-5 py-4 max-w-sm">
+                      {r.itNote ? (
+                        <p className="whitespace-pre-wrap rounded-lg border border-indigo-100 bg-indigo-50/60 px-3 py-2 text-gray-800">{r.itNote}</p>
+                      ) : (
+                        <span className="text-gray-400">Belum ada catatan</span>
+                      )}
+                    </td>
                   </tr>
                 ))}
               {!loading && !error && data?.rows.length === 0 && (

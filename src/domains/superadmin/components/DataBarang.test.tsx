@@ -323,9 +323,9 @@ describe('DataBarang superadmin: pemetaan supplier massal', () => {
     openBulkMenu();
     fireEvent.click(screen.getByRole('menuitem', { name: 'Edit Supplier' }));
     const dialog = within(screen.getByRole('dialog'));
-    fireEvent.click(dialog.getByRole('button', { name: 'Supplier' }));
+    fireEvent.click(dialog.getByRole('combobox', { name: 'Supplier' }));
     fireEvent.click(dialog.getByRole('option', { name: 'PT Kayu' }));
-    fireEvent.click(dialog.getByRole('button', { name: 'Supplier' }));
+    fireEvent.click(dialog.getByRole('combobox', { name: 'Supplier' }));
     fireEvent.click(dialog.getByRole('option', { name: 'CV Baja' }));
     fireEvent.click(dialog.getByRole('button', { name: 'Tinjau 2 Barang' }));
     fireEvent.click(dialog.getByRole('button', { name: 'Simpan 2 Barang' }));

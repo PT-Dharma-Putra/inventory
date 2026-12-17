@@ -2,14 +2,13 @@ import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { createOutbound, getItem } from "@/domains/inventory/api";
 import type { useItemSearch } from "@/domains/inventory/use-item-search";
-import { getTrackingSpk } from "@/domains/ppic/api";
-import type { TrackingSpkDetail } from "@/domains/ppic/types";
 import { useClientSearch, useSpkSearch } from "@/domains/ppic/use-spk-search";
 import { ApiError } from "@/shared/lib/api-client";
 import { randomId } from "@/shared/lib/random-id";
 import { cetakBarangKeluar, dataCetakDariTrx } from "./cetak";
 import { barisManual, barisTerisi, formKosong, susunInput, validasiForm } from "./form-utils";
 import type { BarisForm, FormBarangKeluar, ModeKeluar } from "./types";
+import { useProdukSpk } from "./useProdukSpk";
 import { useScanBarang } from "./useScanBarang";
 
 type Props = {
@@ -51,32 +50,15 @@ export function useFormBarangKeluar({ itemSearch, reload, setActionError, saveRe
   const spkSearch = useSpkSearch(form.spk, form.client);
   const spkPilihan = spkSearch.options.map((t) => ({ value: t.noSpk, label: t.noSpk }));
 
-  // Detail SPK (client dan produk) dari tracking, dimuat tiap SPK di form dipilih
-  const [detailSpk, setDetailSpk] = useState<{ noSpk: string; data: TrackingSpkDetail | null } | null>(null);
-  useEffect(() => {
-    if (!form.spk) return;
-    const spk = form.spk;
-    let batal = false;
-    getTrackingSpk(spk)
-      .then((data) => !batal && setDetailSpk({ noSpk: spk, data }))
-      .catch(() => !batal && setDetailSpk({ noSpk: spk, data: null }));
-    return () => {
-      batal = true;
-    };
-  }, [form.spk]);
-  const detailAktif = form.spk && detailSpk?.noSpk === form.spk ? detailSpk : null;
-  const detailGagal = !!form.spk && detailAktif !== null && detailAktif.data === null;
-  const detailMemuat = !!form.spk && detailAktif === null;
-
   // Hanya produk milik SPK dan client yang sedang dipilih.
-  const trackingData = detailAktif?.data;
-  const produkTracking = (trackingData && trackingData.client === form.client ? trackingData.products : []).filter(
-    (p, i, arr) => arr.findIndex((x) => x.name === p.name) === i,
-  );
-  const pilihanProduk = produkTracking.map((p) => ({
-    value: p.name,
-    label: `${p.name} (${p.qty} ${p.unit})`,
-  }));
+  const produkSpk = useProdukSpk(form.spk, form.client);
+  const { produk: produkTracking, pilihanProduk, produkTerpilih: cariTerpilih, gagal: detailGagal, memuat: detailMemuat } = produkSpk;
+  const produkTerpilih = cariTerpilih(form.trackingItemId);
+  const detailItem = produkTerpilih?.detail ?? "";
+  const pilihProduk = (value: string) => {
+    const produk = produkSpk.cariProduk(value);
+    patchForm({ trackingItemId: produk?.id, namaItem: produk?.name ?? "" });
+  };
 
   const open = (mode: ModeKeluar) => {
     scan.mulai();
@@ -117,15 +99,15 @@ export function useFormBarangKeluar({ itemSearch, reload, setActionError, saveRe
   ];
 
   const pilihClient = (client: string) =>
-    setForm((prev) => (prev.client === client ? prev : { ...prev, client, spk: "", namaItem: "" }));
-  const pilihSpk = (spk: string) => setForm((prev) => ({ ...prev, spk, namaItem: "" }));
+    setForm((prev) => (prev.client === client ? prev : { ...prev, client, spk: "", namaItem: "", trackingItemId: undefined }));
+  const pilihSpk = (spk: string) => setForm((prev) => ({ ...prev, spk, namaItem: "", trackingItemId: undefined }));
 
   const cekForm = (f: FormBarangKeluar) => {
     if (saveRequest && f.baris.some((b) => b.itemId === null)) return "Pilih material pada setiap baris atau hapus baris yang tidak dipakai.";
     if (saveRequest && f.baris.some((b) => !Number.isInteger(Number(b.qty)))) return "Jumlah permintaan harus berupa bilangan bulat.";
     return validasiForm(f, modeKeluar, {
       spkAda: spkPilihan.some((p) => p.value === f.spk),
-      produkAda: produkTracking.some((p) => p.name === f.namaItem),
+      produkAda: produkTracking.some((p) => p.id === f.trackingItemId),
     });
   };
 
@@ -222,6 +204,7 @@ export function useFormBarangKeluar({ itemSearch, reload, setActionError, saveRe
               client,
               spk: input.spk,
               namaItem: input.itemName,
+              detailItem,
               baris: terisi.map((b) => ({
                 name: b.name, code: b.code, unit: b.unit, dokubah: b.dokubah,
                 qty: Number(b.qty), pic: pengambil,
@@ -246,7 +229,7 @@ export function useFormBarangKeluar({ itemSearch, reload, setActionError, saveRe
     previewOpen, kembaliEdit, previewCetak,
     open, close, bukaPreview, konfirmasiSimpan,
     setBaris, patchBaris, tambahManual, pilihMaterial, pilihanMaterial, pilihClient, pilihSpk,
-    clientSearch, clientPilihan, spkSearch, spkPilihan, pilihanProduk, detailMemuat, detailGagal,
+    clientSearch, clientPilihan, spkSearch, spkPilihan, pilihanProduk, pilihProduk, produkTerpilih, detailItem, detailMemuat, detailGagal,
     scan,
   };
 }

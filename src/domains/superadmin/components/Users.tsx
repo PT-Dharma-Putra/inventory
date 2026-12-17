@@ -4,14 +4,15 @@ import React, { useState, useEffect } from "react";
 import {
   Users, UserPlus, ShieldCheck,
   UserCog, Package, ShoppingCart, Wallet, Search,
-  AlertCircle, X
+  AlertCircle, X, RotateCcw
 } from "lucide-react";
 import {
   createPosition, createRole, createUser, deleteUser,
-  listDomains, listPositions, listRoles, listUsers, updateUser,
+  listDomains, listPositions, listRoles, listUsers, reactivateUser, updateUser,
 } from "@/domains/superadmin/api";
 import type { Domain, Position, Role, UserAccount } from "@/domains/superadmin/types";
 import { ApiError } from "@/shared/lib/api-client";
+import Modal from "@/shared/components/Modal";
 import { useApiData } from "@/shared/lib/use-api-data";
 import { useCan } from "@/domains/auth/user-context";
 import { useClampPage } from "@/shared/lib/use-page";
@@ -38,6 +39,12 @@ type BagianOption = {
   roleIds: number[];
 };
 
+// Accounts from before the identity fields were required may miss any of them.
+const isIdentityIncomplete = (user: UserAccount) =>
+  !user.fullName?.trim() || !user.position?.trim() || !user.department?.trim();
+
+const DELETE_NOTE = "User tidak bisa login lagi dan disembunyikan dari daftar. Riwayat approval dan transaksinya tetap tersimpan. Username dan email bisa dipakai akun baru.";
+
 export default function UserManagementPage() {
   const canCreate = useCan("user.create");
   const canUpdate = useCan("user.update");
@@ -50,6 +57,13 @@ export default function UserManagementPage() {
   const [actionError, setActionError] = useState("");
   const [showModal, setShowModal] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
+  const [onlyIncomplete, setOnlyIncomplete] = useState(false);
+  const [showDeleted, setShowDeleted] = useState(false);
+  // Pulihkan dialog, opened when the originals were taken by another account (409).
+  const [restoring, setRestoring] = useState<UserAccount | null>(null);
+  const [restoreForm, setRestoreForm] = useState({ username: "", email: "" });
+  const [restoreError, setRestoreError] = useState("");
+  const [savingRestore, setSavingRestore] = useState(false);
 
   const [formData, setFormData] = useState(emptyForm);
   const [editingId, setEditingId] = useState<number | null>(null);
@@ -69,8 +83,15 @@ export default function UserManagementPage() {
   const { sort, toggle, params: sortParams } = useSort();
   const handleSort = (by: string) => { toggle(by); setPage(1); };
   const { data: loaded, loading, error: fetchError, reload } = useApiData(
-    () => listUsers({ search: searchTerm || undefined, page, pageSize: 20, ...sortParams }),
-    `${searchTerm}|${JSON.stringify(sortParams)}|${page}`,
+    () => listUsers({
+      search: searchTerm || undefined,
+      page,
+      pageSize: 20,
+      status: showDeleted ? "all" : undefined,
+      identity: onlyIncomplete ? "incomplete" : undefined,
+      ...sortParams,
+    }),
+    `${searchTerm}|${JSON.stringify(sortParams)}|${page}|${showDeleted}|${onlyIncomplete}`,
     "Gagal memuat data user.",
   );
   const users = loaded?.rows ?? [];
@@ -169,8 +190,8 @@ export default function UserManagementPage() {
       email: user.email,
       password: "",
       roleId: String(user.roleId),
-      // Old accounts may still miss the identity; prefill what the backfill could not fill.
-      fullName: user.fullName ?? user.username,
+      // Old accounts may still miss the identity; the form requires it, so Superadmin fills it in.
+      fullName: user.fullName ?? "",
       position: shortPositionName(user.position ?? "", bagian),
       department: role ? bagianLabelForRole(role) : (user.department ?? ""),
       phone: user.phone ?? "",
@@ -186,12 +207,48 @@ export default function UserManagementPage() {
   };
 
   const handleDelete = async (user: UserAccount) => {
-    if (!window.confirm(`Hapus user ${user.username}?`)) return;
+    if (!window.confirm(`Hapus user ${user.username}?\n\n${DELETE_NOTE}`)) return;
     try {
       await deleteUser(user.id);
       reload();
     } catch (err) {
       setActionError(err instanceof ApiError ? err.message : "Gagal menghapus user.");
+    }
+  };
+
+  const handleReactivate = async (user: UserAccount) => {
+    try {
+      await reactivateUser(user.id);
+      reload();
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 409) {
+        setRestoring(user);
+        setRestoreForm({ username: "", email: "" });
+        setRestoreError(err.message);
+        return;
+      }
+      setActionError(err instanceof ApiError ? err.message : "Gagal memulihkan user.");
+    }
+  };
+
+  const handleRestoreSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!restoring) return;
+    const username = restoreForm.username.trim();
+    const email = restoreForm.email.trim();
+    setSavingRestore(true);
+    setRestoreError("");
+    try {
+      await reactivateUser(restoring.id, {
+        ...(username ? { username } : {}),
+        ...(email ? { email } : {}),
+      });
+      setRestoring(null);
+      reload();
+    } catch (err) {
+      setRestoreError(err instanceof ApiError ? err.message : "Gagal memulihkan user.");
+    } finally {
+      setSavingRestore(false);
     }
   };
 
@@ -401,18 +458,40 @@ export default function UserManagementPage() {
 
       {/* Search & Stats */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <div className="md:col-span-3 relative">
-          <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-            <Search className="h-4 w-4 text-gray-400" />
+        <div className="md:col-span-3 space-y-2">
+          <div className="relative">
+            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+              <Search className="h-4 w-4 text-gray-400" />
+            </div>
+            <input
+              type="text"
+              placeholder="Cari nama, username, email, atau role..."
+              className="w-full pl-10 pr-4 py-2.5 bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none transition-all text-sm"
+              value={searchTerm}
+              maxLength={100}
+              onChange={(e) => { setSearchTerm(e.target.value); setPage(1); }}
+            />
           </div>
-          <input
-            type="text"
-            placeholder="Cari nama, username, email, atau role..."
-            className="w-full pl-10 pr-4 py-2.5 bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none transition-all text-sm"
-            value={searchTerm}
-            maxLength={100}
-            onChange={(e) => { setSearchTerm(e.target.value); setPage(1); }}
-          />
+          <div className="flex flex-wrap items-center gap-4">
+            <label className="inline-flex items-center gap-2 text-xs text-gray-600 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                checked={onlyIncomplete}
+                onChange={(e) => { setOnlyIncomplete(e.target.checked); setPage(1); }}
+              />
+              Hanya identitas belum lengkap
+            </label>
+            <label className="inline-flex items-center gap-2 text-xs text-gray-600 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                checked={showDeleted}
+                onChange={(e) => { setShowDeleted(e.target.checked); setPage(1); }}
+              />
+              Tampilkan user terhapus
+            </label>
+          </div>
         </div>
         <div className="bg-white px-4 py-2.5 rounded-xl border border-gray-100 flex items-center justify-between">
           <span className="text-gray-500 text-xs font-bold uppercase tracking-wider">Total User</span>
@@ -431,6 +510,7 @@ export default function UserManagementPage() {
             <thead className="bg-gray-50/50 border-b border-gray-100">
               <tr>
                 <th scope="col" className="px-6 py-4 text-xs font-bold text-gray-400 uppercase tracking-wider">No</th>
+                <th scope="col" className="px-6 py-4 text-xs font-bold text-gray-400 uppercase tracking-wider">Nama Lengkap</th>
                 <SortableTh label="Username & Email" sortKey="username" sort={sort} onSort={handleSort} className="px-6 py-4 text-xs font-bold text-gray-400 uppercase tracking-wider" />
                 <SortableTh label="Role" sortKey="roleName" sort={sort} onSort={handleSort} className="px-6 py-4 text-xs font-bold text-gray-400 uppercase tracking-wider" />
                 <th className="px-6 py-4 text-xs font-bold text-gray-400 uppercase tracking-wider">Jabatan & Bagian</th>
@@ -440,11 +520,11 @@ export default function UserManagementPage() {
             </thead>
             <tbody className="divide-y divide-gray-100 text-sm">
               {loading && (
-                <tr><td colSpan={6} className="px-6 py-12 text-center text-gray-400">Memuat data...</td></tr>
+                <tr><td colSpan={7} className="px-6 py-12 text-center text-gray-400">Memuat data...</td></tr>
               )}
               {!loading && users.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="px-6 py-12 text-center text-gray-400">
+                  <td colSpan={7} className="px-6 py-12 text-center text-gray-400">
                     Tidak ada data user ditemukan.
                   </td>
                 </tr>
@@ -453,13 +533,25 @@ export default function UserManagementPage() {
                 <tr key={user.id} className="hover:bg-gray-50/50 transition-colors group">
                   <td className="px-6 py-4 text-gray-500 text-xs">{(page - 1) * 20 + i + 1}</td>
                   <td className="px-6 py-4">
+                    <div className="font-bold text-gray-800">{user.fullName?.trim() || '-'}</div>
+                    {user.deactivatedAt && (
+                      <span className="mt-1 mr-1 inline-block px-2 py-0.5 rounded-md bg-gray-200 text-gray-600 text-[10px] font-bold">
+                        Terhapus
+                      </span>
+                    )}
+                    {isIdentityIncomplete(user) && (
+                      <span className="mt-1 inline-block px-2 py-0.5 rounded-md bg-amber-100 text-amber-700 text-[10px] font-bold">
+                        Identitas belum lengkap
+                      </span>
+                    )}
+                  </td>
+                  <td className="px-6 py-4">
                     <div className="flex items-center gap-3">
                       <div className={`w-9 h-9 rounded-full ${getRoleColor(user.roleName)} flex items-center justify-center font-bold text-xs`}>
                         {user.username.charAt(0).toUpperCase()}
                       </div>
                       <div>
-                        <div className="font-bold text-gray-800">{user.fullName ?? user.username}</div>
-                        {user.fullName && <div className="text-xs text-gray-500">{user.username}</div>}
+                        <div className="font-bold text-gray-800">{user.username}</div>
                         <div className="text-xs text-gray-500">{user.email}</div>
                       </div>
                     </div>
@@ -486,7 +578,9 @@ export default function UserManagementPage() {
                   </td>
                   <td className="px-6 py-4 text-right">
                     <div className="flex items-center justify-end">
-                      <RowActions label={`Aksi user ${user.username}`} items={[
+                      <RowActions label={`Aksi user ${user.username}`} items={user.deactivatedAt ? [
+                        { key: 'restore', label: 'Pulihkan', icon: <RotateCcw className="w-4 h-4 text-green-600" />, onClick: () => handleReactivate(user), hidden: !canUpdate },
+                      ] : [
                         { key: 'edit', label: 'Edit user', icon: <ActionIcon action="edit" />, onClick: () => handleEdit(user), hidden: !canUpdate },
                         { key: 'delete', label: 'Hapus user', icon: <ActionIcon action="delete" />, onClick: () => handleDelete(user), danger: true, hidden: !canDelete },
                       ]} />
@@ -499,6 +593,63 @@ export default function UserManagementPage() {
         </div>
         <Pagination page={page} pageSize={20} total={loaded?.total ?? 0} onPageChange={setPage} activeClass="bg-blue-500 text-white border-blue-500" />
       </div>
+
+      {restoring && (
+        <Modal title="Pulihkan User" size="sm" onClose={() => setRestoring(null)}>
+          <form onSubmit={handleRestoreSubmit} className="space-y-4">
+            <p className="text-sm text-gray-600">
+              Username atau email <strong>{restoring.username}</strong> sudah dipakai akun lain. Isi yang baru, lalu pulihkan.
+            </p>
+            <div>
+              <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">Username baru</label>
+              <input
+                type="text"
+                aria-label="Username baru"
+                minLength={3}
+                maxLength={50}
+                placeholder="Kosongkan jika tidak diubah"
+                className="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none transition-all text-sm"
+                value={restoreForm.username}
+                onChange={(e) => setRestoreForm({ ...restoreForm, username: e.target.value.toLowerCase().replace(/\s/g, '') })}
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">Email baru</label>
+              <input
+                type="email"
+                aria-label="Email baru"
+                maxLength={191}
+                placeholder="Kosongkan jika tidak diubah"
+                className="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none transition-all text-sm"
+                value={restoreForm.email}
+                onChange={(e) => setRestoreForm({ ...restoreForm, email: e.target.value })}
+              />
+            </div>
+            {restoreError && (
+              <div className="p-3 bg-red-50 text-red-600 text-xs rounded-xl flex items-center gap-2">
+                <AlertCircle className="w-4 h-4" />
+                {restoreError}
+              </div>
+            )}
+            <div className="flex justify-end gap-3">
+              <button
+                type="button"
+                onClick={() => setRestoring(null)}
+                className="px-4 py-2 bg-white border border-gray-200 text-gray-500 rounded-xl text-sm font-bold hover:bg-gray-50"
+              >
+                Batal
+              </button>
+              <button
+                type="submit"
+                disabled={savingRestore}
+                className="px-4 py-2 bg-blue-600 text-white rounded-xl text-sm font-bold hover:bg-blue-700 disabled:opacity-60"
+              >
+                {savingRestore ? "Memulihkan..." : "Pulihkan"}
+              </button>
+            </div>
+          </form>
+        </Modal>
+      )}
 
       {/* Add/Edit Modal */}
       {showModal && (
