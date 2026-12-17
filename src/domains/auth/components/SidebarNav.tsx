@@ -9,10 +9,10 @@ import { ArrowLeftRight, Bell, BarChart3, BriefcaseBusiness, Building2, CheckCir
 import SelectField from "@/shared/components/SelectField";
 import LaporMasalahButton from "./LaporMasalahButton";
 
-const row = "flex h-9 items-center gap-3 rounded-lg px-3 text-[0.9375rem] transition-colors";
+const row = "flex h-9 items-center gap-3 rounded-lg px-3 text-sm transition-colors";
 const itemClass = (active: boolean) =>
-  `${row} ${active ? "bg-primary-tint text-primary font-semibold" : "text-gray-800 font-medium hover:bg-primary/5 hover:text-primary"}`;
-const summaryRow = `${row} cursor-pointer list-none text-gray-800 font-medium hover:bg-primary/5 [&::-webkit-details-marker]:hidden`;
+  `${row} ${active ? "bg-primary-tint text-primary font-semibold" : "text-gray-700 hover:bg-primary/5 hover:text-primary"}`;
+const summaryRow = `${row} cursor-pointer list-none text-gray-700 font-medium hover:bg-primary/5 [&::-webkit-details-marker]:hidden`;
 const chevron = "ml-auto h-4 w-4 shrink-0 text-gray-600 transition-transform group-open/section:-rotate-180";
 
 const GROUP_ICON: Record<string, LucideIcon> = {
@@ -173,7 +173,7 @@ export default function SidebarNav({ user, pathname, onNavigate, rail = false }:
               const Icon = div.icon;
               return (
                 <details key={div.key} className="group" open>
-                  <summary className={`${row} cursor-pointer list-none text-gray-800 font-medium [&::-webkit-details-marker]:hidden`}>
+                  <summary className={`${row} cursor-pointer list-none text-gray-700 font-medium [&::-webkit-details-marker]:hidden`}>
                     <Icon className={`h-5 w-5 shrink-0 ${ICON_TONE[div.theme]}`} />
                     <span className="truncate font-medium">{div.label}</span>
                     <ChevronDown className="ml-auto h-4 w-4 shrink-0 text-gray-600 transition-transform group-open:-rotate-180" />

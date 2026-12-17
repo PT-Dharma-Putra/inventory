@@ -263,7 +263,7 @@ export default function POBarang() {
                     {canView && <input type="checkbox" aria-label={`Centang ${item.nomorPo}`} checked={selection.isSelected(item.id)} disabled={printing} onChange={() => { selection.toggle(item); setPrintNotice(null); }} className={cn('h-4 w-4 accent-primary', !hasSelection && 'opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100')} />}
                   </td>
                   <td {...at(1, cn(TD, 'text-gray-500'))}>{(page - 1) * 20 + index + 1}</td>
-                  <td {...at(2, cn(TD, 'font-semibold text-gray-900'))}>
+                  <td {...at(2, cn(TD, 'font-medium text-gray-800'))}>
                     {canView ? <button type="button" onClick={() => setDetailId(item.id)} aria-label={`Lihat rincian ${item.nomorPo}`} className="text-left font-semibold text-primary hover:underline">{item.nomorPo}</button> : item.nomorPo}
                   </td>
                   <td {...at(3, TD)}>{formatDate(item.tanggalPo)}</td>

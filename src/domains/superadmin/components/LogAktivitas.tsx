@@ -106,7 +106,7 @@ function Perubahan({ log }: { log: AuditLog }) {
                 <td className={`px-4 py-2.5 break-all ${changed && k in before ? "text-red-600 line-through decoration-red-300" : "text-gray-600"}`}>
                   {k in before ? formatValue(before[k]) : "—"}
                 </td>
-                <td className={`px-4 py-2.5 break-all ${changed ? "font-semibold text-emerald-700" : "text-gray-600"}`}>
+                <td className={`px-4 py-2.5 break-all ${changed ? "font-medium text-emerald-700" : "text-gray-600"}`}>
                   {k in after ? formatValue(after[k]) : "—"}
                 </td>
               </tr>
@@ -208,7 +208,7 @@ export default function LogAktivitas() {
         <DataTable<AuditLog>
           stickyHeader
           columns={[
-            { key: "createdAt", label: "Waktu", className: "whitespace-nowrap font-medium text-gray-900", render: (r) => formatDateTime(r.createdAt) },
+            { key: "createdAt", label: "Waktu", className: "whitespace-nowrap font-medium text-gray-800", render: (r) => formatDateTime(r.createdAt) },
             {
               key: "username",
               label: "Pengguna",

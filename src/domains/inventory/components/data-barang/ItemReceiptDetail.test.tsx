@@ -31,10 +31,10 @@ describe('Halaman detail penerimaan barang', () => {
     expect(screen.getByRole('status').textContent).toContain('Memuat');
     expect(await screen.findByText('Kayu Lapis')).not.toBeNull();
     expect(api.calls(URL)).toHaveLength(1);
-    expect(screen.getByText(/Kode barang: LEM014/)).not.toBeNull();
+    expect(screen.getByText('LEM014 · lembar')).not.toBeNull();
     const rows = screen.getAllByRole('row');
     expect(within(rows[0]).getAllByRole('columnheader').map((cell) => cell.textContent)).toEqual([
-      'Tanggal Masuk', 'Jumlah', 'Sisa Stok', 'Harga per Satuan', 'Nilai Stok', 'Supplier',
+      'Tanggal masuk', 'Jumlah', 'Sisa stok', 'Harga per satuan', 'Nilai stok', 'Supplier',
     ]);
     expect(bodyRows()).toHaveLength(3);
     const first = within(bodyRows()[0]).getAllByRole('cell').map((cell) => cell.textContent);
@@ -42,9 +42,9 @@ describe('Halaman detail penerimaan barang', () => {
     expect(first[2]).toBe('20 lembar');
     expect(first[4]).toMatch(/^Rp\s20\.000$/);
     expect(first[5]).toContain('PT Kayu');
-    const total = screen.getByRole('rowheader', { name: 'Total Nilai Stok' }).closest('tr')!;
+    const total = screen.getByRole('rowheader', { name: /^Total nilai stok/ }).closest('tr')!;
     expect(within(total).getAllByRole('cell')[0].textContent).toMatch(/^Rp\s25\.000$/);
-    expect(screen.getByRole('link', { name: 'Kembali ke Data Barang' }).getAttribute('href')).toBe('/dashboard/superadmin/master/data-barang');
+    expect(screen.queryByRole('link', { name: 'Kembali ke Data Barang' })).toBeNull();
   });
 
   it('menyaring tanggal di sisi klien, tetap menampilkan total seluruh penerimaan, dan reset mengembalikan semua baris', async () => {

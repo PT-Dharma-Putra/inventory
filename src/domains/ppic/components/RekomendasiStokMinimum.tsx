@@ -70,10 +70,10 @@ function Panel({ existingItemIds, onAdd }: {
                     return (
                       <tr key={item.id} className="border-b border-amber-100 last:border-0">
                         <td className="px-2 py-2">
-                          <p className="font-medium text-gray-900">{item.name}</p>
+                          <p className="font-medium text-gray-800">{item.name}</p>
                           {item.code && <p className="text-xs text-gray-500">{item.code}</p>}
                         </td>
-                        <td className="px-2 py-2 font-semibold text-red-600">{angka(item.stock)}</td>
+                        <td className="px-2 py-2 font-medium text-red-600">{angka(item.stock)}</td>
                         <td className="px-2 py-2">{angka(item.minimumStock ?? 0)}</td>
                         <td className="px-2 py-2">{item.unit}</td>
                         <td className="px-2 py-2 text-gray-600">{item.supplierName ?? 'Belum dipetakan'}</td>

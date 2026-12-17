@@ -322,19 +322,19 @@ export default function LaporanBarangKeluar() {
                                     {firstLine && (
                                         <td rowSpan={trx.lines.length} {...at(0, cn(TD, 'text-gray-500 align-top'))}>{no}</td>
                                     )}
-                                    <td {...at(1, cn(TD, 'font-mono font-semibold text-primary'))}>{trx.spk}{firstLine && <span className="block"><BadgeDibatalkan row={trx} /></span>}</td>
+                                    <td {...at(1, cn(TD, 'font-mono font-medium text-primary'))}>{trx.spk}{firstLine && <span className="block"><BadgeDibatalkan row={trx} /></span>}</td>
                                     <td {...at(2, TD)}>
-                                        <span className="font-medium text-gray-900">{line.itemName}</span>
+                                        <span className="font-medium text-gray-800">{line.itemName}</span>
                                         <span className="block text-xs font-mono text-gray-400 mt-0.5">
                                             {line.itemCode ?? '-'}{line.locationCode ? ` (${line.locationCode})` : ''}
                                         </span>
                                     </td>
                                     <td {...at(3, TD)}>
-                                        <span className="font-medium text-gray-900">{RECIPIENT_LABEL[trx.recipientType]}</span>
+                                        <span className="font-medium text-gray-800">{RECIPIENT_LABEL[trx.recipientType]}</span>
                                         <span className="block text-xs text-gray-400 mt-0.5">{trx.clientName}{line.pic ? ` - PIC ${line.pic}` : ''}</span>
                                     </td>
                                     <td {...at(4, cn(TD, 'text-gray-700'))}>{formatDate(trx.date)}</td>
-                                    <td {...at(5, cn(TD, 'text-right font-bold text-gray-900 tabular-nums'))}>{line.qty.toLocaleString('id-ID')}</td>
+                                    <td {...at(5, cn(TD, 'text-right text-gray-800 tabular-nums'))}>{line.qty.toLocaleString('id-ID')}</td>
                                 </tr>
                             ))
                         )}

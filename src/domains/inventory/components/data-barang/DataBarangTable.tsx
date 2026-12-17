@@ -147,24 +147,9 @@ export default function DataBarangTable({ rows, loading, columns, sort, onSort, 
   );
 }
 
-export function getCategoryColor(kategori: string) {
-  if (!kategori) return 'bg-gray-100 text-gray-700 border-gray-200/50';
-  switch (kategori.toLowerCase()) {
-    case 'lembaran': return 'bg-blue-100 text-blue-700 border-blue-200/50';
-    case 'kayu solid': return 'bg-amber-100 text-amber-700 border-amber-200/50';
-    case 'logam': return 'bg-slate-100 text-slate-700 border-slate-200/50';
-    case 'finishing': return 'bg-teal-100 text-teal-700 border-teal-200/50';
-    case 'aksesoris': return 'bg-pink-100 text-pink-700 border-pink-200/50';
-    default: return 'bg-purple-100 text-purple-700 border-purple-200/50';
-  }
-}
-
+// Teks netral polos; data kategori sering huruf kapital semua, jadi hanya tampilannya yang dibuat kapital di awal kata.
 export function KategoriBadge({ category }: { category: string }) {
-  return (
-    <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium border ${getCategoryColor(category)}`}>
-      {category || '-'}
-    </span>
-  );
+  return <span className="text-xs capitalize text-gray-600">{category ? category.toLowerCase() : '-'}</span>;
 }
 
 export function StokCell({ stock }: { stock: number }) {

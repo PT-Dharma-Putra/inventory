@@ -21,7 +21,7 @@ export default function SortableTh({ label, sortKey, sort, onSort, className = "
   const justify = align === "right" ? "justify-end" : align === "center" ? "justify-center" : "justify-start";
   return (
     <th scope="col" aria-sort={active ? (sort.dir === "asc" ? "ascending" : "descending") : "none"} className={className} style={style}>
-      <button type="button" onClick={() => onSort(sortKey)} className={`group/th flex w-full items-center gap-1 text-left font-[inherit] hover:text-gray-900 ${justify}`}>
+      <button type="button" onClick={() => onSort(sortKey)} className={`group/th flex w-full items-center gap-1 text-left ${active ? 'font-semibold text-gray-900' : 'font-medium'} hover:text-gray-900 ${justify}`}>
         <span>{label}</span>
         <Icon className={`w-3 h-3 shrink-0 ${active ? "text-primary" : "text-gray-300 opacity-0 group-hover/th:opacity-100 group-focus-visible/th:opacity-100"}`} strokeWidth={2.5} aria-hidden />
       </button>

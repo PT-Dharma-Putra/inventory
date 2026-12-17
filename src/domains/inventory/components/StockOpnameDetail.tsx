@@ -69,11 +69,11 @@ function Detail({ id }: { id: number }) {
                 <tr key={line.itemId} className={TR}>
                   <td className={cn(TD, 'text-gray-500')}>{index + 1}</td>
                   <td className={cn(TD, 'font-mono text-xs text-gray-600')}>{line.itemCode ?? '-'}</td>
-                  <td className={cn(TD, 'font-bold text-gray-900 whitespace-normal break-words')}>{line.itemName}</td>
+                  <td className={cn(TD, 'font-medium text-gray-800 whitespace-normal break-words')}>{line.itemName}</td>
                   <td className={TD}><KategoriBadge category={line.category} /></td>
                   <td className={cn(TD, 'text-gray-700')}>{line.unit}</td>
                   <td className={cn(TD, 'text-right text-gray-700')}>{fmt(line.systemQty)}</td>
-                  <td className={cn(TD, 'text-right font-bold text-gray-900 w-24')}>{fmt(line.physicalQty)}</td>
+                  <td className={cn(TD, 'text-right text-gray-800 w-24')}>{fmt(line.physicalQty)}</td>
                   <td className={`px-6 py-3 text-right font-bold ${line.difference != null && line.difference < 0 ? 'text-red-600' : 'text-gray-700'}`}>{line.difference == null ? '-' : `${line.difference > 0 ? '+' : ''}${line.difference.toLocaleString('id-ID')}`}</td>
                   <td className={cn(TD, 'whitespace-normal text-gray-700')}>{line.note ?? '-'}</td>
                 </tr>

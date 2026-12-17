@@ -64,7 +64,7 @@ export default function DetailDataBarang() {
             columns={[
               { key: 'no', label: 'No', width: '56px', align: 'center', className: 'text-gray-500 font-medium', render: (item) => `${rows.indexOf(item) + 1}.` },
               { key: 'kode', label: 'Kode Barang', width: '140px', className: 'text-gray-500 font-mono text-xs whitespace-normal wrap-break-word', render: (item) => item.kode ?? '-' },
-              { key: 'nama', label: 'Nama Barang', width: '260px', className: 'font-bold text-gray-900 whitespace-normal wrap-break-word', render: (item) => item.nama },
+              { key: 'nama', label: 'Nama Barang', width: '260px', className: 'font-medium text-gray-800 whitespace-normal wrap-break-word', render: (item) => item.nama },
               { key: 'pajak', label: 'Pajak Vendor', width: '12%', align: 'center', className: 'whitespace-normal', render: () => <StatusBadge tone="gray">{data?.pajak === 'PKP' ? 'PKP' : 'Non PKP'}</StatusBadge> },
               { key: 'satuan', label: 'Satuan', width: '10%', align: 'center', className: 'text-gray-500', render: (item) => item.satuan },
               { key: 'kategori', label: 'Kategori', width: '14%', align: 'center', render: (item) => <span className="px-2 py-1 bg-primary-tint text-primary rounded text-xs font-bold">{item.kategori}</span> },

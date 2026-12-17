@@ -154,8 +154,8 @@ export default function KartuStok() {
                   <td {...at(1, cn(TD, 'text-gray-500'))}>{(page - 1) * PAGE_SIZE + index + 1}</td>
                   <td {...at(2, cn(TD, 'font-mono text-xs text-gray-700'))}>{item.code ?? '-'}</td>
                   <td {...at(3, cn(TD, 'font-mono text-xs text-gray-500'))}>{item.externalCode ?? '-'}</td>
-                  <td {...at(4, cn(TD, 'font-bold text-gray-900 truncate'))}>{item.name}</td>
-                  <td {...at(5, cn(TD, 'text-right font-bold text-gray-800'))}>
+                  <td {...at(4, cn(TD, 'font-medium text-gray-800 truncate'))}>{item.name}</td>
+                  <td {...at(5, cn(TD, 'text-right text-gray-800'))}>
                     {item.stock.toLocaleString('id-ID')} <span className="text-xs font-normal text-gray-500">{item.unit}</span>
                   </td>
                   <StockMovementCells itemId={item.id} pinMasuk={at(6)} pinKeluar={at(7)} />

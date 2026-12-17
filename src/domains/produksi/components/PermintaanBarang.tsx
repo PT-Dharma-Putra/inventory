@@ -147,7 +147,7 @@ function PermintaanBarangScreen() {
                     {canPrint && <td {...at(0, TD)}><input type="checkbox" aria-label={`Centang permintaan ${request.id} (${request.spk})`} checked={selection.isSelected(request.id)} disabled={printing || searchPending} onChange={() => { selection.toggle(request); setPrintNotice(null); }} className={cn('w-4 h-4 accent-primary', reveal)} /></td>}
                     <td {...at(o, cn(TD, 'text-gray-500'))}>{(page - 1) * PAGE_SIZE + index + 1}</td>
                     <td {...at(o + 1, TD)}>{formatDate(request.requestDate)}</td>
-                    <td {...at(o + 2, cn(TD, 'font-semibold text-gray-900'))}>{request.spk}</td>
+                    <td {...at(o + 2, cn(TD, 'font-medium text-gray-800'))}>{request.spk}</td>
                     <td {...at(o + 3, cn(TD, 'truncate'))}>{request.clientName}</td>
                     <td {...at(o + 4, cn(TD, 'truncate'))}>{request.productionItem}</td>
                     <td {...at(o + 5, cn(TD, 'truncate'))}>{request.toolGroup}</td>

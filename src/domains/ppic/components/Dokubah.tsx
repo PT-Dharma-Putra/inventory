@@ -266,7 +266,7 @@ export default function DokubahPPIC() {
                   />
                 </td>
                 <td {...at(1, cn(TD, 'text-gray-500'))}>{(page - 1) * 20 + index + 1}</td>
-                <td {...at(2, cn(TD, 'font-semibold text-gray-900 truncate'))}>{item.noSpk}</td>
+                <td {...at(2, cn(TD, 'font-medium text-gray-800 truncate'))}>{item.noSpk}</td>
                 <td {...at(3, cn(TD, 'truncate'))}>{item.client}</td>
                 <td {...at(4, TD)}>{formatDate(item.tanggalMulai)}</td>
                 <td {...at(5, TD)}>{formatDate(item.tanggalSelesai)}</td>

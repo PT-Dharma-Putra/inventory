@@ -1,5 +1,6 @@
 "use client";
 
+import { ItemPhotoPanel } from '@/domains/inventory/components/ItemPhoto';
 import StockNotificationDetail from '@/domains/inventory/components/data-barang/StockNotificationDetail';
 
 import StokMinimumCell from '@/domains/inventory/components/data-barang/StokMinimumCell';
@@ -14,7 +15,6 @@ import { ApiError } from '@/shared/lib/api-client';
 import { randomId } from '@/shared/lib/random-id';
 import { ExportExcellButton } from '@/shared/components/Tombol';
 import TableFooter from '@/shared/components/TableFooter';
-import SelectionBanner from '@/shared/components/SelectionBanner';
 import { ImportExcelButton, addReferenceColumns } from '@/shared/components/ImportExcelButton';
 import ImportBarangMapping from './ImportBarangMapping';
 const BulkPhotoModal = dynamic(() => import('@/domains/inventory/components/BulkPhotoModal'), { ssr: false });
@@ -23,9 +23,8 @@ import EditModeBar, { useBatchEdit } from '@/shared/components/EditModeBar';
 import { kodeKategoriNotice, type CodeChange } from '@/domains/inventory/item-code-notice';
 import { useDataBarang } from '@/domains/inventory/components/data-barang/useDataBarang';
 import DataBarangTable, { type BarangColumn, HargaCell, KategoriBadge, StokCell } from '@/domains/inventory/components/data-barang/DataBarangTable';
-import DataBarangToolbar, { FilterToggle } from '@/domains/inventory/components/data-barang/DataBarangToolbar';
+import DataBarangToolbar from '@/domains/inventory/components/data-barang/DataBarangToolbar';
 import { useBulkSupplierAction, type SupplierMappingResult } from '@/domains/inventory/components/data-barang/useBulkSupplierAction';
-import ActionMenu from '@/shared/components/ActionMenu';
 import DetailSheet from '@/shared/components/DetailSheet';
 import { useDetailParam } from "@/shared/hooks/useDetailParam";
 import { Button } from '@/components/ui/button';
@@ -255,7 +254,7 @@ export default function DataBarangGudang() {
         {edit.editing && canUpdate ? (
           <input aria-label={`Nama ${item.name}`} className={cellInput} maxLength={191} value={edit.value(item.id, 'name', item.name)} onChange={setF(item, 'name', item.name)} />
         ) : (
-          <span className="font-bold text-gray-900 whitespace-normal break-words">{item.name}</span>
+          <span className="font-medium text-gray-800 whitespace-normal break-words">{item.name}</span>
         )}
         {edit.errors[item.id] && <span className="text-xs text-red-600 mt-0.5 whitespace-normal">{edit.errors[item.id]}</span>}
       </div>
@@ -336,57 +335,36 @@ export default function DataBarangGudang() {
         <DataBarangToolbar
           searchValue={d.searchQuery}
           onSearchChange={d.setSearchQuery}
-          bulkActions={<>
-            <ActionMenu
-              label="Aksi Massal"
-              count={selected.size}
-              items={[
-                {
-                  key: 'supplier',
-                  label: 'Edit Supplier',
-                  icon: <Truck className="w-4 h-4" />,
-                  onClick: supplierAction.open,
-                  hidden: !canAssignSupplier,
-                  disabled: selected.size === 0,
-                },
-                {
-                  key: 'photo',
-                  label: 'Pasang Foto Massal',
-                  icon: <Images className="w-4 h-4" />,
-                  onClick: () => setBulkOpen(true),
-                  hidden: !canUploadPhoto,
-                  disabled: selected.size === 0,
-                },
-                {
-                  // TEMP(hapus-semua): sementara untuk membersihkan data produksi; hapus item ini dan test-nya setelah selesai.
-                  key: 'delete-all',
-                  label: `Hapus Semua (${total})`,
-                  icon: <Trash2 className="w-4 h-4" />,
-                  onClick: handleHapusSemua,
-                  hidden: !(isSuperadmin && canDelete),
-                  disabled: !!deletingAll || total === 0,
-                  danger: true,
-                  separator: true,
-                },
-              ]}
-            />
+          filters={<BarangFilterPanel value={d.filters} onChange={d.setFilters} categories={categories} units={units} suppliers={suppliers} locations={locations} />}
+          selection={{
+            count: selected.size,
+            onClear: clearSelection,
+            actions: <>
+              {canAssignSupplier && (
+                <Button type="button" variant="outline" size="lg" onClick={supplierAction.open}>
+                  <Truck className="w-4 h-4" />
+                  Edit supplier
+                </Button>
+              )}
+              {canUploadPhoto && (
+                <Button type="button" variant="outline" size="lg" onClick={() => setBulkOpen(true)}>
+                  <Images className="w-4 h-4" />
+                  Pasang foto massal
+                </Button>
+              )}
+            </>,
+          }}
+          trailing={<>
+            {isSuperadmin && canDelete && total > 0 && (
+              // TEMP(hapus-semua): sementara untuk membersihkan data produksi; hapus tombol ini dan test-nya setelah selesai.
+              <Button type="button" variant="outline" size="lg" onClick={handleHapusSemua} disabled={!!deletingAll} className="text-red-600 hover:text-red-700">
+                <Trash2 className="w-4 h-4" />
+                {`Hapus semua (${total})`}
+              </Button>
+            )}
             {(canUpdate || canAssign) && <EditModeBar editing={edit.editing} dirty={edit.dirty} saving={edit.saving} onToggle={edit.toggle} onSave={simpanSemua} onCancel={edit.cancel} />}
           </>}
-          filter={<FilterToggle open={d.showFilter} count={countActiveFilters(d.filters)} onToggle={() => d.setShowFilter((v) => !v)} />}
         />
-
-        {d.showFilter && (
-          <BarangFilterPanel
-            value={d.filters}
-            onChange={d.setFilters}
-            categories={categories}
-            units={units}
-            suppliers={suppliers}
-            locations={locations}
-          />
-        )}
-
-        <SelectionBanner count={selected.size} onClear={clearSelection} />
 
         {pendingImport.length > 0 && (
           <ImportBarangMapping
@@ -471,6 +449,7 @@ export default function DataBarangGudang() {
             </div>
           ) : undefined}
         >
+          <ItemPhotoPanel item={detailItem} />
           <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-3 text-sm">
             {([
               ['Nama barang', detailItem.name],

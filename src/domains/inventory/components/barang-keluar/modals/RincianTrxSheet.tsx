@@ -116,9 +116,9 @@ export default function RincianTrxSheet({
               {trx.lines.map((line, i) => (
                 <tr key={i}>
                   <td className={cn(TD, 'text-gray-500')}>{i + 1}</td>
-                  <td className={cn(TD, 'font-medium text-gray-900')}>{line.itemName}</td>
+                  <td className={cn(TD, 'font-medium text-gray-800')}>{line.itemName}</td>
                   <td className={cn(TD, 'font-mono text-xs text-gray-500')}>{line.itemCode ?? "-"}</td>
-                  <td className={cn(TD, 'text-right font-bold text-gray-800')}>{line.qty}</td>
+                  <td className={cn(TD, 'text-right text-gray-800')}>{line.qty}</td>
                   <td className={TD}>
                     <div className="flex justify-center">
                       <TombolEdit trx={trx} lineIndex={i} canUpdate={canUpdate} userId={userId} onEdit={onEdit} onBuka={onClose} />

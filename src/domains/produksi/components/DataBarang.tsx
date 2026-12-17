@@ -1,9 +1,8 @@
 "use client";
 
 import { useCan } from "@/domains/auth/user-context";
-import BarangFilterPanel, { countActiveFilters } from "@/domains/inventory/components/BarangFilterPanel";
+import BarangFilterPanel from "@/domains/inventory/components/BarangFilterPanel";
 import DataBarangTable, { type BarangColumn, KategoriBadge, StokCell } from "@/domains/inventory/components/data-barang/DataBarangTable";
-import { FilterToggle } from "@/domains/inventory/components/data-barang/DataBarangToolbar";
 import { useDataBarang } from "@/domains/inventory/components/data-barang/useDataBarang";
 import { downloadCsv } from "@/shared/lib/csv";
 import { detailNav, useDetailParam } from "@/shared/hooks/useDetailParam";
@@ -34,7 +33,7 @@ function DataBarangList() {
   };
 
   const columns: BarangColumn[] = [
-    { label: "Informasi Barang", sortKey: "name", width: 260, tdClassName: "px-6 py-3 font-semibold text-gray-900 whitespace-normal break-words", cell: (item) => item.name },
+    { label: "Informasi Barang", sortKey: "name", width: 260, tdClassName: "px-6 py-3 font-medium text-gray-800 whitespace-normal break-words", cell: (item) => item.name },
     { label: "Kode Barang", tdClassName: "px-6 py-4 font-mono text-xs text-gray-500", cell: (item) => item.code ?? "-" },
     { label: "Stok", sortKey: "stock", cell: (item) => <StokCell stock={item.stock} /> },
     { label: "Satuan", tdClassName: "px-6 py-4 text-gray-600", cell: (item) => item.unit },
@@ -57,12 +56,9 @@ function DataBarangList() {
         searchValue={d.searchQuery}
         onSearchChange={d.setSearchQuery}
         placeholder="Cari kode atau nama barang..."
-        actions={<FilterToggle open={d.showFilter} count={countActiveFilters(d.filters)} onToggle={() => d.setShowFilter((v) => !v)} />}
-      />
-
-      {d.showFilter && (
+      >
         <BarangFilterPanel value={d.filters} onChange={d.setFilters} categories={d.categories} units={d.units} suppliers={d.suppliers} locations={d.locations} />
-      )}
+      </ListToolbar>
 
       {d.error && <div className="mx-6 mt-4 p-3 bg-red-50 text-red-600 text-sm rounded-lg">{d.error}</div>}
 

@@ -260,13 +260,13 @@ export function RincianSpkDetail({ noSpk, mode, backHref }: {
                                 <tr key={`${r.kode}-${i}`} className={TR}>
                                     <td className={`${TD} text-gray-500`}>{i + 1}</td>
                                     <td className={`${TD} font-mono text-xs text-gray-600`}>{r.kode}</td>
-                                    <td className={`${TD} font-medium text-gray-900`}>{r.nama}</td>
+                                    <td className={`${TD} font-medium text-gray-800`}>{r.nama}</td>
                                     <td className={`${TD} text-gray-600`}>{r.satuan}</td>
                                     {mode === 'biaya' ? (
                                         <>
                                             <td className={`${TD} ${CELL_NUMBER}`}>{formatRupiah(r.harga)}</td>
                                             <td className={`${TD} ${CELL_NUMBER}`}>{r.qty.toLocaleString('id-ID')}</td>
-                                            <td className={`${TD} ${CELL_NUMBER} font-semibold text-gray-900`}>{formatRupiah(r.biaya)}</td>
+                                            <td className={`${TD} ${CELL_NUMBER} text-gray-800`}>{formatRupiah(r.biaya)}</td>
                                         </>
                                     ) : (
                                         <td className={`${TD} ${CELL_NUMBER} font-semibold`}>{r.qty.toLocaleString('id-ID')}</td>

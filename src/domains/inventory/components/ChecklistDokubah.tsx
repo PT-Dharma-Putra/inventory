@@ -50,7 +50,7 @@ export default function CeklistDokubahPage() {
             empty="Data checklist Dokubah tidak ditemukan."
             columns={[
               { key: 'no', label: 'No.', width: '56px', render: (row) => `${(page - 1) * PAGE_SIZE + pageRows.indexOf(row) + 1}.` },
-              { key: 'kodeDokubah', label: 'Kode Dokubah', width: '180px', render: (row) => <span className="font-semibold text-gray-900">{row.kodeDokubah}</span> },
+              { key: 'kodeDokubah', label: 'Kode Dokubah', width: '180px', render: (row) => <span className="font-medium text-gray-800">{row.kodeDokubah}</span> },
               { key: 'namaClient', label: 'Nama Client', render: (row) => <span className="text-gray-900">{row.namaClient}</span> },
               { key: 'namaItem', label: 'Nama Item/Proyek', render: (row) => row.namaItem },
               { key: 'action', label: 'Aksi', align: 'center', width: '96px', render: (row) => (

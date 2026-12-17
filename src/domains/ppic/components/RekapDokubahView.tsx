@@ -266,7 +266,7 @@ export default function RekapDokubahView({ detailPath, showAnggaran = false, sor
                   />
                 </td>
                 <td {...at(1, cn(TD, 'text-gray-500'))}>{(page - 1) * 20 + index + 1}</td>
-                <td {...at(2, cn(TD, 'font-semibold text-gray-900 truncate'))}>
+                <td {...at(2, cn(TD, 'font-medium text-gray-800 truncate'))}>
                   {/* Link supaya baris tetap bisa dibuka lewat keyboard; klik di sel lain ditangani onClick baris */}
                   <Link href={detailPath(item.id)} className="hover:underline">
                     {item.noSpk}
@@ -277,7 +277,7 @@ export default function RekapDokubahView({ detailPath, showAnggaran = false, sor
                   <>
                     <td {...at(4, TD)}>{formatRupiah(item.totalAnggaran)}</td>
                     <td {...at(5, TD)}>{formatRupiah(item.realisasi)}</td>
-                    <td {...at(6, cn(TD, item.sisa < 0 && 'text-red-600 font-semibold'))}>{formatRupiah(item.sisa)}</td>
+                    <td {...at(6, cn(TD, item.sisa < 0 && 'text-red-600 font-medium'))}>{formatRupiah(item.sisa)}</td>
                   </>
                 )}
                 <td {...at(WIDTHS.length - 1, TD)}>{getStatusBadge(item.status)}</td>

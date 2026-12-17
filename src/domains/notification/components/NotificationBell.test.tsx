@@ -43,7 +43,7 @@ beforeEach(() => {
 });
 
 describe("NotificationBell", () => {
-  it("requests only three recent notifications and links Show all to the full page", async () => {
+  it("requests only three recent notifications and links Lihat semua to the full page", async () => {
     rows = [note(4), note(3), note(2), note(1)];
     const api = setup();
     render(<NotificationBell />);
@@ -52,7 +52,7 @@ describe("NotificationBell", () => {
     expect(screen.getByText("Judul 2")).toBeTruthy();
     expect(screen.queryByText("Judul 1")).toBeNull();
     expect(api.calls("GET /api/v1/notifications").some((c) => c.query.get("pageSize") === "3")).toBe(true);
-    const showAll = screen.getByRole("link", { name: "Show all" });
+    const showAll = screen.getByRole("link", { name: "Lihat semua" });
     expect(showAll.getAttribute("href")).toBe("/dashboard/notifications");
     fireEvent.click(showAll);
     expect(screen.getByRole("button", { name: "Notifikasi" }).getAttribute("aria-expanded")).toBe("false");

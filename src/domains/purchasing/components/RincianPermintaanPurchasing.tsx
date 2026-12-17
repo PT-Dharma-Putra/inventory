@@ -298,7 +298,7 @@ function TabelRincian({ permintaan, fromPoBarang, poState, supplierState }: Prop
                 <tr key={`${index}-${rowIndex}`}>
                   {rowIndex === 0 && <>
                     <td rowSpan={rows.length} className={cellClass}>{index + 1}</td>
-                    <td rowSpan={rows.length} className={`${cellClass} min-w-48 font-semibold text-gray-900`}>{firstName}{lineLocked(index) && <p className="text-xs font-normal text-gray-500">Sudah dipesan</p>}</td>
+                    <td rowSpan={rows.length} className={`${cellClass} min-w-48 font-medium text-gray-800`}>{firstName}{lineLocked(index) && <p className="text-xs font-normal text-gray-500">Sudah dipesan</p>}</td>
                     <td rowSpan={rows.length} className={`${cellClass} text-center`}>{line.satuan}</td>
                     <td rowSpan={rows.length} className={`${cellClass} text-center`}>{line.kategori || '-'}</td>
                     <td rowSpan={rows.length} className={`${cellClass} text-center whitespace-nowrap`}>{line.noSpk || '-'}</td>

@@ -3,6 +3,7 @@
 
 import { useRef, useState } from 'react';
 import { FileDown, FileSpreadsheet } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import Modal from '@/shared/components/Modal';
 
 type PreviewColumn<T> = {
@@ -146,14 +147,10 @@ export function ImportExcelButton<T>({
 
   return (
     <>
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        className="flex items-center gap-2 px-3 py-2 bg-white border border-gray-200 text-gray-600 rounded-lg hover:bg-gray-50 transition-colors text-sm font-medium"
-      >
-        <FileDown className="w-4 h-4" />
-        <span className="hidden sm:inline">Impor Excel</span>
-      </button>
+      <Button type="button" variant="outline" size="lg" onClick={() => setOpen(true)} title="Impor Excel" aria-label="Impor Excel">
+        <FileDown />
+        Impor
+      </Button>
 
       {open && (
         <Modal title={title} size="lg" onClose={close} footer={

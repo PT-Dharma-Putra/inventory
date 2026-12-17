@@ -93,10 +93,10 @@ export default function EditModeBar({ editing, dirty, saving, onToggle, onSave, 
         type="button"
         onClick={onToggle}
         aria-pressed={editing}
-        className={`flex items-center gap-2 px-3 py-2 border rounded-lg text-sm font-medium transition-colors ${editing ? "bg-orange-50 border-orange-300 text-orange-700" : "bg-white border-gray-200 text-gray-600 hover:bg-gray-50"}`}
+        className={`flex h-9 items-center gap-2 px-3 border rounded-lg text-sm font-medium transition-colors ${editing ? "bg-orange-50 border-orange-300 text-orange-700" : "bg-white border-gray-200 text-gray-600 hover:bg-gray-50"}`}
       >
         {editing ? <Eye className="w-4 h-4" /> : <Pencil className="w-4 h-4" />}
-        <span>{editing ? "Preview" : "Mode Edit"}</span>
+        <span>{editing ? "Preview" : "Mode edit"}</span>
       </button>
     </div>
   );

@@ -34,7 +34,7 @@ function ProyekDetail({ noSpk }: { noSpk: string }) {
         <ul className="divide-y divide-gray-100">
           {data.products.map((p) => (
             <li key={p.id} className="py-2">
-              <p className="font-medium text-gray-900">{p.name}</p>
+              <p className="font-medium text-gray-800">{p.name}</p>
               <p className="text-gray-500">{p.qty} {p.unit}{p.detail ? ` · ${p.detail}` : ""}</p>
             </li>
           ))}
@@ -101,7 +101,7 @@ export default function DaftarProyekPage() {
             { key: "no", label: "No", width: "48px", align: "center", render: (item) => paginatedData.indexOf(item) + startIndex + 1 },
             { key: "client", label: "Client" },
             { key: "namaProyek", label: "Nama proyek", grow: true },
-            { key: "noSpk", label: "No. SPK", className: "font-semibold text-gray-900" },
+            { key: "noSpk", label: "No. SPK", className: "font-medium text-gray-800" },
             { key: "spkMasuk", label: "SPK masuk" },
           ]}
           rows={error ? [] : paginatedData}

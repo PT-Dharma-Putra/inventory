@@ -210,10 +210,10 @@ export function RealisasiSpkReport({ rowHref }: { rowHref?: (id: string) => stri
                     <input type="checkbox" checked={selected.has(r.id)} onChange={() => toggleOne(r)} aria-label={`Centang ${r.noSpk}`} className={cn(checkboxClass, 'align-middle', selected.size === 0 && REVEAL)} />
                   </td>
                   <td {...at(1, cn(TD, 'text-gray-500'))}>{(page - 1) * PAGE_SIZE + i + 1}</td>
-                  <td {...at(2, cn(TD, 'font-mono font-semibold text-primary'))}>{r.noSpk}</td>
-                  <td {...at(3, cn(TD, 'font-medium text-gray-900 truncate'))}>{r.client}</td>
+                  <td {...at(2, cn(TD, 'font-mono font-medium text-primary'))}>{r.noSpk}</td>
+                  <td {...at(3, cn(TD, 'font-medium text-gray-800 truncate'))}>{r.client}</td>
                   <td {...at(4, cn(TD, 'text-right tabular-nums'))}>{r.anggaran === null ? '-' : formatRupiah(r.anggaran)}</td>
-                  <td {...at(5, cn(TD, 'text-right font-semibold text-gray-900 tabular-nums'))}>{formatRupiah(r.realisasi)}</td>
+                  <td {...at(5, cn(TD, 'text-right text-gray-800 tabular-nums'))}>{formatRupiah(r.realisasi)}</td>
                   <td {...at(6, cn(TD, 'text-right tabular-nums', (r.sisa ?? 0) < 0 && 'text-red-600 font-semibold'))}>{r.sisa === null ? '-' : formatRupiah(r.sisa)}</td>
                   <td {...at(7, cn(TD, 'text-center'))}>{statusBadge(r.status)}</td>
                 </tr>

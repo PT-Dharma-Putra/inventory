@@ -217,7 +217,7 @@ export default function KartuStokDetail() {
                                         <td colSpan={4} className={cn(TD, 'font-semibold text-gray-700')}>Saldo awal</td>
                                         <td className={TD} />
                                         <td className={TD} />
-                                        <td className={cn(TD, 'text-right font-bold text-gray-800')}>{fmt(periodData.openingBalance)}</td>
+                                        <td className={cn(TD, 'text-right text-gray-800')}>{fmt(periodData.openingBalance)}</td>
                                         <td className={TD} />
                                     </tr>
 
@@ -227,7 +227,7 @@ export default function KartuStokDetail() {
                                             <td className={cn(TD, 'text-gray-600')}>{formatDate(r.date)}</td>
                                             <td className={TD}>
                                                 <div className="flex flex-col">
-                                                    <span className="font-medium text-gray-900">{r.project ?? '-'}</span>
+                                                    <span className="font-medium text-gray-800">{r.project ?? '-'}</span>
                                                     {(r.spk) && (
                                                         <span className="text-xs text-gray-500">{[r.spk && `${r.spk}`]}</span>
                                                     )}
@@ -236,10 +236,10 @@ export default function KartuStokDetail() {
                                             <td className={cn(TD, 'text-gray-600')}>{r.client || '-'}</td>
                                             <td className={cn(TD, 'text-right font-semibold text-green-600')}>{r.qtyIn ? fmt(r.qtyIn) : ''}</td>
                                             <td className={cn(TD, 'text-right font-semibold text-red-600')}>{r.qtyOut ? fmt(r.qtyOut) : ''}</td>
-                                            <td className={cn(TD, 'text-right font-bold text-gray-900')}>{fmt(r.saldo)}</td>
+                                            <td className={cn(TD, 'text-right text-gray-800')}>{fmt(r.saldo)}</td>
                                             <td className={TD}>
                                                 <div className="flex flex-col">
-                                                    <span className="font-medium text-gray-900">{r.noTransaksi ?? r.note ?? '-'}</span>
+                                                    <span className="font-medium text-gray-800">{r.noTransaksi ?? r.note ?? '-'}</span>
                                                     {(r.usage) && (
                                                         <span className="text-xs text-gray-500">{[r.usage && `${r.usage}`]}</span>
                                                     )}
@@ -256,7 +256,7 @@ export default function KartuStokDetail() {
                                         <td colSpan={4} className={cn(TD, 'font-semibold text-gray-700')}>{hasTextFilters ? 'Total hasil filter / Saldo akhir periode' : 'Total / Saldo akhir'}</td>
                                         <td className={cn(TD, 'text-right font-bold text-green-600')}>{fmt(filteredKartu.totalIn)}</td>
                                         <td className={cn(TD, 'text-right font-bold text-red-600')}>{fmt(filteredKartu.totalOut)}</td>
-                                        <td className={cn(TD, 'text-right font-bold text-gray-900')}>{fmt(filteredKartu.saldoAkhir)}</td>
+                                        <td className={cn(TD, 'text-right text-gray-800')}>{fmt(filteredKartu.saldoAkhir)}</td>
                                         <td className={TD} />
                                     </tr>
                                 </>

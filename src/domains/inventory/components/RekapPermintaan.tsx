@@ -303,9 +303,9 @@ export default function RekapPermintaan(){
                                     />
                                 </td>
                                 <td {...at(1, cn(TD, 'text-gray-500'))}>{(page - 1) * PAGE_SIZE + index + 1}</td>
-                                <td {...at(2, cn(TD, 'font-mono font-semibold text-primary'))}>{item.spk}</td>
+                                <td {...at(2, cn(TD, 'font-mono font-medium text-primary'))}>{item.spk}</td>
                                 <td {...at(3, cn(TD, 'text-gray-700 font-medium'))}>{formatDate(item.requestDate)}</td>
-                                <td {...at(4, cn(TD, 'font-medium text-gray-900'))}>{item.clientName}</td>
+                                <td {...at(4, cn(TD, 'font-medium text-gray-800'))}>{item.clientName}</td>
                                 <td {...at(5, cn(TD, 'text-gray-700'))}>
                                     {item.productionItem}
                                     <span className="block text-xs text-gray-400 mt-0.5">{item.lineCount} barang</span>

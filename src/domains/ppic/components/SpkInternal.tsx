@@ -90,7 +90,7 @@ export default function SpkInternalMutasiStokPPIC() {
           pinRight={1}
           columns={[
             { key: 'no', label: 'No', width: '56px', render: (item) => (page - 1) * 20 + rows.indexOf(item) + 1 },
-            { key: 'noSpk', label: 'No. SPK Internal', width: '180px', className: 'font-semibold text-gray-900' },
+            { key: 'noSpk', label: 'No. SPK Internal', width: '180px', className: 'font-medium text-gray-800' },
             { key: 'barang', label: 'SKU & Nama Barang', width: '260px', render: (item) => `${item.sku} - ${item.namaBarang}` },
             { key: 'periode', label: 'Periode Pembuatan', width: '160px' },
             { key: 'totalStock', label: 'Total Stock', width: '120px', render: (item) => `${item.totalStock} pcs` },

@@ -1,5 +1,6 @@
 "use client";
 
+import { ItemPhotoPanel } from '@/domains/inventory/components/ItemPhoto';
 import StockNotificationDetail from '@/domains/inventory/components/data-barang/StockNotificationDetail';
 
 import StokMinimumCell from '@/domains/inventory/components/data-barang/StokMinimumCell';
@@ -9,11 +10,10 @@ import { downloadCsv } from '@/shared/lib/csv';
 import { useCan } from '@/domains/auth/user-context';
 import { ExportExcellButton } from '@/shared/components/Tombol';
 import TableFooter from '@/shared/components/TableFooter';
-import SelectionBanner from '@/shared/components/SelectionBanner';
-import BarangFilterPanel, { countActiveFilters } from '@/domains/inventory/components/BarangFilterPanel';
+import BarangFilterPanel from '@/domains/inventory/components/BarangFilterPanel';
 import { useDataBarang } from '@/domains/inventory/components/data-barang/useDataBarang';
 import DataBarangTable, { type BarangColumn, KategoriBadge, StokCell } from '@/domains/inventory/components/data-barang/DataBarangTable';
-import DataBarangToolbar, { FilterToggle } from '@/domains/inventory/components/data-barang/DataBarangToolbar';
+import DataBarangToolbar from '@/domains/inventory/components/data-barang/DataBarangToolbar';
 import BulkSupplierAction, { type SupplierMappingResult } from '@/domains/inventory/components/data-barang/BulkSupplierAction';
 import { formatSupplierAmount, materialSuppliers, sortBySupplierAverage, supplierPriceSummary } from '../material-suppliers';
 import { buttonVariants } from '@/components/ui/button';
@@ -66,7 +66,7 @@ export default function DataBarangPurchasing() {
   };
 
   const columns: BarangColumn[] = [
-    { label: 'Informasi Barang', sortKey: 'name', width: 260, tdClassName: 'px-6 py-3 font-semibold text-gray-900 whitespace-normal break-words', cell: (item) => item.name },
+    { label: 'Informasi Barang', sortKey: 'name', width: 260, tdClassName: 'px-6 py-3 font-medium text-gray-800 whitespace-normal break-words', cell: (item) => item.name },
     { label: 'Kode Barang', tdClassName: 'px-6 py-4 font-mono text-xs text-gray-500', cell: (item) => item.code ?? '-' },
     { label: 'Stok', sortKey: 'stock', cell: (item) => <StokCell stock={item.stock} /> },
     // Stok minimum diatur PPIC; Purchasing hanya melihat nilainya.
@@ -93,29 +93,13 @@ export default function DataBarangPurchasing() {
         <DataBarangToolbar
           searchValue={d.searchQuery}
           onSearchChange={d.setSearchQuery}
-          bulkActions={<>
-            <BulkSupplierAction
-              selected={selected}
-              suppliers={d.suppliers}
-              canAssignSupplier={canAssignSupplier}
-              onFinished={handleSupplierFinished}
-            />
-          </>}
-          filter={<FilterToggle open={d.showFilter} count={countActiveFilters(d.filters)} onToggle={() => d.setShowFilter((v) => !v)} />}
+          filters={<BarangFilterPanel value={d.filters} onChange={d.setFilters} categories={d.categories} units={d.units} suppliers={d.suppliers} locations={d.locations} />}
+          selection={{
+            count: selected.size,
+            onClear: clearSelection,
+            actions: <BulkSupplierAction selected={selected} suppliers={d.suppliers} canAssignSupplier={canAssignSupplier} onFinished={handleSupplierFinished} />,
+          }}
         />
-
-        {d.showFilter && (
-          <BarangFilterPanel
-            value={d.filters}
-            onChange={d.setFilters}
-            categories={d.categories}
-            units={d.units}
-            suppliers={d.suppliers}
-            locations={d.locations}
-          />
-        )}
-
-        <SelectionBanner count={selected.size} onClear={clearSelection} />
 
         {error && (
           <div className="mx-6 mt-4 p-3 bg-red-50 text-red-600 text-sm rounded-lg">{error}</div>
@@ -170,6 +154,7 @@ export default function DataBarangPurchasing() {
             </div>
           )}
         >
+          <ItemPhotoPanel item={detailItem} />
           {detailItem.photo && (
             // eslint-disable-next-line @next/next/no-img-element -- foto dilayani oleh host API, bukan aset Next
             <img src={fileUrl(detailItem.photo.display)} alt={`Foto ${detailItem.name}`} className="mb-4 max-h-64 w-full rounded-lg border border-gray-200 bg-gray-50 object-contain" />

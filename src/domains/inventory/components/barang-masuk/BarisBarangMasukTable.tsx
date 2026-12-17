@@ -45,7 +45,7 @@ export default function BarisBarangMasukTable({ f }: { f: TableForm }) {
             return (
               <tr key={row.key} className={overSisa ? 'bg-red-50' : ''}>
                 <td className={`${LINE_TD} text-center text-gray-700`}>{index + 1}</td>
-                <td className={`${LINE_TD} font-medium text-gray-900`}>
+                <td className={`${LINE_TD} font-medium text-gray-800`}>
                   {row.manual && !f.preview ? (
                     <SearchableSelect value={row.purchaseOrderLineId ? String(row.purchaseOrderLineId) : ''} onChange={(id) => f.pilihMaterial(row.key, id)}
                       options={f.pilihanMaterial(row)} aria-label={`Nama material ${name}`} placeholder="Pilih material"

@@ -126,7 +126,7 @@ export default function DashboardLayout({
           </button>
         </div>
 
-        <div className={`flex-1 overflow-y-auto py-4 ${sidebarOpen ? 'px-3' : 'px-2'}`}>
+        <div className={`flex-1 overflow-y-auto pt-2 pb-4 ${sidebarOpen ? 'px-3' : 'px-2'}`}>
           <SidebarNav user={user} pathname={pathname} rail={!sidebarOpen} />
         </div>
 

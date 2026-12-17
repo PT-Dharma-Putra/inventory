@@ -66,7 +66,7 @@ export function PemutihanStokList({ basePath, mode }: { basePath: string; mode: 
             pinRight={1}
             columns={[
               { key: 'no', label: 'No', width: '56px', render: (_row) => rows.indexOf(_row) + 1 },
-              { key: 'periode', label: 'Periode', width: '240px', render: (row) => <span className="font-bold text-gray-900">{periodeLabel(row.month, row.year)}</span> },
+              { key: 'periode', label: 'Periode', width: '240px', render: (row) => <span className="font-medium text-gray-800">{periodeLabel(row.month, row.year)}</span> },
               { key: 'status', label: 'Status', render: (row) => <StatusBadge tone={row.status === 'POSTED' ? 'green' : 'amber'}>{STATUS_LABEL[row.status]}</StatusBadge> },
               { key: 'lineCount', label: 'Jumlah Barang', align: 'right', render: (row) => row.lineCount ?? '-' },
               { key: 'aksi', label: 'Aksi', align: 'center', width: '112px', render: (row) => <Link href={`${basePath}/transaksi/pemutihan-stok/${row.id}`} className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-primary-tint text-primary font-bold rounded-lg text-xs hover:bg-primary/10"><Eye className="h-3.5 w-3.5" />Detail</Link> },

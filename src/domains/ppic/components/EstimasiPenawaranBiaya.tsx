@@ -229,8 +229,8 @@ function FormEstimasi({ detail }: { detail: PenawaranDetail }) {
                 <React.Fragment key={kategori}>
                   {/* Baris judul kategori: nomor + nama kategori, sisanya sel kosong */}
                   <tr>
-                    <td className={`${LINE_TD} text-center text-xs font-bold text-gray-900`}>{k + 1}.</td>
-                    <td className={`${LINE_TD} text-xs font-bold text-gray-900 uppercase`}>{kategori}</td>
+                    <td className={`${LINE_TD} text-center text-xs text-gray-800`}>{k + 1}.</td>
+                    <td className={`${LINE_TD} text-xs font-medium text-gray-800 uppercase`}>{kategori}</td>
                     {Array.from({ length: 8 }).map((_, i) => (
                       <td key={i} className={LINE_TD} />
                     ))}

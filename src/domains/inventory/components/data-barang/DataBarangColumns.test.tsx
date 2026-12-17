@@ -50,14 +50,9 @@ describe.each([
     expect(within(table).queryByRole('columnheader', { name: 'Supplier' })).toBeNull();
     expect(within(row).queryByText('PT Kayu')).toBeNull();
     expect(row.cells.length).toBe(headers.length);
-    const filter = screen.getByRole('button', { name: /Filter/ });
-    expect(filter).toBeTruthy();
-    // Filter PPIC masih berupa tombol tanpa panel; enam layar lain memakai panel supplier.
-    if (_division !== 'PPIC') {
-      fireEvent.click(filter);
-      fireEvent.click(screen.getByRole('combobox', { name: 'Filter supplier' }));
-      expect(await screen.findByRole('option', { name: 'PT Kayu' })).toBeTruthy();
-    }
+    fireEvent.click(screen.getByRole('button', { name: /Filter/ }));
+    fireEvent.click(screen.getByRole('combobox', { name: 'Filter supplier' }));
+    expect(await screen.findByRole('option', { name: 'PT Kayu' })).toBeTruthy();
   });
 
   it('menyamakan lebar sel tabel kosong dengan jumlah header yang tersisa', async () => {

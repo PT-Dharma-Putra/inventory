@@ -1,29 +1,29 @@
-import type { ReactNode } from 'react';
 import { Filter } from 'lucide-react';
+import type { ComponentProps, ReactNode } from 'react';
 import ListToolbar from '@/shared/components/ListToolbar';
 
 type Props = {
   searchValue: string;
   onSearchChange: (value: string) => void;
-  // tombol aksi massal dan ekspor, di kiri tombol filter
+  /** Filter inline (BarangFilterPanel) di samping kolom cari. */
+  filters?: ReactNode;
+  /** Bar pilihan baris; menggantikan toolbar saat ada yang dipilih. */
+  selection?: ComponentProps<typeof ListToolbar>['selection'];
+  /** Kanan: Mode edit (dan menu aksi lain). */
+  trailing?: ReactNode;
+  // Layar non-barang yang masih memakai pola lama (tombol aksi + tombol filter ikon).
   bulkActions?: ReactNode;
   filter?: ReactNode;
-  // tombol di kanan tombol filter (tambah data)
-  trailing?: ReactNode;
   placeholder?: string;
 };
 
-export default function DataBarangToolbar({ searchValue, onSearchChange, bulkActions, filter, trailing, placeholder = "Cari kode atau nama barang..." }: Props) {
+export default function DataBarangToolbar({ searchValue, onSearchChange, filters, selection, trailing, bulkActions, filter, placeholder = "Cari kode atau nama barang..." }: Props) {
   return (
-    <ListToolbar
-      searchValue={searchValue}
-      onSearchChange={onSearchChange}
-      placeholder={placeholder}
-      actions={<>{bulkActions}{filter}{trailing}</>}
-    />
+    <ListToolbar searchValue={searchValue} onSearchChange={onSearchChange} placeholder={placeholder} actions={<>{bulkActions}{filter}{trailing}</>} selection={selection}>
+      {filters}
+    </ListToolbar>
   );
 }
-
 // Tombol ikon Filter yang membuka panel filter; jumlah filter aktif ada di label aksesibilitas dan lencana kecil.
 export function FilterToggle({ open, count, onToggle }: { open: boolean; count: number; onToggle: () => void }) {
   const label = `Filter${count > 0 ? ` (${count})` : ''}`;

@@ -32,8 +32,8 @@ it('DataBarang memuat semua halaman lokasi dan supplier', async () => {
   expect(api.calls('GET /api/v1/locations')[0].query.get('pageSize')).toBe('100');
   // Id 150 hanya ada di halaman kedua.
   expect(screen.queryByRole('columnheader', { name: 'Supplier' })).toBeNull();
-  fireEvent.click(screen.getByRole('button', { name: /Filter/ }));
-  fireEvent.click(screen.getByRole('combobox', { name: 'Filter supplier' }));
+    fireEvent.click(screen.getByRole('button', { name: /Filter/ }));
+    fireEvent.click(screen.getByRole('combobox', { name: 'Filter supplier' }));
   expect(await screen.findByRole('option', { name: 'Supplier Terakhir' })).not.toBeNull();
 });
 
@@ -104,7 +104,7 @@ it('memetakan supplier untuk barang yang dicentang', async () => {
 
   fireEvent.click(screen.getByRole('checkbox', { name: 'Pilih Barang 1' }));
   fireEvent.click(screen.getByRole('checkbox', { name: 'Pilih Barang 2' }));
-  fireEvent.click(screen.getByRole('button', { name: 'Edit Supplier (2)' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Edit supplier' }));
   expect(screen.getByText('1 barang sudah punya supplier. Daftar suppliernya akan diganti sesuai pilihan.')).not.toBeNull();
 
   const dialog = within(screen.getByRole('dialog'));
@@ -129,15 +129,15 @@ it('menyembunyikan checklist tanpa item.set-supplier', async () => {
   render(<AuthUserProvider user={userWith(['item.update'])}><DataBarang /></AuthUserProvider>);
   await screen.findByText('Barang 1');
   expect(screen.queryByRole('checkbox', { name: 'Pilih Barang 1' })).toBeNull();
-  expect(screen.queryByRole('button', { name: /Edit Supplier/ })).toBeNull();
+  expect(screen.queryByRole('button', { name: /Edit supplier/ })).toBeNull();
 });
 
 it('menampilkan checklist dengan item.update dan item.set-supplier', async () => {
   installFakeApi({ ...supplierRoutes, 'GET /api/v1/items': paged([item]) });
   render(<AuthUserProvider user={userWith(['item.update', 'item.set-supplier'])}><DataBarang /></AuthUserProvider>);
   await screen.findByText('Barang 1');
-  expect(screen.getByRole('checkbox', { name: 'Pilih Barang 1' })).not.toBeNull();
-  expect(screen.getByRole('button', { name: 'Edit Supplier (0)' })).not.toBeNull();
+  fireEvent.click(screen.getByRole('checkbox', { name: 'Pilih Barang 1' }));
+  expect(screen.getByRole('button', { name: 'Edit supplier' })).not.toBeNull();
 });
 
 it('Filter stok kosong dikirim ke API daftar barang', async () => {
@@ -148,8 +148,8 @@ it('Filter stok kosong dikirim ke API daftar barang', async () => {
   });
   render(<DataBarang />);
   await screen.findByText('Barang 1');
-  fireEvent.click(screen.getByRole('button', { name: /filter/i }));
-  fireEvent.click(screen.getByLabelText(/Stok kosong/));
+  fireEvent.click(screen.getByRole('button', { name: /Filter/ }));
+  fireEvent.click(await screen.findByLabelText(/Stok kosong/));
   await waitFor(() => expect(api.calls('GET /api/v1/items').at(-1)?.query.get('stock')).toBe('empty'));
 });
 

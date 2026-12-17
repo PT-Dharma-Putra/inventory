@@ -1,5 +1,6 @@
 "use client";
 
+import { ItemPhotoPanel } from '@/domains/inventory/components/ItemPhoto';
 import { Button } from '@/components/ui/button';
 import { confirmAction } from '@/shared/components/ConfirmHost';
 import StockNotificationDetail from '@/domains/inventory/components/data-barang/StockNotificationDetail';
@@ -18,15 +19,14 @@ import ItemPhoto from '@/domains/inventory/components/ItemPhoto';
 import DetailSheet from '@/shared/components/DetailSheet';
 import { useDetailParam } from "@/shared/hooks/useDetailParam";
 import { PIN_HOVER } from '@/shared/components/table-styles';
-import BarangFilterPanel, { countActiveFilters } from '@/domains/inventory/components/BarangFilterPanel';
+import BarangFilterPanel from '@/domains/inventory/components/BarangFilterPanel';
 import { ExportExcellButton } from '@/shared/components/Tombol';
 import { kodeKategoriNotice } from '@/domains/inventory/item-code-notice';
 import { useDataBarang } from '@/domains/inventory/components/data-barang/useDataBarang';
 import DataBarangTable, { type BarangColumn, HargaCell, KategoriBadge, StokCell } from '@/domains/inventory/components/data-barang/DataBarangTable';
-import DataBarangToolbar, { FilterToggle } from '@/domains/inventory/components/data-barang/DataBarangToolbar';
+import DataBarangToolbar from '@/domains/inventory/components/data-barang/DataBarangToolbar';
 import ItemFormModal, { type ItemForm } from '@/domains/inventory/components/data-barang/modals/ItemFormModal';
 import BulkStokMinimumModal from '@/domains/inventory/components/data-barang/BulkStokMinimumModal';
-import SelectionBanner from '@/shared/components/SelectionBanner';
 import PageTitle from '@/shared/components/PageTitle';
 const BulkPhotoModal = dynamic(() => import('@/domains/inventory/components/BulkPhotoModal'), { ssr: false });
 
@@ -132,7 +132,7 @@ export default function DataBarangPPIC() {
   };
 
   const columns: BarangColumn[] = [
-    { label: 'Informasi Barang', sortKey: 'name', width: 260, tdClassName: 'px-6 py-3 font-semibold text-gray-900 whitespace-normal break-words', cell: (item) => item.name },
+    { label: 'Informasi Barang', sortKey: 'name', width: 260, tdClassName: 'px-6 py-3 font-medium text-gray-800 whitespace-normal break-words', cell: (item) => item.name },
     { label: 'Kode Barang', tdClassName: 'px-6 py-4 font-mono text-xs text-gray-500', cell: (item) => item.code ?? '-' },
     { label: 'Stok', sortKey: 'stock', cell: (item) => <StokCell stock={item.stock} /> },
     { label: 'Stok Minimum', cell: (item) => <StokMinimumCell item={item} onSaved={reload} /> },
@@ -156,7 +156,7 @@ export default function DataBarangPPIC() {
         actions={<>
           <ExportExcellButton iconOnly onClick={handleExportCSV} disabled={d.loading || dataBarang.length === 0} />
           {canCreate && (
-            <Button onClick={handleMulaiTambah} className="gap-2 px-5">
+            <Button size="lg" onClick={handleMulaiTambah} className="gap-2 px-5">
               <Plus className="w-4 h-4" />
               <span className="hidden sm:inline">Tambah Data</span>
             </Button>
@@ -168,35 +168,26 @@ export default function DataBarangPPIC() {
         <DataBarangToolbar
           searchValue={d.searchQuery}
           onSearchChange={d.setSearchQuery}
-          bulkActions={<>
-            {canUpdate && (
-              <Button type="button" onClick={() => setBulkStokOpen(true)} disabled={selected.size === 0} variant={selected.size > 0 ? 'outline' : 'ghost'} size="lg">
-                <ListChecks className="w-4 h-4" />
-                {`Atur Stok Minimum${selected.size > 0 ? ` (${selected.size})` : ''}`}
-              </Button>
-            )}
-            {canUploadPhoto && (
-              <Button type="button" onClick={() => setBulkOpen(true)} disabled={selected.size === 0} variant={selected.size > 0 ? 'outline' : 'ghost'} size="lg">
-                <Images className="w-4 h-4" />
-                {`Pasang Foto Massal${selected.size > 0 ? ` (${selected.size})` : ''}`}
-              </Button>
-            )}
-          </>}
-          filter={<FilterToggle open={d.showFilter} count={countActiveFilters(d.filters)} onToggle={() => d.setShowFilter((v) => !v)} />}
+          filters={<BarangFilterPanel value={d.filters} onChange={d.setFilters} categories={d.categories} units={d.units} suppliers={d.suppliers} locations={d.locations} />}
+          selection={{
+            count: selected.size,
+            onClear: clearSelection,
+            actions: <>
+              {canUpdate && (
+                <Button type="button" variant="outline" size="lg" onClick={() => setBulkStokOpen(true)}>
+                  <ListChecks className="w-4 h-4" />
+                  Atur stok minimum
+                </Button>
+              )}
+              {canUploadPhoto && (
+                <Button type="button" variant="outline" size="lg" onClick={() => setBulkOpen(true)}>
+                  <Images className="w-4 h-4" />
+                  Pasang foto massal
+                </Button>
+              )}
+            </>,
+          }}
         />
-
-        {d.showFilter && (
-          <BarangFilterPanel
-            value={d.filters}
-            onChange={d.setFilters}
-            categories={d.categories}
-            units={d.units}
-            suppliers={d.suppliers}
-            locations={d.locations}
-          />
-        )}
-
-        <SelectionBanner count={selected.size} onClear={clearSelection} />
 
         {notice && <div className="mx-6 mt-4 p-3 bg-green-50 text-green-700 text-sm rounded-lg">{notice}</div>}
 
@@ -251,6 +242,7 @@ export default function DataBarangPPIC() {
             </div>
           ) : undefined}
         >
+          <ItemPhotoPanel item={detailItem} />
           <div className="mb-4"><ItemPhoto item={detailItem} canUpload={canUploadPhoto} onUploaded={reload} /></div>
           <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-3 text-sm">
             {([

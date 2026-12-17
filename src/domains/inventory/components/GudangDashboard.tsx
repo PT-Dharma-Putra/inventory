@@ -84,7 +84,7 @@ function PergerakanTerakhir({ canIn, canOut, base }: { canIn: boolean; canOut: b
             columns={[
               { key: 'date', label: 'Tanggal', render: (m) => formatDate(m.date) },
               { key: 'jenis', label: 'Jenis', render: (m) => <StatusBadge tone={m.jenis === "Masuk" ? 'blue' : 'green'}>{m.jenis}</StatusBadge> },
-              { key: 'barang', label: 'Barang', render: (m) => <span className="font-semibold text-gray-900">{m.barang}</span> },
+              { key: 'barang', label: 'Barang', render: (m) => <span className="font-medium text-gray-800">{m.barang}</span> },
               { key: 'qty', label: 'Qty', render: (m) => fmt(m.qty) },
               { key: 'ref', label: 'Referensi', render: (m) => m.ref },
             ]}

@@ -17,7 +17,6 @@ export function useDataBarang({ cacheReferenceLists = false, clientSortKeys = []
   const { sort, toggle, params } = useSort();
   const sortParams = sort && clientSortKeys.includes(sort.by) ? {} : params;
   const [filters, setFilters] = useState(emptyBarangFilters);
-  const [showFilter, setShowFilter] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const debouncedSearch = useDebouncedValue(searchQuery);
 
@@ -51,7 +50,7 @@ export function useDataBarang({ cacheReferenceLists = false, clientSortKeys = []
 
   return {
     sort, toggle, sortParams,
-    filters, setFilters, showFilter, setShowFilter,
+    filters, setFilters,
     searchQuery, setSearchQuery, debouncedSearch,
     dataBarang, total, loaded, loading, error: error || locationError || supplierError, reload,
     locations, suppliers, categories, units, supplierName, locationCode,

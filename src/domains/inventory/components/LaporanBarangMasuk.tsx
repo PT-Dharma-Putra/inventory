@@ -371,11 +371,11 @@ export default function LaporanBarangMasuk() {
                   </td>
                   <td {...at(2, cn(TD, 'text-gray-700 font-medium'))}>{displayDateTime(item.date, item.createdAt)}</td>
                   <td {...at(3, TD)}>
-                    <span className="font-medium text-gray-900">{sumberName(item)}</span>
+                    <span className="font-medium text-gray-800">{sumberName(item)}</span>
                     <span className="block text-xs text-gray-400 mt-0.5">{SUMBER_LABEL[item.source]}</span>
                     <BadgeDibatalkan row={item} />
                   </td>
-                  <td {...at(4, cn(TD, 'text-right font-bold text-gray-900 tabular-nums'))}>
+                  <td {...at(4, cn(TD, 'text-right text-gray-800 tabular-nums'))}>
                     {item.qtyArrived.toLocaleString('id-ID')}
                   </td>
                   <td {...at(5, cn(TD, 'text-center'))}>

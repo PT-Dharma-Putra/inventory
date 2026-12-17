@@ -75,7 +75,7 @@ function PoTerbaru() {
           rows={rows}
           rowKey={(p) => p.id}
           columns={[
-            { key: 'nomorPo', label: 'Nomor PO', className: 'font-semibold text-gray-900', render: (p) => p.nomorPo },
+            { key: 'nomorPo', label: 'Nomor PO', className: 'font-medium text-gray-800', render: (p) => p.nomorPo },
             { key: 'tanggal', label: 'Tanggal', render: (p) => formatDate(p.tanggalPo) },
             { key: 'supplier', label: 'Supplier', className: 'text-gray-800', render: (p) => p.supplierName },
             { key: 'grandTotal', label: 'Grand Total', align: 'right', render: (p) => formatRupiah(p.grandTotal) },

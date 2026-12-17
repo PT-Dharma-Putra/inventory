@@ -171,10 +171,10 @@ export default function NotificationBell() {
         </Button>
 
         {open && (
-          <div className="absolute right-0 top-full z-30 mt-2 flex max-h-96 w-80 flex-col overflow-hidden rounded-xl border border-gray-100 bg-white shadow-xl">
-            <div className="flex items-center justify-between border-b border-gray-100 px-4 py-3">
-              <span className="text-sm font-bold text-gray-800">Notifikasi</span>
-              <Button type="button" variant="link" size="xs" onClick={markAll} disabled={count === 0} className="font-semibold">
+          <div className="absolute right-0 top-full z-30 mt-2 flex max-h-96 w-[360px] max-w-[calc(100vw-1rem)] flex-col overflow-hidden rounded-lg border border-gray-200 bg-white shadow-md">
+            <div className="flex items-center justify-between border-b border-gray-100 px-4 py-2.5">
+              <span className="text-sm font-semibold text-gray-900">Notifikasi</span>
+              <Button type="button" variant="ghost" size="xs" onClick={markAll} disabled={count === 0} className="font-medium text-primary hover:text-primary">
                 Tandai semua dibaca
               </Button>
             </div>
@@ -193,7 +193,7 @@ export default function NotificationBell() {
               ))}
             </div>
             <Link href="/dashboard/notifications" onClick={() => setOpen(false)} className="border-t border-gray-100 px-4 py-3 text-center text-xs font-semibold text-primary hover:bg-primary-tint">
-              Show all
+              Lihat semua
             </Link>
           </div>
         )}

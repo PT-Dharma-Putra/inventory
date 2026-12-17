@@ -149,7 +149,7 @@ export default function ImportSupplierMapping({ rows, onClose, onDone }: {
                         {visible.map(({ r, i }) => (
                             <tr key={i} className={TR}>
                                 <td className={TD_COMPACT}><input type="checkbox" checked={checked.has(i)} onChange={() => toggle(i)} aria-label={`Pilih ${r.name}`} /></td>
-                                <td className={`${TD_COMPACT} font-medium text-gray-900`}>{r.name}</td>
+                                <td className={`${TD_COMPACT} font-medium text-gray-800`}>{r.name}</td>
                                 <td className={`${TD_COMPACT} font-mono`}>{r.npwp || '-'}</td>
                                 <td className={`${TD_COMPACT} font-mono`}>{r.nik || '-'}</td>
                                 <td className={TD_COMPACT}>

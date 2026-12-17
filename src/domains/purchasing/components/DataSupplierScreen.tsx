@@ -180,7 +180,7 @@ export default function DataSupplierScreen({ detailHref }: DataSupplierProps) {
             onRowClick={(item) => setDetailId(item.id)}
             rowClassName={(item) => item.id === detailId ? 'bg-primary-tint [--pin-bg:var(--primary-tint)] shadow-[inset_3px_0_0_var(--primary)]' : undefined}
             columns={[
-              { key: 'name', label: 'Nama Supplier', width: '240px', sortKey: 'name', className: 'font-semibold text-gray-900 whitespace-normal wrap-break-word', render: (item) => item.name },
+              { key: 'name', label: 'Nama Supplier', width: '240px', sortKey: 'name', className: 'font-medium text-gray-800 whitespace-normal wrap-break-word', render: (item) => item.name },
               { key: 'bank', label: 'Bank', sortKey: 'bank', align: 'center', render: (item) => item.bank },
               { key: 'npwp', label: 'NPWP', sortKey: 'npwp', align: 'center', className: 'font-mono text-xs', render: (item) => item.npwp },
               { key: 'pajak', label: 'Pajak', sortKey: 'pajak', align: 'center', className: 'text-xs', render: (item) => (item.pajak === 'PKP' ? 'PKP' : 'Non PKP') },

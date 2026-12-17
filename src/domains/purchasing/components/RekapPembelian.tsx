@@ -152,7 +152,7 @@ export function RekapPembelianReport({
             empty={error ? <span className="text-red-500">{error}</span> : 'Data tidak ditemukan.'}
             columns={[
               { key: 'no', label: 'No', width: '56px', align: 'center', className: 'text-gray-500 font-medium', render: (item) => `${(page - 1) * 20 + filteredData.indexOf(item) + 1}.` },
-              { key: 'tanggal', label: 'Tanggal', width: '130px', className: 'text-gray-900 font-semibold', render: (item) => formatDate(item.tanggal) },
+              { key: 'tanggal', label: 'Tanggal', width: '130px', className: 'font-medium text-gray-800', render: (item) => formatDate(item.tanggal) },
               ...(splitRequestColumns ? [{ key: 'bagian', label: 'Divisi Pengajuan', width: '12%', className: 'whitespace-normal break-words', render: (item: PermintaanRow) => item.bagian.trim() || '-' }] : []),
               { key: 'detail', label: splitRequestColumns ? 'Detail Barang' : 'Permintaan', width: splitRequestColumns ? '24%' : '26%', className: 'whitespace-normal break-words', render: (item) => splitRequestColumns ? <>
                 <p className="mb-1 text-xs text-gray-500">{item.barang.length} barang</p>

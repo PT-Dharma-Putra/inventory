@@ -508,7 +508,7 @@ export default function UserManagementPage() {
               width: "220px",
               render: (user) => (
                 <>
-                  <div className="font-bold text-gray-800">{user.fullName?.trim() || '-'}</div>
+                  <div className="font-medium text-gray-800">{user.fullName?.trim() || '-'}</div>
                   {user.deactivatedAt && (
                     <span className="mt-1 mr-1 inline-block px-2 py-0.5 rounded-md bg-gray-200 text-gray-600 text-xs font-bold">
                       Terhapus
@@ -533,7 +533,7 @@ export default function UserManagementPage() {
                     {user.username.charAt(0).toUpperCase()}
                   </div>
                   <div className="min-w-0">
-                    <div className="font-bold text-gray-800">{user.username}</div>
+                    <div className="font-medium text-gray-800">{user.username}</div>
                     <div className="text-xs text-gray-500">{user.email}</div>
                   </div>
                 </div>

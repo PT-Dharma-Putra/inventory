@@ -128,7 +128,7 @@ export default function ImportSupplierModal({ onClose, onNext }: {
                             rowKey={(r) => rows.indexOf(r)}
                             stickyHeader
                             columns={[
-                                { key: 'name', label: 'Nama Supplier', className: 'font-medium text-gray-900', render: (r) => r.name },
+                                { key: 'name', label: 'Nama Supplier', className: 'font-medium text-gray-800', render: (r) => r.name },
                                 { key: 'address', label: 'Alamat', render: (r) => r.address },
                                 { key: 'npwp', label: 'NPWP Badan', className: 'font-mono', render: (r) => r.npwp },
                                 { key: 'npwpPerorangan', label: 'NPWP Perorangan', className: 'font-mono', render: (r) => r.npwpPerorangan },

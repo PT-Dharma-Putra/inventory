@@ -28,7 +28,7 @@ export default function BulkSupplierAction({
     <>
       <Button type="button" onClick={action.open} disabled={selected.size === 0} variant="outline">
         <Truck className="w-4 h-4" />
-        {`Edit Supplier (${selected.size})`}
+        Edit supplier
       </Button>
       {action.modal}
     </>

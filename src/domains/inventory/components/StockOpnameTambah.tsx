@@ -224,7 +224,7 @@ function FormIsi({ detail, base }: { detail: StockOpnameDetail; base: string }) 
                 <tr key={row.itemId} className={TR}>
                   <td className={cn(TD, 'text-gray-500')}>{index + 1}</td>
                   <td className={cn(TD, 'font-mono text-xs text-gray-600')}>{row.itemCode ?? '-'}</td>
-                  <td className={cn(TD, 'font-bold text-gray-900 whitespace-normal break-words')}>{row.itemName}</td>
+                  <td className={cn(TD, 'font-medium text-gray-800 whitespace-normal break-words')}>{row.itemName}</td>
                   <td className={TD}><KategoriBadge category={row.category} /></td>
                   <td className={cn(TD, 'text-gray-700')}>{row.unit}</td>
                   <td className="px-4 py-2 w-24">

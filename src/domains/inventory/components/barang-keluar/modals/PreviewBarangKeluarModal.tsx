@@ -88,13 +88,13 @@ export default function PreviewBarangKeluarModal({
                 return (
                   <tr key={b.key}>
                     <td className={cn(TD, 'text-gray-500')}>{i + 1}</td>
-                    <td className={cn(TD, 'font-medium text-gray-900')}>{b.name}</td>
+                    <td className={cn(TD, 'font-medium text-gray-800')}>{b.name}</td>
                     <td className={cn(TD, 'font-mono text-xs text-gray-600')}>{b.code}</td>
                     <td className={cn(TD, 'text-gray-600')}>{b.unit}</td>
                     <td className={cn(TD, 'text-gray-600')}>{b.dokubah.replace(/\./g, ",") || "-"}</td>
-                    <td className={cn(TD, 'text-right tabular-nums font-semibold text-gray-800')}>{roundQty(qty)}</td>
+                    <td className={cn(TD, 'text-right tabular-nums text-gray-800')}>{roundQty(qty)}</td>
                     <td className={cn(TD, 'text-right tabular-nums text-gray-600')}>{b.stock}</td>
-                    {!requestMode && <td className={cn(TD, 'text-right tabular-nums font-semibold text-gray-900')}>{roundQty(b.stock - qty)}</td>}
+                    {!requestMode && <td className={cn(TD, 'text-right tabular-nums text-gray-800')}>{roundQty(b.stock - qty)}</td>}
                   </tr>
                 );
               })}

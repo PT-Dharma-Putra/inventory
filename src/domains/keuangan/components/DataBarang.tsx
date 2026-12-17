@@ -1,19 +1,18 @@
 "use client";
 
+import { ItemPhotoPanel } from '@/domains/inventory/components/ItemPhoto';
 import { useState, type ComponentProps } from 'react';
 import { downloadCsv } from '@/shared/lib/csv';
 import { ExportExcellButton } from '@/shared/components/Tombol';
 import TableFooter from '@/shared/components/TableFooter';
-import SelectionBanner from '@/shared/components/SelectionBanner';
-import BarangFilterPanel, { countActiveFilters } from '@/domains/inventory/components/BarangFilterPanel';
+import BarangFilterPanel from '@/domains/inventory/components/BarangFilterPanel';
 import { useDataBarang } from '@/domains/inventory/components/data-barang/useDataBarang';
 import DataBarangTable, { type BarangColumn, HargaCell, KategoriBadge, StokCell } from '@/domains/inventory/components/data-barang/DataBarangTable';
-import DataBarangToolbar, { FilterToggle } from '@/domains/inventory/components/data-barang/DataBarangToolbar';
+import DataBarangToolbar from '@/domains/inventory/components/data-barang/DataBarangToolbar';
 import PageTitle from '@/shared/components/PageTitle';
 import DetailSheet from '@/shared/components/DetailSheet';
 import { useDetailParam } from "@/shared/hooks/useDetailParam";
 import { PIN_HOVER } from '@/shared/components/table-styles';
-import { fileUrl } from '@/shared/lib/api-client';
 
 export default function DataBarangKeuangan() {
   return <DataBarangReport />;
@@ -21,7 +20,7 @@ export default function DataBarangKeuangan() {
 
 export function DataBarangReport({ showPrice = true, rowActions }: { showPrice?: boolean; rowActions?: ComponentProps<typeof DataBarangTable>['rowActions'] }) {
   const d = useDataBarang();
-  const { dataBarang, total, selected, clearSelection, supplierName, locationCode } = d;
+  const { dataBarang, total, selected, supplierName, locationCode } = d;
   const [printError, setPrintError] = useState("");
 
   // Barang yang detailnya terbuka di panel kanan (dari baris daftar, tanpa panggilan API baru).
@@ -43,7 +42,7 @@ export function DataBarangReport({ showPrice = true, rowActions }: { showPrice?:
   };
 
   const columns: BarangColumn[] = [
-    { label: 'Informasi Barang', sortKey: 'name', width: 260, tdClassName: 'px-6 py-3 font-semibold text-gray-900 whitespace-normal break-words', cell: (item) => item.name },
+    { label: 'Informasi Barang', sortKey: 'name', width: 260, tdClassName: 'px-6 py-3 font-medium text-gray-800 whitespace-normal break-words', cell: (item) => item.name },
     { label: 'Kode Barang', tdClassName: 'px-6 py-4 font-mono text-xs text-gray-500', cell: (item) => item.code ?? '-' },
     { label: 'Stok', sortKey: 'stock', cell: (item) => <StokCell stock={item.stock} /> },
     { label: 'Satuan', tdClassName: 'px-6 py-4 text-gray-600', cell: (item) => item.unit },
@@ -67,21 +66,8 @@ export function DataBarangReport({ showPrice = true, rowActions }: { showPrice?:
         <DataBarangToolbar
           searchValue={d.searchQuery}
           onSearchChange={d.setSearchQuery}
-          filter={<FilterToggle open={d.showFilter} count={countActiveFilters(d.filters)} onToggle={() => d.setShowFilter((v) => !v)} />}
+          filters={<BarangFilterPanel value={d.filters} onChange={d.setFilters} categories={d.categories} units={d.units} suppliers={d.suppliers} locations={d.locations} />}
         />
-
-        {d.showFilter && (
-          <BarangFilterPanel
-            value={d.filters}
-            onChange={d.setFilters}
-            categories={d.categories}
-            units={d.units}
-            suppliers={d.suppliers}
-            locations={d.locations}
-          />
-        )}
-
-        <SelectionBanner count={selected.size} onClear={clearSelection} />
 
         {(d.error || printError) && (
           <div className="mx-6 mt-4 p-3 bg-red-50 text-red-600 text-sm rounded-lg">{d.error || printError}</div>
@@ -122,10 +108,7 @@ export function DataBarangReport({ showPrice = true, rowActions }: { showPrice?:
           onPrev={detailIndex > 0 ? () => setDetailId(dataBarang[detailIndex - 1].id) : undefined}
           onNext={detailIndex < dataBarang.length - 1 ? () => setDetailId(dataBarang[detailIndex + 1].id) : undefined}
         >
-          {detailItem.photo && (
-            // eslint-disable-next-line @next/next/no-img-element -- foto dilayani oleh host API, bukan aset Next
-            <img src={fileUrl(detailItem.photo.display)} alt={`Foto ${detailItem.name}`} className="mb-4 max-h-64 w-full rounded-lg border border-gray-200 bg-gray-50 object-contain" />
-          )}
+          <ItemPhotoPanel item={detailItem} />
           <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-3 text-sm">
             {([
               ['Nama barang', detailItem.name],

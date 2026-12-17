@@ -31,7 +31,6 @@ describe('Detail supplier material Purchasing', () => {
     expect(within(table).getByText('Harga Rata-rata').closest('tr')!.textContent).toContain('15.000');
     expect(screen.queryByText('999.999')).toBeNull();
     expect(api.calls('GET /api/v1/items/1')).toHaveLength(1);
-    expect(screen.getByRole('link', { name: 'Kembali ke Data Barang' }).getAttribute('href')).toBe('/dashboard/purchasing/master/data-barang');
   });
 
   it('membedakan stok nol, stok tidak tersedia dan harga yang belum lengkap', async () => {

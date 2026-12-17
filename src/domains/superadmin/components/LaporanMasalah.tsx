@@ -147,7 +147,7 @@ export default function LaporanMasalah() {
             rows={rows}
             rowKey={(r) => r.id}
             onRowClick={setSelected}
-            rowClassName={(r) => `${r.status === "OPEN" ? "font-semibold text-gray-900" : ""} ${r.id === selected?.id ? "bg-primary-tint [--pin-bg:var(--primary-tint)] shadow-[inset_3px_0_0_var(--primary)]" : ""}`}
+            rowClassName={(r) => `${r.status === "OPEN" ? "font-medium text-gray-800" : ""} ${r.id === selected?.id ? "bg-primary-tint [--pin-bg:var(--primary-tint)] shadow-[inset_3px_0_0_var(--primary)]" : ""}`}
             loading={loading && !data}
             empty={error ? <span role="alert" className="text-red-600">{error}</span> : "Tidak ada laporan."}
           />

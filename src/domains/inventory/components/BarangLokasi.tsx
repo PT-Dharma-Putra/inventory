@@ -70,7 +70,7 @@ function DaftarBarang({ location }: Props) {
               <tr key={item.id}>
                 <td className={cn(TD_COMPACT)}>{(page - 1) * pageSize + index + 1}</td>
                 <td className={cn(TD_COMPACT, 'whitespace-nowrap')}>{item.code || '-'}</td>
-                <td className={cn(TD_COMPACT, 'min-w-48')}><p className="font-medium text-gray-900">{item.name}</p>{item.detail && <p className="mt-1 text-xs text-gray-500">{item.detail}</p>}</td>
+                <td className={cn(TD_COMPACT, 'min-w-48')}><p className="font-medium text-gray-800">{item.name}</p>{item.detail && <p className="mt-1 text-xs text-gray-500">{item.detail}</p>}</td>
                 <td className={cn(TD_COMPACT)}>{item.category || '-'}</td>
                 <td className={cn(TD_COMPACT, 'text-right')}>{item.stock.toLocaleString('id-ID')}</td>
                 <td className={cn(TD_COMPACT)}>{item.unit}</td>

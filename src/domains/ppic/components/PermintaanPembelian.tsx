@@ -131,7 +131,7 @@ export default function PermintaanPembelianPPIC({ backPath = rekap_pembelian_pat
           <DataTable
             columns={[
               { key: 'no', label: 'No.', width: '56px', render: (b) => `${permintaan.barang.indexOf(b) + 1}.` },
-              { key: 'namaBarang', label: 'Nama Barang', align: 'center', className: 'font-semibold text-gray-900' },
+              { key: 'namaBarang', label: 'Nama Barang', align: 'center', className: 'font-medium text-gray-800' },
               { key: 'qty', label: 'QTY', align: 'center', render: (b) => formatAngka(b.qty) },
               ...(canSeeRealisasi ? [{ key: 'realisasi', label: 'Qty Realisasi', align: 'center' as const, render: (b: (typeof permintaan.barang)[number]) => mapping ? formatAngka(mapping.lines.find((line) => line.lineIndex === permintaan.barang.indexOf(b))?.mappedQty ?? 0) : '-' }] : []),
               { key: 'satuan', label: 'Satuan', align: 'center' },
@@ -166,7 +166,7 @@ export default function PermintaanPembelianPPIC({ backPath = rekap_pembelian_pat
                 columns={[
                   { key: 'tanggal', label: 'Tanggal', render: (r) => formatDateTime(r.createdAt) },
                   { key: 'cycle', label: 'Putaran', align: 'center', render: (r) => r.cycle },
-                  { key: 'action', label: 'Aksi', align: 'center', className: 'font-semibold text-gray-900', render: (r) => AKSI_LABEL[r.action] ?? r.action },
+                  { key: 'action', label: 'Aksi', align: 'center', className: 'font-medium text-gray-800', render: (r) => AKSI_LABEL[r.action] ?? r.action },
                   { key: 'oleh', label: 'Oleh', render: (r) => (
                     <>
                       <div>{r.actorName ?? r.actor?.name ?? '-'}</div>

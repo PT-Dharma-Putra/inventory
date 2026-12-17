@@ -286,7 +286,7 @@ export default function BarangMasukGudang() {
                   <td {...at(1, cn(TD, 'text-gray-500'))}>{index + 1}</td>
                   <td {...at(2, TD)}>
                     <div className="flex flex-col">
-                      <span className="font-bold text-gray-900 truncate">{item.itemName}</span>
+                      <span className="font-medium text-gray-800 truncate">{item.itemName}</span>
                       <span className="text-xs font-mono text-gray-500 mt-0.5">{item.itemCode ?? '-'}</span>
                       <BadgeDibatalkan row={item} />
                     </div>
@@ -295,7 +295,7 @@ export default function BarangMasukGudang() {
                   <td {...at(4, cn(TD, 'text-gray-500'))}>{item.referenceNo ?? '-'}</td>
                   <td {...at(5, cn(TD, 'text-gray-500'))}>{item.spk || '-'}</td>
                   <td {...at(6, cn(TD, 'text-gray-600'))}>{item.supplierName ?? '-'}</td>
-                  <td {...at(7, cn(TD, 'text-center font-bold text-gray-800'))}>{item.qtyArrived}</td>
+                  <td {...at(7, cn(TD, 'text-center text-gray-800'))}>{item.qtyArrived}</td>
                   <td {...at(8, cn(TD, 'text-center font-bold text-primary'))}>{item.qtyPurchased ?? '-'}</td>
                 </tr>
               ))}

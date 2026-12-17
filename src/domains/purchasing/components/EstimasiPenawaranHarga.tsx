@@ -104,9 +104,9 @@ export default function EstimasiPenawaranHarga() {
                         empty="Belum ada data Penawaran."
                         columns={[
                             { key: 'no', label: 'No', width: '56px', className: 'text-gray-500', render: (item) => (page - 1) * 20 + filteredData.indexOf(item) + 1 },
-                            { key: 'noOrder', label: 'No. Order', width: '180px', className: 'font-semibold text-gray-900', render: (item) => item.noOrder },
-                            { key: 'namaClient', label: 'Nama Client', className: 'font-semibold text-gray-900', render: (item) => item.namaClient },
-                            { key: 'status', label: 'Status', className: 'font-semibold text-gray-900', render: (item) => STATUS_UI[item.status] },
+                            { key: 'noOrder', label: 'No. Order', width: '180px', className: 'font-medium text-gray-800', render: (item) => item.noOrder },
+                            { key: 'namaClient', label: 'Nama Client', className: 'font-medium text-gray-800', render: (item) => item.namaClient },
+                            { key: 'status', label: 'Status', className: 'font-medium text-gray-800', render: (item) => STATUS_UI[item.status] },
                             { key: 'aksi', label: 'Aksi', width: '96px', align: 'center', render: (item) => (
                                 <Link href={estimasiPenawaranPath(item.id, base)} className={buttonVariants({ size: 'xs' })}>
                                     Detail

@@ -106,7 +106,7 @@ export default function RealisasiSPK() {
           pinLeft={2}
           columns={[
             { key: "no", label: "No", width: "56px", className: "text-gray-500", render: (r) => (page - 1) * PAGE_SIZE + rows.indexOf(r) + 1 },
-            { key: "nomorPo", label: "Nomor PO", width: "150px", className: "font-bold text-gray-900", render: ({ po }) => po.nomorPo },
+            { key: "nomorPo", label: "Nomor PO", width: "150px", className: "font-medium text-gray-800", render: ({ po }) => po.nomorPo },
             { key: "tanggal", label: "Tanggal", sortKey: "date", render: ({ po }) => formatDate(po.tanggalPo) },
             { key: "noSpk", label: "No SPK", render: ({ line }) => line.noSpk || "-" },
             { key: "kodeBarang", label: "Kode Barang", render: ({ line }) => line.kodeBarang },

@@ -100,7 +100,7 @@ export default function DataTable<T>({
                 className={cn(TH, ALIGN[align], !p.className && !col.width && ci !== growIdx && 'w-px', col.className, p.className)}
               >
                 {col.sortKey && onSort ? (
-                  <button type="button" onClick={() => onSort(col.sortKey!)} className={cn('group/th inline-flex w-full items-center gap-1 font-medium hover:text-gray-900', JUSTIFY[align])}>
+                  <button type="button" onClick={() => onSort(col.sortKey!)} className={cn('group/th inline-flex w-full items-center gap-1 hover:text-gray-900', active ? 'font-semibold text-gray-900' : 'font-medium', JUSTIFY[align])}>
                     <span>{col.label}</span>
                     <Icon aria-hidden className={cn('size-3', active ? 'text-primary' : 'text-gray-300 opacity-0 group-hover/th:opacity-100 group-focus-visible/th:opacity-100')} />
                   </button>

@@ -242,7 +242,7 @@ export default function ViewDokubahPPIC() {
           <DataTable
             columns={[
               { key: 'no', label: 'No.', width: '56px', align: 'center', render: (b) => dokubah.bahan.indexOf(b) + 1 },
-              { key: 'kodeBarang', label: 'Kode Barang', className: 'font-semibold text-gray-900' },
+              { key: 'kodeBarang', label: 'Kode Barang', className: 'font-medium text-gray-800' },
               { key: 'namaBahan', label: 'Nama & Spesifikasi Bahan' },
               { key: 'kuota', label: 'Kuota Alokasi (Dokubah)', render: (b) => `${formatAngka(b.kuota)} ${b.satuan}` },
               { key: 'realisasi', label: 'Realisasi Pengambilan', render: (b) => `${formatAngka(b.realisasi)} ${b.satuan}` },

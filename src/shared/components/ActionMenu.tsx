@@ -35,6 +35,16 @@ export default function ActionMenu({ label, count, items, iconOnly = false, show
   const text = count === undefined ? label : `${label} (${count})`;
   if (visible.length === 0) return null;
 
+  // Menu dengan satu item tidak ada gunanya: tampilkan langsung sebagai tombol.
+  // (Menu ⋯ per baris yang iconOnly tetap menu: pemanggilnya sudah memakai RowActions bila ingin diciutkan.)
+  if (visible.length === 1 && !iconOnly) {
+    const only = visible[0];
+    const onlyClass = `${triggerClass} h-9 disabled:opacity-50 ${only.danger ? "text-red-600 hover:bg-red-50" : ""}`;
+    const content = <>{only.icon}{!iconOnly && <span>{only.label}</span>}</>;
+    if (only.href && !only.disabled) return <Link href={only.href} aria-label={only.label} title={only.label} className={onlyClass}>{content}</Link>;
+    return <button type="button" onClick={only.onClick} disabled={only.disabled} aria-label={only.label} title={only.label} className={onlyClass}>{content}</button>;
+  }
+
   // Item selalu menampilkan label; showItemLabels dipertahankan agar pemanggil lama tetap valid.
   void showItemLabels;
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { ItemPhotoPanel } from '@/domains/inventory/components/ItemPhoto';
 import StockNotificationDetail from '@/domains/inventory/components/data-barang/StockNotificationDetail';
 
 import StokMinimumCell from '@/domains/inventory/components/data-barang/StokMinimumCell';
@@ -13,12 +14,11 @@ import { downloadCsv } from '@/shared/lib/csv';
 import { ExportExcellButton } from '@/shared/components/Tombol';
 import { fileUrl } from '@/shared/lib/api-client';
 import TableFooter from '@/shared/components/TableFooter';
-import SelectionBanner from '@/shared/components/SelectionBanner';
 import PrintQrModal from './data-barang/PrintQrModal';
-import BarangFilterPanel, { countActiveFilters } from './BarangFilterPanel';
+import BarangFilterPanel from './BarangFilterPanel';
 import { useDataBarang } from './data-barang/useDataBarang';
 import DataBarangTable, { type BarangColumn, StokCell } from './data-barang/DataBarangTable';
-import DataBarangToolbar, { FilterToggle } from './data-barang/DataBarangToolbar';
+import DataBarangToolbar from './data-barang/DataBarangToolbar';
 import { LokasiBulkModal, LokasiModal } from './data-barang/modals/LokasiModal';
 import { Button } from '@/components/ui/button';
 import DetailSheet from '@/shared/components/DetailSheet';
@@ -110,7 +110,7 @@ export default function DataBarangGudang() {
   };
 
   const columns: BarangColumn[] = [
-    { label: 'Informasi Barang', sortKey: 'name', width: 260, tdClassName: 'font-medium text-gray-900 whitespace-normal break-words', cell: (item) => item.name },
+    { label: 'Informasi Barang', sortKey: 'name', width: 260, tdClassName: 'font-medium text-gray-800 whitespace-normal break-words', cell: (item) => item.name },
     { label: 'Kode Barang', tdClassName: 'font-mono text-xs text-gray-500', cell: (item) => item.code ?? '-' },
     { label: 'Stok', sortKey: 'stock', align: 'right', cell: (item) => <StokCell stock={item.stock} /> },
     // Stok minimum hanya diatur PPIC dan Superadmin.
@@ -136,33 +136,24 @@ export default function DataBarangGudang() {
         <DataBarangToolbar
           searchValue={d.searchQuery}
           onSearchChange={d.setSearchQuery}
-          bulkActions={<>
-            <Button type="button" onClick={() => setQrItems(selectedPrintable)} disabled={selectedPrintable.length === 0} variant={selectedPrintable.length > 0 ? 'outline' : 'ghost'} size="lg">
-              <QrCode className="w-4 h-4" />
-              <span>Cetak Label QR{selectedPrintable.length> 0 ? ` (${selectedPrintable.length})` : ''}</span>
-            </Button>
-            {canAssign && (
-              <Button type="button" onClick={() => { setBulkLocationId(""); setModalError(""); setBulkOpen(true); }} disabled={selected.size === 0} variant={selected.size > 0 ? 'outline' : 'ghost'} size="lg">
-                <Plus className="w-4 h-4" />
-                <span>Atur Lokasi{selected.size> 0 ? ` (${selected.size})` : ''}</span>
+          filters={<BarangFilterPanel value={d.filters} onChange={d.setFilters} categories={d.categories} units={d.units} suppliers={d.suppliers} locations={d.locations} />}
+          selection={{
+            count: selected.size,
+            onClear: clearSelection,
+            actions: <>
+              <Button type="button" variant="outline" size="lg" onClick={() => setQrItems(selectedPrintable)} disabled={selectedPrintable.length === 0}>
+                <QrCode className="w-4 h-4" />
+                Cetak label QR
               </Button>
-            )}
-          </>}
-          filter={<FilterToggle open={d.showFilter} count={countActiveFilters(d.filters)} onToggle={() => d.setShowFilter((v) => !v)} />}
+              {canAssign && (
+                <Button type="button" variant="outline" size="lg" onClick={() => { setBulkLocationId(""); setModalError(""); setBulkOpen(true); }}>
+                  <Plus className="w-4 h-4" />
+                  Atur lokasi
+                </Button>
+              )}
+            </>,
+          }}
         />
-
-        {d.showFilter && (
-          <BarangFilterPanel
-            value={d.filters}
-            onChange={d.setFilters}
-            categories={d.categories}
-            units={d.units}
-            suppliers={d.suppliers}
-            locations={d.locations}
-          />
-        )}
-
-        <SelectionBanner count={selected.size} onClear={clearSelection} />
 
         {notice && (
           <div className="mx-6 mt-4 p-3 bg-green-50 text-green-700 text-sm rounded-lg flex items-start justify-between gap-3">
@@ -223,6 +214,7 @@ export default function DataBarangGudang() {
             </div>
           }
         >
+          <ItemPhotoPanel item={detailItem} />
           {detailItem.photo && (
             // eslint-disable-next-line @next/next/no-img-element -- foto dilayani oleh host API, bukan aset Next
             <img src={fileUrl(detailItem.photo.display)} alt={`Foto ${detailItem.name}`} className="mb-4 max-h-64 w-full rounded-lg border border-gray-200 bg-gray-50 object-contain" />

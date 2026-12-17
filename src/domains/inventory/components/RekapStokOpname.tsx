@@ -124,7 +124,7 @@ export default function RekapStokOpname() {
                             filteredData.map((item, index) => (
                             <tr key={item.id} className={TR}>
                             <td {...at(0, cn(TD, 'text-gray-500'))}>{(page - 1) * PAGE_SIZE + index + 1}</td>
-                            <td {...at(1, cn(TD, 'text-gray-900 font-medium'))}>Stok Opname {BULAN[item.month - 1]} {item.year}</td>
+                            <td {...at(1, cn(TD, 'font-medium text-gray-800'))}>Stok Opname {BULAN[item.month - 1]} {item.year}</td>
                             <td {...at(2, cn(TD, 'text-gray-600'))}>{formatDateTime(item.createdAt)}</td>
                             <td {...at(3, TD)}>
                                 <StatusBadge tone="gray">User #{item.createdBy}</StatusBadge>

@@ -31,7 +31,7 @@ const clickEdit = (code: string) => fireEvent.click(rowAction(code, `Edit lokasi
 describe('DataLokasi: mode edit di kolom Aksi', () => {
   it('menampilkan tombol Edit di baris dan Simpan/Batal setelah masuk mode edit', async () => {
     await renderAs(true);
-    expect(screen.queryByText('Mode Edit')).toBeNull();
+    expect(screen.queryByText('Mode edit')).toBeNull();
     expect(screen.queryByRole('columnheader', { name: 'Aksi' })).toBeNull();
     clickEdit('A.1.1');
     expect(screen.getByRole('columnheader', { name: 'Aksi' })).toBeTruthy();

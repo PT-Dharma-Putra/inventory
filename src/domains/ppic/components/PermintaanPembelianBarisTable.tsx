@@ -258,7 +258,7 @@ function NamaBarangInput({ label, value, invalid, itemSearch, onChange, onPick, 
           {!pending && items.map((item, idx) => (
             <li key={item.id} role="option" aria-selected={idx === active} onMouseEnter={() => setActive(idx)} onClick={() => pilih(item)}
               className={`cursor-pointer px-3 py-2 text-sm ${idx === active ? 'bg-gray-200' : ''}`}>
-              <span className="block font-medium text-gray-900">{item.name}</span>
+              <span className="block font-medium text-gray-800">{item.name}</span>
               <span className="block text-xs text-gray-500">{item.code} · {item.unit}</span>
             </li>
           ))}

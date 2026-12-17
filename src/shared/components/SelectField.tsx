@@ -11,15 +11,19 @@ type Props = {
   'aria-label'?: string;
   disabled?: boolean;
   className?: string;
+  /** Label di trigger: "Kategori" saat kosong, "Kategori: Lembaran" saat terpilih. */
+  prefix?: string;
 };
 
-export default function SelectField({ value, onValueChange, options, placeholder, disabled, className, ...rest }: Props) {
+export default function SelectField({ value, onValueChange, options, placeholder, disabled, className, prefix, ...rest }: Props) {
   // An option with value '' acts as "all"; with none, '' shows the placeholder.
   const current = value === '' && !options.some((o) => o.value === '') ? null : value;
   return (
     <Select items={options} value={current} onValueChange={(v) => onValueChange((v as string | null) ?? '')} disabled={disabled}>
       <SelectTrigger aria-label={rest['aria-label']} className={className}>
-        <SelectValue placeholder={placeholder} />
+        {prefix
+          ? <span className="truncate">{prefix}{value !== '' && options.some((o) => o.value === value) ? `: ${options.find((o) => o.value === value)!.label}` : ''}</span>
+          : <SelectValue placeholder={placeholder} />}
       </SelectTrigger>
       <SelectContent alignItemWithTrigger={false}>
         {options.map((o) => (

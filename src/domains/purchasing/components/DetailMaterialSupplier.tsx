@@ -1,9 +1,7 @@
 "use client";
 
 import { TABLE, THEAD, TH, TD, TD_EMPTY, TR, CELL_NUMBER } from '@/shared/components/table-styles';
-import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import { ArrowLeft } from 'lucide-react';
 import { getItem } from '@/domains/inventory/api';
 import { SupplierCell } from '@/domains/inventory/components/data-barang/DataBarangTable';
 import { useCan } from '@/domains/auth/user-context';
@@ -14,20 +12,19 @@ import PageTitle from '@/shared/components/PageTitle';
 
 function MaterialSuppliers({ itemId }: { itemId: number }) {
   const { data: item, loading, error } = useApiData(() => getItem(itemId), `purchasing-material-suppliers:${itemId}`, 'Gagal memuat detail supplier material.');
-  if (loading) return <p role="status" className="text-sm text-gray-500">Memuat detail supplier material...</p>;
-  if (error) return <p role="alert" className="rounded-lg bg-red-50 p-4 text-sm text-red-600">{error}</p>;
-  if (!item) return <p role="alert">Material tidak ditemukan.</p>;
+  if (loading) return <><PageTitle title="Detail supplier material" /><p role="status" className="px-6 py-4 text-sm text-gray-500">Memuat detail supplier material...</p></>;
+  if (error) return <><PageTitle title="Detail supplier material" /><p role="alert" className="mx-6 my-4 rounded-lg bg-red-50 p-4 text-sm text-red-600">{error}</p></>;
+  if (!item) return <><PageTitle title="Detail supplier material" /><p role="alert" className="px-6 py-4">Material tidak ditemukan.</p></>;
 
   const suppliers = materialSuppliers(item);
   const summary = supplierPriceSummary(suppliers);
 
   return (
-    <div className="bg-white">
-      <p className="font-bold text-gray-900">{item.name}</p>
-      <p className="mt-1 text-sm text-gray-500">Kode barang: {item.code || '-'} · Satuan: {item.unit}</p>
-      <p className="mb-5 mt-3 text-sm text-gray-600">Harga rata-rata = total harga supplier ÷ jumlah supplier.</p>
-      {suppliers.length > 0 && summary.average === null && <Notice tone="warning" title="Harga sebagian supplier belum tersedia" className="mb-4">Harga sebagian supplier belum tersedia. Total dan rata-rata ditampilkan setelah seluruh harga tersedia.</Notice>}
-      <div className="overflow-x-auto rounded-lg border border-gray-200">
+    <>
+      <PageTitle title={item.name} description={`${item.code || '-'} · ${item.unit}`} />
+      <p className="px-6 py-2 text-sm text-gray-500">Harga rata-rata = total harga supplier ÷ jumlah supplier.</p>
+      {suppliers.length > 0 && summary.average === null && <Notice tone="warning" title="Harga sebagian supplier belum tersedia" className="mx-6 mb-4">Harga sebagian supplier belum tersedia. Total dan rata-rata ditampilkan setelah seluruh harga tersedia.</Notice>}
+      <div className="overflow-x-auto">
         <table className={TABLE}>
           <caption className="sr-only">Supplier material {item.name}</caption>
           <thead className={THEAD}>
@@ -49,14 +46,14 @@ function MaterialSuppliers({ itemId }: { itemId: number }) {
             ))}
             {suppliers.length === 0 && <tr><td colSpan={4} className={TD_EMPTY}>Belum ada supplier untuk material ini.</td></tr>}
           </tbody>
-          <tfoot className="border-t border-gray-100 bg-gray-50 text-gray-900">
+          <tfoot className="border-t border-gray-200 text-gray-900">
             <tr><th scope="row" colSpan={3} className="px-4 py-3 text-right">Total Harga Supplier</th><td className="px-4 py-3 text-right font-semibold">{formatSupplierAmount(summary.total)}</td></tr>
             <tr><th scope="row" colSpan={3} className="px-4 py-3 text-right">Jumlah Supplier</th><td className="px-4 py-3 text-right">{suppliers.length}</td></tr>
             <tr><th scope="row" colSpan={3} className="px-4 py-3 text-right">Harga Rata-rata</th><td className="px-4 py-3 text-right font-bold text-primary">{formatSupplierAmount(summary.average)}</td></tr>
           </tfoot>
         </table>
       </div>
-    </div>
+    </>
   );
 }
 
@@ -68,9 +65,7 @@ export default function DetailMaterialSupplier() {
 
   return (
     <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
-      <Link href="/dashboard/purchasing/master/data-barang" className="mb-6 inline-flex items-center gap-2 text-sm font-medium text-gray-600 hover:text-gray-900"><ArrowLeft className="h-4 w-4" />Kembali ke Data Barang</Link>
-      <PageTitle title="Detail supplier material" description="Daftar supplier, sisa stok, dan harga material dari masing-masing supplier." />
-      {!canView ? <p role="alert">Anda tidak memiliki izin melihat detail supplier material.</p> : !validId ? <p role="alert">ID barang tidak valid.</p> : <MaterialSuppliers key={itemId} itemId={itemId} />}
+      {!canView ? <><PageTitle title="Detail supplier material" /><p role="alert" className="px-6 py-4">Anda tidak memiliki izin melihat detail supplier material.</p></> : !validId ? <><PageTitle title="Detail supplier material" /><p role="alert" className="px-6 py-4">ID barang tidak valid.</p></> : <MaterialSuppliers key={itemId} itemId={itemId} />}
     </div>
   );
 }

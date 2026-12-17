@@ -3,6 +3,8 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import ActionMenu, { type ActionMenuItem } from "./ActionMenu";
 import { Pencil } from "lucide-react";
 
+const EXTRA: ActionMenuItem = { key: "z", label: "Lain", onClick: vi.fn() };
+
 function items(over: Partial<ActionMenuItem> = {}): ActionMenuItem[] {
   return [
     { key: "a", label: "Aksi A", onClick: vi.fn(), ...over },
@@ -26,7 +28,7 @@ describe("ActionMenu", () => {
   });
 
   it("keeps navigation actions as links and closes the menu when selected", () => {
-    render(<ActionMenu label="Aksi" items={[{ key: "detail", label: "Detail Barang", href: "/supplier/7" }]} />);
+    render(<ActionMenu label="Aksi" items={[{ key: "detail", label: "Detail Barang", href: "/supplier/7" }, EXTRA]} />);
     fireEvent.click(screen.getByRole("button", { name: "Aksi" }));
     const link = screen.getByRole("menuitem", { name: "Detail Barang" });
     expect(link.tagName).toBe("A");
@@ -37,7 +39,7 @@ describe("ActionMenu", () => {
   });
 
   it("does not expose a navigable link for disabled navigation actions", () => {
-    render(<ActionMenu label="Aksi" items={[{ key: "detail", label: "Detail Barang", href: "/supplier/7", disabled: true }]} />);
+    render(<ActionMenu label="Aksi" items={[{ key: "detail", label: "Detail Barang", href: "/supplier/7", disabled: true }, EXTRA]} />);
     fireEvent.click(screen.getByRole("button", { name: "Aksi" }));
     const item = screen.getByRole("menuitem", { name: "Detail Barang" });
     expect(item.getAttribute("aria-disabled")).toBe("true");
@@ -63,7 +65,7 @@ describe("ActionMenu", () => {
 
   it("runs an item and closes the menu", () => {
     const onClick = vi.fn();
-    render(<ActionMenu label="Aksi" items={[{ key: "a", label: "Aksi A", onClick }]} />);
+    render(<ActionMenu label="Aksi" items={[{ key: "a", label: "Aksi A", onClick }, EXTRA]} />);
     fireEvent.click(screen.getByRole("button", { name: "Aksi" }));
     fireEvent.click(screen.getByRole("menuitem", { name: "Aksi A" }));
 
@@ -73,7 +75,7 @@ describe("ActionMenu", () => {
 
   it("does not run a disabled item", () => {
     const onClick = vi.fn();
-    render(<ActionMenu label="Aksi" items={[{ key: "a", label: "Aksi A", onClick, disabled: true }]} />);
+    render(<ActionMenu label="Aksi" items={[{ key: "a", label: "Aksi A", onClick, disabled: true }, EXTRA]} />);
     fireEvent.click(screen.getByRole("button", { name: "Aksi" }));
     fireEvent.click(screen.getByRole("menuitem", { name: "Aksi A" }));
 
@@ -104,4 +106,11 @@ describe("ActionMenu", () => {
     expect(screen.queryByRole("menu")).toBeNull();
   });
 
+  it("renders a single visible item as a direct button, not a menu", () => {
+    const onClick = vi.fn();
+    render(<ActionMenu label="Aksi" items={[{ key: "a", label: "Hapus semua", onClick, danger: true }, { key: "b", label: "X", onClick, hidden: true }]} />);
+    fireEvent.click(screen.getByRole("button", { name: "Hapus semua" }));
+    expect(onClick).toHaveBeenCalledOnce();
+    expect(screen.queryByRole("menu")).toBeNull();
+  });
 });

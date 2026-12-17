@@ -204,7 +204,7 @@ export function StockOpnameList({ basePath, mode }: Props) {
                     <input type="checkbox" aria-label={`Pilih ${periodeLabel(item.month, item.year)} #${item.id}`} checked={selection.isSelected(item.id)} onChange={() => selection.toggle(item)} className={cn('w-4 h-4 accent-primary cursor-pointer', selection.size === 0 && REVEAL)} />
                   </td>
                   <td {...at(1, cn(TD, 'text-gray-500'))}>{index + 1}</td>
-                  <td {...at(2, cn(TD, 'font-bold text-gray-900'))}>{periodeLabel(item.month, item.year)}</td>
+                  <td {...at(2, cn(TD, 'font-medium text-gray-800'))}>{periodeLabel(item.month, item.year)}</td>
                   <td {...at(3, TD)}>{item.status ? STATUS_LABEL[item.status] : '-'}</td>
                   <td {...at(4, TD)}>{item.progress ? `${item.progress.filled} / ${item.progress.total}` : '-'}</td>
                   <td {...at(5, cn(TD, 'text-center'))}>

@@ -241,7 +241,7 @@ export default function BarangKeluarTable({
 
                     <td className={TD}>
                       <div className="flex flex-col">
-                        <span className="font-medium text-gray-900">
+                        <span className="font-medium text-gray-800">
                           {trx.clientName}
                         </span>
                         <span className="text-xs text-gray-500">
@@ -260,7 +260,7 @@ export default function BarangKeluarTable({
 
                     <td className={TD}>
                       <div className="flex flex-col items-start">
-                        <span className="font-medium text-gray-900">
+                        <span className="font-medium text-gray-800">
                           {pertama?.itemName ?? "-"}
                         </span>
                         <span className="text-xs font-mono text-gray-500 mt-0.5">
@@ -272,7 +272,7 @@ export default function BarangKeluarTable({
                       </div>
                     </td>
 
-                    <td className={cn(TD, 'w-px text-right tabular-nums font-semibold text-gray-800')}>
+                    <td className={cn(TD, 'w-px text-right tabular-nums text-gray-800')}>
                       {jumlah}
                     </td>
 
@@ -308,7 +308,7 @@ export default function BarangKeluarTable({
                           <div className="flex items-start gap-2">
                             <span aria-hidden className="text-gray-300 leading-5">{lineIndex === trx.lines.length - 1 ? "└" : "├"}</span>
                             <div className="flex flex-col">
-                              <span className="font-medium text-gray-900">
+                              <span className="font-medium text-gray-800">
                                 {line.itemName}
                               </span>
                               <span className="text-xs font-mono text-gray-500 mt-0.5">
@@ -317,7 +317,7 @@ export default function BarangKeluarTable({
                             </div>
                           </div>
                         </td>
-                        <td className={cn(TD, 'w-px text-right tabular-nums font-semibold text-gray-800')}>
+                        <td className={cn(TD, 'w-px text-right tabular-nums text-gray-800')}>
                           {line.qty}
                         </td>
                         <td {...at(9, TD)}>

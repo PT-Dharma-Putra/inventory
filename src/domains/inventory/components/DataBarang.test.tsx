@@ -38,8 +38,8 @@ describe('DataBarang list', () => {
     expect(screen.getByText('BRG-1')).not.toBeNull();
     expect(screen.queryByText('PL-778')).toBeNull();
     expect(screen.getByText('Barang 2')).not.toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: /Filter/ }));
-    fireEvent.click(screen.getByRole('combobox', { name: 'Filter supplier' }));
+        fireEvent.click(screen.getByRole('button', { name: /Filter/ }));
+        fireEvent.click(screen.getByRole('combobox', { name: 'Filter supplier' }));
     expect(await screen.findByRole('option', { name: 'PT Kayu' })).not.toBeNull();
   });
 
@@ -76,19 +76,18 @@ describe('DataBarang list', () => {
     await waitFor(() => expect(lastQ(api).get('search')).toBe('tri'));
   });
 
-  it('keeps checked items when the search changes and clears them on demand', async () => {
+  it('replaces the toolbar with a selection bar while rows are checked and clears them on demand', async () => {
     const api = setup();
     await ready(api);
+    expect(screen.queryByRole('status')).toBeNull();
     fireEvent.click(screen.getByLabelText('Pilih Barang 1'));
-    expect(screen.getByRole('status').textContent).toContain('1 baris dipilih');
-    fireEvent.change(screen.getByPlaceholderText('Cari kode atau nama barang...'), { target: { value: 'Barang 2' } });
-    await waitFor(() => expect(lastQ(api).get('search')).toBe('Barang 2'));
-    expect((screen.getByLabelText('Pilih Barang 1') as HTMLInputElement).checked).toBe(true);
     fireEvent.click(screen.getByLabelText('Pilih Barang 2'));
-    expect(screen.getByRole('status').textContent).toContain('2 baris dipilih');
-    fireEvent.click(screen.getByRole('button', { name: 'Bersihkan pilihan' }));
+    expect(screen.getByRole('status').textContent).toContain('2 dipilih');
+    expect(screen.queryByPlaceholderText('Cari kode atau nama barang...')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Hapus pilihan' }));
     expect((screen.getByLabelText('Pilih Barang 1') as HTMLInputElement).checked).toBe(false);
     expect(screen.queryByRole('status')).toBeNull();
+    expect(screen.getByPlaceholderText('Cari kode atau nama barang...')).not.toBeNull();
   });
 
   it('loads every page with pageSize=100 and shows no pagination', async () => {
@@ -131,8 +130,8 @@ describe('DataBarang reference lists', () => {
     }, paged([item(1, { supplierId: 8, locationId: 2 })]));
     await screen.findByText('Barang 1');
     expect(await screen.findByText('Z99')).not.toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: /Filter/ }));
-    fireEvent.click(screen.getByRole('combobox', { name: 'Filter supplier' }));
+        fireEvent.click(screen.getByRole('button', { name: /Filter/ }));
+        fireEvent.click(screen.getByRole('combobox', { name: 'Filter supplier' }));
     expect(await screen.findByRole('option', { name: 'PT Halaman Dua' })).not.toBeNull();
     expect(api.calls('GET /api/v1/locations')).toHaveLength(2);
     expect(api.calls('GET /api/v1/suppliers')).toHaveLength(2);
@@ -210,11 +209,11 @@ describe('DataBarang QR labels', () => {
     const open = vi.spyOn(window, 'open');
     const api = setup();
     await ready(api);
-    expect((screen.getByText('Cetak Label QR').closest('button') as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.queryByText('Cetak label QR')).toBeNull();
     fireEvent.click(screen.getByLabelText('Pilih Barang 2'));
-    expect((screen.getByText('Cetak Label QR').closest('button') as HTMLButtonElement).disabled).toBe(true);
+    expect((screen.getByText('Cetak label QR').closest('button') as HTMLButtonElement).disabled).toBe(true);
     fireEvent.click(screen.getByLabelText('Pilih Barang 1'));
-    fireEvent.click(screen.getByText(/Cetak Label QR \(1\)/));
+    fireEvent.click(screen.getByText('Cetak label QR'));
     fireEvent.click(screen.getByRole('button', { name: 'Cetak 1 label' }));
     const frame = await labelFrame();
     const html = frame.srcdoc;
@@ -264,7 +263,7 @@ describe('DataBarang bulk location', () => {
     await ready(api);
     fireEvent.click(screen.getByLabelText('Pilih Barang 1'));
     fireEvent.click(screen.getByLabelText('Pilih Barang 2'));
-    fireEvent.click(screen.getByText('Atur Lokasi (2)'));
+    fireEvent.click(screen.getByText('Atur lokasi'));
     expect(screen.getByText(/1 barang sudah punya lokasi/)).not.toBeNull();
     fireEvent.click(screen.getByRole('combobox', { name: 'Lokasi' }));
     fireEvent.click(await screen.findByRole('option', { name: 'B02' }));

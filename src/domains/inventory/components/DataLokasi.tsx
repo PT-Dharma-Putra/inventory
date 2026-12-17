@@ -319,7 +319,7 @@ export function DataLokasi() {
                     }}
                   >
                     <td {...at(0, cn(TD, 'text-center text-gray-500'))}>{(page - 1) * pageSize + i + 1}</td>
-                    <td {...at(1, cn(TD, 'text-gray-900 font-semibold whitespace-normal wrap-break-word'))}>
+                    <td {...at(1, cn(TD, 'font-medium text-gray-800 whitespace-normal wrap-break-word'))}>
                       {isEditing ? `${nama}.${nomor}` : item.code}
                       {edit.errors[item.id] && <p className="text-xs font-normal text-red-600">{edit.errors[item.id]}</p>}
                     </td>

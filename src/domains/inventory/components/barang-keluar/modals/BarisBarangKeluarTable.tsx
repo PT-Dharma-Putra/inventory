@@ -130,7 +130,7 @@ export default function BarisBarangKeluarTable({
                   </td>
                 ) : (
                   <td
-                    className={`${formCellClass} px-2 py-2 font-medium text-gray-900`}
+                    className={`${formCellClass} px-2 py-2 font-medium text-gray-800`}
                   >
                     {b.name}
                   </td>

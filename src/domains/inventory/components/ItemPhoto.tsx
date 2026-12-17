@@ -1,10 +1,10 @@
 "use client";
 
 import React, { useRef, useState } from 'react';
-import { ImageOff, Upload, X } from 'lucide-react';
+import { Eye, ImageOff, ImagePlus, Loader2, Pencil, X } from 'lucide-react';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { uploadItemPhoto } from '@/domains/inventory/api';
 import { ApiError, fileUrl } from '@/shared/lib/api-client';
-import { Button } from '@/components/ui/button';
 
 export const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 export const PHOTO_MAX_BYTES = 10 * 1024 * 1024;
@@ -15,6 +15,9 @@ export function photoError(file: File): string | null {
   if (file.size > PHOTO_MAX_BYTES) return 'Ukuran foto maksimal 10 MB.';
   return null;
 }
+
+// Thumbnail mengikuti kerapatan: persegi setinggi baris dikurangi 0,5rem.
+const THUMB = { width: 'calc(var(--row-h) - 0.5rem)', height: 'calc(var(--row-h) - 0.5rem)' };
 
 type Props = {
   item: { id: number; name: string; photo?: { thumb: string; display: string } | null };
@@ -53,29 +56,33 @@ export default function ItemPhoto({ item, canUpload = false, onUploaded }: Props
     }
   };
 
-  return (
-    <div className="flex items-center gap-2">
-      {src ? (
-        <button type="button" onClick={() => setPreview(true)} title={`Lihat foto ${item.name}`} className="shrink-0 w-12 h-12 rounded-lg overflow-hidden border border-gray-200 bg-gray-50 hover:ring-2 hover:ring-primary/40 transition">
-          {/* eslint-disable-next-line @next/next/no-img-element -- foto dilayani oleh host API, bukan aset Next */}
-          <img src={src} alt={`Foto ${item.name}`} loading="lazy" className="w-full h-full object-cover" />
-        </button>
-      ) : (
-        <div className="shrink-0 w-12 h-12 rounded-lg border border-dashed border-gray-200 bg-gray-50 flex items-center justify-center text-gray-300" title="Belum ada foto">
-          <ImageOff className="w-5 h-5" aria-label={`Belum ada foto ${item.name}`} />
-        </div>
-      )}
+  const pickFile = () => inputRef.current?.click();
+  const thumb = src ? (
+    // eslint-disable-next-line @next/next/no-img-element -- foto dilayani oleh host API, bukan aset Next
+    <img src={src} alt={`Foto ${item.name}`} loading="lazy" className="w-full h-full object-cover" />
+  ) : uploading ? <Loader2 className="w-4 h-4 animate-spin" /> : canUpload ? <ImagePlus className="w-4 h-4" aria-hidden="true" /> : <ImageOff className="w-4 h-4" aria-label={`Belum ada foto ${item.name}`} />;
+  const box = `shrink-0 rounded-md overflow-hidden flex items-center justify-center ${src ? 'border border-gray-200 bg-gray-50' : 'border border-dashed border-gray-300 bg-gray-50 text-gray-400'}`;
 
-      {canUpload && (
-        <div className="flex flex-col">
-          <Button type="button" onClick={() => inputRef.current?.click()} disabled={uploading} variant="outline" size="sm" className="inline-flex items-center gap-1">
-            <Upload className="w-3.5 h-3.5" />
-            {uploading ? 'Mengunggah...' : src ? 'Ganti' : 'Upload'}
-          </Button>
-          <input ref={inputRef} type="file" accept={PHOTO_TYPES.join(',')} className="hidden" aria-label={`Upload foto ${item.name}`} onChange={handleFile} />
-          {error && <span className="text-xs text-red-600 mt-0.5 max-w-40 whitespace-normal">{error}</span>}
-        </div>
+  return (
+    <div className="relative inline-flex">
+      {/* Kosong + boleh upload: klik = tambah foto. Ada foto + boleh upload: klik = menu Lihat/Ganti. Tanpa izin: klik = lihat. */}
+      {src && canUpload ? (
+        <DropdownMenu>
+          <DropdownMenuTrigger aria-label={`Foto ${item.name}: lihat atau ganti`} style={THUMB} className={`${box} hover:ring-2 hover:ring-primary/40`}>{thumb}</DropdownMenuTrigger>
+          <DropdownMenuContent align="start">
+            <DropdownMenuItem onClick={() => setPreview(true)}><Eye className="w-4 h-4" />Lihat foto</DropdownMenuItem>
+            <DropdownMenuItem onClick={pickFile} disabled={uploading}><Pencil className="w-4 h-4" />Ganti foto</DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      ) : src ? (
+        <button type="button" onClick={() => setPreview(true)} title={`Lihat foto ${item.name}`} style={THUMB} className={`${box} hover:ring-2 hover:ring-primary/40`}>{thumb}</button>
+      ) : canUpload ? (
+        <button type="button" onClick={pickFile} disabled={uploading} title="Tambah foto" aria-label={`Tambah foto ${item.name}`} style={THUMB} className={`${box} hover:border-primary hover:text-primary`}>{thumb}</button>
+      ) : (
+        <div style={THUMB} className={box} title="Belum ada foto">{thumb}</div>
       )}
+      {canUpload && <input ref={inputRef} type="file" accept={PHOTO_TYPES.join(',')} className="hidden" aria-label={`Upload foto ${item.name}`} onChange={handleFile} />}
+      {error && <span role="alert" title={error} className="absolute -right-1 -top-1 h-2 w-2 rounded-full bg-red-500"><span className="sr-only">{error}</span></span>}
 
       {preview && displaySrc && (
         <div data-row-click-ignore role="dialog" aria-label={`Foto ${item.name}`} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gray-900/60 backdrop-blur-sm" onClick={() => setPreview(false)}>
@@ -89,6 +96,19 @@ export default function ItemPhoto({ item, canUpload = false, onUploaded }: Props
           </div>
         </div>
       )}
+    </div>
+  );
+}
+
+// Foto besar di bagian atas panel detail barang; kosong tampil sebagai kotak "Belum ada foto".
+export function ItemPhotoPanel({ item }: Pick<Props, 'item'>) {
+  const src = item.photo ? fileUrl(item.photo.display) : null;
+  return src ? (
+    // eslint-disable-next-line @next/next/no-img-element -- foto dilayani oleh host API, bukan aset Next
+    <img src={src} alt={`Foto ${item.name}`} className="mb-4 max-h-64 w-full rounded-lg border border-gray-200 bg-gray-50 object-contain" />
+  ) : (
+    <div className="mb-4 flex h-32 w-full flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-gray-200 bg-gray-50 text-xs text-gray-400">
+      <ImageOff className="h-6 w-6" aria-hidden="true" />Belum ada foto
     </div>
   );
 }

@@ -42,7 +42,7 @@ describe("BulkSupplierAction", () => {
   it("preserves a legacy primary supplier while adding another supplier", async () => {
     const api = installFakeApi({ "PUT /api/v1/items/1/suppliers": { id: 1, suppliers } });
     const { onFinished } = renderAction({ selected: new Map([[1, item(1, "Triplex", 7)]]) });
-    fireEvent.click(screen.getByRole("button", { name: "Edit Supplier (1)" }));
+    fireEvent.click(screen.getByRole("button", { name: "Edit supplier" }));
     expect((screen.getByRole("checkbox", { name: "PT Kayu" }) as HTMLInputElement).checked).toBe(true);
     choose("CV Baja");
     fireEvent.click(screen.getByRole("button", { name: "Tinjau 1 Barang" }));
@@ -54,7 +54,7 @@ describe("BulkSupplierAction", () => {
   it("keeps the existing supplier when adding a second supplier to one material", async () => {
     const api = installFakeApi({ "PUT /api/v1/items/1/suppliers": { id: 1, suppliers } });
     const { onFinished } = renderAction({ selected: new Map([[1, { ...item(1, "Triplex", 7), suppliers: [suppliers[0]] }]]) });
-    fireEvent.click(screen.getByRole("button", { name: "Edit Supplier (1)" }));
+    fireEvent.click(screen.getByRole("button", { name: "Edit supplier" }));
     expect((screen.getByRole("checkbox", { name: "PT Kayu" }) as HTMLInputElement).checked).toBe(true);
     choose("CV Baja");
     expect(screen.getAllByRole("checkbox")).toHaveLength(2);
@@ -69,7 +69,7 @@ describe("BulkSupplierAction", () => {
   it("allows removing one mapping while preserving the other supplier", async () => {
     const api = installFakeApi({ "PUT /api/v1/items/1/suppliers": { id: 1, suppliers: [suppliers[1]] } });
     const { onFinished } = renderAction({ selected: new Map([[1, { ...item(1, "Triplex", 7), suppliers }]]) });
-    fireEvent.click(screen.getByRole("button", { name: "Edit Supplier (1)" }));
+    fireEvent.click(screen.getByRole("button", { name: "Edit supplier" }));
     fireEvent.click(screen.getByRole("checkbox", { name: "PT Kayu" }));
     fireEvent.click(screen.getByRole("button", { name: "Tinjau 1 Barang" }));
     fireEvent.click(screen.getByRole("button", { name: "Simpan 1 Barang" }));
@@ -79,12 +79,12 @@ describe("BulkSupplierAction", () => {
 
   it("is hidden without item.set-supplier", () => {
     renderAction({ canAssignSupplier: false });
-    expect(screen.queryByRole("button", { name: /Edit Supplier/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: /Edit supplier/ })).toBeNull();
   });
 
   it("is disabled while nothing is selected", () => {
     renderAction({ selected: new Map() });
-    expect((screen.getByRole("button", { name: "Edit Supplier (0)" }) as HTMLButtonElement).disabled).toBe(true);
+    expect((screen.getByRole("button", { name: "Edit supplier" }) as HTMLButtonElement).disabled).toBe(true);
   });
 
   it("maps every selected item to the chosen supplier and reports the result", async () => {
@@ -94,7 +94,7 @@ describe("BulkSupplierAction", () => {
     });
     const { onFinished } = renderAction();
 
-    fireEvent.click(screen.getByRole("button", { name: "Edit Supplier (2)" }));
+    fireEvent.click(screen.getByRole("button", { name: "Edit supplier" }));
     expect(screen.getByText("1 barang sudah punya supplier. Daftar suppliernya akan diganti sesuai pilihan.")).not.toBeNull();
 
     choose("PT Kayu");
@@ -114,7 +114,7 @@ describe("BulkSupplierAction", () => {
     });
     const { onFinished } = renderAction();
 
-    fireEvent.click(screen.getByRole("button", { name: "Edit Supplier (2)" }));
+    fireEvent.click(screen.getByRole("button", { name: "Edit supplier" }));
     choose("PT Kayu");
     fireEvent.click(screen.getByRole("button", { name: "Tinjau 2 Barang" }));
     fireEvent.click(screen.getByRole("button", { name: "Simpan 2 Barang" }));
@@ -131,7 +131,7 @@ describe("BulkSupplierAction", () => {
     const api = installFakeApi({ "PUT /api/v1/items/1/suppliers": { id: 1 } });
     const { onFinished } = renderAction({ selected: new Map([[1, item(1, "Triplex", 7)]]) });
 
-    fireEvent.click(screen.getByRole("button", { name: "Edit Supplier (1)" }));
+    fireEvent.click(screen.getByRole("button", { name: "Edit supplier" }));
     choose("— Kosongkan supplier —");
     fireEvent.click(screen.getByRole("button", { name: "Tinjau 1 Barang" }));
     fireEvent.click(screen.getByRole("button", { name: "Simpan 1 Barang" }));

@@ -94,7 +94,7 @@ describe('DataBarang PPIC: plotting stok minimum massal', () => {
     await screen.findByText('Barang 1');
     fireEvent.click(screen.getByRole('checkbox', { name: 'Pilih Barang 1' }));
     fireEvent.click(screen.getByRole('checkbox', { name: 'Pilih Barang 2' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Atur Stok Minimum (2)' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Atur stok minimum' }));
     fireEvent.change(screen.getByLabelText('Batas stok minimum'), { target: { value: '10' } });
     fireEvent.click(screen.getByRole('button', { name: 'Simpan ke 2 barang' }));
 
@@ -108,7 +108,7 @@ describe('DataBarang PPIC: plotting stok minimum massal', () => {
     setupDuaBarang({ 'PUT /api/v1/items/2': fail(500, 'Gagal menyimpan batas') });
     await screen.findByText('Barang 1');
     fireEvent.click(screen.getByRole('checkbox', { name: 'Pilih semua barang' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Atur Stok Minimum (2)' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Atur stok minimum' }));
     fireEvent.change(screen.getByLabelText('Batas stok minimum'), { target: { value: '' } });
     fireEvent.click(screen.getByRole('button', { name: 'Simpan ke 2 barang' }));
 
@@ -125,7 +125,7 @@ describe('DataBarang PPIC: form tambah barang', () => {
     await screen.findByText('Barang 1');
     fireEvent.click(screen.getByRole('button', { name: /Tambah Data/ }));
     expect(screen.queryByText('Harga')).toBeNull();
-    expect(screen.queryByText('Supplier')).toBeNull();
+    expect(within(screen.getByRole('dialog')).queryByText('Supplier')).toBeNull();
     fireEvent.change(screen.getByPlaceholderText('Masukan nama barang'), { target: { value: 'Baru' } });
     await pickOption('Satuan', 'pcs');
     await pickOption('Kategori', 'Lembaran');

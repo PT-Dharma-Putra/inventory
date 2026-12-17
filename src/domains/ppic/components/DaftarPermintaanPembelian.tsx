@@ -193,7 +193,7 @@ export function DaftarPermintaanPembelian({ basePath = permintaan_pembelian_path
           rowClassName={(item) => item.id === detailId ? 'bg-primary-tint [--pin-bg:var(--primary-tint)] shadow-[inset_3px_0_0_var(--primary)]' : undefined}
           columns={[
             { key: 'no', label: 'No', width: '56px', render: (item) => `${(page - 1) * 20 + filteredData.indexOf(item) + 1}.` },
-            { key: 'tanggal', label: 'Tanggal', width: '120px', className: 'whitespace-nowrap font-semibold text-gray-900', render: (item) => formatDate(item.payload?.tanggalPengajuan ?? item.createdAt) },
+            { key: 'tanggal', label: 'Tanggal', width: '120px', className: 'whitespace-nowrap font-medium text-gray-800', render: (item) => formatDate(item.payload?.tanggalPengajuan ?? item.createdAt) },
             { key: 'bagian', label: 'Bagian / Sub Bagian', width: '160px', className: 'whitespace-normal wrap-break-word', render: (item) => item.payload?.bagian?.trim() || '-' },
             { key: 'pemohon', label: 'Nama Pengaju', width: '150px', className: 'whitespace-normal wrap-break-word', render: (item) => item.payload?.namaPemohon?.trim() || '-' },
             { key: 'proyek', label: 'Proyek / Client', width: '180px', className: 'whitespace-normal wrap-break-word', render: (item) => projectNames(item).length ? <ul className="space-y-1">{projectNames(item).map((name) => <li key={name}>{name}</li>)}</ul> : '-' },
@@ -260,7 +260,7 @@ export function DaftarPermintaanPembelian({ basePath = permintaan_pembelian_path
               columns={[
                 { key: 'tanggal', label: 'Tanggal', render: (it) => it.tanggal ? formatDate(it.tanggal) : '-' },
                 { key: 'supplier', label: 'Supplier', render: (it) => it.supplier || '-' },
-                { key: 'namaBarang', label: 'Nama Barang', className: 'font-medium text-gray-900' },
+                { key: 'namaBarang', label: 'Nama Barang', className: 'font-medium text-gray-800' },
                 { key: 'qty', label: 'QTY', align: 'center' },
                 ...(isGudang ? [{ key: 'qtyBeli', label: 'Qty Beli', align: 'center' as const, render: (it: PurchaseRequestItem) => !canViewPo || poError ? 'Tidak tersedia' : poLoading ? 'Memuat...' : qtyBeli.get((detail.payload?.items ?? []).indexOf(it)) ?? '-' }] : []),
                 { key: 'satuan', label: 'Satuan', align: 'center' },

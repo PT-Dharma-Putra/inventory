@@ -98,7 +98,7 @@ export default function PenawaranHargaPPIC() {
           onRowClick={(item) => router.push(estimasiPenawaranPath(item.id, base))}
           columns={[
             { key: 'no', label: 'No', width: '56px', render: (item) => (page - 1) * 20 + data.indexOf(item) + 1 },
-            { key: 'noOrder', label: 'No Order', width: '140px', className: 'font-semibold text-gray-900' },
+            { key: 'noOrder', label: 'No Order', width: '140px', className: 'font-medium text-gray-800' },
             { key: 'namaClient', label: 'Nama Client', width: '220px' },
             { key: 'namaProyek', label: 'Nama Projek', width: '240px' },
             { key: 'status', label: 'Status', width: '120px', render: (item) => <StatusBadge tone={STATUS_UI[item.status] === 'Publish' ? 'green' : 'gray'}>{STATUS_UI[item.status]}</StatusBadge> },
