@@ -15,6 +15,7 @@ import { useSpkSearch } from '@/domains/ppic/use-spk-search';
 import { ApiError } from '@/shared/lib/api-client';
 import { INTEGER_INPUT, digitsOnly } from '@/shared/lib/input';
 import SearchableSelect from '@/shared/components/SearchableSelect';
+import PageTitle from '@/shared/components/PageTitle';
 
 // Kuota disimpan sebagai teks selama diisi supaya kolomnya boleh dikosongkan dulu
 type BahanRow = { kodeBarang: string; namaBahan: string; kuota: string; satuan: string };
@@ -105,7 +106,7 @@ export default function BuatDokubahPPIC() {
         <Link href={dokubah_path} replace aria-label="Kembali ke daftar Dokubah" className="text-gray-800 hover:opacity-70 transition-opacity">
           <ArrowLeft className="w-5 h-5" strokeWidth={2.5} />
         </Link>
-        <h1 className="text-xl font-extrabold text-black tracking-wide">Buat dokubah</h1>
+        <PageTitle title="Buat dokubah" />
       </div>
 
       <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">

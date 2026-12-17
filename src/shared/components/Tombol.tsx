@@ -2,9 +2,16 @@
 import { FileUp, Printer } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
-type ButtonProps = { onClick: () => void; disabled?: boolean; label?: string };
+type ButtonProps = { onClick: () => void; disabled?: boolean; label?: string; iconOnly?: boolean };
 
-export function ExportExcellButton({ onClick, disabled, label = 'Ekspor Excel' }: ButtonProps) {
+export function ExportExcellButton({ onClick, disabled, label = 'Ekspor Excel', iconOnly }: ButtonProps) {
+  if (iconOnly) {
+    return (
+      <Button type="button" variant="ghost" size="icon-lg" onClick={onClick} disabled={disabled} title={label} aria-label={label}>
+        <FileUp />
+      </Button>
+    );
+  }
   return (
     <Button type="button" variant="outline" onClick={onClick} disabled={disabled} title={label}>
       <FileUp />

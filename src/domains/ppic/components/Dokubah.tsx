@@ -19,6 +19,7 @@ import { ExportExcellButton, PrintPdfButton } from '@/shared/components/Tombol';
 import { cetakHtml } from '@/shared/lib/print-html';
 import { formatDate } from '@/shared/lib/format-date';
 import SelectField from '@/shared/components/SelectField';
+import PageTitle from '@/shared/components/PageTitle';
 
 export const STATUS_OPTIONS: StatusDokubah[] = ['Draft', 'Pending', 'Approved', 'Rejected'];
 
@@ -158,10 +159,7 @@ export default function DokubahPPIC() {
 
   return (
     <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 pb-10">
-      <div className="flex flex-col justify-start mb-8 gap-2">
-        <h1 className="text-xl font-bold tracking-tight text-gray-900 mb-1">Dokubah</h1>
-        <p className="text-gray-500 text-sm">Pengajuan dan pemantauan dokumen perubahan (Dokubah) per SPK / proyek.</p>
-      </div>
+      <PageTitle title="Dokubah" description="Pengajuan dan pemantauan dokumen perubahan (Dokubah) per SPK / proyek." />
 
       <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden flex flex-col">
         {/* Toolbar */}

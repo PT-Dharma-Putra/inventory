@@ -47,7 +47,7 @@ export default function StokMinimumCell({ item, onSaved, readOnly = false }: { i
   return (
     <>
       <span className="inline-flex items-center gap-2 text-sm text-gray-600">
-        {item.minimumStock == null ? 'Belum diatur' : item.minimumStock.toLocaleString('id-ID', { maximumFractionDigits: 3 })}
+        {item.minimumStock == null ? (readOnly ? <span className="text-gray-400">–</span> : 'Belum diatur') : item.minimumStock.toLocaleString('id-ID', { maximumFractionDigits: 3 })}
         {canUpdate && <button type="button" aria-label={`Atur stok minimum ${item.name}`}
           onClick={() => { setValue(item.minimumStock == null ? '' : String(item.minimumStock)); setError(''); setOpen(true); }}
           className="rounded-md p-1.5 text-primary hover:bg-primary-tint">

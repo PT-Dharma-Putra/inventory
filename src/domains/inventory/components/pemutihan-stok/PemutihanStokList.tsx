@@ -12,6 +12,7 @@ import ScrollableTable from '@/shared/components/ScrollableTable';
 import TableFooter from '@/shared/components/TableFooter';
 import StatusBadge from '@/shared/components/StatusBadge';
 import DataTable from '@/shared/components/DataTable';
+import PageTitle from '@/shared/components/PageTitle';
 
 const BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 const periodeLabel = (month: number, year: number) => `Pemutihan ${BULAN[month - 1]} ${year}`;
@@ -37,10 +38,7 @@ export function PemutihanStokList({ basePath, mode }: { basePath: string; mode: 
 
   return (
     <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 pb-10">
-      <div className="flex flex-col justify-start mb-8 gap-2">
-        <h1 className="text-xl font-bold tracking-tight text-gray-900 mb-1">Pemutihan stok</h1>
-        <p className="text-gray-500 text-sm">{mode === 'ppic' ? 'Tinjau selisih opname lalu posting pemutihan.' : 'Lihat pemutihan yang sudah diposting.'}</p>
-      </div>
+      <PageTitle title="Pemutihan stok" description={mode === 'ppic' ? 'Tinjau selisih opname lalu posting pemutihan.' : 'Lihat pemutihan yang sudah diposting.'} />
 
       <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
         <div className="p-5 border-b border-gray-100 bg-gray-50/50 flex flex-col lg:flex-row lg:items-center justify-between gap-4">

@@ -11,6 +11,7 @@ import { useApiData } from '@/shared/lib/use-api-data';
 import StatusBadge, { type BadgeTone } from '@/shared/components/StatusBadge';
 import { cn } from '@/lib/utils';
 import { TABLE } from '@/shared/components/table-styles';
+import PageTitle from '@/shared/components/PageTitle';
 
 type StatusMaterial = 'Aman' | 'Habis' | 'Overbudget';
 
@@ -50,7 +51,7 @@ export default function DetailRekapDokubahPPIC() {
       <Link href={backPath} aria-label="Kembali ke Rekap Dokubah" className="text-gray-800 hover:opacity-70 transition-opacity">
         <ArrowLeft className="w-5 h-5" strokeWidth={2.5} />
       </Link>
-      <h1 className="text-xl font-extrabold text-black tracking-wide">Detail rekap dokubah</h1>
+      <PageTitle title="Detail rekap dokubah" />
     </div>
   );
 

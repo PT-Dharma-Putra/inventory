@@ -15,6 +15,7 @@ import { useApiData } from "@/shared/lib/use-api-data";
 import Pagination from "@/shared/components/Pagination";
 import { formatDateTime } from "@/shared/lib/format-date";
 import SelectField from '@/shared/components/SelectField';
+import PageTitle from '@/shared/components/PageTitle';
 
 const statuses = {
   PENDING: "Menunggu persetujuan",
@@ -75,7 +76,7 @@ export function DaftarPengajuanEdit({ riwayatHref }: { riwayatHref?: string }) {
 
   return (
     <div className="pb-10">
-      <h1 className="mb-3 text-xl font-extrabold">Pengajuan edit barang keluar</h1>
+      <PageTitle title="Pengajuan edit barang keluar" />
       {riwayatHref && (
         <Link href={riwayatHref} className="mb-4 inline-flex text-sm font-semibold text-indigo-600">
           Lihat Riwayat Edit Gudang

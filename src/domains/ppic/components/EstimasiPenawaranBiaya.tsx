@@ -25,6 +25,7 @@ import { INTEGER_INPUT, decimalOnly, digitsOnly } from '@/shared/lib/input';
 import DatePicker from '@/shared/components/DatePicker';
 import { FIELD_GRID, FORM_ERROR, FORM_FOOTER, INPUT, LABEL, LINE_INPUT, LINE_TABLE, LINE_TD, LINE_TH, LINE_THEAD, LINE_WRAP } from '@/shared/components/form-styles';
 import { useApiData } from '@/shared/lib/use-api-data';
+import PageTitle from '@/shared/components/PageTitle';
 
 type FieldInfo = Exclude<keyof EstimasiPenawaran, 'bahan'>;
 
@@ -59,7 +60,7 @@ function PageHeader() {
       <Link href={penawaranBasePath(usePathname())} aria-label="Kembali ke Estimasi Penawaran Harga" className="text-gray-800 hover:opacity-70 transition-opacity">
         <ArrowLeft className="w-5 h-5" strokeWidth={2.5} />
       </Link>
-      <h1 className="text-xl font-extrabold text-black tracking-wide">Estimasi penawaran harga</h1>
+      <PageTitle title="Estimasi penawaran harga" />
     </div>
   );
 }

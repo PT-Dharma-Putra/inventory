@@ -2,7 +2,7 @@
 
 ## Ringkasan
 
-Catatan ini menjelaskan standar tampilan frontend seperti yang sudah dibangun: komponen dasar shadcn, warna per divisi, komponen bersama, keadaan baris tabel, preferensi pengguna, pola form, dan aturan teks. Lokasi kode dan struktur domain ada di `02-Struktur-dan-Konvensi.md`.
+Catatan ini menjelaskan standar tampilan frontend seperti yang sudah dibangun: komponen dasar shadcn, warna per divisi, kerangka halaman dan header, halaman daftar, kolom beku, baris yang bisa dibuka, komponen bersama, keadaan baris tabel, preferensi pengguna, pola form, dan aturan teks. Lokasi kode dan struktur domain ada di `02-Struktur-dan-Konvensi.md`.
 
 ## Cara Kerja
 
@@ -18,6 +18,35 @@ Catatan ini menjelaskan standar tampilan frontend seperti yang sudah dibangun: k
 - Layout dashboard (`src/app/dashboard/layout.tsx`) mengisi `data-divisi` pada `<html>` dari segmen kedua path. `globals.css` menimpa warna untuk `gudang-barang-jadi`, `ppic`, `purchasing`, `superadmin`, `keuangan`, dan `produksi`.
 - Atribut dipasang di `<html>`, bukan di wrapper halaman, supaya dialog yang di-portal ke `body` ikut berwarna sama.
 - Gunakan `bg-primary`, `text-primary`, `border-primary`, `bg-primary-tint`, dan `bg-primary/5`. Jangan menulis warna divisi secara langsung.
+
+### Kerangka halaman
+
+- Header dashboard setinggi 56 px (`h-14`). Kiri: breadcrumb `Divisi › Grup menu › Nama halaman`; kanan: notifikasi dan menu profil. Di bawah `sm` hanya judul halaman yang tampil.
+- Breadcrumb dihitung oleh `breadcrumbFor` (`src/domains/auth/breadcrumb.ts`) dari `NAV_DIVISIONS` dan path saat ini, tanpa konfigurasi per halaman. Crumb sebelum judul berwarna `text-sm text-gray-500` dan menjadi tautan bila menu punya tujuan. Halaman turunan (mis. detail) menampilkan menu induknya sebagai tautan.
+- Judul halaman adalah satu-satunya `<h1>` dan tampil di header sebagai crumb terakhir (`text-base font-semibold text-gray-900`). Halaman tidak menulis judul besar di dalam isi. Setiap halaman memasang `<PageTitle title description notice />`; tanpa itu judulnya nama menu di sidebar. `document.title` menjadi `<judul> · DPSA Sys`.
+- Deskripsi halaman tidak ditulis sebagai paragraf. Ia tampil di tombol ⓘ di samping judul (popover). `notice` (`dismissKey` dan `title` dari `Notice` halaman) menambah tombol ⓘ kedua yang menampilkan kembali pemberitahuan yang sudah ditutup.
+- Tombol buka-tutup sidebar ada di baris logo sidebar (ikon « , label "Tutup sidebar"), setinggi header supaya garisnya sejajar. Saat sidebar tertutup, ikon » ("Buka sidebar") muncul di kiri header. Ctrl+B atau Cmd+B juga membukanya, kecuali saat mengetik. Pilihan disimpan di `localStorage` (`sidebarOpen`).
+- Area isi berlatar putih. Halaman daftar memakai `-m-4 md:-m-6` untuk melebar penuh; halaman form dan dashboard tetap berpadding dan boleh memakai kartu.
+
+### Halaman daftar
+
+- Tanpa kartu: tidak ada kotak putih berborder di atas latar abu-abu. Toolbar di atas tabel (`px-6 py-3`, `border-b`), tabel melebar penuh, baris total di bawah tabel.
+- Tombol toolbar setinggi `h-9`. Ekspor dan Filter berupa tombol ikon dengan `title` dan `aria-label` yang sama dengan teksnya dulu ("Ekspor", "Ekspor Excel", "Filter (2)"). Aksi utama (tambah data) tetap bertulisan.
+- Aksi massal (Cetak Label QR, Atur Lokasi) berupa `variant="ghost"` selama belum ada yang dipilih, lalu `outline` dengan jumlah pilihan.
+- Tabel mengisi sisa tinggi layar (`ScrollableTable`, prop `reserve` untuk ruang baris total) dengan header sticky.
+- Centang baris tersembunyi sampai baris di-hover atau difokus; selalu tampil di layar sentuh, dan semua tampil begitu ada yang terpilih. Centang header selalu tampil.
+
+### Kolom beku
+
+- Kolom beku wajib berlebar tetap. `pin()` di `table-styles.ts` menghitung offset; kiri tidak dibekukan di bawah `sm`.
+- Yang dibekukan hanya kolom pengenal: centang, No, dan nama (atau nomor transaksi). Kolom Aksi di kanan hanya dipakai bila ada aksi per baris yang tidak ada di panel detail.
+- Bayangan tepi beku muncul hanya bila tabel benar-benar bisa digeser (lebih lebar dari areanya) dan belum mentok di tepi itu (`syncScrollEdges`).
+
+### Baris yang bisa dibuka dan DetailSheet
+
+- Daftar transaksi dengan banyak baris isi (mis. Barang Keluar): klik baris membuka atau menutup rincian barangnya; panel `DetailSheet` dibuka dari nomor transaksi. Transaksi satu baris tidak punya yang dibuka, jadi klik barisnya langsung membuka `DetailSheet`.
+- Data master (mis. Data Barang): klik baris membuka `DetailSheet`. Semua aksi per baris ada di footer sheet, jadi tabel tidak memakai menu ⋯. Foto barang tampil di sheet, bukan sebagai kolom.
+- `DetailSheet` memuat prev/next antar baris (juga lewat panah atas/bawah), tombol tutup, dan footer aksi.
 
 ### Komponen bersama
 
@@ -37,11 +66,13 @@ Semua berkas ada di `src/shared/components` kecuali disebut lain.
 | `SearchableSelect` | Pilihan dengan kolom cari, untuk daftar panjang. |
 | `ActionMenu`, `RowActions` | Menu aksi di atas shadcn `dropdown-menu`. Aksi per baris dan aksi massal tidak ditulis sebagai deretan tombol. |
 | `Sheet` (`src/components/ui/sheet.tsx`) | Panel samping, mis. di `LaporanMasalah`. |
-| `Notice` | Pemberitahuan dengan `tone` `info`, `warning`, atau `error`. Bentuknya `rounded-lg border`, ikon, judul `font-semibold`, isi `text-sm`. `dismissKey` membuatnya bisa ditutup dan ditutupnya diingat di `localStorage` (`notice:<key>`); `error` tidak bisa ditutup. `NoticeInfoButton` di samping judul halaman menampilkannya lagi. |
+| `PageTitle` (`PageTitle.tsx`) | Mendaftarkan judul, deskripsi, dan `notice` halaman ke header dashboard. Di luar layout (mis. di test) ia menggambar `<h1>` sendiri. `PageInfoButton` adalah tombol ⓘ-nya. |
+| `DetailSheet` | Panel detail di kanan untuk satu record, dengan prev/next dan footer aksi. |
+| `Notice` | Pemberitahuan dengan `tone` `info`, `warning`, atau `error`. Bentuknya `rounded-lg border`, ikon, judul `font-semibold`, isi `text-sm`. `dismissKey` membuatnya bisa ditutup dan ditutupnya diingat di `localStorage` (`notice:<key>`); `error` tidak bisa ditutup. `NoticeInfoButton` (lewat `notice` pada `PageTitle`) menampilkannya lagi. |
 
 ### Skala teks
 
-- Teks isi memakai `text-sm`. Judul halaman `text-xl font-bold`, judul bagian `text-base font-semibold`, keterangan dan pesan galat kolom `text-xs`, dan angka ringkasan (`StatCard`) `text-2xl font-bold`.
+- Teks isi memakai `text-sm`. Judul halaman di header `text-base font-semibold`, judul bagian `text-base font-semibold`, keterangan dan pesan galat kolom `text-xs`, dan angka ringkasan (`StatCard`) `text-2xl font-bold`.
 - Header tabel `text-sm font-medium text-gray-500`, tanpa huruf kapital semua.
 - Ukuran dalam `rem`, jadi semuanya ikut pilihan ukuran teks pengguna.
 

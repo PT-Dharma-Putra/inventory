@@ -22,6 +22,7 @@ import { cetakFormPermintaanPembelian } from '@/domains/ppic/print-permintaan-pe
 import { gudang_permintaan_pembelian_path } from '@/domains/inventory/permintaan-pembelian';
 import { usePoPermintaan } from '@/domains/purchasing/use-po-permintaan';
 import { formatDate } from '@/shared/lib/format-date';
+import PageTitle from '@/shared/components/PageTitle';
 
 const STATUS_LABEL: Record<ApprovalStatus, { label: string; tone: BadgeTone }> = {
   pending: { label: 'Menunggu', tone: 'amber' },
@@ -130,10 +131,7 @@ export function DaftarPermintaanPembelian({ basePath = permintaan_pembelian_path
 
   return (
     <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 pb-10">
-      <div className="flex flex-col justify-start mb-8 gap-2">
-        <h1 className="text-xl font-bold tracking-tight text-gray-900 mb-1">Daftar permintaan pembelian</h1>
-        <p className="text-gray-500 text-sm">{reviewMode ? 'Kelola dan tinjau permintaan pembelian sebelum diteruskan ke Purchasing.' : 'Kelola pengajuan permintaan pembelian barang.'}</p>
-      </div>
+      <PageTitle title="Daftar permintaan pembelian" description={reviewMode ? 'Kelola dan tinjau permintaan pembelian sebelum diteruskan ke Purchasing.' : 'Kelola pengajuan permintaan pembelian barang.'} />
 
       <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden flex flex-col">
         {/* Table Toolbar */}

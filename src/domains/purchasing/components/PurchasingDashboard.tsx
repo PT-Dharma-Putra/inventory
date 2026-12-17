@@ -13,6 +13,7 @@ import { PURCHASING_STEP } from "@/domains/ppic/data/pembelian";
 import { formatRupiah } from "@/domains/ppic/data/dokubah";
 import { listPurchaseOrders, listSuppliers } from "@/domains/purchasing/api";
 import { formatDate } from "@/shared/lib/format-date";
+import PageTitle from '@/shared/components/PageTitle';
 
 const REKAP = "/dashboard/purchasing/laporan/rekap-pembelian";
 
@@ -113,10 +114,7 @@ export default function PurchasingDashboard() {
 
   return (
     <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
-      <div className="mb-8">
-        <h1 className="text-xl font-bold tracking-tight text-gray-900 mb-2">Dashboard purchasing</h1>
-        <p className="text-gray-500">Pantau permintaan pembelian, purchase order, dan supplier.</p>
-      </div>
+      <PageTitle title="Dashboard purchasing" description="Pantau permintaan pembelian, purchase order, dan supplier." />
 
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6 mb-8">
         {canCreatePo && <PendingCard />}

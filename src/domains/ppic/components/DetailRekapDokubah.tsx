@@ -9,6 +9,7 @@ import { ArrowLeft } from 'lucide-react';
 import { formatAngka, formatRupiah, rekap_dokubah_path } from '@/domains/ppic/data/dokubah';
 import { getDokubah } from '@/domains/ppic/api';
 import { useApiData } from '@/shared/lib/use-api-data';
+import PageTitle from '@/shared/components/PageTitle';
 
 type StatusMaterial = 'Aman' | 'Habis' | 'Overbudget';
 
@@ -42,7 +43,7 @@ export default function DetailRekapDokubahPPIC() {
       <Link href={rekap_dokubah_path} aria-label="Kembali ke Rekap Dokubah" className="text-gray-800 hover:opacity-70 transition-opacity">
         <ArrowLeft className="w-5 h-5" strokeWidth={2.5} />
       </Link>
-      <h1 className="text-xl font-extrabold text-black tracking-wide">Detail rekap dokubah</h1>
+      <PageTitle title="Detail rekap dokubah" />
     </div>
   );
 

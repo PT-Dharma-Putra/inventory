@@ -21,6 +21,7 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { TD, TH, THEAD } from '@/shared/components/table-styles';
 import SelectField from '@/shared/components/SelectField';
+import PageTitle from '@/shared/components/PageTitle';
 
 const PAGE_SIZE = 20;
 
@@ -170,8 +171,7 @@ export default function RekapPermintaan(){
     return (
         <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 pb-10 space-y-6">
             <div>
-                <h1 className="text-xl font-bold tracking-tight text-gray-900">Rekap permintaan</h1>
-                <p className="text-gray-500 text-sm mt-1">Kelola pengajuan permintaan pengeluaran bahan &amp; barang dari gudang.</p>
+                <PageTitle title="Rekap permintaan" description="Kelola pengajuan permintaan pengeluaran bahan &amp; barang dari gudang." />
             </div>
 
             <div className="bg-white border border-gray-100 rounded-2xl shadow-sm overflow-hidden">

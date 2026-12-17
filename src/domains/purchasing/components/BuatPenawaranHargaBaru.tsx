@@ -2,6 +2,7 @@
 
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
+import PageTitle from '@/shared/components/PageTitle';
 
 export default function BuatSPHBaru() {
 
@@ -16,9 +17,7 @@ export default function BuatSPHBaru() {
                 <ArrowLeft className="w-5 h-5" strokeWidth={2.5} />
             </Link>
 
-            <h1 className="text-xl font-extrabold text-black tracking-wide">
-                Penawaran harga
-            </h1>
+            <PageTitle title="Penawaran harga" />
         </div>
     );
 

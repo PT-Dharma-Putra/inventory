@@ -11,6 +11,7 @@ import { ExportExcellButton, PrintPdfButton } from '@/shared/components/Tombol';
 import { cetakHtml } from '@/shared/lib/print-html';
 import { formatDate, formatDateTime } from '@/shared/lib/format-date';
 import SelectField from '@/shared/components/SelectField';
+import PageTitle from '@/shared/components/PageTitle';
 
 type TipeMutasi = 'Masuk' | 'Keluar';
 
@@ -166,9 +167,7 @@ export default function RekapStokOpnameMutasiStok() {
   return (
     <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 pb-10">
       {/* Header */}
-      <div className="flex items-center gap-3 mb-6">
-        <h1 className="text-xl font-extrabold text-black tracking-wide">Rekap stok opname &amp; mutasi stok</h1>
-      </div>
+      <PageTitle title="Rekap stok opname &amp; mutasi stok" />
 
       {/* Kontainer konten */}
       <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">

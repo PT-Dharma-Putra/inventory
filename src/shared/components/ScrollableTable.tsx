@@ -16,12 +16,14 @@ type Props = {
   children: ReactNode;
   className?: string;
   ariaLabel?: string;
+  // Ruang (px) di bawah tabel untuk footer dan jarak; default untuk halaman berkartu.
+  reserve?: number;
 };
 
 // Area scroll untuk tabel panjang: header sticky, tinggi mengikuti sisa layar user
 // (diukur dari posisi tabel saat ini), supaya baris yang muat sebanyak mungkin
 // tanpa mendorong footer keluar layar.
-export default function ScrollableTable({ children, className = '', ariaLabel }: Props) {
+export default function ScrollableTable({ children, className = '', ariaLabel, reserve = BOTTOM_RESERVE_PX }: Props) {
   const ref = useRef<HTMLDivElement>(null);
   const [maxHeight, setMaxHeight] = useState(FALLBACK_MAX_HEIGHT);
 
@@ -31,7 +33,7 @@ export default function ScrollableTable({ children, className = '', ariaLabel }:
 
     const compute = () => {
       const top = Math.max(0, el.getBoundingClientRect().top);
-      const available = window.innerHeight - top - BOTTOM_RESERVE_PX;
+      const available = window.innerHeight - top - reserve;
       setMaxHeight(`${Math.max(MIN_HEIGHT_PX, available)}px`);
     };
 
@@ -49,13 +51,17 @@ export default function ScrollableTable({ children, className = '', ariaLabel }:
     const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure);
     observer?.observe(document.body);
     if (el.firstElementChild) observer?.observe(el.firstElementChild);
+    // Baris yang dimuat setelahnya bisa melebarkan tabel tanpa mengubah ukuran elemen yang diamati.
+    const mutations = typeof MutationObserver === 'undefined' ? null : new MutationObserver(measure);
+    mutations?.observe(el, { childList: true, subtree: true });
 
     return () => {
       cancelAnimationFrame(frame);
       window.removeEventListener('resize', measure);
       observer?.disconnect();
+      mutations?.disconnect();
     };
-  }, []);
+  }, [reserve]);
 
   return (
     <div

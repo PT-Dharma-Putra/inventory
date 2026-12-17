@@ -27,9 +27,10 @@ async function ready(api: ReturnType<typeof installFakeApi>) {
   await waitFor(() => expect(api.calls('GET /api/v1/locations').length).toBeGreaterThan(0));
   await waitFor(() => expect(api.calls('GET /api/v1/suppliers').length).toBeGreaterThan(0));
 }
-const openRowMenu = (name: string) => {
-  fireEvent.click(screen.getByRole('button', { name: `Aksi barang ${name}` }));
-  return screen.getByRole('menu', { name: `Aksi barang ${name}` });
+// Semua aksi per baris ada di panel detail; klik baris untuk membukanya.
+const openRow = (name: string) => {
+  fireEvent.click(screen.getByText(name));
+  return within(screen.getByRole('dialog'));
 };
 
 describe('DataBarang list', () => {
@@ -152,15 +153,19 @@ describe('DataBarang assign location', () => {
   async function openAssign(api: ReturnType<typeof installFakeApi>) {
     await ready(api);
     await screen.findByText('A01');
-    fireEvent.click(screen.getByRole('button', { name: 'Tambah Lokasi' }));
+    fireEvent.click(openRow('Barang 2').getByRole('button', { name: 'Tambah Lokasi' }));
     await screen.findByText(/Tambah lokasi/);
   }
 
   it('only offers Tambah Lokasi for items without location', async () => {
     const api = setup();
     await ready(api);
-    expect(screen.getAllByRole('button', { name: 'Tambah Lokasi' })).toHaveLength(1);
-    expect(within(openRowMenu('Barang 1')).getByRole('menuitem', { name: 'Edit Lokasi' })).not.toBeNull();
+    const withLocation = openRow('Barang 1');
+    expect(withLocation.getByRole('button', { name: 'Edit Lokasi' })).not.toBeNull();
+    expect(withLocation.queryByRole('button', { name: 'Tambah Lokasi' })).toBeNull();
+    fireEvent.click(withLocation.getByLabelText('Tutup'));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(openRow('Barang 2').getByRole('button', { name: 'Tambah Lokasi' })).not.toBeNull();
   });
 
   it('PUTs assign-location with the picked location only', async () => {
@@ -228,7 +233,7 @@ describe('DataBarang QR labels', () => {
   it('prints a single label from the row button', async () => {
     const api = setup();
     await ready(api);
-    fireEvent.click(within(openRowMenu('Barang 1')).getByRole('menuitem', { name: 'Cetak Label QR' }));
+    fireEvent.click(openRow('Barang 1').getByRole('button', { name: 'Cetak Label QR' }));
     fireEvent.click(screen.getByRole('button', { name: 'Cetak 1 label' }));
     const frame = await labelFrame();
     expect(frame.srcdoc).toContain('<svg');
@@ -238,7 +243,7 @@ describe('DataBarang QR labels', () => {
   it('mencetak beberapa label untuk barang yang sama sesuai jumlah yang diisi', async () => {
     const api = setup();
     await ready(api);
-    fireEvent.click(within(openRowMenu('Barang 1')).getByRole('menuitem', { name: 'Cetak Label QR' }));
+    fireEvent.click(openRow('Barang 1').getByRole('button', { name: 'Cetak Label QR' }));
     fireEvent.change(screen.getByLabelText('Jumlah label per barang'), { target: { value: '5' } });
     expect(screen.getByText(/1 barang × 5 = 5 label/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Cetak 5 label' }));
@@ -251,7 +256,7 @@ describe('DataBarang QR labels', () => {
     vi.spyOn(HTMLIFrameElement.prototype, 'contentWindow', 'get').mockReturnValue(null);
     const api = setup();
     await ready(api);
-    fireEvent.click(within(openRowMenu('Barang 1')).getByRole('menuitem', { name: 'Cetak Label QR' }));
+    fireEvent.click(openRow('Barang 1').getByRole('button', { name: 'Cetak Label QR' }));
     fireEvent.click(screen.getByRole('button', { name: 'Cetak 1 label' }));
     expect(await screen.findByText(/Dokumen cetak tidak dapat dibuka/)).not.toBeNull();
     expect(document.querySelector('iframe[title="Cetak label barang"]')).toBeNull();
@@ -284,17 +289,17 @@ describe('permissions', () => {
 
   it('hides assign-location from a view-only user', async () => {
     await open(who([]));
-    expect(screen.queryByRole('button', { name: 'Tambah Lokasi' })).toBeNull();
+    expect(openRow('Barang 2').queryByRole('button', { name: 'Tambah Lokasi' })).toBeNull();
   });
 
   it('shows assign-location with item.assign-location', async () => {
     await open(who(['item.assign-location']));
-    expect(screen.getByRole('button', { name: 'Tambah Lokasi' })).not.toBeNull();
+    expect(openRow('Barang 2').getByRole('button', { name: 'Tambah Lokasi' })).not.toBeNull();
   });
 
   it('shows assign-location to a superadmin', async () => {
     await open(who([], true));
-    expect(screen.getByRole('button', { name: 'Tambah Lokasi' })).not.toBeNull();
+    expect(openRow('Barang 2').getByRole('button', { name: 'Tambah Lokasi' })).not.toBeNull();
   });
 
   // Stock is adjusted from its own sidebar menu, so Data Barang has no Stok button.

@@ -14,6 +14,7 @@ import { ExportExcellButton } from '@/shared/components/Tombol';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { TABLE, TD, TD_EMPTY, TH, THEAD } from '@/shared/components/table-styles';
+import PageTitle from '@/shared/components/PageTitle';
 
 const PAGE_SIZE = 20;
 const checkboxClass = 'w-4 h-4 accent-primary cursor-pointer disabled:cursor-not-allowed';
@@ -92,10 +93,7 @@ export default function KartuStok() {
 
   return (
     <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
-      <div className="mb-8">
-        <h1 className="text-xl font-bold tracking-tight text-gray-900 mb-1">Kartu stok</h1>
-        <p className="text-gray-500 text-sm">Riwayat masuk dan keluar tiap barang, terisi otomatis dari transaksi.</p>
-      </div>
+      <PageTitle title="Kartu stok" description="Riwayat masuk dan keluar tiap barang, terisi otomatis dari transaksi." />
 
       <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden flex flex-col">
         <div className="p-5 border-b border-gray-100 bg-gray-50/50 flex flex-col sm:flex-row sm:items-center justify-between gap-4">

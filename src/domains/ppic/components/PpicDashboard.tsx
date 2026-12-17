@@ -12,6 +12,7 @@ import { listApprovals, listDokubah, listPenawaran, listSpkInternal } from '@/do
 import { STATUS_LABEL, lihatPermintaanPath } from '@/domains/ppic/data/pembelian';
 import type { ApprovalStatus } from '@/domains/ppic/types';
 import { formatDate } from '@/shared/lib/format-date';
+import PageTitle from '@/shared/components/PageTitle';
 
 const STATUS_TONE: Record<ApprovalStatus, BadgeTone> = { pending: 'amber', approved: 'green', rejected: 'red', revision_requested: 'amber', cancelled: 'gray' };
 
@@ -64,10 +65,7 @@ export default function PPICDashboard() {
 
   return (
     <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
-      <div className="mb-8">
-        <h1 className="text-xl font-bold tracking-tight text-gray-900 mb-2">Dashboard PPIC</h1>
-        <p className="text-gray-500">Pantau dokumen perubahan, SPK internal, permintaan pembelian, dan penawaran harga.</p>
-      </div>
+      <PageTitle title="Dashboard PPIC" description="Pantau dokumen perubahan, SPK internal, permintaan pembelian, dan penawaran harga." />
 
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 mb-8">
         {canDokubah && (

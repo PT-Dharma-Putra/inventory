@@ -23,6 +23,7 @@ import { printPurchaseOrders } from '@/domains/purchasing/export/print-po';
 import type { PurchaseOrder, PurchaseOrderStatus } from '@/domains/purchasing/types';
 import StatusBadge, { type BadgeTone } from '@/shared/components/StatusBadge';
 import { formatDate } from '@/shared/lib/format-date';
+import PageTitle from '@/shared/components/PageTitle';
 
 export const STATUS_TONE: Record<PurchaseOrderStatus, BadgeTone> = {
   DRAFT: 'amber',
@@ -106,10 +107,7 @@ export default function POBarang() {
   return (
     <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 pb-10">
       {/* Header */}
-      <div className="mb-8">
-        <h1 className="text-xl font-bold tracking-tight text-gray-900 mb-1">PO barang</h1>
-        <p className="text-gray-500 text-sm">Kelola pemesanan pembelian barang.</p>
-      </div>
+      <PageTitle title="PO barang" description="Kelola pemesanan pembelian barang." />
 
       <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
         {/* Pencarian */}

@@ -15,6 +15,7 @@ import { useApiData } from '@/shared/lib/use-api-data';
 import { spk_internal_path } from '@/domains/ppic/data/spk-internal';
 import { INTEGER_INPUT, digitsOnly } from '@/shared/lib/input';
 import { FIELD_GRID, FORM_ERROR, FORM_FOOTER, INPUT, LABEL, TEXTAREA } from '@/shared/components/form-styles';
+import PageTitle from '@/shared/components/PageTitle';
 
 export default function AlokasiBarangPPIC() {
   const canAllocate = useCan('spk-internal.allocate');
@@ -38,7 +39,7 @@ export default function AlokasiBarangPPIC() {
       <Link href={spk_internal_path} replace aria-label="Kembali ke SPK Internal & Mutasi Stok" className="text-gray-800 hover:opacity-70 transition-opacity">
         <ArrowLeft className="w-5 h-5" strokeWidth={2.5} />
       </Link>
-      <h1 className="text-xl font-extrabold text-black tracking-wide">Alokasikan barang</h1>
+      <PageTitle title="Alokasikan barang" />
     </div>
   );
 

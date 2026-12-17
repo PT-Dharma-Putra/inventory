@@ -25,6 +25,7 @@ import { useCan } from '@/domains/auth/user-context';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { TABLE, TD, TD_EMPTY, TH, THEAD, TR } from '@/shared/components/table-styles';
+import PageTitle from '@/shared/components/PageTitle';
 
 const BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 const periodeLabel = (month: number, year: number) => `Stok Opname ${BULAN[month - 1]} ${year}`;
@@ -146,10 +147,7 @@ export function StockOpnameList({ basePath, mode }: Props) {
 
   return (
     <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 pb-10">
-      <div className="flex flex-col justify-start mb-8 gap-2">
-        <h1 className="text-xl font-bold tracking-tight text-gray-900 mb-1">Data stok opname</h1>
-        <p className="text-gray-500 text-sm">{mode === 'ppic' ? 'Buka periode opname dan pantau pengisian Gudang.' : 'Isi jumlah fisik untuk opname yang dibuka PPIC.'}</p>
-      </div>
+      <PageTitle title="Data stok opname" description={mode === 'ppic' ? 'Buka periode opname dan pantau pengisian Gudang.' : 'Isi jumlah fisik untuk opname yang dibuka PPIC.'} />
 
       <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden flex flex-col">
         <div className="p-5 border-b border-gray-100 bg-gray-50/50 flex flex-col lg:flex-row lg:items-center justify-between gap-4">

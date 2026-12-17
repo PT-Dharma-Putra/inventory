@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Search, Filter } from 'lucide-react';
 
-const SEARCH_INPUT_CLASS = "block w-full pl-10 pr-3 py-2 border border-gray-200 rounded-xl leading-5 bg-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary sm:text-sm transition-all";
+const SEARCH_INPUT_CLASS = "block w-full pl-10 pr-3 py-1.5 border border-gray-200 rounded-lg leading-5 bg-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary sm:text-sm transition-all h-9";
 
 type Props = {
   searchValue: string;
@@ -16,7 +16,7 @@ type Props = {
 
 export default function DataBarangToolbar({ searchValue, onSearchChange, searchInputClassName = SEARCH_INPUT_CLASS, bulkActions, filter, trailing }: Props) {
   return (
-    <div className="p-5 border-b border-gray-100 bg-gray-50/50 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div className="px-6 py-3 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       <div className="relative max-w-md w-full">
         <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
           <Search className="h-4 w-4 text-gray-400" />
@@ -30,7 +30,7 @@ export default function DataBarangToolbar({ searchValue, onSearchChange, searchI
           placeholder="Cari kode atau nama barang..."
         />
       </div>
-      <div className="flex flex-wrap items-center gap-2 sm:justify-end">
+      <div className="flex flex-wrap items-center gap-1 sm:justify-end">
         {bulkActions}
         {filter}
         {trailing}
@@ -39,17 +39,20 @@ export default function DataBarangToolbar({ searchValue, onSearchChange, searchI
   );
 }
 
-// Tombol Filter yang membuka panel filter (Gudang dan Superadmin); jumlah filter aktif ditampilkan di label.
+// Tombol ikon Filter yang membuka panel filter; jumlah filter aktif ada di label aksesibilitas dan lencana kecil.
 export function FilterToggle({ open, count, onToggle }: { open: boolean; count: number; onToggle: () => void }) {
+  const label = `Filter${count > 0 ? ` (${count})` : ''}`;
   return (
     <button
       type="button"
       onClick={onToggle}
       aria-expanded={open}
-      className={`flex items-center gap-2 px-3 py-2 border rounded-lg transition-colors text-sm font-medium ${open || count > 0 ? 'bg-primary-tint border-primary/30 text-primary' : 'bg-white border-gray-200 text-gray-600 hover:bg-gray-50'}`}
+      aria-label={label}
+      title={label}
+      className={`relative inline-flex size-9 items-center justify-center rounded-lg transition-colors ${open || count > 0 ? 'bg-primary-tint text-primary' : 'text-gray-600 hover:bg-gray-100'}`}
     >
       <Filter className="w-4 h-4" />
-      <span>Filter{count > 0 ? ` (${count})` : ''}</span>
+      {count > 0 && <span aria-hidden="true" className="absolute right-1 top-1 size-2 rounded-full bg-primary" />}
     </button>
   );
 }

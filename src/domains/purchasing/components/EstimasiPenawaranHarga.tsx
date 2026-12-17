@@ -15,6 +15,7 @@ import { Filter, Plus, Search } from "lucide-react"
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
+import PageTitle from '@/shared/components/PageTitle';
 
 
 
@@ -47,9 +48,7 @@ export default function EstimasiPenawaranHarga() {
     };
     return (
         <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 pb-10">
-            <div className="flex items-center gap-3 mb-4">
-                <h1 className="text-xl font-extrabold text-black tracking-wide">Estimasi penawaran harga pembelian</h1>
-            </div>
+            <PageTitle title="Estimasi penawaran harga pembelian" />
 
             <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
                 <div className="p-5 border-b border-gray-100 bg-gray-50/50 flex flex-col sm:flex-row sm:items-center justify-between gap-4">

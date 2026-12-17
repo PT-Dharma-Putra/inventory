@@ -14,6 +14,7 @@ import { todayIso } from "../date";
 import { formatDate } from "@/shared/lib/format-date";
 import DataTable from '@/shared/components/DataTable';
 import StatusBadge from '@/shared/components/StatusBadge';
+import PageTitle from '@/shared/components/PageTitle';
 
 const fmt = (n: number) => n.toLocaleString("id-ID");
 
@@ -100,10 +101,7 @@ export default function GudangDashboard() {
   const base = gudangBasePath(usePathname());
   return (
     <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
-      <div className="mb-8">
-        <h1 className="text-xl font-bold tracking-tight text-gray-900 mb-2">Dashboard gudang</h1>
-        <p className="text-gray-500">Ringkasan stok, barang masuk dan keluar, serta permintaan material hari ini.</p>
-      </div>
+      <PageTitle title="Dashboard gudang" description="Ringkasan stok, barang masuk dan keluar, serta permintaan material hari ini." />
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
         {canItems && <TotalBarang base={base} />}
         {canReport && <BarangMasukHariIni base={base} />}

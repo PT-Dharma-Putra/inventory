@@ -10,6 +10,7 @@ import { listSpkInternal } from '@/domains/ppic/api';
 import Pagination from '@/shared/components/Pagination';
 import { useApiData } from '@/shared/lib/use-api-data';
 import SelectField from '@/shared/components/SelectField';
+import PageTitle from '@/shared/components/PageTitle';
 
 const cardClass = 'bg-white rounded-sm border border-gray-100 shadow-md p-6 min-h-32';
 const actionButtonClass = 'px-3 py-1 text-xs font-semibold rounded-lg border transition-colors';
@@ -42,9 +43,7 @@ export default function SpkInternalMutasiStokPPIC() {
   return (
     <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 pb-10">
       {/* Header */}
-      <div className="flex items-center gap-3 mb-6">
-        <h1 className="text-xl font-extrabold text-black tracking-wide">SPK internal & mutasi stok</h1>
-      </div>
+      <PageTitle title="SPK internal & mutasi stok" />
 
       {/* Kontainer */}
       <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">

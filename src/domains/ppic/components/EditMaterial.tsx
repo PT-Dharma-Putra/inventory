@@ -19,6 +19,7 @@ import { getDokubah, replaceDokubahMaterials } from '@/domains/ppic/api';
 import { ApiError } from '@/shared/lib/api-client';
 import { useApiData } from '@/shared/lib/use-api-data';
 import { INTEGER_INPUT, digitsOnly } from '@/shared/lib/input';
+import PageTitle from '@/shared/components/PageTitle';
 
 // Struktur data terpadu agar baris bawaan API dan baris baru dikelola dalam satu state tunggal
 type BahanDraftRow = {
@@ -88,7 +89,7 @@ function EditMaterialForm({ dokubah, message }: { dokubah?: DokubahItem; message
       <Link href={backHref} replace aria-label="Kembali" className="text-gray-800 hover:opacity-70 transition-opacity">
         <ArrowLeft className="w-5 h-5" strokeWidth={2.5} />
       </Link>
-      <h1 className="text-xl font-extrabold text-black tracking-wide">Edit material</h1>
+      <PageTitle title="Edit material" />
     </div>
   );
 

@@ -21,6 +21,7 @@ import SelectField from '@/shared/components/SelectField';
 import { FIELD_GRID, FORM_ERROR, FORM_FOOTER, INPUT, LABEL } from '@/shared/components/form-styles';
 import { cn } from '@/lib/utils';
 import { TABLE, TD, TD_EMPTY, THEAD, TR } from '@/shared/components/table-styles';
+import PageTitle from '@/shared/components/PageTitle';
 
 const BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 const fmt = (value: number | null | undefined) => value == null ? '-' : value.toLocaleString('id-ID');
@@ -106,8 +107,7 @@ function FormBody({ detail }: { detail: StockReconciliationDetail | null }) {
       <Link href="/dashboard/ppic/transaksi/pemutihan-stok" className="mb-6 inline-flex items-center gap-2 text-sm font-medium text-gray-600 hover:text-gray-900"><ArrowLeft className="h-4 w-4" />Kembali ke Pemutihan Stok</Link>
       <div className="rounded-2xl border border-gray-100 bg-white shadow-sm overflow-hidden">
         <div className="p-6">
-          <h1 className="text-xl font-bold text-gray-900">{editing ? 'Edit draft pemutihan' : 'Buat pemutihan stok'}</h1>
-          <p className="mt-2 text-sm text-gray-500">Angka sistem hanya untuk review PPIC. Sesuaikan jumlah fisik sebelum posting.</p>
+          <PageTitle title={editing ? 'Edit draft pemutihan' : 'Buat pemutihan stok'} description="Angka sistem hanya untuk review PPIC. Sesuaikan jumlah fisik sebelum posting." />
           <div className={`${FIELD_GRID} mt-4`}>
             <div>
               <span className={LABEL}>Bulan</span>

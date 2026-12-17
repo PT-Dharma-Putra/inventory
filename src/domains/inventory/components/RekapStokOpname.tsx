@@ -13,6 +13,7 @@ import { formatDateTime } from "@/shared/lib/format-date";
 import StatusBadge from '@/shared/components/StatusBadge';
 import { cn } from '@/lib/utils';
 import { TD, TH, THEAD } from '@/shared/components/table-styles';
+import PageTitle from '@/shared/components/PageTitle';
 
 const PAGE_SIZE = 20;
 
@@ -48,8 +49,7 @@ export default function RekapStokOpname() {
     return (
         <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 pb-10 space-y-6">
             <div>
-                <h1 className="text-xl font-bold tracking-tight text-gray-900">Rekap stok opname</h1>
-                <p className="text-gray-500 text-sm mt-1">Monitor dan kelola jumlah barang sistem dan fisik.</p>
+                <PageTitle title="Rekap stok opname" description="Monitor dan kelola jumlah barang sistem dan fisik." />
             </div>
 
             <div className="bg-white border border-gray-100 rounded-2xl shadow-sm overflow-hidden">

@@ -20,7 +20,8 @@ import { useAjukanEdit } from "./barang-keluar/useAjukanEdit";
 import { useBarangKeluarList } from "./barang-keluar/useBarangKeluarList";
 import { useEditBarangKeluar } from "./barang-keluar/useEditBarangKeluar";
 import { useFormBarangKeluar } from "./barang-keluar/useFormBarangKeluar";
-import Notice, { NoticeInfoButton } from "@/shared/components/Notice";
+import Notice from "@/shared/components/Notice";
+import PageTitle from '@/shared/components/PageTitle';
 
 export default function BarangKeluarGudang() {
   const canCreate = useCan("outbound.create");
@@ -51,23 +52,18 @@ export default function BarangKeluarGudang() {
   });
 
   return (
-    <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 pb-10">
+    <div className="-m-4 md:-m-6 flex flex-col animate-in fade-in duration-500">
       {historyId !== null && <RiwayatEditBarangKeluar id={historyId} onClose={() => setHistoryId(null)} />}
-      <div className="flex items-center gap-3 mb-4">
-        <h1 className="text-xl font-extrabold text-black tracking-wide">
-          Data barang keluar
-        </h1>
-        <NoticeInfoButton dismissKey="barang-keluar-edit" title="Edit perlu persetujuan superadmin" />
-      </div>
+      <PageTitle title="Data barang keluar" notice={{ dismissKey: "barang-keluar-edit", title: "Edit perlu persetujuan superadmin" }} />
 
-      <Notice tone="warning" title="Edit perlu persetujuan superadmin" dismissKey="barang-keluar-edit" className="mb-4">
+      <Notice tone="warning" title="Edit perlu persetujuan superadmin" dismissKey="barang-keluar-edit" className="mx-6 mt-4">
         Ajukan edit ke superadmin maksimal 24 jam sejak transaksi dicatat. Setelah disetujui, transaksi hanya dapat diedit satu kali dan semua perubahan tersimpan di riwayat edit.
       </Notice>
 
       {actionError && (
         <div
           role="alert"
-          className="mb-4 flex items-center justify-between gap-3 p-3 bg-red-50 text-red-600 text-sm rounded-lg"
+          className="mx-6 mt-4 flex items-center justify-between gap-3 p-3 bg-red-50 text-red-600 text-sm rounded-lg"
         >
           <span>{actionError}</span>
           <button type="button" onClick={() => setActionError("")} aria-label="Tutup pesan aksi">
@@ -77,12 +73,12 @@ export default function BarangKeluarGudang() {
       )}
 
       {list.downloadError && (
-        <p role="alert" className="mb-4 text-sm text-red-600">
+        <p role="alert" className="mx-6 mt-4 text-sm text-red-600">
           {list.downloadError}
         </p>
       )}
 
-      <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden flex flex-col">
+      <div className="flex flex-col">
         <BarangKeluarToolbar
           searchQuery={list.searchQuery}
           onSearch={list.setSearchQuery}
@@ -108,7 +104,7 @@ export default function BarangKeluarGudang() {
           onResetFilter={list.resetDateFilter}
         />
 
-        <SelectionBanner count={list.selectedCount} onClear={list.clearSelection} />
+        <SelectionBanner count={list.selectedCount} onClear={list.clearSelection} className="mx-6" />
 
         <BarangKeluarTable
           rows={list.rows}
@@ -119,6 +115,7 @@ export default function BarangKeluarGudang() {
           onSort={list.toggle}
           isSelected={list.isSelected}
           allChecked={list.allChecked}
+          selectedCount={list.selectedCount}
           onToggle={list.toggleSelected}
           onToggleAll={list.toggleAllSelected}
           canUpdate={canUpdate}
@@ -147,9 +144,7 @@ export default function BarangKeluarGudang() {
 
         <Pagination page={list.page} pageSize={list.pageSize} total={list.total} onPageChange={list.setPage} />
 
-        <div className="px-5 pb-4">
-          <TableFooter total={list.total} unit="transaksi" />
-        </div>
+        <TableFooter total={list.total} unit="transaksi" className="px-6 py-2 border-t border-gray-100" />
       </div>
 
       {form.isOpen && <BarangKeluarFormModal mode="create" f={form} itemSearch={itemSearch} onBack={() => { if (form.saving) return; form.close(); setPilihJenis(true); }} />}

@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { listUsers } from "../api";
 import { useApiData } from "@/shared/lib/use-api-data";
+import PageTitle from '@/shared/components/PageTitle';
 
 const divisions = [
   { 
@@ -59,8 +60,7 @@ export default function SuperAdminDashboard() {
       {/* Header Section */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl font-bold text-gray-800 tracking-tight">Super admin dashboard</h1>
-          <p className="text-gray-500 mt-1">Kontrol penuh sistem dan manajemen akses pengguna.</p>
+          <PageTitle title="Super admin dashboard" description="Kontrol penuh sistem dan manajemen akses pengguna." />
         </div>
         <Link 
           href="/dashboard/superadmin/users"

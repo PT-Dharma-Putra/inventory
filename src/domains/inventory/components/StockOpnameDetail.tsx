@@ -14,6 +14,7 @@ import { KategoriBadge } from '@/domains/inventory/components/data-barang/DataBa
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { TABLE, TD, THEAD, TR } from '@/shared/components/table-styles';
+import PageTitle from '@/shared/components/PageTitle';
 
 const BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 const STATUS_LABEL: Record<StockOpnameStatus, string> = { OPEN: 'Open', SUBMITTED: 'Disubmit', POSTED: 'Diposting' };
@@ -45,7 +46,7 @@ function Detail({ id }: { id: number }) {
   return (
     <div className="rounded-2xl border border-gray-100 bg-white shadow-sm overflow-hidden">
       <div className="p-6">
-        <h1 className="text-xl font-bold text-gray-900">Stok opname {BULAN[detail.month - 1]} {detail.year}</h1>
+        <PageTitle title={`Stok opname ${BULAN[detail.month - 1]} ${detail.year}`} />
         <p className="mt-2 text-sm text-gray-500">Status: <span className="font-semibold text-gray-700">{STATUS_LABEL[detail.status]}</span></p>
         {detail.progress && <p className="mt-1 text-sm text-gray-500">Progress: {detail.progress.filled} / {detail.progress.total} barang</p>}
         {detail.notes && <p className="mt-3 text-sm text-gray-600">{detail.notes}</p>}

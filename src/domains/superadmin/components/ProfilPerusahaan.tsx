@@ -9,6 +9,7 @@ import { fetchAllPages } from "@/shared/lib/fetch-all";
 import { useApiData } from "@/shared/lib/use-api-data";
 import SearchableSelect from "@/shared/components/SearchableSelect";
 import { FIELD_ERROR, FORM_ERROR, FORM_FOOTER, INPUT, LABEL } from "@/shared/components/form-styles";
+import PageTitle from '@/shared/components/PageTitle';
 
 
 export default function ProfilPerusahaan() {
@@ -25,8 +26,7 @@ export default function ProfilPerusahaan() {
   return (
     <div className="space-y-6 animate-in fade-in duration-500">
       <div>
-        <h1 className="text-xl font-bold text-gray-800 tracking-tight">Profil perusahaan</h1>
-        <p className="text-gray-500 text-sm mt-1">Direktur dan PIC pemesan yang tercetak di PO Barang.</p>
+        <PageTitle title="Profil perusahaan" description="Direktur dan PIC pemesan yang tercetak di PO Barang." />
       </div>
       <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-6 max-w-2xl">
         {loadError ? (

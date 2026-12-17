@@ -17,6 +17,7 @@ import DataBarangToolbar, { FilterToggle } from '@/domains/inventory/components/
 import BulkSupplierAction, { type SupplierMappingResult } from '@/domains/inventory/components/data-barang/BulkSupplierAction';
 import { formatSupplierAmount, materialSuppliers, sortBySupplierAverage, supplierPriceSummary } from '../material-suppliers';
 import { Eye } from 'lucide-react';
+import PageTitle from '@/shared/components/PageTitle';
 
 export default function DataBarangPurchasing() {
   const canView = useCan('item.view');
@@ -83,8 +84,7 @@ export default function DataBarangPurchasing() {
       <StockNotificationDetail />
       <div className="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-4">
         <div>
-          <h1 className="text-xl font-bold tracking-tight text-gray-900 mb-1">Data barang</h1>
-          <p className="text-gray-500 text-sm">Kelola master data barang, material, dan stok inventaris Purchasing.</p>
+          <PageTitle title="Data barang" description="Kelola master data barang, material, dan stok inventaris Purchasing." />
         </div>
       </div>
 

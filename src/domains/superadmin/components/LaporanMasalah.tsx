@@ -12,6 +12,7 @@ import { listBugReports, updateBugReport } from "@/domains/superadmin/api";
 import type { BugReport, BugReportStatus } from "@/domains/superadmin/types";
 import { BugStatusBadge, ScreenshotPreview } from "./BugReportParts";
 import { formatDateTime } from "@/shared/lib/format-date";
+import PageTitle from '@/shared/components/PageTitle';
 
 // "" = Semua. The backend filters by one status per request, so each tab is one request.
 const TABS: { value: BugReportStatus | ""; label: string }[] = [
@@ -59,7 +60,7 @@ export default function LaporanMasalah() {
 
   return (
     <div className="pb-10">
-      <h1 className="mb-5 text-xl font-extrabold">Laporan masalah</h1>
+      <PageTitle title="Laporan masalah" />
       <div className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
         <div className="flex flex-wrap items-center gap-3 border-b border-gray-100 p-5">
           <div role="tablist" aria-label="Filter status" className="flex flex-wrap gap-2">

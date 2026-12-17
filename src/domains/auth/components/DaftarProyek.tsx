@@ -9,8 +9,9 @@ import { useApiData } from "@/shared/lib/use-api-data";
 import { useDebouncedValue } from "@/shared/lib/use-debounced-value";
 import { usePage } from "@/shared/lib/use-page";
 import { formatDate } from "@/shared/lib/format-date";
-import Notice, { NoticeInfoButton } from "@/shared/components/Notice";
+import Notice from "@/shared/components/Notice";
 import SelectField from '@/shared/components/SelectField';
+import PageTitle from '@/shared/components/PageTitle';
 
 type Proyek = {
   client: string;
@@ -62,13 +63,7 @@ export default function DaftarProyekPage() {
       {/* Header Judul */}
       <div className="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-4">
         <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-xl font-bold text-gray-900 tracking-tight">Daftar proyek</h1>
-            <NoticeInfoButton dismissKey="daftar-proyek-refresh" title="Proyek dimuat ulang otomatis" />
-          </div>
-          <p className="text-sm text-gray-500 mt-1">
-            Daftar proyek yang tersedia.
-          </p>
+          <PageTitle title="Daftar proyek" description="Daftar proyek yang tersedia." notice={{ dismissKey: "daftar-proyek-refresh", title: "Proyek dimuat ulang otomatis" }} />
           <Notice tone="info" title="Proyek dimuat ulang otomatis" dismissKey="daftar-proyek-refresh" className="mt-4">
             Setiap 30 menit sistem akan otomatis memuat ulang untuk mendapatkan proyek terbaru.
           </Notice>

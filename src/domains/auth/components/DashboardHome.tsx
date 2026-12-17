@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ShieldCheck } from "lucide-react";
 import { visibleNav, type NavTheme } from "../nav";
 import { useAuthUser } from "../user-context";
+import PageTitle from "@/shared/components/PageTitle";
 
 const THEME: Record<NavTheme, { icon: string; chip: string; border: string }> = {
   fuchsia: { icon: "bg-fuchsia-100 text-fuchsia-700", chip: "hover:bg-fuchsia-50 hover:text-fuchsia-700", border: "hover:border-fuchsia-200" },
@@ -25,12 +26,10 @@ export default function DashboardHome() {
   return (
     <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
       <div className="mb-8">
-        <h1 className="text-xl font-bold tracking-tight text-gray-900 mb-2">
+        <PageTitle title="Dashboard" description={`${user ? `Anda masuk sebagai ${user.isSuperadmin ? "Super Admin" : user.roleName}. ` : ""}Pilih divisi untuk mulai bekerja.`} />
+        <h2 className="text-lg font-semibold text-gray-900">
           Selamat datang{user ? `, ${user.fullName || user.username}` : ""}
-        </h1>
-        <p className="text-gray-500">
-          {user ? `Anda masuk sebagai ${user.isSuperadmin ? "Super Admin" : user.roleName}.` : ""} Pilih divisi untuk mulai bekerja.
-        </p>
+        </h2>
       </div>
 
       {user && divisions.length === 0 && !user.isSuperadmin && (

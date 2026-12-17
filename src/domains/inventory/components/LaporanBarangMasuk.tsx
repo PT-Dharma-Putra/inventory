@@ -25,6 +25,7 @@ import { formatDate } from '@/shared/lib/format-date';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { TD, TH, THEAD } from '@/shared/components/table-styles';
+import PageTitle from '@/shared/components/PageTitle';
 
 const SUMBER_LABEL: Record<InboundSource, string> = {
   SUPPLIER: 'Supplier External',
@@ -198,12 +199,7 @@ export default function LaporanBarangMasuk() {
   return (
     <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 pb-10 space-y-6">
       <div>
-        <h1 className="text-xl font-bold tracking-tight text-gray-900">
-          Rekap barang masuk
-        </h1>
-        <p className="text-gray-500 text-sm mt-1">
-          Arsip pencatatan riwayat penerimaan fisik barang dari supplier dan hasil produksi.
-        </p>
+        <PageTitle title="Rekap barang masuk" description="Arsip pencatatan riwayat penerimaan fisik barang dari supplier dan hasil produksi." />
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">

@@ -12,6 +12,7 @@ import { useApiData } from "@/shared/lib/use-api-data";
 import { usePage } from "@/shared/lib/use-page";
 import { formatDateTime } from "@/shared/lib/format-date";
 import SelectField from '@/shared/components/SelectField';
+import PageTitle from '@/shared/components/PageTitle';
 
 const PAGE_SIZE_OPTIONS = [20, 50, 100];
 
@@ -37,7 +38,7 @@ export default function RiwayatEditBarangKeluar() {
   return (
     <div className="pb-10">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-xl font-extrabold">Riwayat edit barang keluar</h1>
+        <PageTitle title="Riwayat edit barang keluar" />
         <Link
           href="/dashboard/superadmin/transaksi/pengajuan-edit-barang-keluar"
           className="text-sm font-semibold text-indigo-600"

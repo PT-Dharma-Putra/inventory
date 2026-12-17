@@ -12,6 +12,7 @@ import { permissionLabel, resourceLabel } from "@/domains/superadmin/permission-
 import SelectField from '@/shared/components/SelectField';
 import { INPUT, LABEL } from '@/shared/components/form-styles';
 import { confirmAction } from '@/shared/components/ConfirmHost';
+import PageTitle from '@/shared/components/PageTitle';
 
 const sortIds = (ids: number[]) => [...ids].sort((a, b) => a - b);
 
@@ -155,8 +156,7 @@ export default function RolesPage() {
   return (
     <div className="space-y-6 animate-in fade-in duration-500">
       <div>
-        <h1 className="text-xl font-bold text-gray-800 tracking-tight">Kelola role</h1>
-        <p className="text-gray-500 text-sm mt-1">Atur permission yang dimiliki tiap role.</p>
+        <PageTitle title="Kelola role" description="Atur permission yang dimiliki tiap role." />
       </div>
 
       {loadError && (

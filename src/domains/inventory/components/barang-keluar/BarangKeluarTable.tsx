@@ -26,6 +26,8 @@ type Props = {
   onSort: (key: string) => void;
   isSelected: (id: number) => boolean;
   allChecked: boolean;
+  // Jumlah transaksi terpilih; selama 0, centang baris tersembunyi sampai baris di-hover (pola Data Barang).
+  selectedCount: number;
   onToggle: (trx: OutboundRow) => void;
   onToggleAll: () => void;
   canUpdate: boolean;
@@ -40,7 +42,7 @@ type Props = {
 };
 
 export default function BarangKeluarTable({
-  rows, noOffset, loading, error, sort, onSort, isSelected, allChecked, onToggle, onToggleAll,
+  rows, noOffset, loading, error, sort, onSort, isSelected, allChecked, selectedCount, onToggle, onToggleAll,
   canUpdate, userId, requesting, openedId, onRincian, onEdit, onAjukan, onRiwayat,
 }: Props) {
   // Transaksi yang sedang disorot kursor; semua barisnya ikut disorot
@@ -67,7 +69,7 @@ export default function BarangKeluarTable({
   };
 
   return (
-    <ScrollableTable ariaLabel="Tabel barang keluar">
+    <ScrollableTable ariaLabel="Tabel barang keluar" reserve={112}>
       <table className={cn(TABLE, 'whitespace-nowrap')}>
         <thead className={`${STICKY_HEAD_CLASS} ${THEAD}`}>
           <tr>
@@ -173,8 +175,21 @@ export default function BarangKeluarTable({
                   else return;
                   event.preventDefault();
                 },
-              } : {};
-              const rowClass = banyak ? "cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary" : "";
+              } : {
+                // Baris satu barang tidak punya rincian untuk dibuka: klik baris membuka panel rincian.
+                tabIndex: 0,
+                onClick: (event: React.MouseEvent<HTMLTableRowElement>) => {
+                  if (!event.currentTarget.contains(event.target as Node)) return;
+                  if ((event.target as Element).closest(ROW_IGNORE)) return;
+                  onRincian(trx);
+                },
+                onKeyDown: (event: React.KeyboardEvent<HTMLTableRowElement>) => {
+                  if (event.target !== event.currentTarget || (event.key !== "Enter" && event.key !== " ")) return;
+                  event.preventDefault();
+                  onRincian(trx);
+                },
+              };
+              const rowClass = "cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary";
               const pertama = trx.lines[0];
               const jumlah = roundQty(trx.lines.reduce((sum, l) => sum + l.qty, 0));
               return (
@@ -185,7 +200,7 @@ export default function BarangKeluarTable({
                     className={cn("transition-colors group border-t border-gray-200", warna, rowClass)}
                   >
                     <td {...at(0, cn(TD, 'text-center', aksen))}>
-                      <input type="checkbox" aria-label={`Centang transaksi ${trx.noTransaksi ?? trx.id}`} checked={isSelected(trx.id)} onChange={() => onToggle(trx)} className="w-4 h-4 accent-primary cursor-pointer" />
+                      <input type="checkbox" aria-label={`Centang transaksi ${trx.noTransaksi ?? trx.id}`} checked={isSelected(trx.id)} onChange={() => onToggle(trx)} className={cn("w-4 h-4 accent-primary cursor-pointer", selectedCount === 0 && "opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100")} />
                     </td>
                     <td {...at(1, cn(TD, 'px-1 text-center'))}>
                       {banyak && (

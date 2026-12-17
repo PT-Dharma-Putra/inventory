@@ -1401,7 +1401,7 @@ describe('BarangKeluar safety paths', () => {
     await screen.findAllByText('Klien 1');
     fireEvent.change(label('Cari barang keluar'), { target: { value: 'paku' } });
     await waitFor(() => expect(lastQ(api).get('search')).toBe('paku'));
-    fireEvent.click(screen.getByText('Ekspor'));
+    fireEvent.click(screen.getByRole('button', { name: 'Ekspor' }));
     await waitFor(() => expect(exportToExcel).toHaveBeenCalledTimes(1));
     const file = vi.mocked(exportToExcel).mock.calls[0][0];
     expect(file.filename).toBe('rekap-barang-keluar.xlsx');
@@ -1421,7 +1421,7 @@ describe('BarangKeluar safety paths', () => {
     await screen.findAllByText('Klien 1');
     fireEvent.change(label('Cari barang keluar'), { target: { value: 'paku' } });
     await waitFor(() => expect(lastQ(api).get('search')).toBe('paku'));
-    fireEvent.click(screen.getByText('Ekspor'));
+    fireEvent.click(screen.getByRole('button', { name: 'Ekspor' }));
     expect(await screen.findByText('Gagal membuat Excel')).toBeTruthy();
     expect(screen.queryByText('Mengekspor...')).toBeNull();
   });
@@ -1430,7 +1430,7 @@ describe('BarangKeluar safety paths', () => {
     installFakeApi({ 'GET /api/v1/outbound': paged([trx(1)]), 'GET /api/v1/items': items, ...tracking, 'GET /api/v1/reports/outbound/export': fail(500, 'Server ekspor mati') });
     render(<AuthUserProvider user={who(['report.view'])}><BarangKeluar /></AuthUserProvider>);
     await screen.findAllByText('Klien 1');
-    fireEvent.click(screen.getByText('Ekspor'));
+    fireEvent.click(screen.getByRole('button', { name: 'Ekspor' }));
     expect(await screen.findByText('Server ekspor mati')).toBeTruthy();
   });
 
@@ -1525,13 +1525,12 @@ describe('permissions', () => {
     expect(screen.queryByText('Barang Keluar')).toBeNull();
     expect(screen.queryByText('Barang Keluar SPK')).toBeNull();
     expect(screen.queryByText('Barang Keluar Stok / Internal')).toBeNull();
-    expect(screen.queryByText('Ekspor')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Ekspor' })).toBeNull();
   });
 
   it('shows them to a user with the permissions', async () => {
     await open(who(['outbound.create', 'outbound.update', 'report.view']));
     expect(screen.getByRole('button', { name: 'Barang Keluar' })).not.toBeNull();
-    expect(screen.getByText('Ekspor')).not.toBeNull();
     expect(screen.getByRole('button', { name: 'Ekspor' }).querySelector('.lucide-file-up')).not.toBeNull();
   });
 

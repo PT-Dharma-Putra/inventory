@@ -22,6 +22,7 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { TD, TH, THEAD } from '@/shared/components/table-styles';
 import SelectField from '@/shared/components/SelectField';
+import PageTitle from '@/shared/components/PageTitle';
 
 const RECIPIENT_LABEL: Record<RecipientType, string> = {
     PRODUKSI: 'Tukang / Produksi',
@@ -172,8 +173,7 @@ export default function LaporanBarangKeluar() {
     return (
         <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 pb-10 space-y-6">
             <div>
-                <h1 className="text-xl font-bold tracking-tight text-gray-900">Rekap barang keluar</h1>
-                <p className="text-gray-500 text-sm mt-1">Arsip pencatatan riwayat pengeluaran fisik barang dari gudang.</p>
+                <PageTitle title="Rekap barang keluar" description="Arsip pencatatan riwayat pengeluaran fisik barang dari gudang." />
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">

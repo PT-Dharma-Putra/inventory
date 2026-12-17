@@ -21,6 +21,7 @@ import { Button } from '@/components/ui/button';
 import { FORM_ERROR, FORM_FOOTER, INPUT, LABEL } from '@/shared/components/form-styles';
 import { cn } from '@/lib/utils';
 import { TD, TD_EMPTY, TH, THEAD } from '@/shared/components/table-styles';
+import PageTitle from '@/shared/components/PageTitle';
 
 // ---------- Import Excel ----------
 export type LocationDataImportRow = {
@@ -203,10 +204,7 @@ export function DataLokasi() {
 
   return (
     <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 pb-10">
-      <div className="flex flex-col justify-start mb-8 gap-2">
-        <h1 className="text-xl font-bold tracking-tight text-gray-900 mb-1">Data lokasi</h1>
-        <p className="text-gray-500 text-sm">Kelola kode lokasi rak penyimpanan beserta keterangannya.</p>
-      </div>
+      <PageTitle title="Data lokasi" description="Kelola kode lokasi rak penyimpanan beserta keterangannya." />
 
       <div className="bg-white w-full rounded-2xl shadow-sm border border-gray-100 overflow-hidden flex flex-col">
         {/* Toolbar */}

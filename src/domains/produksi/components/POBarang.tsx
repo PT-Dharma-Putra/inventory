@@ -24,6 +24,7 @@ import { useApiData } from "@/shared/lib/use-api-data";
 import { useDebouncedValue } from "@/shared/lib/use-debounced-value";
 import { usePage } from "@/shared/lib/use-page";
 import { formatDate } from "@/shared/lib/format-date";
+import PageTitle from '@/shared/components/PageTitle';
 
 const PAGE_SIZE = 20;
 const HEADERS = ["No", "Tanggal", "Nomor PO", "No SPK", "Kode Barang", "Nama Barang", "Satuan", "Qty PO", "Diterima", "Sisa", "Supplier", "Status"];
@@ -70,10 +71,7 @@ export default function RealisasiSPK() {
 
   return (
     <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 pb-10">
-      <div className="mb-8">
-        <h1 className="text-xl font-bold tracking-tight text-gray-900 mb-1">PO barang</h1>
-        <p className="text-gray-500 text-sm">Barang yang dipesan lewat PO beserta jumlah yang sudah diterima gudang.</p>
-      </div>
+      <PageTitle title="PO barang" description="Barang yang dipesan lewat PO beserta jumlah yang sudah diterima gudang." />
 
       <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
         <div className="p-5 border-b border-gray-100 bg-gray-50/50 flex flex-col sm:flex-row sm:items-center justify-between gap-4">

@@ -9,6 +9,7 @@ import { ApiError } from "@/shared/lib/api-client";
 import { useApiData } from "@/shared/lib/use-api-data";
 import { Button } from '@/components/ui/button';
 import { TABLE } from '@/shared/components/table-styles';
+import PageTitle from '@/shared/components/PageTitle';
 
 type DataRealisasi = {
   tanggal: string;
@@ -234,7 +235,7 @@ function ChecklistForm({ detail }: { detail: ChecklistDokubahDetail }) {
       {header}
 
       <form onSubmit={handleSimpan} noValidate className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
-        <h1 className="text-xl font-bold text-gray-900 text-center mb-8">Checklist dokubah</h1>
+        <PageTitle title="Checklist dokubah" />
 
         {/* Info pekerjaan */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-x-16 gap-y-3 max-w-4xl mx-auto items-start">

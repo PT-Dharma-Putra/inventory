@@ -11,6 +11,7 @@ import type { BugReport } from "@/domains/superadmin/types";
 import { BugStatusBadge, ScreenshotThumb } from "@/domains/superadmin/components/BugReportParts";
 import LaporMasalahModal from "./LaporMasalahModal";
 import { formatDateTime } from "@/shared/lib/format-date";
+import PageTitle from '@/shared/components/PageTitle';
 
 const PAGE_SIZE = 20;
 const COLUMNS = ["Waktu", "Deskripsi", "Screenshot", "Status", "Catatan IT"];
@@ -27,10 +28,7 @@ export default function LaporanMasalahSaya() {
 
   return (
     <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 pb-10">
-      <div className="flex flex-col justify-start mb-8 gap-2">
-        <h1 className="text-xl font-bold tracking-tight text-gray-900 mb-1">Laporan masalah</h1>
-        <p className="text-gray-500 text-sm">Riwayat laporan masalah Anda dan tanggapan dari tim IT.</p>
-      </div>
+      <PageTitle title="Laporan masalah" description="Riwayat laporan masalah Anda dan tanggapan dari tim IT." />
 
       <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden flex flex-col">
         <div className="p-5 border-b border-gray-100 bg-gray-50/50 flex items-center justify-between gap-4">

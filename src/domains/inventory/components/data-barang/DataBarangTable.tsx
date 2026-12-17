@@ -36,33 +36,37 @@ type Props = {
   columns: BarangColumn[];
   sort: Sort;
   onSort: (by: string) => void;
-  photo: { canUpload: boolean; onUploaded?: () => void };
+  // Tanpa `photo` kolom Foto tidak ditampilkan (foto dilihat di panel detail).
+  photo?: { canUpload: boolean; onUploaded?: () => void };
   selection?: BarangSelection;
   rowActions?: (item: ItemListRow) => ReactNode;
   // Klik baris untuk membuka detail; kontrol dan overlay di dalam baris tidak memicu navigasi.
   onRowClick?: (item: ItemListRow) => void;
   rowClassName: (item: ItemListRow, index: number) => string;
   tbodyClassName?: string;
-  // Bekukan N kolom pertama (centang, No, Foto, lalu `columns`) dan aksi di kanan. Kolom `columns` yang dibekukan wajib punya width.
+  // Bekukan N kolom pertama (centang, No, Foto bila ada, lalu `columns`) dan aksi di kanan. Kolom `columns` yang dibekukan wajib punya width.
   pinLeft?: number;
   pinRight?: boolean;
+  // Ruang di bawah tabel (px) untuk baris total; lihat ScrollableTable.
+  bottomReserve?: number;
 };
 
 const W = { check: 40, no: 56, foto: 72, aksi: 72, kolom: 160 };
 
 // Tabel Data Barang: kolom No, Foto, kolom per peran, dan Aksi. Kolom centang hanya bila `selection` diisi.
-export default function DataBarangTable({ rows, loading, columns, sort, onSort, photo, selection, rowActions, onRowClick, rowClassName, tbodyClassName, pinLeft = 0, pinRight = false }: Props) {
+export default function DataBarangTable({ rows, loading, columns, sort, onSort, photo, selection, rowActions, onRowClick, rowClassName, tbodyClassName, pinLeft = 0, pinRight = false, bottomReserve }: Props) {
+  const f = photo ? 1 : 0;
   const widths = [
-    ...(selection ? [W.check] : []), W.no, W.foto, ...columns.map((c) => c.width ?? W.kolom), ...(rowActions ? [W.aksi] : []),
+    ...(selection ? [W.check] : []), W.no, ...(photo ? [W.foto] : []), ...columns.map((c) => c.width ?? W.kolom), ...(rowActions ? [W.aksi] : []),
   ];
   const pr = rowActions && pinRight ? 1 : 0;
   const b = selection ? 1 : 0;
   const P = (i: number, head = false) => pin(widths, i, pinLeft, pr, head);
   // Props sel: className + style pin; `cls` digabung ke className yang ada.
   const at = (i: number, cls = '', head = false) => ({ className: cn(cls, P(i, head).className), style: P(i, head).style });
-  const colSpan = columns.length + 2 + Number(!!selection) + Number(!!rowActions);
+  const colSpan = columns.length + 1 + f + Number(!!selection) + Number(!!rowActions);
   return (
-    <ScrollableTable ariaLabel="Tabel Data Barang">
+    <ScrollableTable ariaLabel="Tabel Data Barang" reserve={bottomReserve}>
       <table className={cn(TABLE, 'whitespace-nowrap')}>
         <thead className={`${STICKY_HEAD_CLASS} ${THEAD}`}>
           <tr>
@@ -79,11 +83,11 @@ export default function DataBarangTable({ rows, loading, columns, sort, onSort, 
               </th>
             )}
             <th scope="col" {...at(b, TH, true)}>No</th>
-            <th scope="col" {...at(b + 1, TH, true)}>Foto</th>
+            {photo && <th scope="col" {...at(b + 1, TH, true)}>Foto</th>}
             {columns.map((col, j) => col.sortKey ? (
-              <SortableTh key={col.label} label={col.label} sortKey={col.sortKey} sort={sort} onSort={onSort} align={col.align} {...at(b + 2 + j, 'px-6 py-4', true)} />
+              <SortableTh key={col.label} label={col.label} sortKey={col.sortKey} sort={sort} onSort={onSort} align={col.align} {...at(b + 1 + f + j, 'px-6 py-4', true)} />
             ) : (
-              <th key={col.label} scope="col" {...at(b + 2 + j, `px-6 py-3 ${col.align === 'right' ? 'text-right' : col.align === 'center' ? 'text-center' : ''}`, true)}>{col.label}</th>
+              <th key={col.label} scope="col" {...at(b + 1 + f + j, `px-6 py-3 ${col.align === 'right' ? 'text-right' : col.align === 'center' ? 'text-center' : ''}`, true)}>{col.label}</th>
             ))}
             {rowActions && <th scope="col" {...at(widths.length - 1, cn(TH, 'text-center'), true)}>Aksi</th>}
           </tr>
@@ -118,11 +122,13 @@ export default function DataBarangTable({ rows, loading, columns, sort, onSort, 
                 </td>
               )}
               <td {...at(b, cn(TD, 'text-gray-500'))}>{index + 1}</td>
-              <td {...at(b + 1, TD)}>
-                <ItemPhoto item={item} canUpload={photo.canUpload} onUploaded={photo.onUploaded} />
-              </td>
+              {photo && (
+                <td {...at(b + 1, TD)}>
+                  <ItemPhoto item={item} canUpload={photo.canUpload} onUploaded={photo.onUploaded} />
+                </td>
+              )}
               {columns.map((col, j) => col.cell && (
-                <td key={col.label} {...at(b + 2 + j, col.tdClassName ?? 'px-6 py-3')}>{col.cell(item, index)}</td>
+                <td key={col.label} {...at(b + 1 + f + j, col.tdClassName ?? 'px-6 py-3')}>{col.cell(item, index)}</td>
               ))}
               {rowActions && <td {...at(widths.length - 1, cn(TD, 'text-center'))}>{rowActions(item)}</td>}
             </tr>

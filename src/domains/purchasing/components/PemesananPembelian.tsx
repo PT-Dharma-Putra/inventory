@@ -25,6 +25,7 @@ import { printPurchaseOrder } from '@/domains/purchasing/export/print-po';
 import { PurchaseOrderParties, PurchaseOrderTotalsSection } from './PurchaseOrderSections';
 import { purchaseOrderTotals } from '../po-totals';
 import { groupPoPreparation, readPoPreparation, type PreparedPoLine } from '../po-preparation';
+import PageTitle from '@/shared/components/PageTitle';
 
 type BarisHarga = { kodeBarang: string; harga: string; diskon: string };
 
@@ -62,7 +63,7 @@ export default function PemesananPembelianPurchasing() {
           <Link href={rekap_pembelian_path} aria-label="Kembali" className="text-gray-800 hover:opacity-70 transition-opacity">
             <ArrowLeft className="w-5 h-5" strokeWidth={2.5} />
           </Link>
-          <h1 className="text-xl font-extrabold text-black tracking-wide">Rekap pembelian gudang</h1>
+          <PageTitle title="Rekap pembelian gudang" />
         </div>
         <div className="bg-white rounded-2xl shadow-sm border border-gray-100 px-6 py-10 text-center text-gray-400 italic">
           Permintaan pembelian tidak ditemukan.
@@ -169,7 +170,7 @@ function FormPemesanan({ permintaan, proyek, noSpk, showHeader, poState, initial
       <Link href={backPath} aria-label="Kembali" className="text-gray-800 hover:opacity-70 transition-opacity">
         <ArrowLeft className="w-5 h-5" strokeWidth={2.5} />
       </Link>
-      <h1 className="text-xl font-extrabold text-black tracking-wide">Rekap pembelian gudang</h1>
+      <PageTitle title="Rekap pembelian gudang" />
     </div>
   );
 

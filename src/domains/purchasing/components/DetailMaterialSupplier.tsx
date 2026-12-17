@@ -10,6 +10,7 @@ import { useCan } from '@/domains/auth/user-context';
 import { useApiData } from '@/shared/lib/use-api-data';
 import { formatSupplierAmount, isSupplierAmount, materialSuppliers, supplierPriceSummary } from '../material-suppliers';
 import Notice from '@/shared/components/Notice';
+import PageTitle from '@/shared/components/PageTitle';
 
 function MaterialSuppliers({ itemId }: { itemId: number }) {
   const { data: item, loading, error } = useApiData(() => getItem(itemId), `purchasing-material-suppliers:${itemId}`, 'Gagal memuat detail supplier material.');
@@ -68,8 +69,7 @@ export default function DetailMaterialSupplier() {
   return (
     <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
       <Link href="/dashboard/purchasing/master/data-barang" className="mb-6 inline-flex items-center gap-2 text-sm font-medium text-gray-600 hover:text-gray-900"><ArrowLeft className="h-4 w-4" />Kembali ke Data Barang</Link>
-      <h1 className="mb-2 text-xl font-bold tracking-tight text-gray-900">Detail supplier material</h1>
-      <p className="mb-6 text-sm text-gray-500">Daftar supplier, sisa stok, dan harga material dari masing-masing supplier.</p>
+      <PageTitle title="Detail supplier material" description="Daftar supplier, sisa stok, dan harga material dari masing-masing supplier." />
       {!canView ? <p role="alert">Anda tidak memiliki izin melihat detail supplier material.</p> : !validId ? <p role="alert">ID barang tidak valid.</p> : <MaterialSuppliers key={itemId} itemId={itemId} />}
     </div>
   );

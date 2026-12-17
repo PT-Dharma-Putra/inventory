@@ -25,6 +25,7 @@ import { gudang_permintaan_pembelian_path } from '@/domains/inventory/permintaan
 import { cetakFormPermintaanPembelian, penyetujuPermintaanPembelian } from '@/domains/ppic/print-permintaan-pembelian';
 import { formatDate } from '@/shared/lib/format-date';
 import Notice from "@/shared/components/Notice";
+import PageTitle from '@/shared/components/PageTitle';
 
 const kolomWajib = (r: Row, gudang: boolean) => [r.namaBarang, r.qty, r.satuan, r.proyek, ...(perluKategori(r, gudang) ? [r.kategori] : [])];
 
@@ -228,9 +229,7 @@ export default function TambahPermintaanPembelianPPIC({ permintaan, basePath = p
         <button type="button" onClick={() => router.back()} aria-label="Kembali" className="text-gray-800 hover:opacity-70 transition-opacity">
           <ArrowLeft className="w-5 h-5" strokeWidth={2.5} />
         </button>
-        <h1 className="text-xl font-extrabold text-black tracking-wide">
-          {editing ? 'Edit permintaan pembelian' : permintaan ? 'Perbaiki permintaan pembelian' : 'Ajukan permintaan pembelian'}
-        </h1>
+        <PageTitle title={editing ? 'Edit permintaan pembelian' : permintaan ? 'Perbaiki permintaan pembelian' : 'Ajukan permintaan pembelian'} />
       </div>
 
       <form noValidate onSubmit={handlePeriksa} className="w-full">

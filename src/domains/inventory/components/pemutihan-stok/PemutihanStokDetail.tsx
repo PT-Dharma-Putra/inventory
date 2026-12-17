@@ -16,6 +16,7 @@ import { formatDateTime } from '@/shared/lib/format-date';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { TABLE, TD, THEAD, TR } from '@/shared/components/table-styles';
+import PageTitle from '@/shared/components/PageTitle';
 
 const BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 const fmt = (value: number | null | undefined) => value == null ? '-' : value.toLocaleString('id-ID');
@@ -70,7 +71,7 @@ export default function PemutihanStokDetail() {
       <div className="rounded-2xl border border-gray-100 bg-white shadow-sm overflow-hidden">
         <div className="flex flex-wrap items-start justify-between gap-4 p-6">
           <div>
-            <h1 className="text-xl font-bold text-gray-900">Pemutihan stok {BULAN[detail.month - 1]} {detail.year}</h1>
+            <PageTitle title={`Pemutihan stok ${BULAN[detail.month - 1]} ${detail.year}`} />
             <p className="mt-2 text-sm text-gray-500">Status: <span className="font-semibold text-gray-700">{detail.status === 'POSTED' ? 'Diposting' : 'Draft'}</span></p>
             {detail.status === 'POSTED' && <p className="mt-1 text-sm text-gray-500">Diposting oleh {detail.postedByName ?? detail.postedBy ?? '-'}{detail.postedAt ? ` · ${formatDateTime(detail.postedAt)}` : ''}</p>}
             {detail.notes && <p className="mt-2 text-sm text-gray-600">{detail.notes}</p>}

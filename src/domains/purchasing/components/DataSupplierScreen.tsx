@@ -20,6 +20,7 @@ import { confirmAction } from '@/shared/components/ConfirmHost';
 import type { SupplierImportRow } from '@/domains/purchasing/modal/supplier';
 import ImportSupplierModal from '@/domains/purchasing/components/ImportSupplierModal';
 import ImportSupplierMapping from '@/domains/purchasing/components/ImportSupplierMapping';
+import PageTitle from '@/shared/components/PageTitle';
 
 export type DataSupplierProps = {
   /** link tombol Detail Barang, khusus divisi */
@@ -107,10 +108,7 @@ export default function DataSupplierScreen({ detailHref }: DataSupplierProps) {
 
   return (
     <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 pb-10">
-      <div className="flex flex-col justify-start mb-8 gap-2">
-        <h1 className="text-xl font-bold tracking-tight text-gray-900 mb-1">Data supplier</h1>
-        <p className="text-gray-500 text-sm">Kelola informasi mitra pemasok dan rincian kontak mereka.</p>
-      </div>
+      <PageTitle title="Data supplier" description="Kelola informasi mitra pemasok dan rincian kontak mereka." />
 
       <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden flex flex-col">
         {/* Table Toolbar */}

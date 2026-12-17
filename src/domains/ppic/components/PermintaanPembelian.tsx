@@ -13,6 +13,7 @@ import { getPurchaseRequestMapping } from '@/domains/purchasing/api';
 import StatusBadge, { type BadgeTone } from '@/shared/components/StatusBadge';
 import type { ApprovalStatus } from '@/domains/ppic/types';
 import { formatDate, formatDateTime } from '@/shared/lib/format-date';
+import PageTitle from '@/shared/components/PageTitle';
 
 const STATUS_TONE: Record<ApprovalStatus, BadgeTone> = {
   pending: 'amber',
@@ -90,7 +91,7 @@ export default function PermintaanPembelianPPIC({ backPath = rekap_pembelian_pat
       <Link href={backPath} aria-label="Kembali" className="text-gray-800 hover:opacity-70 transition-opacity">
         <ArrowLeft className="w-5 h-5" strokeWidth={2.5} />
       </Link>
-      <h1 className="text-xl font-extrabold text-black tracking-wide">{title}</h1>
+      <PageTitle title={title} />
       {status && <StatusBadge tone={STATUS_TONE[status.api]}>{status.label}</StatusBadge>}
     </div>
   );

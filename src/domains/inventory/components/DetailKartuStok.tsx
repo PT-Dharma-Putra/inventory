@@ -16,6 +16,7 @@ import { formatDate } from '@/shared/lib/format-date';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { TABLE, TD, TD_EMPTY, TH, THEAD, TR } from '@/shared/components/table-styles';
+import PageTitle from '@/shared/components/PageTitle';
 
 const fmt = (n: number) => n.toLocaleString('id-ID');
 
@@ -82,7 +83,7 @@ export default function KartuStokDetail() {
             <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden flex flex-col">
                 <div className="p-5 border-b border-gray-100 bg-gray-50/50 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div>
-                        <h1 className="text-xl font-bold text-gray-900">Kartu stok{data ? ` · ${data.item.name}` : ''}</h1>
+                        <PageTitle title={`Kartu stok${data ? ` · ${data.item.name}` : ''}`} />
                         {data && (
                             <p className="text-sm text-gray-500 mt-0.5">
                                 Kode <span className="font-mono">{data.item.code ?? '-'}</span> · Satuan {data.item.unit} · Stok saat ini{' '}

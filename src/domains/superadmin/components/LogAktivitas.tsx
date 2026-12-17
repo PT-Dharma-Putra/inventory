@@ -13,6 +13,7 @@ import StatusBadge, { type BadgeTone } from "@/shared/components/StatusBadge";
 import { listAuditLogs, listAuditTables } from "@/domains/superadmin/api";
 import type { AuditAction, AuditLog } from "@/domains/superadmin/types";
 import { formatDateTime } from "@/shared/lib/format-date";
+import PageTitle from '@/shared/components/PageTitle';
 
 const PAGE_SIZE = 20;
 
@@ -157,8 +158,7 @@ export default function LogAktivitas() {
     <div className="pb-10">
       <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold text-gray-900">Log aktivitas</h1>
-          <p className="mt-1 text-sm text-gray-500">Jejak setiap perubahan data: siapa, kapan, dan apa yang berubah.</p>
+          <PageTitle title="Log aktivitas" description="Jejak setiap perubahan data: siapa, kapan, dan apa yang berubah." />
         </div>
         <Button variant="outline"
           type="button"

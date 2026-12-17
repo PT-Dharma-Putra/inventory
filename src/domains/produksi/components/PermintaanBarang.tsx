@@ -22,6 +22,7 @@ import { PERMINTAAN_BARANG_ENABLED, PERMINTAAN_BARANG_PRINT_ENABLED } from '../f
 import { TABLE, THEAD, TH, TD, TR, TD_EMPTY } from '@/shared/components/table-styles';
 import PermintaanBarangForm from './PermintaanBarangForm';
 import { formatDate } from '@/shared/lib/format-date';
+import PageTitle from '@/shared/components/PageTitle';
 
 const PAGE_SIZE = 20;
 
@@ -99,8 +100,7 @@ function PermintaanBarangScreen() {
     <div className="pb-10 space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-        <h1 className="text-xl font-bold text-gray-900">Permintaan barang</h1>
-        <p className="text-sm text-gray-500 mt-1">Permintaan bahan dan barang dari gudang untuk produksi.</p>
+        <PageTitle title="Permintaan barang" description="Permintaan bahan dan barang dari gudang untuk produksi." />
         </div>
         {canCreate && <Button type="button" onClick={() => { setNotice(''); setActionError(''); setShowForm(true); }} className="font-semibold">Buat Permintaan</Button>}
       </div>

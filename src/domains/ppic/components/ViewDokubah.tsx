@@ -20,6 +20,7 @@ import { useDokubahSearch } from '@/domains/ppic/use-dokubah-search';
 import { cetakHtml } from '@/shared/lib/print-html';
 import { formatDate, formatDateTime } from '@/shared/lib/format-date';
 import Notice from "@/shared/components/Notice";
+import PageTitle from '@/shared/components/PageTitle';
 
 const fieldClass = 'w-full px-3 py-2 border border-gray-300 rounded-lg text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors';
 const readOnlyFieldClass = `${fieldClass} bg-gray-50 cursor-default`;
@@ -58,7 +59,7 @@ export default function ViewDokubahPPIC() {
       <Link href={dokubah_path} aria-label="Kembali ke daftar Dokubah" className="text-gray-800 hover:opacity-70 transition-opacity">
         <ArrowLeft className="w-5 h-5" strokeWidth={2.5} />
       </Link>
-      <h1 className="text-xl font-extrabold text-black tracking-wide">View dokubah</h1>
+      <PageTitle title="View dokubah" />
     </div>
   );
 

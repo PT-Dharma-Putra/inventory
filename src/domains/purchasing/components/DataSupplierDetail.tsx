@@ -9,6 +9,7 @@ import DataTable from '@/shared/components/DataTable';
 import StatusBadge from '@/shared/components/StatusBadge';
 import { Button } from '@/components/ui/button';
 import { useApiData } from '@/shared/lib/use-api-data';
+import PageTitle from '@/shared/components/PageTitle';
 
 const tahunSekarang = new Date().getFullYear();
 
@@ -31,11 +32,8 @@ export default function DetailDataBarang() {
           <Link href={backPath} aria-label="Kembali ke Data Supplier" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-700 hover:bg-gray-50">
             <ArrowLeft className="h-4 w-4" />
           </Link>
-        <h1 className="text-xl font-bold tracking-tight text-gray-900 mb-1">Detail data barang</h1>
+        <PageTitle title="Detail data barang" description={`Daftar barang untuk supplier ${data?.supplierName ?? 'terkait'}.`} />
         </div>
-        <p className="text-gray-500 text-sm">
-          Daftar barang untuk supplier {data?.supplierName ?? 'terkait'}.
-        </p>
       </div>
 
       <div className="w-full bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden flex flex-col">

@@ -15,6 +15,7 @@ import type { MaterialRequestDetail } from "../types";
 import { formatDate } from "@/shared/lib/format-date";
 import { cn } from '@/lib/utils';
 import { TD, TH } from '@/shared/components/table-styles';
+import PageTitle from '@/shared/components/PageTitle';
 
 interface InfoRowProps {
   label: string;
@@ -97,9 +98,7 @@ export default function DetailRekapPermintaan() {
         >
           <ArrowLeft className="w-5 h-5" strokeWidth={2.5} />
         </button>
-        <h1 className="text-xl font-extrabold text-black tracking-wide">
-          Detail rekap permintaan
-        </h1>
+        <PageTitle title="Detail rekap permintaan" />
       </div>
 
       <h2 className="mb-6 text-center text-lg font-bold text-gray-900">

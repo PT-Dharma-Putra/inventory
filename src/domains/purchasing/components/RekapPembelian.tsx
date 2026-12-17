@@ -21,6 +21,7 @@ import { mapConcurrent } from '@/shared/lib/map-concurrent';
 import StatusBadge, { type BadgeTone } from '@/shared/components/StatusBadge';
 import type { ApprovalStatus } from '@/domains/ppic/types';
 import { formatDate } from '@/shared/lib/format-date';
+import PageTitle from '@/shared/components/PageTitle';
 
 const STATUS_TONE: Record<ApprovalStatus, BadgeTone> = {
   pending: 'amber',
@@ -111,10 +112,7 @@ export function RekapPembelianReport({
   return (
     <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 pb-10">
       {/* Header */}
-      <div className="mb-8">
-        <h1 className="text-xl font-bold tracking-tight text-gray-900 mb-1">Daftar permintaan pembelian</h1>
-        <p className="text-gray-500 text-sm">Kelola pengajuan permintaan pembelian barang.</p>
-      </div>
+      <PageTitle title="Daftar permintaan pembelian" description="Kelola pengajuan permintaan pembelian barang." />
 
       <div className="w-full bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
         {/* Pencarian */}

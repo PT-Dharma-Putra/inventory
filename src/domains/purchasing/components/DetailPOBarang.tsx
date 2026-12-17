@@ -12,6 +12,7 @@ import StatusBadge, { type BadgeTone } from '@/shared/components/StatusBadge';
 import type { PurchaseOrderStatus } from '@/domains/purchasing/types';
 import { useApiData } from '@/shared/lib/use-api-data';
 import { formatDate } from '@/shared/lib/format-date';
+import PageTitle from '@/shared/components/PageTitle';
 
 const cellClass = 'px-3 py-2 border-b border-r border-gray-300';
 const infoLabelClass = `${cellClass} w-40 text-xs text-gray-800 align-top`;
@@ -43,7 +44,7 @@ export default function DetailPOBarang() {
     <div className="pb-10">
       <div className="flex items-center gap-3 mb-6">
         <Link href={po_barang_path} aria-label="Kembali ke PO Barang" className="text-gray-800 hover:opacity-70"><ArrowLeft className="w-5 h-5" /></Link>
-        <h1 className="text-xl font-extrabold text-black">Detail PO barang</h1>
+        <PageTitle title="Detail PO barang" />
       </div>
       {!canView ? (
         <p role="alert" className="py-10 text-center text-sm text-gray-500">Anda tidak memiliki izin untuk melihat PO Barang.</p>

@@ -24,6 +24,7 @@ import DataBarangToolbar from '@/domains/inventory/components/data-barang/DataBa
 import ItemFormModal, { type ItemForm } from '@/domains/inventory/components/data-barang/modals/ItemFormModal';
 import BulkStokMinimumModal from '@/domains/inventory/components/data-barang/BulkStokMinimumModal';
 import SelectionBanner from '@/shared/components/SelectionBanner';
+import PageTitle from '@/shared/components/PageTitle';
 const BulkPhotoModal = dynamic(() => import('@/domains/inventory/components/BulkPhotoModal'), { ssr: false });
 
 const emptyForm: ItemForm = { name: '', unit: '', category: '' };
@@ -153,8 +154,7 @@ export default function DataBarangPPIC() {
       <StockNotificationDetail />
       <div className="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-4">
         <div>
-          <h1 className="text-xl font-bold tracking-tight text-gray-900 mb-1">Data barang</h1>
-          <p className="text-gray-500 text-sm">Kelola master data barang, material, dan stok inventaris PPIC.</p>
+          <PageTitle title="Data barang" description="Kelola master data barang, material, dan stok inventaris PPIC." />
         </div>
       </div>
 

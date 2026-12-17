@@ -16,6 +16,7 @@ import { ApiError } from "@/shared/lib/api-client";
 import { useApiData } from "@/shared/lib/use-api-data";
 import SortableTh, { useSort } from "@/shared/components/SortableTh";
 import EditModeBar, { useBatchEdit } from "@/shared/components/EditModeBar";
+import PageTitle from '@/shared/components/PageTitle';
 
 export type LookupConfig = {
   title: string; // "Kategori barang"
@@ -113,8 +114,7 @@ export default function MasterLookup({ config }: { config: LookupConfig }) {
   return (
     <div className="space-y-6 animate-in fade-in duration-500">
       <div>
-        <h1 className="text-xl font-bold text-gray-800 tracking-tight">{title}</h1>
-        <p className="text-sm text-gray-500">Daftar {singular.toLowerCase()} yang bisa dipilih pada data barang.</p>
+        <PageTitle title={title} description={`Daftar ${singular.toLowerCase()} yang bisa dipilih pada data barang.`} />
       </div>
 
       <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">

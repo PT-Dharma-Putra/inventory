@@ -18,6 +18,7 @@ import { detailPoPath, po_barang_path, purchaseOrderSpk } from '../data/pembelia
 import { purchaseOrderTotals } from '../po-totals';
 import type { PurchaseOrder, PurchaseOrderLineInput, Supplier } from '../types';
 import { PurchaseOrderParties, PurchaseOrderTotalsSection } from './PurchaseOrderSections';
+import PageTitle from '@/shared/components/PageTitle';
 
 const cellInputClass = `${LINE_INPUT} min-w-28`;
 const dividerClass = 'border-t border-gray-400 my-6';
@@ -35,7 +36,7 @@ export default function EditPOBarang() {
     <div className="pb-10">
       <div className="mb-6 flex items-center gap-3">
         <Link href={po_barang_path} aria-label="Kembali ke PO Barang"><ArrowLeft className="h-5 w-5" /></Link>
-        <h1 className="text-xl font-extrabold text-gray-900">Edit PO barang</h1>
+        <PageTitle title="Edit PO barang" />
       </div>
       {!allowed ? <p role="alert">Anda tidak memiliki izin untuk mengedit PO.</p>
         : loading ? <p role="status">Memuat data PO...</p>

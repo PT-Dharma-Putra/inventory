@@ -39,6 +39,8 @@ export function pin(widths: number[], i: number, left = 0, right = 0, head = fal
 
 // Menandai area scroll yang bergeser ke kanan (data-sl) atau masih punya isi di kanan (data-sr).
 export function syncScrollEdges(root: HTMLElement, scroller: HTMLElement = root) {
-  root.toggleAttribute('data-sl', scroller.scrollLeft > 0);
-  root.toggleAttribute('data-sr', scroller.scrollLeft + scroller.clientWidth < scroller.scrollWidth - 1);
+  // Bayangan hanya bila tabel benar-benar bisa digeser (lebih lebar dari area) dan belum mentok di tepi itu.
+  const overflow = scroller.scrollWidth - scroller.clientWidth;
+  root.toggleAttribute('data-sl', overflow > 2 && scroller.scrollLeft > 0);
+  root.toggleAttribute('data-sr', overflow > 2 && scroller.scrollLeft + scroller.clientWidth < scroller.scrollWidth - 2);
 }

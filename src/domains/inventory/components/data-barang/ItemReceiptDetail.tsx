@@ -14,6 +14,7 @@ import { formatDate } from '@/shared/lib/format-date';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { TABLE, TD, TD_EMPTY, TH, THEAD } from '@/shared/components/table-styles';
+import PageTitle from '@/shared/components/PageTitle';
 
 const rupiah = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 });
 
@@ -102,8 +103,7 @@ export default function ItemReceiptDetail() {
         <ArrowLeft className="h-4 w-4" />
         Kembali ke Data Barang
       </Link>
-      <h1 className="mb-2 text-xl font-bold tracking-tight text-gray-900">Detail barang</h1>
-      <p className="mb-6 text-sm text-gray-500">Riwayat penerimaan material berdasarkan tanggal masuk dan supplier.</p>
+      <PageTitle title="Detail barang" description="Riwayat penerimaan material berdasarkan tanggal masuk dan supplier." />
       {!canView ? <p role="alert">Anda tidak memiliki izin melihat detail barang.</p> : !validId ? <p role="alert">ID barang tidak valid.</p> : <ReceiptDetail key={itemId} itemId={itemId} />}
     </div>
   );

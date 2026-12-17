@@ -17,7 +17,8 @@ import { ExportExcellButton, PrintPdfButton } from '@/shared/components/Tombol';
 import { Button } from '@/components/ui/button';
 import StatusBadge from '@/shared/components/StatusBadge';
 import { THEAD } from '@/shared/components/table-styles';
-import Notice, { NoticeInfoButton } from "@/shared/components/Notice";
+import Notice from "@/shared/components/Notice";
+import PageTitle from '@/shared/components/PageTitle';
 
 const PAGE_SIZE = 20;
 const cellClass = 'px-4 py-3';
@@ -106,11 +107,7 @@ export function RealisasiSpkReport({ rowHref }: { rowHref?: (id: string) => stri
   return (
     <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 pb-10 space-y-6">
       <div>
-        <div className="flex items-center gap-2">
-          <h1 className="text-xl font-bold tracking-tight text-gray-900">Realisasi SPK</h1>
-          <NoticeInfoButton dismissKey="realisasi-spk-sumber" title="Sumber data realisasi" />
-        </div>
-        <p className="text-gray-500 text-sm mt-1">Ringkasan realisasi biaya dan pemakaian material per SPK.</p>
+        <PageTitle title="Realisasi SPK" description="Ringkasan realisasi biaya dan pemakaian material per SPK." notice={{ dismissKey: "realisasi-spk-sumber", title: "Sumber data realisasi" }} />
       </div>
 
       <Notice tone="warning" title="Sumber data realisasi" dismissKey="realisasi-spk-sumber">{SUMBER_DATA_NOTICE}</Notice>

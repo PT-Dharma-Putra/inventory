@@ -19,6 +19,7 @@ import { useSelection } from '@/shared/lib/use-selection';
 import SortableTh, { useSort } from '@/shared/components/SortableTh';
 import SelectionBanner from '@/shared/components/SelectionBanner';
 import SelectField from '@/shared/components/SelectField';
+import PageTitle from '@/shared/components/PageTitle';
 
 const cellClass = TD;
 const cardClass = 'bg-white rounded-sm border border-gray-100 shadow-md p-6 min-h-32';
@@ -148,9 +149,7 @@ export default function RekapDokubahView({ detailPath, showAnggaran = false, sor
   return (
     <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 pb-10">
       {/* Header */}
-      <div className="flex items-center gap-3 mb-6">
-        <h1 className="text-xl font-extrabold text-black tracking-wide">Rekap dokubah</h1>
-      </div>
+      <PageTitle title="Rekap dokubah" />
 
       {/* Kontainer konten */}
       <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">

@@ -22,6 +22,7 @@ import Modal from '@/shared/components/Modal';
 import { PreviewFields, PreviewSection } from '@/shared/components/PreviewSummary';
 import { formatDate } from '@/shared/lib/format-date';
 import { FIELD_GRID, FORM_ERROR, FORM_FOOTER, INPUT, LABEL, LINE_CELL, LINE_INPUT, LINE_TABLE, LINE_TD, LINE_TD_READONLY, LINE_TH, LINE_THEAD, LINE_WRAP, TEXTAREA } from '@/shared/components/form-styles';
+import PageTitle from '@/shared/components/PageTitle';
 
 type BarangRow = { id: number; itemId?: number; kodeSku: string; namaBarang: string; totalQty: string; alokasiSpkKlien: string; alokasiStokBebas: string };
 type Line = { itemId: number; totalQty: number; alokasiSpkKlien: number; alokasiStokBebas: number };
@@ -147,7 +148,7 @@ export default function BuatSpkInternalPPIC() {
         <Link href={spk_internal_path} aria-label="Kembali ke SPK Internal & Mutasi Stok" className="text-gray-800 hover:opacity-70 transition-opacity">
           <ArrowLeft className="w-5 h-5" strokeWidth={2.5} />
         </Link>
-        <h1 className="text-xl font-extrabold text-black tracking-wide">Buat SPK internal</h1>
+        <PageTitle title="Buat SPK internal" />
       </div>
 
       <form noValidate onSubmit={handlePeriksa} className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">

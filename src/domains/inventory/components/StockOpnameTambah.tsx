@@ -20,6 +20,7 @@ import { cn } from '@/lib/utils';
 import { TABLE, TD, TD_EMPTY, THEAD, TR } from '@/shared/components/table-styles';
 import Notice from '@/shared/components/Notice';
 import { FORM_ERROR, FORM_FOOTER, INPUT, LABEL } from '@/shared/components/form-styles';
+import PageTitle from '@/shared/components/PageTitle';
 
 const BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 const STATUS_LABEL: Record<StockOpnameStatus, string> = { OPEN: 'Open', SUBMITTED: 'Disubmit', POSTED: 'Diposting' };
@@ -179,8 +180,7 @@ function FormIsi({ detail, base }: { detail: StockOpnameDetail; base: string }) 
       <div className="flex items-center gap-3 mb-6">
         <Link href={`${base}/transaksi/stock-opname`} aria-label="Kembali" className="text-gray-800 hover:opacity-70 transition-opacity"><ArrowLeft className="w-5 h-5" strokeWidth={2.5} /></Link>
         <div>
-          <h1 className="text-xl font-extrabold text-black tracking-wide">Stok opname {BULAN[detail.month - 1]} {detail.year}</h1>
-          <p className="text-sm text-gray-500">Status: {STATUS_LABEL[detail.status]} · Progress: {filled} / {total} barang</p>
+          <PageTitle title={`Stok opname ${BULAN[detail.month - 1]} ${detail.year}`} description={`Status: ${STATUS_LABEL[detail.status]} · Progress: ${filled} / ${total} barang`} />
         </div>
       </div>
 

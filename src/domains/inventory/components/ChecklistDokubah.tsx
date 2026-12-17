@@ -9,6 +9,7 @@ import { listChecklistDokubah } from "@/domains/inventory/api";
 import { useApiData } from "@/shared/lib/use-api-data";
 import { useDebouncedValue } from "@/shared/lib/use-debounced-value";
 import DataTable from '@/shared/components/DataTable';
+import PageTitle from '@/shared/components/PageTitle';
 
 const PAGE_SIZE = 20;
 
@@ -28,9 +29,7 @@ export default function CeklistDokubahPage() {
 
   return (
     <main className="animate-in fade-in slide-in-from-bottom-4 duration-500 pb-10">
-      <h1 className="text-xl font-extrabold text-black tracking-wide mb-4">
-        Daftar checklist dokubah
-      </h1>
+      <PageTitle title="Daftar checklist dokubah" />
 
       <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden flex flex-col">
         {/* Toolbar */}
