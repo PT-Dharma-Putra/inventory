@@ -8,6 +8,7 @@ import { ApiError } from "@/shared/lib/api-client";
 import { useApiData } from "@/shared/lib/use-api-data";
 import { useCan } from "@/domains/auth/user-context";
 import { permissionLabel, resourceLabel } from "@/domains/superadmin/permission-label";
+import { confirmAction } from '@/shared/components/ConfirmHost';
 
 const sortIds = (ids: number[]) => [...ids].sort((a, b) => a - b);
 
@@ -138,7 +139,7 @@ export default function RolesPage() {
   };
 
   const handleDelete = async () => {
-    if (!selected || !window.confirm(`Hapus role ${selected.name}?`)) return;
+    if (!selected || !(await confirmAction({ title: `Hapus role ${selected.name}?`, confirmLabel: 'Hapus', destructive: true }))) return;
     setActionError("");
     try {
       await deleteRole(selected.id);

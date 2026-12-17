@@ -5,6 +5,9 @@ import { AuthUserProvider } from '@/domains/auth/user-context';
 import type { AuthUser } from '@/domains/auth/types';
 import DataBarangGudang from './DataBarang';
 import ItemReceiptDetail from '@/domains/inventory/components/data-barang/ItemReceiptDetail';
+import { confirmAction } from '@/shared/components/ConfirmHost';
+
+vi.mock('@/shared/components/ConfirmHost', () => ({ confirmAction: vi.fn().mockResolvedValue(true) }));
 
 const nav = vi.hoisted(() => ({ push: vi.fn() }));
 vi.mock('next/navigation', () => ({
@@ -160,7 +163,7 @@ describe('DataBarang superadmin: detail penerimaan', () => {
   });
 
   it('tidak menavigasi saat checkbox atau tombol aksi di dalam baris diklik', async () => {
-    vi.spyOn(window, 'confirm').mockReturnValue(false);
+    vi.mocked(confirmAction).mockResolvedValueOnce(false);
     setup({}, {}, { rows: [item] });
     const row = (await screen.findByText('Barang 1')).closest('tr')!;
     fireEvent.click(within(row).getByLabelText('Pilih Barang 1'));
@@ -208,12 +211,11 @@ describe('DataBarang superadmin: Hapus', () => {
   afterEach(() => vi.restoreAllMocks());
 
   it('tidak ada hapus massal; barang yang sudah dipakai transaksi ditolak dengan pesan jelas', async () => {
-    vi.spyOn(window, 'confirm').mockReturnValue(true);
-    setup({}, { 'DELETE /api/v1/items/1': fail(409, 'Still in use by other data') });
+        setup({}, { 'DELETE /api/v1/items/1': fail(409, 'Still in use by other data') });
     await screen.findByText('Barang 1');
     expect(screen.queryByRole('button', { name: /Hapus Massal/ })).toBeNull();
     fireEvent.click(rowAction('Barang 1', 'Hapus barang'));
-    expect(window.confirm).toHaveBeenCalledWith('Hapus barang "Barang 1" (LEM013)? Tindakan ini tidak bisa dibatalkan.');
+    expect(confirmAction).toHaveBeenCalledWith(expect.objectContaining({ title: 'Hapus barang "Barang 1" (LEM013)?' }));
     expect(await screen.findByText('Barang "Barang 1" tidak bisa dihapus karena sudah dipakai transaksi.')).not.toBeNull();
   });
 });

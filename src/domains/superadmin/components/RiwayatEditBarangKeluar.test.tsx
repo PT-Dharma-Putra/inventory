@@ -78,7 +78,7 @@ describe("Superadmin warehouse edit history", () => {
     expect(within(changes).queryByText("SPK")).toBeNull();
     expect(within(dialog).getByText(/Superadmin ·/)).toBeTruthy();
     expect(within(dialog).getByText("1 data diubah oleh gudang.")).toBeTruthy();
-    fireEvent.click(within(dialog).getByRole("button", { name: "Tutup riwayat edit" }));
+    fireEvent.click(within(dialog).getByRole("button", { name: "Tutup" }));
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 

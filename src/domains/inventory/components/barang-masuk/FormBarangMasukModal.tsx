@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
-import { Camera, Plus, Printer, ScanLine, X } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Camera, Plus, Printer, ScanLine } from 'lucide-react';
+import Modal from '@/shared/components/Modal';
 import SearchableSelect from '@/shared/components/SearchableSelect';
 import QrCameraScanner from '../QrCameraScanner';
 import BarisBarangMasukTable from './BarisBarangMasukTable';
@@ -26,26 +26,13 @@ function WaktuSekarang() {
 
 export default function FormBarangMasukModal({ onClose, onSave }: { onClose: () => void; onSave: SaveBarangMasuk }) {
   const { scanRef, ...f } = useFormBarangMasuk(onSave);
-  const headingRef = useRef<HTMLHeadingElement>(null);
-  useEffect(() => { if (f.preview || !f.scanOpen) headingRef.current?.focus(); }, [f.preview, f.scanOpen]);
   const visibleError = f.error || (!f.preview ? f.poError : '');
 
-  return createPortal(
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 backdrop-blur-md p-4">
-      <form role="dialog" aria-modal="true" aria-labelledby="barang-masuk-title" aria-describedby="barang-masuk-qc-note"
-        noValidate onSubmit={(event) => { event.preventDefault(); f.openPreview(false); }}
-        className="relative bg-white rounded-xl shadow-2xl w-full max-w-5xl max-h-full overflow-y-auto p-6 sm:p-8 animate-in zoom-in-95 duration-200">
+  return (
+    <Modal title={f.preview ? 'PREVIEW BARANG MASUK' : 'FORM BARANG MASUK'} size="xl" onClose={() => { if (!f.saving) onClose(); }}>
+      <form noValidate onSubmit={(event) => { event.preventDefault(); f.openPreview(false); }}>
         <fieldset disabled={f.saving} className="min-w-0 border-0 p-0 m-0">
-          <button type="button" aria-label="Tutup" onClick={onClose} disabled={f.saving}
-            className="absolute top-5 right-5 w-8 h-8 flex items-center justify-center rounded-full bg-gray-50 text-gray-400 hover:bg-gray-100 hover:text-gray-700 disabled:opacity-50">
-            <X className="h-4 w-4" />
-          </button>
-          <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 mb-6 pr-10">
-            <h2 ref={headingRef} tabIndex={-1} id="barang-masuk-title" className="text-[18px] font-extrabold text-black tracking-wide outline-none">
-              {f.preview ? 'PREVIEW BARANG MASUK' : 'FORM BARANG MASUK'}
-            </h2>
-            <p className="px-4 py-2 border border-gray-300 rounded-lg bg-gray-50 text-sm text-gray-800">Jumlah Barang : {f.baris.length}</p>
-          </div>
+          <p className="mb-4 px-4 py-2 border border-gray-300 rounded-lg bg-gray-50 text-sm text-gray-800 w-fit">Jumlah Barang : {f.baris.length}</p>
           <p id="barang-masuk-qc-note" className="mb-5 rounded-lg border border-orange-100 bg-orange-50 px-3 py-2 text-xs text-orange-900">
             <strong>Catatan:</strong> Hanya barang lolos QC yang menambah stok. Barang tidak lolos QC dicatat sebagai retur.
           </p>
@@ -141,7 +128,6 @@ export default function FormBarangMasukModal({ onClose, onSave }: { onClose: () 
           <p className="mt-3 mb-4 text-sm text-gray-500">Periksa semua barang sebelum disimpan. Gunakan Kembali Edit jika ada yang perlu diperbaiki.</p>
         </fieldset>
       </form>
-    </div>,
-    document.body,
+    </Modal>
   );
 }

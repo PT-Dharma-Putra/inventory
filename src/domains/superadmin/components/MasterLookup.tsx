@@ -5,6 +5,8 @@ import { Plus, Search, Trash, Trash2 } from "lucide-react";
 import type { ItemLookup } from "@/domains/inventory/api";
 import type { ListParams, PaginatedResult, SortParams } from "@/domains/inventory/types";
 import { useClampPage } from '@/shared/lib/use-page';
+import Modal from "@/shared/components/Modal";
+import { confirmAction } from "@/shared/components/ConfirmHost";
 import Pagination from "@/shared/components/Pagination";
 import { useCan } from "@/domains/auth/user-context";
 import { ApiError } from "@/shared/lib/api-client";
@@ -55,8 +57,8 @@ export default function MasterLookup({ config }: { config: LookupConfig }) {
   const cols = 3 + (withPrefix ? 1 : 0) + (canDelete ? 1 : 0);
 
   // Baris yang diedit disimpan per id; pindah halaman, cari, atau urutkan membuat baris itu tidak tampil lagi, jadi tanya dulu.
-  const leaveRows = (apply: () => void) => {
-    if (edit.dirty > 0 && !window.confirm("Ada perubahan yang belum disimpan. Buang perubahan?")) return;
+  const leaveRows = async (apply: () => void) => {
+    if (edit.dirty > 0 && !(await confirmAction({ title: "Ada perubahan yang belum disimpan. Buang perubahan?", confirmLabel: "Buang", destructive: true }))) return;
     edit.cancel();
     apply();
   };
@@ -95,7 +97,7 @@ export default function MasterLookup({ config }: { config: LookupConfig }) {
     }, reload);
 
   const hapus = async (row: ItemLookup) => {
-    if (!window.confirm(`Hapus ${singular.toLowerCase()} "${row.name}"?`)) return;
+    if (!(await confirmAction({ title: `Hapus ${singular.toLowerCase()} "${row.name}"?`, confirmLabel: "Hapus", destructive: true }))) return;
     setActionError("");
     try {
       await remove(row.id);
@@ -216,10 +218,18 @@ export default function MasterLookup({ config }: { config: LookupConfig }) {
       </div>
 
       {open && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 backdrop-blur-md p-4">
-          <div className="bg-white rounded-xl shadow-2xl w-full max-w-120 p-8 relative" role="dialog" aria-modal="true" aria-label={`Tambah ${singular}`}>
-            <button type="button" onClick={close} aria-label="Tutup" className="absolute top-5 right-5 w-8 h-8 flex items-center justify-center rounded-full bg-gray-50 text-gray-400 hover:bg-gray-100 hover:text-gray-700 transition-colors">✕</button>
-            <h2 className="text-xl font-extrabold text-gray-900 mb-6 tracking-wide">TAMBAH {singular.toUpperCase()}</h2>
+        <Modal
+          title={`TAMBAH ${singular.toUpperCase()}`}
+          onClose={close}
+          footer={
+            <>
+              <button type="button" onClick={close} className="px-4 py-2 text-sm font-medium text-gray-600 border border-gray-200 rounded-lg hover:bg-gray-50">Batal</button>
+              <button type="button" onClick={save} disabled={saving} className="px-6 py-2 bg-[#FF8A00] text-white rounded-lg font-semibold text-sm hover:bg-orange-600 disabled:opacity-60">
+                {saving ? "Menyimpan..." : "Simpan"}
+              </button>
+            </>
+          }
+        >
             <label htmlFor="lookup-name" className="block text-sm font-semibold text-gray-700 mb-2">Nama {singular}</label>
             <input
               id="lookup-name"
@@ -249,14 +259,7 @@ export default function MasterLookup({ config }: { config: LookupConfig }) {
               </>
             )}
             {formError && <div className="mt-4 p-3 bg-red-50 text-red-600 text-sm rounded-lg">{formError}</div>}
-            <div className="flex justify-end gap-2 pt-6">
-              <button type="button" onClick={close} className="px-4 py-2 text-sm font-medium text-gray-600 border border-gray-200 rounded-lg hover:bg-gray-50">Batal</button>
-              <button type="button" onClick={save} disabled={saving} className="px-6 py-2 bg-[#FF8A00] text-white rounded-lg font-semibold text-sm hover:bg-orange-600 disabled:opacity-60">
-                {saving ? "Menyimpan..." : "Simpan"}
-              </button>
-            </div>
-          </div>
-        </div>
+        </Modal>
       )}
     </div>
   );

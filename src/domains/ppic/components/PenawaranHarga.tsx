@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { useCan } from '@/domains/auth/user-context';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
@@ -8,6 +8,7 @@ import { Search, Plus } from 'lucide-react';
 import { createPenawaran, listPenawaran } from '@/domains/ppic/api';
 import { estimasiPenawaranPath, penawaranBasePath, STATUS_UI, type StatusPenawaran } from '@/domains/ppic/data/penawaran-harga';
 import { ApiError } from '@/shared/lib/api-client';
+import Modal from '@/shared/components/Modal';
 import Pagination from '@/shared/components/Pagination';
 import { useApiData } from '@/shared/lib/use-api-data';
 
@@ -51,16 +52,6 @@ export default function PenawaranHargaPPIC() {
   };
 
   const tutupModal = () => setShowModal(false);
-
-  // Tutup pop up dengan tombol Escape
-  useEffect(() => {
-    if (!showModal) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setShowModal(false);
-    };
-    document.addEventListener('keydown', onKeyDown);
-    return () => document.removeEventListener('keydown', onKeyDown);
-  }, [showModal]);
 
   const handleSimpan = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -169,20 +160,31 @@ export default function PenawaranHargaPPIC() {
 
       {/* Pop up Tambah Data */}
       {showModal && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
-          onClick={tutupModal}
+        <Modal
+          title="Tambah Penawaran Harga"
+          size="sm"
+          onClose={tutupModal}
+          footer={
+            <>
+              <button
+                type="button"
+                onClick={tutupModal}
+                className="px-6 py-2 border border-[#FF8A00] text-[#FF8A00] bg-white text-sm font-semibold rounded-lg hover:bg-orange-50 transition-colors"
+              >
+                Batal
+              </button>
+              <button
+                type="submit"
+                form="modal-penawaran-form"
+                disabled={saving}
+                className="px-6 py-2 bg-[#FF8A00] text-white text-sm font-semibold rounded-lg hover:bg-orange-600 shadow-sm shadow-orange-500/20 transition-colors disabled:opacity-60"
+              >
+                {saving ? 'Menyimpan...' : 'Simpan'}
+              </button>
+            </>
+          }
         >
-          <form
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="modal-judul"
-            onSubmit={handleSimpan}
-            onClick={(e) => e.stopPropagation()}
-            noValidate
-            className="w-full max-w-sm bg-white rounded-2xl shadow-xl p-6"
-          >
-            <h2 id="modal-judul" className="text-base font-extrabold text-black mb-4">Tambah Penawaran Harga</h2>
+          <form id="modal-penawaran-form" onSubmit={handleSimpan} noValidate>
 
             <label htmlFor="modal-nama-client" className="block text-sm font-medium text-gray-800 mb-2">Nama Client</label>
             <input
@@ -214,25 +216,8 @@ export default function PenawaranHargaPPIC() {
               className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm text-gray-800 bg-white placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 transition-colors"
             />
             {modalError && <p className="mt-2 text-xs text-red-600">{modalError}</p>}
-
-            <div className="flex justify-end gap-3 mt-6">
-              <button
-                type="button"
-                onClick={tutupModal}
-                className="px-6 py-2 border border-[#FF8A00] text-[#FF8A00] bg-white text-sm font-semibold rounded-lg hover:bg-orange-50 transition-colors"
-              >
-                Batal
-              </button>
-              <button
-                type="submit"
-                disabled={saving}
-                className="px-6 py-2 bg-[#FF8A00] text-white text-sm font-semibold rounded-lg hover:bg-orange-600 shadow-sm shadow-orange-500/20 transition-colors disabled:opacity-60"
-              >
-                {saving ? 'Menyimpan...' : 'Simpan'}
-              </button>
-            </div>
           </form>
-        </div>
+        </Modal>
       )}
     </div>
   );

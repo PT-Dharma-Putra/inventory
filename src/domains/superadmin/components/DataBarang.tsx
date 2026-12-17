@@ -30,6 +30,7 @@ import RowActions from '@/shared/components/RowActions';
 import ActionIcon from '@/shared/components/ActionIcon';
 import AdjustStokModal from '@/domains/inventory/components/data-barang/modals/AdjustStokModal';
 import { MasterData, mstrDataTemplateExample, mstrDataTemplateHeaders, type MasterDataImportRow, MAX_IMPORT_ROWS } from '@/domains/inventory/components/data-barang/modals/ImportMasterData';
+import { confirmAction } from '@/shared/components/ConfirmHost';
 
 export { MasterData, mstrDataTemplateExample, mstrDataTemplateHeaders };
 export type { MasterDataImportRow };
@@ -136,7 +137,7 @@ export default function DataBarangGudang() {
   // Untuk barang dobel/salah input, satu per satu (sengaja tanpa hapus massal). BE menolak (409) barang yang sudah
   // dipakai transaksi atau punya riwayat harga supplier, supaya kartu stok tidak putus.
   const handleHapus = async (item: ItemListRow) => {
-    if (!window.confirm(`Hapus barang "${item.name}"${item.code ? ` (${item.code})` : ''}? Tindakan ini tidak bisa dibatalkan.`)) return;
+    if (!(await confirmAction({ title: `Hapus barang "${item.name}"${item.code ? ` (${item.code})` : ''}?`, description: 'Tindakan ini tidak bisa dibatalkan.', confirmLabel: 'Hapus', destructive: true }))) return;
     setActionError('');
     setImportNote('');
     try {

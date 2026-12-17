@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmAction } from '@/shared/components/ConfirmHost';
 import React, { useState } from 'react';
 import { useCan } from '@/domains/auth/user-context';
 import Link from 'next/link';
@@ -176,8 +177,8 @@ function FormEstimasi({ detail }: { detail: PenawaranDetail }) {
     void jalankan(async () => (await simpan()) !== null, 'Penawaran harga tersimpan.');
   };
 
-  const handlePublish = () => {
-    if (!window.confirm('Publish akan mengunci penawaran ini dan tidak bisa diubah lagi. Lanjutkan?')) return;
+  const handlePublish = async () => {
+    if (!(await confirmAction({ title: 'Publish akan mengunci penawaran ini dan tidak bisa diubah lagi. Lanjutkan?', confirmLabel: 'Publish' }))) return;
     void jalankan(async () => {
       if (!(await simpan())) return false;
       setSaved(await publishPenawaran(saved.id));

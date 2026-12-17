@@ -12,7 +12,7 @@ const toFile = (aoa: unknown[][]) => {
 };
 
 function setup(maxRows?: number) {
-  const { container } = render(
+  render(
     <ImportExcelButton
       templateHeaders={headers}
       templateFilename="t.xlsx"
@@ -26,7 +26,7 @@ function setup(maxRows?: number) {
     />,
   );
   fireEvent.click(screen.getByText('Import Excel'));
-  return container.querySelector('input[type="file"]') as HTMLInputElement;
+  return document.body.querySelector('input[type="file"]') as HTMLInputElement;
 }
 
 describe('ImportExcelButton', () => {

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { X } from 'lucide-react';
+import Modal from '@/shared/components/Modal';
 import { importItems } from '@/domains/inventory/api';
 import type { MasterDataImportRow } from '@/domains/inventory/components/data-barang/modals/ImportMasterData';
 
@@ -75,16 +75,18 @@ export default function ImportBarangMapping({ rows, options, canSetSupplier = tr
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-      <div className="w-full max-w-6xl max-h-[92vh] flex flex-col bg-white rounded-2xl shadow-xl" role="dialog" aria-modal="true" aria-label="Mapping barang">
-        <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
-          <div>
-            <h2 className="font-bold text-gray-900">Mapping Barang ({rows.length})</h2>
-            <p className="text-xs text-gray-500">Isi tiap sel dengan dropdown (Tab pindah sel, ketik huruf untuk lompat ke opsi, Ctrl+D salin dari baris atas), atau centang beberapa barang lalu terapkan sekaligus. {incomplete} barang belum lengkap.</p>
-          </div>
-          <button type="button" onClick={onClose} aria-label="Tutup" className="text-gray-400 hover:text-gray-600"><X className="w-5 h-5" /></button>
-        </div>
-
+    <Modal
+      title={`Mapping Barang (${rows.length})`}
+      size="xl"
+      onClose={onClose}
+      footer={
+        <>
+          <button type="button" onClick={onClose} className="px-4 py-2 text-sm font-medium text-gray-600 border border-gray-200 rounded-lg hover:bg-gray-50">Batal</button>
+          <button type="button" onClick={save} disabled={incomplete > 0 || saving} className="px-5 py-2 text-sm font-semibold text-white bg-[#FF8A00] rounded-lg hover:bg-orange-600 disabled:opacity-50 disabled:cursor-not-allowed">{saving ? 'Menyimpan...' : 'Simpan'}</button>
+        </>
+      }
+    >
+      <p className="text-xs text-gray-500 -mt-3 mb-3">Isi tiap sel dengan dropdown (Tab pindah sel, ketik huruf untuk lompat ke opsi, Ctrl+D salin dari baris atas), atau centang beberapa barang lalu terapkan sekaligus. {incomplete} barang belum lengkap.</p>
         <div className="p-4 space-y-3 border-b border-gray-100">
           <div className="flex flex-wrap items-center gap-2">
             <input value={search} onChange={(e) => { setSearch(e.target.value); setPage(0); }} placeholder="Cari nama atau kode" aria-label="Cari barang" className={`${selectClass} w-56`} />
@@ -136,18 +138,13 @@ export default function ImportBarangMapping({ rows, options, canSetSupplier = tr
         </div>
 
         {error && <p className="mx-4 mt-3 p-3 text-xs text-red-700 bg-red-50 border border-red-200 rounded-xl">{error}</p>}
-        <div className="flex items-center justify-between gap-2 px-5 py-4 border-t border-gray-100">
-          <div className="flex items-center gap-2 text-sm text-gray-600">
+        <div className="flex items-center gap-2 pt-3 text-sm text-gray-600">
+          <div className="flex items-center gap-2">
             <button type="button" disabled={page <= 0} onClick={() => setPage(page - 1)} className="px-3 py-1.5 border border-gray-200 rounded-lg disabled:opacity-40">Sebelumnya</button>
             <span>{Math.min(page, pages - 1) + 1} / {pages}</span>
             <button type="button" disabled={page >= pages - 1} onClick={() => setPage(page + 1)} className="px-3 py-1.5 border border-gray-200 rounded-lg disabled:opacity-40">Berikutnya</button>
           </div>
-          <div className="flex gap-2">
-            <button type="button" onClick={onClose} className="px-4 py-2 text-sm font-medium text-gray-600 border border-gray-200 rounded-lg hover:bg-gray-50">Batal</button>
-            <button type="button" onClick={save} disabled={incomplete > 0 || saving} className="px-5 py-2 text-sm font-semibold text-white bg-[#FF8A00] rounded-lg hover:bg-orange-600 disabled:opacity-50 disabled:cursor-not-allowed">{saving ? 'Menyimpan...' : 'Simpan'}</button>
-          </div>
         </div>
-      </div>
-    </div>
+    </Modal>
   );
 }

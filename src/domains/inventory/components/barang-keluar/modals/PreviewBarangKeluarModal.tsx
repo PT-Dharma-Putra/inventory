@@ -1,4 +1,4 @@
-import { createPortal } from "react-dom";
+import Modal from "@/shared/components/Modal";
 import { roundQty } from "@/shared/lib/input";
 import { orangeButtonClass } from "../styles";
 import type { FormBarangKeluar, ModeKeluar } from "../types";
@@ -29,13 +29,23 @@ export default function PreviewBarangKeluarModal({
   requestMode?: boolean;
 }) {
   const stok = mode === "stok";
-  return createPortal(
-    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/30 backdrop-blur-sm p-4">
-      <div role="dialog" aria-modal="true" aria-labelledby="preview-bk-judul"
-        className="bg-white rounded-xl shadow-2xl w-full max-w-3xl max-h-full overflow-y-auto p-6 sm:p-8 relative animate-in zoom-in-95 duration-200">
-        <h2 id="preview-bk-judul" className="text-[18px] font-extrabold text-black tracking-wide uppercase mb-1">
-          Preview {requestMode ? "Permintaan Barang" : "Barang Keluar"}
-        </h2>
+  return (
+    <Modal
+      title={`Preview ${requestMode ? "Permintaan Barang" : "Barang Keluar"}`}
+      size="lg"
+      onClose={() => { if (!saving) onBack(); }}
+      footer={
+        <>
+          <button type="button" onClick={onBack} disabled={saving}
+            className="px-5 py-2.5 text-gray-600 bg-gray-100 hover:bg-gray-200 font-semibold rounded-xl transition-colors text-sm disabled:opacity-50">
+            Kembali Edit
+          </button>
+          <button type="button" onClick={onConfirm} disabled={saving || disabled} className={orangeButtonClass}>
+            {saving ? "Menyimpan..." : cetak ? "Konfirmasi + Cetak" : "Konfirmasi Simpan"}
+          </button>
+        </>
+      }
+    >
         <p className="text-sm text-gray-500 mb-6">{requestMode ? "Periksa permintaan sebelum disimpan. Pengajuan tidak mengurangi stok gudang." : "Periksa data di bawah sebelum disimpan. Stok berkurang setelah dikonfirmasi."}</p>
 
         <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-3 mb-6 text-sm">
@@ -106,17 +116,6 @@ export default function PreviewBarangKeluarModal({
 
         {error && <p role="alert" className="mt-4 p-3 bg-red-50 text-red-600 text-sm rounded-lg">{error}</p>}
 
-        <div className="flex justify-end items-center gap-3 mt-6 pt-5 border-t border-gray-100">
-          <button type="button" onClick={onBack} disabled={saving}
-            className="px-5 py-2.5 text-gray-600 bg-gray-100 hover:bg-gray-200 font-semibold rounded-xl transition-colors text-sm disabled:opacity-50">
-            Kembali Edit
-          </button>
-          <button type="button" onClick={onConfirm} disabled={saving || disabled} className={orangeButtonClass}>
-            {saving ? "Menyimpan..." : cetak ? "Konfirmasi + Cetak" : "Konfirmasi Simpan"}
-          </button>
-        </div>
-      </div>
-    </div>,
-    document.body,
+    </Modal>
   );
 }

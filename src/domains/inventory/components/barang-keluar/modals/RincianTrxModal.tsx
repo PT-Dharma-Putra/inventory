@@ -1,5 +1,4 @@
-import { createPortal } from "react-dom";
-import { X } from "lucide-react";
+import Modal from "@/shared/components/Modal";
 import type { OutboundRow } from "@/domains/inventory/types";
 import { cancelOutbound } from "@/domains/inventory/api";
 import BatalkanTransaksi, { InfoPembatalan } from "../../BatalkanTransaksi";
@@ -30,27 +29,9 @@ export default function RincianTrxModal({
   onRiwayat: (id: number) => void;
   onCancelled: (updated: OutboundRow) => void;
 }) {
-  return createPortal(
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 backdrop-blur-md transition-opacity duration-300 p-4">
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="rincian-bk-judul"
-        className="bg-white rounded-xl shadow-2xl w-full max-w-3xl max-h-full overflow-y-auto p-6 sm:p-8 relative animate-in zoom-in-95 duration-200"
-      >
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Tutup rincian"
-          className="absolute top-5 right-5 w-8 h-8 flex items-center justify-center rounded-full bg-gray-50 text-gray-400 hover:bg-gray-100 hover:text-gray-700 transition-colors"
-        >
-          <X className="h-4 w-4" strokeWidth={2.5} />
-        </button>
-
-        <h2 id="rincian-bk-judul" className="text-[18px] font-extrabold text-black tracking-wide uppercase mb-6">
-          Rincian Barang Keluar
-        </h2>
-
+  return (
+    <Modal title="Rincian Barang Keluar" size="lg" onClose={onClose}>
+      <div>
         <InfoPembatalan row={trx} />
         <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-3 mb-6 text-sm">
           {(
@@ -115,7 +96,6 @@ export default function RincianTrxModal({
         )}
         <AksiPengajuan trx={trx} canUpdate={canUpdate} userId={userId} requesting={requesting} onAjukan={onAjukan} onRiwayat={onRiwayat} />
       </div>
-    </div>,
-    document.body,
+    </Modal>
   );
 }

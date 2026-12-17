@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from 'sonner';
 import { escapeHtml } from '@/shared/lib/escape-html';
 import React from 'react';
 import { useCan } from '@/domains/auth/user-context';
@@ -157,7 +158,7 @@ export default function ViewDokubahPPIC() {
     try {
       await cetakHtml(html, 'dokubah');
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Gagal mencetak PDF.');
+      toast.error(err instanceof Error ? err.message : 'Gagal mencetak PDF.');
     }
   };
 

@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { Check, Upload, X } from 'lucide-react';
+import Modal from '@/shared/components/Modal';
 import { runPhotoBatches, type PairState, type Progress } from '@/domains/inventory/photo-batch';
 import { PHOTO_TYPES, photoError } from '@/domains/inventory/components/ItemPhoto';
 import { fileUrl } from '@/shared/lib/api-client';
@@ -209,12 +210,44 @@ export default function BulkPhotoModal({ items, onClose, onDone }: Props) {
   const btnTool = 'px-3 py-1.5 border border-gray-200 bg-white text-gray-700 rounded-lg text-sm font-medium hover:bg-gray-50 disabled:opacity-50 transition-colors';
 
   return (
-    <div role="dialog" aria-modal="true" aria-label="Pasang Foto Massal" className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gray-900/60 backdrop-blur-sm">
-      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-6xl max-h-[90vh] flex flex-col overflow-hidden">
-        <div className="px-6 py-4 border-b border-gray-100">
-          <h2 className="text-lg font-bold text-gray-900">Pasang Foto Massal</h2>
-        </div>
-
+    <Modal
+      title="Pasang Foto Massal"
+      size="xl"
+      onClose={() => { if (!running) onClose(); }}
+      footer={
+        <>
+        <button
+          type="button"
+          onClick={() => (running ? abortRef.current?.abort() : onClose())}
+          className="px-5 py-2 border border-orange-500 text-orange-500 font-medium rounded-xl hover:bg-orange-50 transition-colors text-sm"
+        >
+          Batal
+        </button>
+        {failedIds.length > 0 && !running && (
+          <button
+            type="button"
+            onClick={() => start(failedIds)}
+            className="px-5 py-2 border border-red-500 text-red-600 font-medium rounded-xl hover:bg-red-50 transition-colors text-sm"
+          >
+            Coba ulang yang gagal
+          </button>
+        )}
+        {progress && !running && (
+          <button type="button" onClick={onClose} className="px-5 py-2 border border-gray-300 text-gray-700 font-medium rounded-xl hover:bg-gray-100 transition-colors text-sm">
+            Tutup
+          </button>
+        )}
+        <button
+          type="button"
+          onClick={() => start()}
+          disabled={running || pendingCount === 0}
+          className="px-5 py-2.5 bg-orange-500 text-white font-medium rounded-xl hover:bg-orange-600 shadow-sm shadow-orange-500/30 transition-all text-sm disabled:opacity-60"
+        >
+          Mulai Upload
+        </button>
+        </>
+      }
+    >
         <div className="grid md:grid-cols-2 gap-6 p-6 flex-1 min-h-0 overflow-hidden">
           {/* Kiri: foto */}
           <section className="flex flex-col min-h-0">
@@ -381,39 +414,7 @@ export default function BulkPhotoModal({ items, onClose, onDone }: Props) {
           {waiting !== null && (
             <p className="text-sm text-amber-700">{`Menunggu batas server, lanjut dalam ${fmt(remaining)}`}</p>
           )}
-          <div className="flex justify-end gap-3 flex-wrap">
-            <button
-              type="button"
-              onClick={() => (running ? abortRef.current?.abort() : onClose())}
-              className="px-5 py-2 border border-orange-500 text-orange-500 font-medium rounded-xl hover:bg-orange-50 transition-colors text-sm"
-            >
-              Batal
-            </button>
-            {failedIds.length > 0 && !running && (
-              <button
-                type="button"
-                onClick={() => start(failedIds)}
-                className="px-5 py-2 border border-red-500 text-red-600 font-medium rounded-xl hover:bg-red-50 transition-colors text-sm"
-              >
-                Coba ulang yang gagal
-              </button>
-            )}
-            {progress && !running && (
-              <button type="button" onClick={onClose} className="px-5 py-2 border border-gray-300 text-gray-700 font-medium rounded-xl hover:bg-gray-100 transition-colors text-sm">
-                Tutup
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={() => start()}
-              disabled={running || pendingCount === 0}
-              className="px-5 py-2.5 bg-orange-500 text-white font-medium rounded-xl hover:bg-orange-600 shadow-sm shadow-orange-500/30 transition-all text-sm disabled:opacity-60"
-            >
-              Mulai Upload
-            </button>
-          </div>
         </div>
-      </div>
-    </div>
+    </Modal>
   );
 }

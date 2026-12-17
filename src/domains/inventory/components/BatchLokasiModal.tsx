@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from 'react';
+import Modal from '@/shared/components/Modal';
 import { importLocationData, listLocations } from '../api';
 import { fetchAllPages } from '@/shared/lib/fetch-all';
 import type { LocationDataImportRow } from './DataLokasi';
@@ -101,11 +102,15 @@ export default function BatchLokasiModal({ onClose, onSaved }: { onClose: () => 
   );
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 backdrop-blur-md">
-      <div className="bg-white rounded-xl shadow-2xl w-full max-w-150 p-8 relative animate-in zoom-in-95 duration-200">
-        <button onClick={onClose} aria-label="Tutup" className="absolute top-5 right-5 w-8 h-8 flex items-center justify-center rounded-full bg-gray-50 text-gray-400 hover:bg-gray-100 hover:text-gray-700">×</button>
-        <h2 className="text-[20px] font-extrabold text-gray-900 mb-6 tracking-wide">TAMBAH LOKASI BATCH</h2>
-
+    <Modal
+      title="TAMBAH LOKASI BATCH"
+      onClose={onClose}
+      footer={
+        <button onClick={simpan} disabled={saving || checking || newRows.length === 0} className="px-8 py-2.5 bg-[#ff8a00] text-white rounded-lg shadow-sm hover:bg-[#f08000] font-semibold text-sm disabled:opacity-60">
+          {saving ? "Menyimpan..." : `Simpan ${newRows.length} lokasi`}
+        </button>
+      }
+    >
         <div className="mb-5">
           <label htmlFor="batch-rak" className="block text-sm font-semibold text-gray-700 mb-2">Rak</label>
           <input id="batch-rak" className={input} placeholder="Contoh: A-C atau F,G,H,I" value={raks} onChange={(e) => setRaks(e.target.value)} />
@@ -139,12 +144,6 @@ export default function BatchLokasiModal({ onClose, onSaved }: { onClose: () => 
 
         {error && <div className="mb-4 p-3 bg-red-50 text-red-600 text-sm rounded-lg">{error}</div>}
 
-        <div className="flex justify-end pt-2 border-t border-gray-50">
-          <button onClick={simpan} disabled={saving || checking || newRows.length === 0} className="px-8 py-2.5 bg-[#ff8a00] text-white rounded-lg shadow-sm hover:bg-[#f08000] font-semibold text-sm disabled:opacity-60">
-            {saving ? "Menyimpan..." : `Simpan ${newRows.length} lokasi`}
-          </button>
-        </div>
-      </div>
-    </div>
+    </Modal>
   );
 }

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Eye, Pencil } from "lucide-react";
 import { ApiError } from "@/shared/lib/api-client";
+import { confirmAction } from "@/shared/components/ConfirmHost";
 
 type Patch = Record<string, string>;
 
@@ -33,8 +34,8 @@ export function useBatchEdit() {
     setPatches({});
     setErrors({});
   };
-  const toggle = () => {
-    if (editing && dirty > 0 && !window.confirm("Ada perubahan yang belum disimpan. Buang perubahan?")) return;
+  const toggle = async () => {
+    if (editing && dirty > 0 && !(await confirmAction({ title: "Ada perubahan yang belum disimpan. Buang perubahan?", confirmLabel: "Buang", destructive: true }))) return;
     cancel();
     setEditing((e) => !e);
   };

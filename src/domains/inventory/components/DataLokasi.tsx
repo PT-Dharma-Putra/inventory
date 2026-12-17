@@ -9,6 +9,7 @@ import Pagination from '@/shared/components/Pagination';
 import RowActions from '@/shared/components/RowActions';
 import ActionIcon from '@/shared/components/ActionIcon';
 import Modal from '@/shared/components/Modal';
+import { confirmAction } from '@/shared/components/ConfirmHost';
 import SortableTh, { useSort } from '@/shared/components/SortableTh';
 import { useBatchEdit } from '@/shared/components/EditModeBar';
 import { ApiError } from '@/shared/lib/api-client';
@@ -187,7 +188,7 @@ export function DataLokasi() {
   };
 
   const handleHapus = async (id: number) => {
-    if (!window.confirm('Apakah Anda yakin ingin menghapus data ini?')) return;
+    if (!(await confirmAction({ title: 'Hapus lokasi', description: 'Apakah Anda yakin ingin menghapus data ini?', confirmLabel: 'Hapus', destructive: true }))) return;
     try {
       await deleteLocation(id);
       reload();
@@ -395,23 +396,19 @@ export function DataLokasi() {
       )}
 
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 backdrop-blur-md transition-opacity duration-300 p-4">
-        <div className="bg-white rounded-xl shadow-2xl w-full max-w-137.5 p-8 border border-white/20 relative animate-in zoom-in-95 duration-200">
-          <button
-            type="button"
-            onClick={closeModal}
-            aria-label="Tutup"
-            className="absolute top-5 right-5 w-8 h-8 flex items-center justify-center rounded-full bg-gray-50 text-gray-400 hover:bg-gray-100 hover:text-gray-700 transition-colors"
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-            </svg>
-          </button>
-
-          <h2 className="text-[20px] font-extrabold text-gray-900 mb-8 tracking-wide">
-            TAMBAH DATA LOKASI
-          </h2>
-
+        <Modal
+          title="TAMBAH DATA LOKASI"
+          onClose={closeModal}
+          footer={
+            <button
+              onClick={handleSimpan}
+              disabled={saving}
+              className="px-8 py-2.5 bg-[#ff8a00] text-white rounded-lg shadow-sm hover:shadow-md hover:bg-[#f08000] hover:-translate-y-0.5 transition-all duration-200 font-semibold text-sm disabled:opacity-60"
+            >
+              {saving ? "Menyimpan..." : "Simpan"}
+            </button>
+          }
+        >
           <div className="mb-6">
             <label htmlFor="lokasi-kode" className="block text-sm font-semibold text-gray-700 mb-2">Kode Lokasi</label>
             <input
@@ -457,17 +454,7 @@ export function DataLokasi() {
             <div className="mb-4 p-3 bg-red-50 text-red-600 text-sm rounded-lg">{formError}</div>
           )}
 
-          <div className="flex justify-end pt-2 border-t border-gray-50 mt-4">
-            <button
-              onClick={handleSimpan}
-              disabled={saving}
-              className="px-8 py-2.5 bg-[#ff8a00] text-white rounded-lg shadow-sm hover:shadow-md hover:bg-[#f08000] hover:-translate-y-0.5 transition-all duration-200 font-semibold text-sm disabled:opacity-60"
-            >
-              {saving ? "Menyimpan..." : "Simpan"}
-            </button>
-          </div>
-        </div>
-        </div>
+        </Modal>
       )}
     </div>
   );

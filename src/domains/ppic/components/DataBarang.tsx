@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmAction } from '@/shared/components/ConfirmHost';
 import StockNotificationDetail from '@/domains/inventory/components/data-barang/StockNotificationDetail';
 
 import StokMinimumCell from '@/domains/inventory/components/data-barang/StokMinimumCell';
@@ -106,7 +107,7 @@ export default function DataBarangPPIC() {
   };
 
   const handleHapus = async (id: number) => {
-    if (!window.confirm('Apakah Anda yakin ingin menghapus data ini?')) return;
+    if (!(await confirmAction({ title: 'Apakah Anda yakin ingin menghapus data ini?', confirmLabel: 'Hapus', destructive: true }))) return;
     try {
       await deleteItem(id);
       reload();

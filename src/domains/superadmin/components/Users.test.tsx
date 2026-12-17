@@ -4,6 +4,9 @@ import { installFakeApi, paged, fail, type FakeRequest } from '@/test/fake-api';
 import { AuthUserProvider } from '@/domains/auth/user-context';
 import type { AuthUser } from '@/domains/auth/types';
 import Users from './Users';
+import { confirmAction } from '@/shared/components/ConfirmHost';
+
+vi.mock('@/shared/components/ConfirmHost', () => ({ confirmAction: vi.fn().mockResolvedValue(true) }));
 
 vi.setConfig({ testTimeout: 20000 });
 
@@ -449,7 +452,7 @@ describe('Users form', () => {
 describe('Users delete', () => {
   it('does nothing when confirm is cancelled', async () => {
     const api = setup();
-    vi.spyOn(window, 'confirm').mockReturnValue(false);
+    vi.mocked(confirmAction).mockResolvedValueOnce(false);
     await screen.findByText('user1');
     await clickUserAction('user1', 'Hapus user');
     expect(api.calls('DELETE /api/v1/superadmin/users/1')).toHaveLength(0);
@@ -457,19 +460,18 @@ describe('Users delete', () => {
 
   it('deletes with confirm naming the user, then reloads', async () => {
     const api = setup({ 'DELETE /api/v1/superadmin/users/1': null });
-    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
+    
     await screen.findByText('user1');
     const before = api.calls('GET /api/v1/superadmin/users').length;
     await clickUserAction('user1', 'Hapus user');
     await waitFor(() => expect(api.calls('DELETE /api/v1/superadmin/users/1')).toHaveLength(1));
-    expect(confirm).toHaveBeenCalledWith(expect.stringContaining('Hapus user user1?'));
+    expect(confirmAction).toHaveBeenCalledWith(expect.objectContaining({ title: 'Hapus user user1?' }));
     await waitFor(() => expect(api.calls('GET /api/v1/superadmin/users').length).toBeGreaterThan(before));
   });
 
   it('shows backend delete error', async () => {
     setup({ 'DELETE /api/v1/superadmin/users/1': fail(409, 'Tidak bisa menghapus diri sendiri') });
-    vi.spyOn(window, 'confirm').mockReturnValue(true);
-    await screen.findByText('user1');
+        await screen.findByText('user1');
     await clickUserAction('user1', 'Hapus user');
     expect(await screen.findByText('Tidak bisa menghapus diri sendiri')).not.toBeNull();
   });

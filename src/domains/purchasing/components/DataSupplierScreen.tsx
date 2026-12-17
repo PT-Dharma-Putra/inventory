@@ -12,6 +12,8 @@ import Pagination from '@/shared/components/Pagination';
 import SortableTh, { useSort } from '@/shared/components/SortableTh';
 import ActionMenu from '@/shared/components/ActionMenu';
 import ActionIcon from '@/shared/components/ActionIcon';
+import Modal from '@/shared/components/Modal';
+import { confirmAction } from '@/shared/components/ConfirmHost';
 import type { SupplierImportRow } from '@/domains/purchasing/modal/supplier';
 import ImportSupplierModal from '@/domains/purchasing/components/ImportSupplierModal';
 import ImportSupplierMapping from '@/domains/purchasing/components/ImportSupplierMapping';
@@ -67,7 +69,7 @@ export default function DataSupplierScreen({ detailHref }: DataSupplierProps) {
   };
 
   const handleHapus = async (id: number) => {
-    if (!window.confirm('Apakah Anda yakin ingin menghapus data ini?')) return;
+    if (!(await confirmAction({ title: 'Apakah Anda yakin ingin menghapus data ini?', confirmLabel: 'Hapus', destructive: true }))) return;
     try {
       await deleteSupplier(id);
       reload();
@@ -228,10 +230,21 @@ export default function DataSupplierScreen({ detailHref }: DataSupplierProps) {
 
       {/* Modal Tambah/Edit Data */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm transition-opacity">
-          <div className="bg-white rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto p-8 shadow-2xl animate-in zoom-in-95 duration-200">
-            <h2 className="text-xl font-bold text-gray-900 mb-6 uppercase tracking-wide">DATA SUPPLIER</h2>
-
+        <Modal title="DATA SUPPLIER" size="lg" onClose={() => setIsModalOpen(false)} footer={<>
+              <button
+                onClick={() => setIsModalOpen(false)}
+                className="px-8 py-2.5 border-2 border-[#FF8A00] text-[#FF8A00] font-semibold rounded-lg hover:bg-orange-50 transition-colors"
+              >
+                Batal
+              </button>
+              <button
+                onClick={handleSimpan}
+                disabled={saving}
+                className="px-8 py-2.5 bg-[#FF8A00] text-white font-semibold rounded-lg hover:bg-orange-600 shadow-sm shadow-orange-500/20 transition-colors disabled:opacity-60"
+              >
+                {saving ? "Menyimpan..." : "Simpan"}
+              </button>
+            </>}>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-5 mb-6">
               <div>
                 <label className="block text-[15px] font-medium text-gray-800 mb-2">Kode Supplier</label>
@@ -344,24 +357,7 @@ export default function DataSupplierScreen({ detailHref }: DataSupplierProps) {
             {modalError && (
               <div className="mb-4 p-3 bg-red-50 text-red-600 text-sm rounded-lg">{modalError}</div>
             )}
-
-            <div className="flex justify-end gap-3 mt-4">
-              <button
-                onClick={() => setIsModalOpen(false)}
-                className="px-8 py-2.5 border-2 border-[#FF8A00] text-[#FF8A00] font-semibold rounded-lg hover:bg-orange-50 transition-colors"
-              >
-                Batal
-              </button>
-              <button
-                onClick={handleSimpan}
-                disabled={saving}
-                className="px-8 py-2.5 bg-[#FF8A00] text-white font-semibold rounded-lg hover:bg-orange-600 shadow-sm shadow-orange-500/20 transition-colors disabled:opacity-60"
-              >
-                {saving ? "Menyimpan..." : "Simpan"}
-              </button>
-            </div>
-          </div>
-        </div>
+        </Modal>
       )}
 
     </div>

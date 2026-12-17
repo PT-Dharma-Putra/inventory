@@ -255,7 +255,7 @@ describe('DaftarPermintaanPembelian', () => {
     expect(dialogStatus.textContent).toContain(label);
     expect(screen.getByText('Segera')).toBeTruthy();
     expect(screen.getByText('SPK-1')).toBeTruthy();
-    fireEvent.click(screen.getByText('Tutup'));
+    fireEvent.click(screen.getByRole('button', { name: 'Tutup' }));
     expect(screen.queryByText('Tanggal Pengajuan')).toBeNull();
   });
 

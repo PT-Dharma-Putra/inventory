@@ -9,6 +9,7 @@ import { toDateRange } from '@/domains/inventory/date';
 import type { ApprovalRequest, ApprovalStatus } from '@/domains/ppic/types';
 import { PURCHASING_STEP, permintaan_pembelian_path, statusTampilanPermintaan } from '@/domains/ppic/data/pembelian';
 import { useApiData } from '@/shared/lib/use-api-data';
+import Modal from '@/shared/components/Modal';
 import Pagination from '@/shared/components/Pagination';
 import ActionMenu from '@/shared/components/ActionMenu';
 import ActionIcon from '@/shared/components/ActionIcon';
@@ -293,63 +294,58 @@ export function DaftarPermintaanPembelian({ basePath = permintaan_pembelian_path
         <Pagination page={page} pageSize={20} total={total} onPageChange={setPage} />
       </div>
       {detail && detail.payload && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 backdrop-blur-md p-4">
-          <div className="bg-white rounded-xl shadow-2xl w-full max-w-[800px] max-h-[90vh] overflow-y-auto p-8">
-            <div className="flex justify-between items-center mb-6">
-              <h2 className="text-[20px] font-extrabold text-gray-900 uppercase">Permintaan Pembelian</h2>
-              <button onClick={() => setDetail(null)} className="text-gray-400 hover:text-gray-600 font-bold text-xl px-2">✕</button>
-            </div>
-            <div className="space-y-2 text-sm mb-6">
-              <p><span className="text-gray-500 inline-block w-40">Bagian</span>{detail.payload.bagian ?? detail.requester?.department ?? '-'}</p>
-              <p><span className="text-gray-500 inline-block w-40">Nama</span>{detail.payload.namaPemohon ?? detail.requester?.name ?? '-'}</p>
-              <p><span className="text-gray-500 inline-block w-40">Jabatan</span>{detail.payload.jabatan ?? detail.requester?.position ?? '-'}</p>
-              <p><span className="text-gray-500 inline-block w-40">Tanggal Pengajuan</span>{formatDate(detail.payload.tanggalPengajuan ?? detail.createdAt)}</p>
-              <p><span className="text-gray-500 inline-block w-40">Status</span>{STATUS_LABEL[detail.status === 'pending' && detail.currentStepOrder === PURCHASING_STEP ? 'approved' : statusTampilanPermintaan(detail.status, detail.payload.bagian ?? detail.requester?.department ?? undefined)].label}</p>
-              <p><span className="text-gray-500 inline-block w-40">Periode</span>{detail.payload.periode || '-'}</p>
-              <p><span className="text-gray-500 inline-block w-40">Status Pembelian</span>{purchaseLabel(detail)}</p>
-              {detail.payload.notes && <p><span className="text-gray-500 inline-block w-40">Catatan</span>{detail.payload.notes}</p>}
-            </div>
-            {isGudang && poError && <p role="alert" className="mb-3 text-sm text-red-600">{poError} <button type="button" onClick={reloadPo} className="font-semibold underline">Coba lagi muat Qty Beli</button></p>}
-            {isGudang && !canViewPo && <p className="mb-3 text-sm text-gray-500">Qty Beli tidak tersedia karena akun tidak memiliki izin melihat PO.</p>}
-            <div className="overflow-x-auto border border-gray-200 rounded-lg">
-              <table className="w-full text-left text-sm">
-                <thead className="bg-gray-50 text-gray-600 font-semibold">
-                  <tr>
-                    <th className="px-4 py-3">Tanggal</th>
-                    <th className="px-4 py-3">Supplier</th>
-                    <th className="px-4 py-3">Nama Barang</th>
-                    <th className="px-4 py-3 text-center">QTY</th>
-                    {isGudang && <th className="px-4 py-3 text-center">Qty Beli</th>}
-                    <th className="px-4 py-3 text-center">Satuan</th>
-                    <th className="px-4 py-3">Proyek</th>
-                    <th className="px-4 py-3">No SPK</th>
-                    <th className="px-4 py-3">Keterangan</th>
-                    <th className="px-4 py-3">Tanggal Kirim</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-100">
-                  {(detail.payload.items ?? []).map((it, i) => (
-                    <tr key={i}>
-                      <td className="px-4 py-3">{it.tanggal ? formatDate(it.tanggal) : '-'}</td>
-                      <td className="px-4 py-3">{it.supplier || '-'}</td>
-                      <td className="px-4 py-3 font-medium text-gray-900">{it.namaBarang}</td>
-                      <td className="px-4 py-3 text-center">{it.qty}</td>
-                      {isGudang && <td className="px-4 py-3 text-center">{!canViewPo || poError ? 'Tidak tersedia' : poLoading ? 'Memuat...' : qtyBeli.get(i) ?? '-'}</td>}
-                      <td className="px-4 py-3 text-center">{it.satuan}</td>
-                      <td className="px-4 py-3">{it.proyek}</td>
-                      <td className="px-4 py-3">{it.noSpk || '-'}</td>
-                      <td className="px-4 py-3">{it.keterangan || '-'}</td>
-                      <td className="px-4 py-3">{it.deadlineTanggal ? formatDate(it.deadlineTanggal) : '-'}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            <div className="mt-6 text-right">
-              <button onClick={() => setDetail(null)} className="bg-slate-700 hover:bg-slate-800 text-white px-4 py-2 rounded-md text-sm font-medium">Tutup</button>
-            </div>
+        <Modal
+          title="Permintaan Pembelian"
+          size="xl"
+          onClose={() => setDetail(null)}
+        >
+          <div className="space-y-2 text-sm mb-6">
+            <p><span className="text-gray-500 inline-block w-40">Bagian</span>{detail.payload.bagian ?? detail.requester?.department ?? '-'}</p>
+            <p><span className="text-gray-500 inline-block w-40">Nama</span>{detail.payload.namaPemohon ?? detail.requester?.name ?? '-'}</p>
+            <p><span className="text-gray-500 inline-block w-40">Jabatan</span>{detail.payload.jabatan ?? detail.requester?.position ?? '-'}</p>
+            <p><span className="text-gray-500 inline-block w-40">Tanggal Pengajuan</span>{formatDate(detail.payload.tanggalPengajuan ?? detail.createdAt)}</p>
+            <p><span className="text-gray-500 inline-block w-40">Status</span>{STATUS_LABEL[detail.status === 'pending' && detail.currentStepOrder === PURCHASING_STEP ? 'approved' : statusTampilanPermintaan(detail.status, detail.payload.bagian ?? detail.requester?.department ?? undefined)].label}</p>
+            <p><span className="text-gray-500 inline-block w-40">Periode</span>{detail.payload.periode || '-'}</p>
+            <p><span className="text-gray-500 inline-block w-40">Status Pembelian</span>{purchaseLabel(detail)}</p>
+            {detail.payload.notes && <p><span className="text-gray-500 inline-block w-40">Catatan</span>{detail.payload.notes}</p>}
           </div>
-        </div>
+          {isGudang && poError && <p role="alert" className="mb-3 text-sm text-red-600">{poError} <button type="button" onClick={reloadPo} className="font-semibold underline">Coba lagi muat Qty Beli</button></p>}
+          {isGudang && !canViewPo && <p className="mb-3 text-sm text-gray-500">Qty Beli tidak tersedia karena akun tidak memiliki izin melihat PO.</p>}
+          <div className="overflow-x-auto border border-gray-200 rounded-lg">
+            <table className="w-full text-left text-sm">
+              <thead className="bg-gray-50 text-gray-600 font-semibold">
+                <tr>
+                  <th className="px-4 py-3">Tanggal</th>
+                  <th className="px-4 py-3">Supplier</th>
+                  <th className="px-4 py-3">Nama Barang</th>
+                  <th className="px-4 py-3 text-center">QTY</th>
+                  {isGudang && <th className="px-4 py-3 text-center">Qty Beli</th>}
+                  <th className="px-4 py-3 text-center">Satuan</th>
+                  <th className="px-4 py-3">Proyek</th>
+                  <th className="px-4 py-3">No SPK</th>
+                  <th className="px-4 py-3">Keterangan</th>
+                  <th className="px-4 py-3">Tanggal Kirim</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-100">
+                {(detail.payload.items ?? []).map((it, i) => (
+                  <tr key={i}>
+                    <td className="px-4 py-3">{it.tanggal ? formatDate(it.tanggal) : '-'}</td>
+                    <td className="px-4 py-3">{it.supplier || '-'}</td>
+                    <td className="px-4 py-3 font-medium text-gray-900">{it.namaBarang}</td>
+                    <td className="px-4 py-3 text-center">{it.qty}</td>
+                    {isGudang && <td className="px-4 py-3 text-center">{!canViewPo || poError ? 'Tidak tersedia' : poLoading ? 'Memuat...' : qtyBeli.get(i) ?? '-'}</td>}
+                    <td className="px-4 py-3 text-center">{it.satuan}</td>
+                    <td className="px-4 py-3">{it.proyek}</td>
+                    <td className="px-4 py-3">{it.noSpk || '-'}</td>
+                    <td className="px-4 py-3">{it.keterangan || '-'}</td>
+                    <td className="px-4 py-3">{it.deadlineTanggal ? formatDate(it.deadlineTanggal) : '-'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Modal>
       )}
     </div>
   );

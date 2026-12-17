@@ -4,7 +4,7 @@ import React, { useState, useEffect } from "react";
 import {
   Users, UserPlus, ShieldCheck,
   UserCog, Package, ShoppingCart, Wallet, Search,
-  AlertCircle, X, RotateCcw
+  AlertCircle, RotateCcw
 } from "lucide-react";
 import {
   createPosition, createRole, createUser, deleteUser,
@@ -13,6 +13,7 @@ import {
 import type { Domain, Position, Role, UserAccount } from "@/domains/superadmin/types";
 import { ApiError } from "@/shared/lib/api-client";
 import Modal from "@/shared/components/Modal";
+import { confirmAction } from "@/shared/components/ConfirmHost";
 import { useApiData } from "@/shared/lib/use-api-data";
 import { useCan } from "@/domains/auth/user-context";
 import { useClampPage } from "@/shared/lib/use-page";
@@ -208,7 +209,7 @@ export default function UserManagementPage() {
   };
 
   const handleDelete = async (user: UserAccount) => {
-    if (!window.confirm(`Hapus user ${user.username}?\n\n${DELETE_NOTE}`)) return;
+    if (!(await confirmAction({ title: `Hapus user ${user.username}?`, description: DELETE_NOTE, confirmLabel: "Hapus", destructive: true }))) return;
     try {
       await deleteUser(user.id);
       reload();
@@ -648,22 +649,11 @@ export default function UserManagementPage() {
 
       {/* Add/Edit Modal */}
       {showModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <div className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm" onClick={() => setShowModal(false)}></div>
-          <div className="relative bg-white rounded-2xl shadow-2xl w-full max-w-md max-h-[90vh] overflow-y-auto animate-in zoom-in duration-300">
-            <div className="p-6">
-              <div className="flex items-center justify-between mb-6">
-                <div className="flex items-center gap-3">
-                  <div className="p-2 bg-blue-100 text-blue-600 rounded-xl">
-                    <UserPlus className="w-5 h-5" />
-                  </div>
-                  <h3 className="text-lg font-bold text-gray-800">{editingId ? "Edit User" : "Tambah User Baru"}</h3>
-                </div>
-                <button onClick={() => setShowModal(false)} className="text-gray-400 hover:text-gray-600 transition-colors">
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
-
+        <Modal
+          title={editingId ? "Edit User" : "Tambah User Baru"}
+          size="md"
+          onClose={() => setShowModal(false)}
+        >
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div>
                   <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">Username</label>
@@ -900,7 +890,6 @@ export default function UserManagementPage() {
                     {error}
                   </div>
                 )}
-
                 <div className="pt-2">
                   <button
                     type="submit"
@@ -911,9 +900,7 @@ export default function UserManagementPage() {
                   </button>
                 </div>
               </form>
-            </div>
-          </div>
-        </div>
+        </Modal>
       )}
     </div>
   );

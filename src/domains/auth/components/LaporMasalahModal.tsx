@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { createPortal } from "react-dom";
-import { ImagePlus, Info, MessageSquareWarning, X } from "lucide-react";
+import { useState } from "react";
+import { ImagePlus, Info } from "lucide-react";
+import Modal from "@/shared/components/Modal";
 import { createBugReport } from "@/domains/superadmin/api";
 import { ApiError } from "@/shared/lib/api-client";
 
@@ -28,12 +28,6 @@ export default function LaporMasalahModal({ onClose, onSent }: { onClose: () => 
   const close = () => {
     if (!sending) onClose();
   };
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && close();
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  });
 
   const pilihFile = (file?: File) => {
     setError("");
@@ -77,41 +71,35 @@ export default function LaporMasalahModal({ onClose, onSent }: { onClose: () => 
     }
   };
 
-  return createPortal(
-          <div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4 backdrop-blur-sm"
-            onMouseDown={(e) => e.target === e.currentTarget && close()}
-          >
-            <form
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby="lapor-masalah-title"
-              onSubmit={submit}
-              onPaste={onPaste}
-              className="w-full max-w-lg rounded-2xl bg-white shadow-xl"
-            >
-              <div className="flex items-start gap-3 border-b border-gray-100 px-6 py-4">
-                <div className="rounded-full bg-amber-100 p-2 text-amber-600">
-                  <MessageSquareWarning className="h-5 w-5" />
-                </div>
-                <div className="flex-1">
-                  <h2 id="lapor-masalah-title" className="text-base font-bold text-gray-900">
-                    Laporkan Masalah
-                  </h2>
-                  <p className="text-sm text-gray-500">Laporan dikirim ke tim IT (superadmin).</p>
-                </div>
-                <button
-                  type="button"
-                  onClick={close}
-                  disabled={sending}
-                  aria-label="Tutup"
-                  className="rounded-lg p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-600"
-                >
-                  <X className="h-5 w-5" />
-                </button>
-              </div>
-
-              <div className="space-y-5 px-6 py-5">
+  return (
+    <Modal
+      title="Laporkan Masalah"
+      size="md"
+      onClose={close}
+      footer={
+        <>
+                  <button
+                    type="button"
+                    onClick={close}
+                    disabled={sending}
+                    className="rounded-xl bg-gray-100 px-5 py-2.5 text-sm font-semibold text-gray-600 hover:bg-gray-200 disabled:opacity-50"
+                  >
+                    Batal
+                  </button>
+                  <button
+                    type="submit"
+                    form="lapor-masalah-form"
+                    disabled={sending || !description.trim()}
+                    className="rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm shadow-blue-200 hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    {sending ? "Mengirim..." : "Kirim Laporan"}
+                  </button>
+        </>
+      }
+    >
+      <form id="lapor-masalah-form" onSubmit={submit} onPaste={onPaste}>
+        <p className="mb-4 text-sm text-gray-500">Laporan dikirim ke tim IT (superadmin).</p>
+              <div className="space-y-5">
                 <div>
                   <label htmlFor="lapor-deskripsi" className="mb-1.5 block text-sm font-semibold text-gray-800">
                     Deskripsi
@@ -179,26 +167,7 @@ export default function LaporMasalahModal({ onClose, onSent }: { onClose: () => 
                   </p>
                 )}
               </div>
-
-                <div className="flex justify-end gap-2 border-t border-gray-100 px-6 py-4">
-                  <button
-                    type="button"
-                    onClick={close}
-                    disabled={sending}
-                    className="rounded-xl bg-gray-100 px-5 py-2.5 text-sm font-semibold text-gray-600 hover:bg-gray-200 disabled:opacity-50"
-                  >
-                    Batal
-                  </button>
-                  <button
-                    type="submit"
-                    disabled={sending || !description.trim()}
-                    className="rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm shadow-blue-200 hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
-                  >
-                    {sending ? "Mengirim..." : "Kirim Laporan"}
-                  </button>
-                </div>
-            </form>
-          </div>,
-          document.body,
-        );
+      </form>
+    </Modal>
+  );
 }

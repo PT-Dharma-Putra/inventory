@@ -2,6 +2,9 @@ import { describe, it, expect, vi } from 'vitest';
 import { render, screen, waitFor, fireEvent, within } from '@testing-library/react';
 import { installFakeApi, fail } from '@/test/fake-api';
 import Roles from './Roles';
+import { confirmAction } from '@/shared/components/ConfirmHost';
+
+vi.mock('@/shared/components/ConfirmHost', () => ({ confirmAction: vi.fn().mockResolvedValue(true) }));
 
 const perm = (id: number, code: string, resource: string, action: string) => ({ id, code, resource, action, domainId: null });
 const permissions = [perm(1, 'user.update', 'user', 'update'), perm(2, 'user.create', 'user', 'create'), perm(3, 'item.read', 'item', 'read')];
@@ -91,7 +94,7 @@ describe('Roles save', () => {
 describe('Roles delete', () => {
   it('does nothing when confirm is cancelled', async () => {
     const api = setup();
-    vi.spyOn(window, 'confirm').mockReturnValue(false);
+    vi.mocked(confirmAction).mockResolvedValueOnce(false);
     await pick('ppic');
     fireEvent.click(screen.getByRole('button', { name: 'Hapus Role' }));
     expect(api.calls('DELETE /api/v1/superadmin/roles/2')).toHaveLength(0);
@@ -99,19 +102,18 @@ describe('Roles delete', () => {
 
   it('deletes with confirm naming the role, then reloads and clears selection', async () => {
     const api = setup({ 'DELETE /api/v1/superadmin/roles/2': null });
-    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
+    
     await pick('ppic');
     fireEvent.click(screen.getByRole('button', { name: 'Hapus Role' }));
     await waitFor(() => expect(api.calls('DELETE /api/v1/superadmin/roles/2')).toHaveLength(1));
-    expect(confirm).toHaveBeenCalledWith('Hapus role ppic?');
+    expect(confirmAction).toHaveBeenCalledWith(expect.objectContaining({ title: 'Hapus role ppic?' }));
     await waitFor(() => expect(api.calls('GET /api/v1/superadmin/roles').length).toBeGreaterThan(1));
     expect(screen.getByText('Pilih role di sebelah kiri untuk melihat permission-nya.')).not.toBeNull();
   });
 
   it('shows backend delete error (409 role still used by users)', async () => {
     setup({ 'DELETE /api/v1/superadmin/roles/2': fail(409, 'Role masih dipakai 3 user') });
-    vi.spyOn(window, 'confirm').mockReturnValue(true);
-    await pick('ppic');
+        await pick('ppic');
     fireEvent.click(screen.getByRole('button', { name: 'Hapus Role' }));
     expect(await screen.findByText('Role masih dipakai 3 user')).not.toBeNull();
   });

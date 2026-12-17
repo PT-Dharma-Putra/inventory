@@ -11,7 +11,7 @@ import { cn } from '@/lib/utils';
 const SIZE = { sm: 'max-w-sm', md: 'max-w-lg', lg: 'max-w-3xl', xl: 'max-w-5xl' };
 
 // Modal bersama di atas Dialog shadcn (Base UI): fokus terkunci, Esc hanya menutup modal paling atas,
-// fokus kembali ke pemicu saat ditutup. Dirender selama komponen ini terpasang; tutup lewat onClose.
+// fokus kembali ke pemicu saat ditutup. Klik di luar modal tidak menutupnya, supaya isian form tidak hilang. Dirender selama komponen ini terpasang; tutup lewat onClose.
 export default function Modal({ title, onClose, children, footer, size = 'md' }: {
   title: React.ReactNode;
   onClose: () => void;
@@ -20,7 +20,7 @@ export default function Modal({ title, onClose, children, footer, size = 'md' }:
   size?: keyof typeof SIZE;
 }) {
   return (
-    <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
+    <Dialog open disablePointerDismissal onOpenChange={(open) => { if (!open) onClose(); }}>
       <DialogPortal>
         <DialogOverlay className="bg-gray-900/40" />
         <DialogPrimitive.Popup

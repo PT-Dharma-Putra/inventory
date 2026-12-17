@@ -1,7 +1,6 @@
 "use client";
 
-import { createPortal } from "react-dom";
-import { X } from "lucide-react";
+import Modal from "@/shared/components/Modal";
 import { getOutboundEditHistory } from "../api";
 import { outboundEditChanges } from "../outbound-edit-history";
 import { useApiData } from "@/shared/lib/use-api-data";
@@ -23,25 +22,9 @@ export default function RiwayatEditBarangKeluar({
   const after = data?.afterValues;
   const changes = before && after ? outboundEditChanges(before, after) : [];
 
-  return createPortal(
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 backdrop-blur-sm p-4">
-      <section
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="riwayat-edit-title"
-        className="relative w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-2xl bg-white p-6 shadow-xl"
-      >
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Tutup riwayat edit"
-          className="absolute right-5 top-5 p-1 text-gray-500"
-        >
-          <X className="h-5 w-5" />
-        </button>
-        <h2 id="riwayat-edit-title" className="pr-8 text-lg font-bold">
-          Riwayat Edit Barang Keluar #{id}
-        </h2>
+  return (
+    <Modal title={`Riwayat Edit Barang Keluar #${id}`} onClose={onClose} size="lg">
+      <div>
         {loading && <p className="mt-4 text-gray-500">Memuat riwayat...</p>}
         {error && (
           <div role="alert" className="mt-4 text-red-600">
@@ -146,8 +129,7 @@ export default function RiwayatEditBarangKeluar({
             )}
           </>
         )}
-      </section>
-    </div>,
-    document.body,
+      </div>
+    </Modal>
   );
 }

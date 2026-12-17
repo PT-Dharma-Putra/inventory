@@ -23,7 +23,7 @@ export default function SortableTh({ label, sortKey, sort, onSort, className = "
     <th scope="col" aria-sort={active ? (sort.dir === "asc" ? "ascending" : "descending") : "none"} className={className}>
       <button type="button" onClick={() => onSort(sortKey)} className={`flex w-full items-center gap-1.5 text-left font-[inherit] hover:text-gray-900 ${justify}`}>
         <span>{label}</span>
-        <Icon className={`w-3.5 h-3.5 shrink-0 ${active ? "text-orange-500" : "text-gray-300"}`} strokeWidth={2.5} aria-hidden />
+        <Icon className={`w-3.5 h-3.5 shrink-0 ${active ? "text-primary" : "text-gray-300"}`} strokeWidth={2.5} aria-hidden />
       </button>
     </th>
   );

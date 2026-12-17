@@ -308,7 +308,7 @@ describe('BarangKeluar list', () => {
     await screen.findAllByText('Klien 2');
     fireEvent.click(screen.getAllByRole('button', { name: 'Lihat rincian 1' })[0]);
     expect(within(screen.getByRole('dialog', { name: 'Rincian Barang Keluar' })).getByText('05/03/2026 10:30 WIB')).toBeTruthy();
-    fireEvent.click(screen.getByLabelText('Tutup rincian'));
+    fireEvent.click(screen.getByLabelText('Tutup'));
     // 20:15 UTC is already the next day in Jakarta
     fireEvent.click(screen.getAllByRole('button', { name: 'Lihat rincian 2' })[0]);
     expect(within(screen.getByRole('dialog', { name: 'Rincian Barang Keluar' })).getByText('06/03/2026 03:15 WIB')).toBeTruthy();
@@ -324,7 +324,7 @@ describe('BarangKeluar list', () => {
     expect(within(dialog).getByText('Paku')).toBeTruthy();
     expect(within(dialog).getByText(/Ajukan edit ke superadmin/)).toBeTruthy();
     expect(within(dialog).getByText(/\d{2}\/\d{2}\/2026 \d{2}:\d{2} WIB/)).toBeTruthy(); // Dicatat
-    fireEvent.click(within(dialog).getByLabelText('Tutup rincian'));
+    fireEvent.click(within(dialog).getByLabelText('Tutup'));
     expect(screen.queryByRole('dialog')).toBeNull();
     fireEvent.click(screen.getByText('Proyek 1'));
     expect(screen.getByRole('dialog', { name: 'Rincian Barang Keluar' })).toBeTruthy();
@@ -1114,7 +1114,7 @@ describe('BarangKeluar camera', () => {
     fireEvent.click(screen.getByText('Scan Barang'));
     fireEvent.click(screen.getByText('Kamera'));
     await waitFor(() => expect(qr.start).toHaveBeenCalled());
-    fireEvent.click(screen.getByLabelText('Tutup form'));
+    fireEvent.click(screen.getByLabelText('Tutup'));
     await waitFor(() => expect(qr.stop).toHaveBeenCalled());
   });
 });
@@ -1226,12 +1226,12 @@ describe('BarangKeluar safety paths', () => {
     expect(screen.getByText('Edit Barang Keluar')).toBeTruthy();
     rerender(<AuthUserProvider user={{ ...who(['outbound.update']), id: 9 }}><BarangKeluar /></AuthUserProvider>);
     fireEvent.click(screen.getByText('Simpan'));
-    const dialog = await screen.findByRole('alertdialog', { name: 'Tidak Bisa Diedit' });
+    const dialog = await screen.findByRole('dialog', { name: 'Tidak Bisa Diedit' });
     expect(within(dialog).getByText(/Ajukan edit ke superadmin dan tunggu persetujuan/)).toBeTruthy();
     expect(screen.queryByText('Edit Barang Keluar')).toBeNull();
     expect(api.calls('PUT /api/v1/outbound/1')).toHaveLength(0);
     fireEvent.click(within(dialog).getByText('Mengerti'));
-    expect(screen.queryByRole('alertdialog')).toBeNull();
+    expect(screen.queryByRole('dialog')).toBeNull();
   });
 
   it('blocks a quantity above the stock and names the material', async () => {
@@ -1338,7 +1338,7 @@ describe('BarangKeluar safety paths', () => {
     typePengambil();
     scan('HPL-01');
     await screen.findByRole('status');
-    fireEvent.click(screen.getByLabelText('Tutup form'));
+    fireEvent.click(screen.getByLabelText('Tutup'));
     fireEvent.click(screen.getByRole('button', { name: 'Barang Keluar' }));
     fireEvent.click(screen.getByText('Barang Keluar SPK'));
     await screen.findByText('Form Barang Keluar SPK');
@@ -1357,7 +1357,7 @@ describe('BarangKeluar safety paths', () => {
     typePengambil();
     scan('NOPE');
     await screen.findByRole('status');
-    fireEvent.click(screen.getByLabelText('Tutup form'));
+    fireEvent.click(screen.getByLabelText('Tutup'));
     release();
     await waitFor(() => expect(api.calls('GET /api/v1/items/by-code/NOPE')).toHaveLength(1));
     await act(async () => { await new Promise((resolve) => setTimeout(resolve, 20)); });
@@ -1461,7 +1461,7 @@ describe('BarangKeluar type selection', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Barang Keluar SPK' }));
     expect(screen.getByText('Form Barang Keluar SPK')).not.toBeNull();
     expect(screen.queryByText('Pilih Jenis Barang Keluar')).toBeNull();
-    fireEvent.click(screen.getByLabelText('Tutup form'));
+    fireEvent.click(screen.getByLabelText('Tutup'));
     fireEvent.click(screen.getByRole('button', { name: 'Barang Keluar' }));
     fireEvent.click(screen.getByRole('button', { name: 'Barang Keluar Stok / Internal' }));
     expect(screen.getByText('Form Barang Keluar Stok / Internal')).not.toBeNull();

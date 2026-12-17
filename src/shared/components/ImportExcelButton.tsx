@@ -2,7 +2,8 @@
 "use client";
 
 import { useRef, useState } from 'react';
-import { FileDown, FileSpreadsheet, X } from 'lucide-react';
+import { FileDown, FileSpreadsheet } from 'lucide-react';
+import Modal from '@/shared/components/Modal';
 
 type PreviewColumn<T> = {
   header: string;
@@ -155,20 +156,22 @@ export function ImportExcelButton<T>({
       </button>
 
       {open && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div
-            className="w-full max-w-3xl max-h-[90vh] overflow-y-auto bg-white rounded-2xl shadow-xl"
-            role="dialog"
-            aria-modal="true"
-          >
-            <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
-              <h2 className="font-bold text-gray-900">{title}</h2>
-              <button type="button" onClick={close} aria-label="Tutup" className="text-gray-400 hover:text-gray-600">
-                <X className="w-5 h-5" />
+        <Modal title={title} size="lg" onClose={close} footer={
+          <>
+              <button type="button" onClick={close} className="px-4 py-2 text-sm font-medium text-gray-600 border border-gray-200 rounded-lg hover:bg-gray-50">
+                Batal
               </button>
-            </div>
-
-            <div className="p-5 space-y-4">
+              <button
+                type="button"
+                onClick={handleSave}
+                disabled={!canSave}
+                className="px-5 py-2 text-sm font-semibold text-white bg-[#FF8A00] rounded-lg hover:bg-orange-600 disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {saving ? 'Menyimpan...' : saveLabel}
+              </button>
+          </>
+        }>
+            <div className="space-y-4">
               <div className="flex items-center justify-between gap-3 p-3 border border-gray-200 rounded-xl">
                 <div>
                   <p className="text-sm font-semibold text-gray-800">1. Download template</p>
@@ -239,22 +242,7 @@ export function ImportExcelButton<T>({
                 </ul>
               )}
             </div>
-
-            <div className="flex justify-end gap-2 px-5 py-4 border-t border-gray-100">
-              <button type="button" onClick={close} className="px-4 py-2 text-sm font-medium text-gray-600 border border-gray-200 rounded-lg hover:bg-gray-50">
-                Batal
-              </button>
-              <button
-                type="button"
-                onClick={handleSave}
-                disabled={!canSave}
-                className="px-5 py-2 text-sm font-semibold text-white bg-[#FF8A00] rounded-lg hover:bg-orange-600 disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                {saving ? 'Menyimpan...' : saveLabel}
-              </button>
-            </div>
-          </div>
-        </div>
+        </Modal>
       )}
     </>
   );

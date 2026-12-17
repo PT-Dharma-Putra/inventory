@@ -406,7 +406,6 @@ describe('BarangMasuk create inbound', () => {
     fireEvent.click(button);
     expect((button as HTMLButtonElement).disabled).toBe(true);
     expect((screen.getByRole('button', { name: 'Kembali Edit' }) as HTMLButtonElement).disabled).toBe(true);
-    expect((screen.getByRole('button', { name: 'Tutup' }) as HTMLButtonElement).disabled).toBe(true);
     fireEvent.click(button);
     expect(inventoryApi.createInboundScanBatch).toHaveBeenCalledTimes(1);
     await act(async () => { release(); await gate; });

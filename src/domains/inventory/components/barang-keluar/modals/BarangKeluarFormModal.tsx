@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import type { ComponentProps, FormEvent, ReactNode } from "react";
-import { createPortal } from "react-dom";
-import { AlertCircle, ArrowLeft, Printer, Trash2, X } from "lucide-react";
+import { AlertCircle, ArrowLeft, Printer, Trash2 } from "lucide-react";
+import Modal from "@/shared/components/Modal";
 import type { useItemSearch } from "@/domains/inventory/use-item-search";
 import type { TrackingSpkProduct } from "@/domains/ppic/types";
 import SearchableSelect from "@/shared/components/SearchableSelect";
@@ -53,61 +53,34 @@ function WaktuSekarang() {
   );
 }
 
-// Kerangka modal: overlay, form, tombol tutup, dan tiga bagian (atas tetap, tengah yang digulir, bawah tetap).
+// Kerangka modal: Modal bersama, form, dan tiga bagian (atas, tengah berisi tabel barang, bawah).
 function Kerangka({
-  requestMode = false,
-  ariaLabel,
+  title,
   onSubmit,
   onClose,
-  closeLabel,
   saving,
   atas,
   tengah,
   bawah,
 }: {
-  requestMode?: boolean;
-  ariaLabel?: string;
+  title: string;
   onSubmit: (e: FormEvent<HTMLFormElement>) => void;
   onClose: () => void;
-  closeLabel: string;
   saving: boolean;
   atas: ReactNode;
   tengah: ReactNode;
   bawah: ReactNode;
 }) {
-  return createPortal(
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 backdrop-blur-md transition-opacity duration-300 p-4">
-      <form
-        role={requestMode ? "dialog" : undefined}
-        aria-modal={requestMode ? true : undefined}
-        aria-label={ariaLabel}
-        onSubmit={onSubmit}
-        noValidate
-        className="relative flex w-[90vw] max-w-7xl max-h-[90vh] flex-col overflow-hidden bg-white rounded-xl shadow-2xl animate-in zoom-in-95 duration-200"
-      >
-        <fieldset disabled={saving} className="flex min-h-0 flex-1 flex-col min-w-0 border-0 p-0 m-0">
-          <button
-            type="button"
-            onClick={onClose}
-            disabled={saving}
-            aria-label={closeLabel}
-            className="absolute top-5 right-5 w-8 h-8 flex items-center justify-center rounded-full bg-gray-50 text-gray-400 hover:bg-gray-100 hover:text-gray-700 transition-colors"
-          >
-            <X className="h-4 w-4" strokeWidth={2.5} />
-          </button>
-
-          {/* Bagian atas tetap: judul, isian, dan tombol scan. Hanya tabel barang yang digulir. */}
-          <div className="shrink-0 px-6 pt-6 sm:px-8 sm:pt-8">{atas}</div>
-
-          {/* Tabel barang: satu-satunya bagian yang digulir, dengan header tabel tetap di atas. */}
-          <div className="min-h-0 flex-1 overflow-y-auto px-6 pb-4 sm:px-8">{tengah}</div>
-
-          {/* Footer tetap di bawah modal. */}
-          <div className="shrink-0 border-t border-gray-200 px-6 py-4 sm:px-8">{bawah}</div>
+  return (
+    <Modal title={title} size="xl" onClose={() => { if (!saving) onClose(); }}>
+      <form onSubmit={onSubmit} noValidate>
+        <fieldset disabled={saving} className="min-w-0 border-0 p-0 m-0">
+          <div>{atas}</div>
+          <div className="pb-4">{tengah}</div>
+          <div className="border-t border-gray-200 pt-4">{bawah}</div>
         </fieldset>
       </form>
-    </div>,
-    document.body,
+    </Modal>
   );
 }
 
@@ -156,11 +129,9 @@ function TambahBody({ f, itemSearch, onBack, requestMode = false }: TambahProps)
 
   return (
     <Kerangka
-      requestMode={requestMode}
-      ariaLabel={requestMode ? `Form Permintaan Barang ${modeKeluar === "stok" ? "Stok / Internal" : "SPK"}` : undefined}
+      title={`Form ${requestMode ? "Permintaan Barang" : "Barang Keluar"} ${modeKeluar === "stok" ? "Stok / Internal" : "SPK"}`}
       onSubmit={f.bukaPreview}
       onClose={f.close}
-      closeLabel="Tutup form"
       saving={saving}
       atas={
         <>
@@ -171,9 +142,6 @@ function TambahBody({ f, itemSearch, onBack, requestMode = false }: TambahProps)
                 className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-gray-500 transition-colors hover:bg-orange-50 hover:text-orange-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 disabled:opacity-50">
                 <ArrowLeft aria-hidden="true" className="h-5 w-5" />
               </button>
-              <h2 className="text-[18px] font-extrabold text-black tracking-wide uppercase">
-                Form {requestMode ? "Permintaan Barang" : "Barang Keluar"} {modeKeluar === "stok" ? "Stok / Internal" : "SPK"}
-              </h2>
             </div>
 
             <p className="px-4 py-2 border border-gray-300 rounded-lg bg-gray-50 text-sm text-gray-800">
@@ -373,15 +341,12 @@ function EditBody({ edit, itemSearch }: EditProps) {
 
   return (
     <Kerangka
+      title="Edit Barang Keluar"
       onSubmit={edit.submit}
       onClose={edit.close}
-      closeLabel="Tutup form edit"
       saving={editSaving}
       atas={
         <>
-          <h2 className="text-[18px] font-extrabold text-black tracking-wide uppercase mb-2">
-            Edit Barang Keluar
-          </h2>
           <p className="text-sm text-gray-500 mb-6">
             No. Transaksi{" "}
             <span className="font-semibold text-gray-800">
