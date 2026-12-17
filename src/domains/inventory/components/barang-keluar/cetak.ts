@@ -1,10 +1,10 @@
 import { getItem } from "@/domains/inventory/api";
-import { displayDate } from "@/domains/inventory/date";
 import { cetakFormulir, dokumenFormulir, lembarFormulir, lembarPerHalaman, tabelMaterial, type KopFormulir } from "@/domains/inventory/print-formulir";
 import type { OutboundRow, RecipientType } from "@/domains/inventory/types";
 import { escapeHtml } from "@/shared/lib/escape-html";
 import type { DataCetak } from "./types";
 import { detailItemTampil } from "./form-utils";
+import { formatDate } from "@/shared/lib/format-date";
 
 // Identitas formulir mengikuti referensi kantor.
 export const FORMAT_DOKUMEN: KopFormulir = {
@@ -21,8 +21,8 @@ function buatDokumenBarangKeluar(data: DataCetak): string {
     ...new Set(data.baris.map((b) => b.pic?.trim()).filter(Boolean)),
   ].join(", ");
   const tanggalJam = data.jam
-    ? `${displayDate(data.tanggal)} / ${data.jam}`
-    : displayDate(data.tanggal);
+    ? `${formatDate(data.tanggal)} / ${data.jam}`
+    : formatDate(data.tanggal);
   // Formulir seperempat A4; identitas dan tanda tangan diulang jika material berlanjut.
   const halaman = lembarPerHalaman(data.baris, (isi, h) =>
     lembarFormulir(FORMAT_DOKUMEN, {

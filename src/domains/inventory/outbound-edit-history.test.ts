@@ -95,7 +95,7 @@ describe("outbound edit changes", () => {
       { ...before, date: "2026-11-10", clientName: "CV Maju", recipientType: "KLIEN" },
     );
     expect(changes).toEqual([
-      { field: "Tanggal", before: "09-11-2026", after: "10-11-2026" },
+      { field: "Tanggal", before: "09/11/2026", after: "10/11/2026" },
       { field: "Client", before: "PT Jaya", after: "CV Maju" },
       { field: "Tujuan / Penerima", before: "Produksi", after: "Klien" },
       { field: "Catatan", before: "Catatan lama", after: "-" },

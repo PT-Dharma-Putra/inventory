@@ -9,7 +9,7 @@ import { useRouter } from 'next/navigation';
 import { createPurchaseRequest, editPurchaseRequest, listTrackingSpk, resubmitApproval } from '@/domains/ppic/api';
 import { permintaan_pembelian_path, type PermintaanPembelian } from '@/domains/ppic/data/pembelian';
 import { PILIHAN_PEMOHON_PEMBELIAN } from '@/domains/ppic/data/pemohon-pembelian';
-import { displayDate, todayIso } from '@/domains/inventory/date';
+import { todayIso } from '@/domains/inventory/date';
 import { ApiError } from '@/shared/lib/api-client';
 import { INTEGER_INPUT, digitsOnly } from '@/shared/lib/input';
 import { useItemSearch } from '@/domains/inventory/use-item-search';
@@ -20,6 +20,7 @@ import type { ItemListRow } from '@/domains/inventory/types';
 import RekomendasiStokMinimum, { qtySaranRestock } from './RekomendasiStokMinimum';
 import { gudang_permintaan_pembelian_path } from '@/domains/inventory/permintaan-pembelian';
 import { cetakFormPermintaanPembelian, penyetujuPermintaanPembelian } from '@/domains/ppic/print-permintaan-pembelian';
+import { formatDate } from '@/shared/lib/format-date';
 
 const emptyRow = { itemId: undefined as number | undefined, stok: null as number | null, tanggal: "", supplier: "", keterangan: "", dikirimTanggal: "", namaBarang: "", qty: "", satuan: "", kategori: "", proyek: "", client: "", noSpk: "" };
 type Row = typeof emptyRow;
@@ -92,7 +93,7 @@ export default function TambahPermintaanPembelianPPIC({ permintaan, basePath = p
   };
   const detailSpk = (noSpk: string) => {
     const spk = noSpk ? (daftarProyek ?? []).find((candidate) => candidate.noSpk === noSpk) : undefined;
-    return [spk?.projectName, spk?.tanggalMasuk ? `Masuk ${displayDate(spk.tanggalMasuk)}` : ''].filter(Boolean).join(' · ');
+    return [spk?.projectName, spk?.tanggalMasuk ? `Masuk ${formatDate(spk.tanggalMasuk)}` : ''].filter(Boolean).join(' · ');
   };
 
   const handleChange = (index: number, field: keyof Row, value: string) => {

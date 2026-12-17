@@ -1,6 +1,6 @@
-import { waktuEdit } from "@/domains/inventory/components/RiwayatEditBarangKeluar";
 import { notificationAppearance } from "../appearance";
 import type { Notification } from "../types";
+import { formatDateTime } from "@/shared/lib/format-date";
 
 export default function NotificationItem({ notification: n, onOpen, compact = false, disabled = false }: {
   notification: Notification;
@@ -24,7 +24,7 @@ export default function NotificationItem({ notification: n, onOpen, compact = fa
         </span>
         <span className={`block text-sm ${compact ? "truncate" : ""} ${n.readAt ? "font-medium text-gray-700" : "font-semibold text-gray-900"}`}>{n.title}</span>
         <span className={`mt-1 block text-xs leading-relaxed text-gray-500 ${compact ? "line-clamp-2" : ""}`}>{n.body}</span>
-        <span className="mt-2 block text-[11px] text-gray-400">{waktuEdit(n.createdAt)} WIB</span>
+        <span className="mt-2 block text-[11px] text-gray-400">{formatDateTime(n.createdAt)}</span>
       </span>
     </button>
   );

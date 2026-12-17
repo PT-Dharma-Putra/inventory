@@ -234,7 +234,7 @@ describe('DaftarPermintaanPembelian', () => {
     const api = installFakeApi({ 'GET /api/v1/approvals': paged([row(1, 'pending')]) });
     render(<DaftarPermintaanPembelianPPIC />);
     expect(await screen.findByText('Triplex — 5 Lbr')).toBeTruthy();
-    expect(screen.getByText('05-03-2026')).toBeTruthy();
+    expect(screen.getByText('05/03/2026')).toBeTruthy();
     const q = api.calls('GET /api/v1/approvals')[0].query;
     expect(q.get('type')).toBe('purchase-request');
     expect(q.get('page')).toBe('1');
@@ -267,7 +267,7 @@ describe('DaftarPermintaanPembelian', () => {
     await openActions(2);
     fireEvent.click(screen.getByText('Detail'));
     // Without tanggalPengajuan the date falls back to createdAt, like the list row
-    expect(screen.getByText('Tanggal Pengajuan').parentElement!.textContent).toContain('01-03-2026');
+    expect(screen.getByText('Tanggal Pengajuan').parentElement!.textContent).toContain('01/03/2026');
     expect(screen.getByText('Nama').parentElement!.textContent).toContain('-');
   });
 

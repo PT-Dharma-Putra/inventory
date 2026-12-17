@@ -3,12 +3,12 @@
 import React, { useState } from "react";
 import { Search, Loader2, Eye, AlertCircle, ClipboardList, X } from "lucide-react";
 import { listStockOpname } from "@/domains/inventory/api";
-import { displayDate } from "@/domains/inventory/date";
 import { useApiData } from "@/shared/lib/use-api-data";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Pagination from "@/shared/components/Pagination";
 import SortableTh, { useSort } from "@/shared/components/SortableTh";
+import { formatDateTime } from "@/shared/lib/format-date";
 
 const PAGE_SIZE = 20;
 
@@ -151,7 +151,7 @@ export default function RekapStokOpname() {
                             <td className="px-4 py-3 text-center text-gray-400 tabular-nums">{(page - 1) * PAGE_SIZE + index + 1}</td>
                             <td className="px-4 py-3 text-gray-900 font-medium">Stok Opname {BULAN[item.month - 1]} {item.year}</td>
                             <td className="px-4 py-3 text-center font-mono text-xs font-semibold text-blue-600 whitespace-nowrap">
-                                {displayDate(item.createdAt)}
+                                {formatDateTime(item.createdAt)}
                             </td>
                             <td className="px-4 py-3 text-center">
                                 <span className="inline-flex px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-700">

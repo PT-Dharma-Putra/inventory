@@ -3,13 +3,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Camera, Plus, Printer, ScanLine, X } from 'lucide-react';
-import { displayDate } from '@/domains/inventory/date';
 import SearchableSelect from '@/shared/components/SearchableSelect';
 import QrCameraScanner from '../QrCameraScanner';
 import BarisBarangMasukTable from './BarisBarangMasukTable';
 import HasilQc from './HasilQc';
 import { inputClass, labelClass, primaryClass, rowClass, secondaryClass } from './styles';
 import { useFormBarangMasuk, type SaveBarangMasuk } from './useFormBarangMasuk';
+import { formatDate } from '@/shared/lib/format-date';
 
 function WaktuSekarang() {
   const [waktu, setWaktu] = useState('');
@@ -57,7 +57,7 @@ export default function FormBarangMasukModal({ onClose, onSave }: { onClose: () 
                   {[...new Set(f.baris.map((row) => row.supplierName))].join(', ')}
                   <span className="ml-2 text-xs font-normal text-gray-500">{[...new Set(f.baris.map((row) => row.poNumber))].join(', ')}</span>
                 </dd></div>
-                <div className={rowClass}><dt className={labelClass}>Tanggal</dt><dd className="font-semibold text-gray-900">{displayDate(f.tanggal)}</dd></div>
+                <div className={rowClass}><dt className={labelClass}>Tanggal</dt><dd className="font-semibold text-gray-900">{formatDate(f.tanggal)}</dd></div>
               </dl>
             </>
           ) : (

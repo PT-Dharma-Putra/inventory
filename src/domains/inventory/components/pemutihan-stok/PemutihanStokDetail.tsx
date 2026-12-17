@@ -12,6 +12,7 @@ import { useCan } from '@/domains/auth/user-context';
 import Modal from '@/shared/components/Modal';
 import ScrollableTable, { STICKY_HEAD_CLASS } from '@/shared/components/ScrollableTable';
 import { KategoriBadge } from '@/domains/inventory/components/data-barang/DataBarangTable';
+import { formatDateTime } from '@/shared/lib/format-date';
 
 const BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 const fmt = (value: number | null | undefined) => value == null ? '-' : value.toLocaleString('id-ID');
@@ -68,7 +69,7 @@ export default function PemutihanStokDetail() {
           <div>
             <h1 className="text-xl font-bold text-gray-900 uppercase">PEMUTIHAN STOK {BULAN[detail.month - 1]} {detail.year}</h1>
             <p className="mt-2 text-sm text-gray-500">Status: <span className="font-semibold text-gray-700">{detail.status === 'POSTED' ? 'Diposting' : 'Draft'}</span></p>
-            {detail.status === 'POSTED' && <p className="mt-1 text-sm text-gray-500">Diposting oleh {detail.postedByName ?? detail.postedBy ?? '-'}{detail.postedAt ? ` · ${new Date(detail.postedAt).toLocaleString('id-ID', { timeZone: 'Asia/Jakarta' })} WIB` : ''}</p>}
+            {detail.status === 'POSTED' && <p className="mt-1 text-sm text-gray-500">Diposting oleh {detail.postedByName ?? detail.postedBy ?? '-'}{detail.postedAt ? ` · ${formatDateTime(detail.postedAt)}` : ''}</p>}
             {detail.notes && <p className="mt-2 text-sm text-gray-600">{detail.notes}</p>}
           </div>
           {!isGudang && detail.status === 'DRAFT' && (

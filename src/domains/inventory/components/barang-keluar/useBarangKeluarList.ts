@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { exportOutboundReport, listOutbound } from "@/domains/inventory/api";
 import { OUTBOUND_EDIT_NOTIFICATION_TYPES, type Notification } from "@/domains/notification/types";
-import { displayDate, toDateRange } from "@/domains/inventory/date";
+import { toDateRange } from "@/domains/inventory/date";
 import type { OutboundRow } from "@/domains/inventory/types";
 import { useSort } from "@/shared/components/SortableTh";
 import { ApiError } from "@/shared/lib/api-client";
@@ -12,6 +12,7 @@ import { fetchAllPagesResult } from "@/shared/lib/fetch-all";
 import { exportToExcel } from "@/shared/lib/export-excel";
 import { useSelection } from "@/shared/lib/use-selection";
 import { cetakTransaksi } from "./cetak";
+import { formatDate } from "@/shared/lib/format-date";
 
 export const PAGE_SIZE = 20;
 
@@ -96,7 +97,7 @@ export function useBarangKeluarList({ setActionError }: { setActionError: (messa
           headers: ["No", "No. Transaksi", "Tanggal", "SPK", "Nama Produk/Proyek", "Informasi Barang", "Lokasi", "Asal Gudang", "Tujuan / Penerima", "Pengambil", "Jumlah", "Catatan"],
           rows: matched.flatMap((trx, index) =>
             trx.lines.map((line) => [
-              index + 1, trx.noTransaksi ?? trx.id, displayDate(trx.date), trx.spk, trx.itemName,
+              index + 1, trx.noTransaksi ?? trx.id, formatDate(trx.date), trx.spk, trx.itemName,
               line.itemCode ? `${line.itemCode} - ${line.itemName}` : line.itemName,
               line.locationCode ?? "", trx.warehouseType, `${trx.recipientType} - ${trx.clientName}`,
               line.pic, line.qty, trx.notes ?? "",

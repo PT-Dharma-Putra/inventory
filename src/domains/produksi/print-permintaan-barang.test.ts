@@ -25,7 +25,7 @@ describe('template cetak permintaan barang', () => {
       expect(form.querySelector('.kode-dokumen')?.textContent).toContain('Rev:00');
       expect(form.querySelector('.informasi')?.textContent).toContain('Meja');
       expect(form.querySelector('.informasi')?.textContent).toContain('Rudi');
-      expect(form.querySelector('.informasi')?.textContent).toContain('03-12-2026');
+      expect(form.querySelector('.informasi')?.textContent).toContain('03/12/2026');
       const row = form.querySelector('.material tbody tr');
       expect(row?.textContent).toContain('Triplex');
       expect(row?.textContent).toContain('Lembar');

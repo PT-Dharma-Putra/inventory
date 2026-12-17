@@ -5,7 +5,7 @@ import { useCan, useAuthUser } from '@/domains/auth/user-context';
 import { Search, Plus, Calendar } from 'lucide-react';
 import Link from 'next/link';
 import { getApprovalDetail, listApprovals } from '@/domains/ppic/api';
-import { displayDate, toDateRange } from '@/domains/inventory/date';
+import { toDateRange } from '@/domains/inventory/date';
 import type { ApprovalRequest, ApprovalStatus } from '@/domains/ppic/types';
 import { PURCHASING_STEP, permintaan_pembelian_path, statusTampilanPermintaan } from '@/domains/ppic/data/pembelian';
 import { useApiData } from '@/shared/lib/use-api-data';
@@ -17,6 +17,7 @@ import BatalkanPermintaan from './BatalkanPermintaan';
 import { cetakFormPermintaanPembelian } from '@/domains/ppic/print-permintaan-pembelian';
 import { gudang_permintaan_pembelian_path } from '@/domains/inventory/permintaan-pembelian';
 import { usePoPermintaan } from '@/domains/purchasing/use-po-permintaan';
+import { formatDate } from '@/shared/lib/format-date';
 
 const STATUS_LABEL: Record<ApprovalStatus, { label: string; cls: string }> = {
   pending: { label: 'Menunggu', cls: 'bg-yellow-100 text-yellow-800 border-yellow-200' },
@@ -251,7 +252,7 @@ export function DaftarPermintaanPembelian({ basePath = permintaan_pembelian_path
               {!loading && !error && filteredData.map((item, index) => (
                 <tr key={item.id} className="hover:bg-[#FF8A00]/5 transition-colors group">
                   <td className="px-4 py-4 text-gray-500 text-center font-medium">{(page - 1) * 20 + index + 1}.</td>
-                  <td className="px-4 py-4 text-gray-500 font-bold whitespace-nowrap">{displayDate(item.payload?.tanggalPengajuan ?? item.createdAt)}</td>
+                  <td className="px-4 py-4 text-gray-500 font-bold whitespace-nowrap">{formatDate(item.payload?.tanggalPengajuan ?? item.createdAt)}</td>
                   <td className="px-4 py-4 text-gray-700 whitespace-normal wrap-break-word">{item.payload?.bagian?.trim() || '-'}</td>
                   <td className="px-4 py-4 text-gray-700 whitespace-normal wrap-break-word">{item.payload?.namaPemohon?.trim() || '-'}</td>
                   <td className="px-4 py-4 text-gray-700 whitespace-normal wrap-break-word">
@@ -302,7 +303,7 @@ export function DaftarPermintaanPembelian({ basePath = permintaan_pembelian_path
               <p><span className="text-gray-500 inline-block w-40">Bagian</span>{detail.payload.bagian ?? detail.requester?.department ?? '-'}</p>
               <p><span className="text-gray-500 inline-block w-40">Nama</span>{detail.payload.namaPemohon ?? detail.requester?.name ?? '-'}</p>
               <p><span className="text-gray-500 inline-block w-40">Jabatan</span>{detail.payload.jabatan ?? detail.requester?.position ?? '-'}</p>
-              <p><span className="text-gray-500 inline-block w-40">Tanggal Pengajuan</span>{displayDate(detail.payload.tanggalPengajuan ?? detail.createdAt)}</p>
+              <p><span className="text-gray-500 inline-block w-40">Tanggal Pengajuan</span>{formatDate(detail.payload.tanggalPengajuan ?? detail.createdAt)}</p>
               <p><span className="text-gray-500 inline-block w-40">Status</span>{STATUS_LABEL[detail.status === 'pending' && detail.currentStepOrder === PURCHASING_STEP ? 'approved' : statusTampilanPermintaan(detail.status, detail.payload.bagian ?? detail.requester?.department ?? undefined)].label}</p>
               <p><span className="text-gray-500 inline-block w-40">Periode</span>{detail.payload.periode || '-'}</p>
               <p><span className="text-gray-500 inline-block w-40">Status Pembelian</span>{purchaseLabel(detail)}</p>
@@ -329,7 +330,7 @@ export function DaftarPermintaanPembelian({ basePath = permintaan_pembelian_path
                 <tbody className="divide-y divide-gray-100">
                   {(detail.payload.items ?? []).map((it, i) => (
                     <tr key={i}>
-                      <td className="px-4 py-3">{it.tanggal ? displayDate(it.tanggal) : '-'}</td>
+                      <td className="px-4 py-3">{it.tanggal ? formatDate(it.tanggal) : '-'}</td>
                       <td className="px-4 py-3">{it.supplier || '-'}</td>
                       <td className="px-4 py-3 font-medium text-gray-900">{it.namaBarang}</td>
                       <td className="px-4 py-3 text-center">{it.qty}</td>
@@ -338,7 +339,7 @@ export function DaftarPermintaanPembelian({ basePath = permintaan_pembelian_path
                       <td className="px-4 py-3">{it.proyek}</td>
                       <td className="px-4 py-3">{it.noSpk || '-'}</td>
                       <td className="px-4 py-3">{it.keterangan || '-'}</td>
-                      <td className="px-4 py-3">{it.deadlineTanggal ? displayDate(it.deadlineTanggal) : '-'}</td>
+                      <td className="px-4 py-3">{it.deadlineTanggal ? formatDate(it.deadlineTanggal) : '-'}</td>
                     </tr>
                   ))}
                 </tbody>

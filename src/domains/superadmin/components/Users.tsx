@@ -20,6 +20,7 @@ import Pagination from "@/shared/components/Pagination";
 import RowActions from "@/shared/components/RowActions";
 import ActionIcon from "@/shared/components/ActionIcon";
 import SortableTh, { useSort } from "@/shared/components/SortableTh";
+import { formatDateTime } from "@/shared/lib/format-date";
 
 
 const emptyForm = {
@@ -568,13 +569,7 @@ export default function UserManagementPage() {
                     {user.phone && <div className="text-xs text-gray-400">{user.phone}</div>}
                   </td>
                   <td className="px-6 py-4 text-gray-500 text-xs">
-                    {user.createdAt
-                      ? new Date(user.createdAt).toLocaleDateString('id-ID', {
-                        day: 'numeric',
-                        month: 'long',
-                        year: 'numeric',
-                      })
-                      : '-'}
+                    {formatDateTime(user.createdAt)}
                   </td>
                   <td className="px-6 py-4 text-right">
                     <div className="flex items-center justify-end">

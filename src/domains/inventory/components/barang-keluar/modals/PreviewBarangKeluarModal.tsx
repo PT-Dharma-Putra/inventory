@@ -1,8 +1,8 @@
 import { createPortal } from "react-dom";
-import { displayDate } from "@/domains/inventory/date";
 import { roundQty } from "@/shared/lib/input";
 import { orangeButtonClass } from "../styles";
 import type { FormBarangKeluar, ModeKeluar } from "../types";
+import { formatDate } from "@/shared/lib/format-date";
 
 export default function PreviewBarangKeluarModal({
   form,
@@ -40,7 +40,7 @@ export default function PreviewBarangKeluarModal({
 
         <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-3 mb-6 text-sm">
           {([
-            ["Tanggal", displayDate(form.tanggal)],
+            ["Tanggal", formatDate(form.tanggal)],
             ["Nama Pengambil", form.namaPengambil],
             ["Client", stok ? "Internal" : form.client],
             [stok ? "ID Stok / Internal" : "No. SPK", stok ? form.stockId : form.spk],

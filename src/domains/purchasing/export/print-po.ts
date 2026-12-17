@@ -6,6 +6,7 @@ import { formatAngka } from '@/domains/ppic/data/dokubah';
 import { escapeHtml } from '@/shared/lib/escape-html';
 import { dokumenLaporan, tungguGambarCetak } from '@/shared/lib/print-laporan';
 import { cetakHtml } from '@/shared/lib/print-html';
+import { formatDate } from '@/shared/lib/format-date';
 
 const notes = [
   'Apabila supplier tidak ready stock, harus dipastikan ketersediaan / kesanggupannya secara tertulis melalui PIC yang ada.',
@@ -18,7 +19,6 @@ const notes = [
 
 const amountFormatter = new Intl.NumberFormat('en-US', { maximumFractionDigits: 3 });
 const quantityFormatter = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const dateFormatter = new Intl.DateTimeFormat('id-ID', { day: '2-digit', month: 'long', year: 'numeric', timeZone: 'UTC' });
 const amount = (value: number) => escapeHtml(amountFormatter.format(value));
 const infoRow = (label: string, value: string) => `<tr><td class="info-label">${escapeHtml(label)}</td><td>${escapeHtml(value)}</td></tr>`;
 
@@ -87,7 +87,7 @@ export function buildPurchaseOrderHtml(po: PurchaseOrder, profile: CompanyProfil
   <div class="meta-row">
     <table class="po-meta"><tbody>
       ${infoRow('Nomor PO', '')}
-      ${infoRow('Tanggal PO', dateFormatter.format(new Date(po.tanggalPo)))}
+      ${infoRow('Tanggal PO', formatDate(po.tanggalPo))}
     </tbody></table>
     <table class="doc-control" aria-label="Kode dokumen"><tbody><tr><td rowspan="2">KEU<br>001</td><td>Rev: 00</td></tr><tr><td>Terbit:08/25</td></tr></tbody></table>
   </div>

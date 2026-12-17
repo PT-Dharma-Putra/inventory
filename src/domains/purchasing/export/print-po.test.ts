@@ -41,7 +41,7 @@ describe('Purchase order print template', () => {
     expect(numberRow?.querySelector('td:first-child')?.textContent).toBe('Nomor PO');
     expect(numberRow?.querySelector('td:last-child')?.textContent).toBe('');
     expect(doc.body.textContent).not.toContain('PO-054');
-    expect(doc.querySelector('.po-meta')?.textContent).toContain('20 November 2026');
+    expect(doc.querySelector('.po-meta')?.textContent).toContain('20/11/2026');
     const parties = doc.querySelector('.parties')?.textContent;
     for (const value of ['PT Kayu', 'Jl Supplier / 081234', '123.456', 'Bank A', 'Andi / 081234', 'No SPK', 'SPK-1', 'Betty / 83104928042']) expect(parties).toContain(value);
     const items = doc.querySelector('.po-items tbody')?.textContent;

@@ -9,6 +9,7 @@ import Pagination from '@/shared/components/Pagination';
 import { useApiData } from '@/shared/lib/use-api-data';
 import { ExportExcellButton, PrintPdfButton } from '@/shared/components/Tombol';
 import { cetakHtml } from '@/shared/lib/print-html';
+import { formatDate, formatDateTime } from '@/shared/lib/format-date';
 
 type TipeMutasi = 'Masuk' | 'Keluar';
 
@@ -33,10 +34,7 @@ const checkboxClass = 'w-4 h-4 accent-[#FF8A00] cursor-pointer disabled:cursor-n
 
 const formatAngka = (n: number) => n.toLocaleString('id-ID');
 // The API only has the date (no time of day), so a date-only value is shown without a time
-const formatTanggalJam = (iso: string) =>
-  iso.length === 10
-    ? new Date(`${iso}T00:00:00`).toLocaleDateString('id-ID', { dateStyle: 'medium' })
-    : new Date(iso).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' });
+const formatTanggalJam = (iso: string) => (iso.length === 10 ? formatDate(iso) : formatDateTime(iso));
 // Satu baris filter: label : isi
 function FilterRow({ id, label, children }: { id: string; label: string; children: React.ReactNode }) {
   return (

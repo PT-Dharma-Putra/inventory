@@ -7,6 +7,7 @@ import { listTrackingSpk } from "@/domains/ppic/api";
 import { useApiData } from "@/shared/lib/use-api-data";
 import { useDebouncedValue } from "@/shared/lib/use-debounced-value";
 import { usePage } from "@/shared/lib/use-page";
+import { formatDate } from "@/shared/lib/format-date";
 
 type Proyek = {
   client: string;
@@ -36,9 +37,7 @@ export default function DaftarProyekPage() {
     namaProyek: spk.projectName ?? "-",
     noSpk: spk.noSpk,
     // shown as is from tracking, "-" when it has no date
-    spkMasuk: spk.tanggalMasuk
-      ? new Date(`${spk.tanggalMasuk}T00:00:00`).toLocaleDateString("id-ID", { dateStyle: "medium" })
-      : "-",
+    spkMasuk: formatDate(spk.tanggalMasuk),
   }));
 
   // Pencarian mencakup semua kolom yang tampil, termasuk SPK Masuk yang sudah diformat.

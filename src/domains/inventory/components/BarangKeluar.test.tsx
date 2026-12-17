@@ -239,7 +239,7 @@ describe('BarangKeluar list', () => {
     expect(screen.getByText('+1 barang lainnya')).not.toBeNull();
     expect(screen.getAllByRole('row').length).toBe(2); // header + 1 transaction
     expect(screen.getAllByText('Klien 1').length).toBe(1);
-    expect(screen.getAllByText('05-03-2026').length).toBe(1);
+    expect(screen.getAllByText('05/03/2026').length).toBe(1);
     expect(lastQ(api).get('page')).toBe('1');
     expect(lastQ(api).get('pageSize')).toBe('20');
     expect((screen.getByRole('button', { name: 'Selanjutnya' }) as HTMLButtonElement).disabled).toBe(true);
@@ -307,11 +307,11 @@ describe('BarangKeluar list', () => {
     setup({}, paged([{ ...trx(1), createdAt: '2026-03-05T03:30:00.000Z' }, { ...trx(2), createdAt: '2026-03-05T20:15:00.000Z' }]));
     await screen.findAllByText('Klien 2');
     fireEvent.click(screen.getAllByRole('button', { name: 'Lihat rincian 1' })[0]);
-    expect(within(screen.getByRole('dialog', { name: 'Rincian Barang Keluar' })).getByText('05-03-2026 10:30')).toBeTruthy();
+    expect(within(screen.getByRole('dialog', { name: 'Rincian Barang Keluar' })).getByText('05/03/2026 10:30 WIB')).toBeTruthy();
     fireEvent.click(screen.getByLabelText('Tutup rincian'));
     // 20:15 UTC is already the next day in Jakarta
     fireEvent.click(screen.getAllByRole('button', { name: 'Lihat rincian 2' })[0]);
-    expect(within(screen.getByRole('dialog', { name: 'Rincian Barang Keluar' })).getByText('06-03-2026 03:15')).toBeTruthy();
+    expect(within(screen.getByRole('dialog', { name: 'Rincian Barang Keluar' })).getByText('06/03/2026 03:15 WIB')).toBeTruthy();
   });
 
   it('opens the rincian pop-up from the transaction number with every line and the edit status', async () => {
@@ -323,7 +323,7 @@ describe('BarangKeluar list', () => {
     expect(within(dialog).getByText('Triplex')).toBeTruthy();
     expect(within(dialog).getByText('Paku')).toBeTruthy();
     expect(within(dialog).getByText(/Ajukan edit ke superadmin/)).toBeTruthy();
-    expect(within(dialog).getByText(/\d{2}-\d{2}-2026 \d{2}:\d{2}/)).toBeTruthy(); // Dicatat
+    expect(within(dialog).getByText(/\d{2}\/\d{2}\/2026 \d{2}:\d{2} WIB/)).toBeTruthy(); // Dicatat
     fireEvent.click(within(dialog).getByLabelText('Tutup rincian'));
     expect(screen.queryByRole('dialog')).toBeNull();
     fireEvent.click(screen.getByText('Proyek 1'));
@@ -1376,8 +1376,8 @@ describe('BarangKeluar safety paths', () => {
     expect(file.filename).toBe('rekap-barang-keluar.xlsx');
     expect(file.headers).toContain('Informasi Barang');
     expect(file.rows).toEqual([
-      [1, 1, '05-03-2026', 'SPK-1', 'Proyek 1', 'BRG-1 - Triplex', '', 'WIP', 'KLIEN - Klien 1', 'Andi', 4, ''],
-      [1, 1, '05-03-2026', 'SPK-1', 'Proyek 1', 'BRG-2 - Paku', '', 'WIP', 'KLIEN - Klien 1', 'Andi', 9, ''],
+      [1, 1, '05/03/2026', 'SPK-1', 'Proyek 1', 'BRG-1 - Triplex', '', 'WIP', 'KLIEN - Klien 1', 'Andi', 4, ''],
+      [1, 1, '05/03/2026', 'SPK-1', 'Proyek 1', 'BRG-2 - Paku', '', 'WIP', 'KLIEN - Klien 1', 'Andi', 9, ''],
     ]);
     expect(api.calls('GET /api/v1/reports/outbound/export')).toHaveLength(0);
     await waitFor(() => expect(screen.queryByText('Mengekspor...')).toBeNull());

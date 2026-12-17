@@ -1,12 +1,12 @@
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import type { OutboundRow } from "@/domains/inventory/types";
-import { displayDate } from "@/domains/inventory/date";
 import { cancelOutbound } from "@/domains/inventory/api";
 import BatalkanTransaksi, { InfoPembatalan } from "../../BatalkanTransaksi";
 import { AksiPengajuan, TombolEdit } from "../AksiEdit";
-import { bisaEdit, PESAN_TIDAK_BISA_EDIT, tampilWaktu } from "../edit-rules";
+import { bisaEdit, PESAN_TIDAK_BISA_EDIT } from "../edit-rules";
 import { detailItemTampil } from "../form-utils";
+import { formatDate, formatDateTime } from "@/shared/lib/format-date";
 
 // Pop-up rincian transaksi: header, semua barang, dan status edit
 export default function RincianTrxModal({
@@ -56,12 +56,12 @@ export default function RincianTrxModal({
           {(
             [
               ["No. Transaksi", trx.noTransaksi ?? trx.id],
-              ["Tanggal", displayDate(trx.date)],
+              ["Tanggal", formatDate(trx.date)],
               ["Client", trx.clientName],
               [trx.recipientType === "INTERNAL" ? "ID Stok / Internal" : "SPK", trx.spk],
               ["Nama Item/Projek", trx.itemName],
               ["Pengambil", trx.lines[0]?.pic ?? "-"],
-              ["Dicatat", tampilWaktu(new Date(trx.createdAt).getTime())],
+              ["Dicatat", formatDateTime(trx.createdAt)],
             ] as const
           ).map(([k, v]) => (
             <div key={k} className="flex flex-col">

@@ -9,7 +9,6 @@ import Pagination from '@/shared/components/Pagination';
 import ListRingkas from '@/shared/components/ListRingkas';
 import { useApiData } from '@/shared/lib/use-api-data';
 import { usePage } from '@/shared/lib/use-page';
-import { formatTanggal } from '@/domains/ppic/data/dokubah';
 import { fetchPermintaanList, type StatusPermintaan } from '@/domains/ppic/data/pembelian';
 import { lihatPermintaanPath } from '@/domains/purchasing/data/pembelian';
 import { listPurchaseOrders } from '@/domains/purchasing/api';
@@ -18,6 +17,7 @@ import { fetchAllPages } from '@/shared/lib/fetch-all';
 import { mapConcurrent } from '@/shared/lib/map-concurrent';
 import StatusBadge, { type BadgeTone } from '@/shared/components/StatusBadge';
 import type { ApprovalStatus } from '@/domains/ppic/types';
+import { formatDate } from '@/shared/lib/format-date';
 
 const STATUS_TONE: Record<ApprovalStatus, BadgeTone> = {
   pending: 'amber',
@@ -190,7 +190,7 @@ export function RekapPembelianReport({
               {filteredData.map((item, index) => (
                 <tr key={item.id} className="hover:bg-[#FF8A00]/5 transition-colors">
                   <td className="px-6 py-4 text-gray-500 text-center font-medium">{(page - 1) * 20 + index + 1}.</td>
-                  <td className="px-6 py-4 text-gray-500 font-bold">{formatTanggal(item.tanggal)}</td>
+                  <td className="px-6 py-4 text-gray-500 font-bold">{formatDate(item.tanggal)}</td>
                   {splitRequestColumns && <td className="px-6 py-4 text-gray-700 whitespace-normal break-words">{item.bagian.trim() || '-'}</td>}
                   <td className="px-6 py-4 text-gray-700 whitespace-normal break-words">{splitRequestColumns ? <>
                     <p className="mb-1 text-xs text-gray-500">{item.barang.length} barang</p>

@@ -1,13 +1,13 @@
 "use client";
 
 import { getStockCard } from "@/domains/inventory/api";
-import { displayDate } from "@/domains/inventory/date";
 import ItemPhoto from "@/domains/inventory/components/ItemPhoto";
 import { buildKartu } from "@/domains/inventory/components/KartuStok";
 import type { ItemListRow } from "@/domains/inventory/types";
 import { formatAngka } from "@/domains/ppic/data/dokubah";
 import Modal from "@/shared/components/Modal";
 import { useApiData } from "@/shared/lib/use-api-data";
+import { formatDate } from "@/shared/lib/format-date";
 
 const TIPE = { MASUK: "Masuk", KELUAR: "Keluar", PENYESUAIAN: "Penyesuaian" };
 const HEADERS = ["Tanggal", "Mutasi", "Masuk", "Keluar", "Saldo", "SPK / Proyek"];
@@ -48,7 +48,7 @@ export default function DetailBarangModal({ item, onClose }: { item: ItemListRow
             <tbody className="divide-y divide-gray-50">
               {rows.map((row) => (
                 <tr key={row.id}>
-                  <td className="px-4 py-2">{displayDate(row.date)}</td>
+                  <td className="px-4 py-2">{formatDate(row.date)}</td>
                   <td className="px-4 py-2">{TIPE[row.type]}</td>
                   <td className="px-4 py-2">{row.qtyIn ? formatAngka(row.qtyIn) : "-"}</td>
                   <td className="px-4 py-2">{row.qtyOut ? formatAngka(row.qtyOut) : "-"}</td>

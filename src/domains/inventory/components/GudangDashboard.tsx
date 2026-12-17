@@ -10,7 +10,8 @@ import { useCan } from "@/domains/auth/user-context";
 import { listItems } from "@/domains/inventory/api";
 import { getInboundReport, getOutboundReport, getRequestsReport } from "../api";
 import { gudangBasePath } from "../base-path";
-import { displayDate, todayIso } from "../date";
+import { todayIso } from "../date";
+import { formatDate } from "@/shared/lib/format-date";
 
 const fmt = (n: number) => n.toLocaleString("id-ID");
 
@@ -87,7 +88,7 @@ function PergerakanTerakhir({ canIn, canOut, base }: { canIn: boolean; canOut: b
             <tbody>
               {data.map((m) => (
                 <tr key={m.key} className="border-b border-gray-50 hover:bg-gray-50/50">
-                  <td className="px-4 py-3">{displayDate(m.date)}</td>
+                  <td className="px-4 py-3">{formatDate(m.date)}</td>
                   <td className="px-4 py-3">
                     <span className={`px-2 py-1 rounded-md text-xs font-bold ${m.jenis === "Masuk" ? "bg-blue-100 text-blue-800" : "bg-green-100 text-green-800"}`}>{m.jenis}</span>
                   </td>
