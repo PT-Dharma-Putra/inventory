@@ -28,8 +28,8 @@ export const PEMESAN = {
   alamatPengiriman: 'Jl. Mataram No.88, Ringinsari, Maguwoharjo, Depok, Sleman, Yogyakarta',
 };
 
-// "Nama / telepon" dari PIC pemesan; bagian yang kosong dilewati, PIC belum dipilih = ''.
+// "Nama / telepon" dari PIC pemesan; bagian yang kosong dilewati, PIC belum dipilih atau sudah dihapus = ''.
 export function picPemesanText(poPic: CompanyProfile['poPic']): string {
-  if (!poPic) return '';
+  if (!poPic || poPic.inactive) return '';
   return [poPic.fullName, poPic.phone].filter(Boolean).join(' / ');
 }

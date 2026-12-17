@@ -69,7 +69,8 @@ export default function SearchableSelect({ value, onChange, options, groups, pla
     ...groups.flatMap((group) => options.filter((o) => o.group === group.label)),
     ...options.filter((o) => !groups.some((group) => o.group === group.label)),
   ] : options;
-  const filtered = tokens.length ? ordered.filter((o) => { const hay = `${o.label} ${o.description ?? ''}`.toLowerCase(); return tokens.every((t) => hay.includes(t)); }) : ordered;
+  // With onSearch the server already filtered the options: only highlight, never filter here.
+  const filtered = tokens.length && !onSearch ? ordered.filter((o) => { const hay = `${o.label} ${o.description ?? ''}`.toLowerCase(); return tokens.every((t) => hay.includes(t)); }) : ordered;
   const indices = new Map(filtered.map((o, i) => [o.value, i]));
   const optionId = (i: number) => `${listId}-opt-${i}`;
 
@@ -144,8 +145,9 @@ export default function SearchableSelect({ value, onChange, options, groups, pla
       if (!open) return buka();
       setActive((i) => (e.key === 'ArrowDown' ? Math.min(i + 1, filtered.length - 1) : Math.max(i - 1, 0)));
     } else if (e.key === 'Enter') {
-      if (!open) return;
+      // Never submit the surrounding form: Enter on a closed list only opens it.
       e.preventDefault();
+      if (!open) return buka();
       if (!pending && filtered[active]) {
         pilih(filtered[active]);
         onPicked?.();

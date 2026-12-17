@@ -188,4 +188,21 @@ describe('SearchableSelect token search', () => {
     expect(onChange).toHaveBeenCalledWith('1');
     expect(onPicked).toHaveBeenCalledTimes(1);
   });
+
+  it('does not submit the surrounding form on Enter; on a closed list Enter only opens it', () => {
+    render(<SearchableSelect value="" onChange={vi.fn()} options={options} placeholder="Pilih barang" aria-label="Nama barang" />);
+    const input = screen.getByRole('combobox', { name: 'Nama barang' });
+    // fireEvent returns false when the keydown was default-prevented (the form would not submit).
+    expect(fireEvent.keyDown(input, { key: 'Enter' })).toBe(false);
+    expect(screen.getByRole('listbox')).not.toBeNull();
+  });
+
+  it('does not filter locally when onSearch is given (the server filters)', () => {
+    const onSearch = vi.fn();
+    render(<SearchableSelect value="" onChange={vi.fn()} options={options} placeholder="Pilih barang" aria-label="Nama barang" onSearch={onSearch} />);
+    fireEvent.focus(screen.getByRole('combobox', { name: 'Nama barang' }));
+    fireEvent.change(screen.getByRole('combobox', { name: 'Nama barang' }), { target: { value: 'pAk' } });
+    expect(onSearch).toHaveBeenCalledWith('pAk');
+    expect(screen.getAllByRole('option')).toHaveLength(3);
+  });
 });

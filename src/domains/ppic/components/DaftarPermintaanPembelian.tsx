@@ -103,8 +103,11 @@ export function DaftarPermintaanPembelian({ basePath = permintaan_pembelian_path
     const payload = request.payload;
     try {
       // Daftar hanya memuat ringkasan, jadi riwayat approval diambil dulu untuk penyetuju di tanda tangan.
+      // Penyetuju = approval langkah terakhir (Purchasing) pada siklus berjalan; selain disetujui tidak ada penyetuju.
       const { actions } = await getApprovalDetail(request.id);
-      const persetujuan = actions.filter((action) => action.action === 'approved').at(-1);
+      const persetujuan = request.status === 'approved'
+        ? actions.filter((action) => action.action === 'approved' && action.stepOrder === PURCHASING_STEP && action.cycle === request.cycle).at(-1)
+        : undefined;
       await cetakFormPermintaanPembelian({
         bagian: payload.bagian ?? '',
         namaPemohon: payload.namaPemohon ?? '',

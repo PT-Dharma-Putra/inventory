@@ -42,7 +42,7 @@ Pada form Barang Keluar SPK, Nama Item adalah pilihan produk dari tracking SPK t
 
 Edit transaksi SPK memakai pilihan produk yang sama. Saat SPK diganti, Nama Item dikosongkan dan harus dipilih ulang. Transaksi lama tanpa produk tracking tidak punya pilihan terpilih, dan nama lamanya ditampilkan sebagai petunjuk. Bila detail SPK gagal dimuat, Nama Item kembali menjadi isian bebas tanpa `trackingItemId`.
 
-Field `notes` pada API outbound hanya berisi nama pengambil: `Pengambil: <nama>`. Form Barang Keluar Stok/Internal tidak mengirim `trackingItemId`; Nama Item-nya isian bebas dan Detail Item tidak ditampilkan. Preview, rincian, dan cetak menampilkan `itemDetail`. Transaksi lama yang belum punya `itemDetail` menampilkan detail yang masih tersimpan di `notes` (`Detail Item: ...`). Form Permintaan Barang Produksi tidak memakai bagian ini.
+Field `notes` pada API outbound hanya berisi nama pengambil: `Pengambil: <nama>`. Form Barang Keluar Stok/Internal tidak mengirim `trackingItemId`; Nama Item-nya isian bebas dan Detail Item tidak ditampilkan. Preview, rincian, dan cetak menampilkan `itemDetail`. Transaksi lama yang belum punya `itemDetail` menampilkan detail yang masih tersimpan di `notes` (`Detail Item: ...`). Saat edit, baris `Detail Item: ...` lama dibuang dari `notes` hanya bila `trackingItemId` dikirim (server mengisi ulang `itemDetail`); tanpa `trackingItemId`, `notes` dibiarkan utuh. Form Permintaan Barang Produksi tidak memakai bagian ini.
 
 ### Refresh sesi
 

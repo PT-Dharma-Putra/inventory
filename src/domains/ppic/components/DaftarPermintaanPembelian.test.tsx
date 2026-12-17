@@ -52,8 +52,9 @@ describe.each([
     expect(html).toContain('&lt;b&gt;Triplex&lt;/b&gt;');
     expect(html).not.toContain('<b>Triplex</b>');
     expect(html).toContain('Kantor');
-    expect(html).toContain('Siti');
-    expect(html).toContain('Kepala Bagian');
+    // Permintaan masih pending: belum ada penyetuju di tanda tangan, walau ada approval langkah lain.
+    expect(html).not.toContain('Siti');
+    expect(html).not.toContain('Kepala Bagian');
     expect(options.meta.join(' ')).toContain('Budi');
     expect(options.meta.join(' ')).toContain('2026-03-05');
     expect(api.calls('POST /api/v1/purchase-requests')).toHaveLength(0);

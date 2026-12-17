@@ -152,7 +152,8 @@ export function useEditBarangKeluar({ userId, itemSearch, reload, setActionError
         recipientType: trx.recipientType,
         // Produk tracking dikirim bila dipilih; server mengisi itemName dan itemDetail darinya.
         ...(form.trackingItemId !== undefined ? { trackingItemId: form.trackingItemId } : {}),
-        notes: catatanBaru(notesTanpaDetail(trx.notes), form.pengambil.trim()),
+        // Detail Item lama dibuang dari notes hanya bila server mengisinya ulang dari produk tracking; tanpa itu notes dibiarkan.
+        notes: catatanBaru(form.trackingItemId !== undefined ? notesTanpaDetail(trx.notes) : trx.notes, form.pengambil.trim()),
         lines: form.lines.map((line) => ({ itemId: Number(line.itemId), qty: Number(line.qty), pic: form.pengambil.trim() })),
       });
       close();

@@ -14,5 +14,7 @@ export default function PermintaanPembelianTambahDariAkun({ basePath, fallbackBa
     namaPemohon: user.fullName ?? '',
     jabatan: user.position ?? '',
   } : undefined;
-  return <TambahPermintaanPembelianPPIC basePath={basePath} initialPemohon={initialPemohon} readOnlyPemohon />;
+  // Nama dan jabatan terkunci dari profil; kalau kosong, form tidak bisa diajukan sampai Superadmin melengkapi.
+  const identitasBelumLengkap = !user?.fullName?.trim() || !user.position?.trim();
+  return <TambahPermintaanPembelianPPIC basePath={basePath} initialPemohon={initialPemohon} readOnlyPemohon identitasBelumLengkap={identitasBelumLengkap} />;
 }

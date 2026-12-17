@@ -29,7 +29,7 @@ const perluKategori = (r: Row, gudang: boolean) => gudang && r.itemId === undefi
 const kolomWajib = (r: Row, gudang: boolean) => [r.namaBarang, r.qty, r.satuan, r.proyek, ...(perluKategori(r, gudang) ? [r.kategori] : [])];
 const barisTerisi = (r: Row) => [r.namaBarang, r.qty, r.satuan, r.proyek, r.tanggal, r.supplier, r.keterangan, r.dikirimTanggal].some(Boolean);
 
-export default function TambahPermintaanPembelianPPIC({ permintaan, basePath = permintaan_pembelian_path, editing = false, initialPemohon, readOnlyPemohon = false }: { permintaan?: PermintaanPembelian; basePath?: string; editing?: boolean; initialPemohon?: { bagian: string; namaPemohon: string; jabatan: string }; readOnlyPemohon?: boolean }) {
+export default function TambahPermintaanPembelianPPIC({ permintaan, basePath = permintaan_pembelian_path, editing = false, initialPemohon, readOnlyPemohon = false, identitasBelumLengkap = false }: { permintaan?: PermintaanPembelian; basePath?: string; editing?: boolean; initialPemohon?: { bagian: string; namaPemohon: string; jabatan: string }; readOnlyPemohon?: boolean; identitasBelumLengkap?: boolean }) {
   const router = useRouter();
   const isGudang = basePath === gudang_permintaan_pembelian_path;
   const canCreate = useCan("purchase-request.create");
@@ -145,7 +145,7 @@ export default function TambahPermintaanPembelianPPIC({ permintaan, basePath = p
   };
 
   const handleSubmit = async () => {
-    if (submitting.current) return;
+    if (submitting.current || identitasBelumLengkap) return;
     const { bagian, namaPemohon, jabatan, tanggalPengajuan, periode } = header;
     if (!bagian || !namaPemohon || !jabatan || !tanggalPengajuan) {
       setError("Lengkapi bagian, nama, jabatan, dan tanggal pengajuan.");
@@ -502,10 +502,11 @@ export default function TambahPermintaanPembelianPPIC({ permintaan, basePath = p
         {/* Submit Action */}
         {proyekError && <p role="alert" className="text-sm text-red-500 text-right mb-3">{proyekError}</p>}
         {(error || itemError || kategoriError || satuanError) && <p className="text-sm text-red-500 text-right mb-3">{error || itemError || kategoriError || satuanError}</p>}
+        {identitasBelumLengkap && <p role="alert" className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-4 py-3 mb-3">Identitas belum lengkap (nama lengkap/jabatan). Hubungi Superadmin untuk melengkapi.</p>}
         {Object.entries(rowErrors).map(([i, msg]) => <p key={i} className="text-sm text-red-500 text-right mb-1">Baris {Number(i) + 1}: {msg}</p>)}
         <div className="flex justify-end w-full gap-3">
           {basePath === permintaan_pembelian_path && <button type="button" onClick={() => void handleCetak()} className="px-6 py-2.5 border border-[#ff8a00] text-[#ff8a00] rounded-lg hover:bg-orange-50 transition-colors font-semibold text-[14px]">Cetak</button>}
-          <button onClick={handleSubmit} disabled={saving} className="disabled:opacity-60 px-8 py-2.5 bg-[#ff8a00] text-white rounded-lg hover:bg-[#eb7d00] transition-all duration-200 font-semibold text-[14px] shadow-sm hover:shadow-md hover:-translate-y-0.5">
+          <button onClick={handleSubmit} disabled={saving || identitasBelumLengkap} className="disabled:opacity-60 px-8 py-2.5 bg-[#ff8a00] text-white rounded-lg hover:bg-[#eb7d00] transition-all duration-200 font-semibold text-[14px] shadow-sm hover:shadow-md hover:-translate-y-0.5">
             {saving ? 'Menyimpan...' : editing ? 'Simpan Perubahan' : permintaan ? 'Kirim Ulang' : 'Ajukan Permintaan Pembelian'}
           </button>
         </div>
