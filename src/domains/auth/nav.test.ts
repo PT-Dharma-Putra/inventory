@@ -336,13 +336,11 @@ describe("landingPath", () => {
   const set = (u: AuthUser, v: string) => localStorage.setItem(`navDivision:${u.id}`, v);
   beforeEach(() => localStorage.clear());
 
-  it("superadmin: Manajemen by default, else the last picked division", () => {
+  it("superadmin: always its own dashboard, whatever division was last opened", () => {
     const admin = user([], true);
-    expect(landingPath(admin)).toBe("/dashboard/manajemen");
+    expect(landingPath(admin)).toBe("/dashboard/superadmin");
     set(admin, "ppic");
-    expect(landingPath(admin)).toBe("/dashboard/ppic");
-    set(admin, "superadmin");
-    expect(landingPath(admin)).toBe("/dashboard/manajemen");
+    expect(landingPath(admin)).toBe("/dashboard/superadmin");
   });
 
   it("others: last opened division if still visible, else the first one; none means /dashboard", () => {

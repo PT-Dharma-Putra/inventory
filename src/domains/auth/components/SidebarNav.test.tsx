@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import SidebarNav from "./SidebarNav";
 import type { AuthUser } from "../types";
 
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 vi.mock("./LaporMasalahButton", () => ({ default: () => null }));
 
 const user: AuthUser = {
@@ -39,7 +40,7 @@ describe("dashboard sidebar", () => {
     render(<SidebarNav user={user} pathname="/dashboard/superadmin" />);
     const links = screen.getAllByRole("link", { name: "Dashboard" });
     expect(links).toHaveLength(1);
-    expect(links[0].getAttribute("href")).toBe("/dashboard/manajemen");
+    expect(links[0].getAttribute("href")).toBe("/dashboard/superadmin");
   });
 });
 

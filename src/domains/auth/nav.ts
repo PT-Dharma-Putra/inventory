@@ -323,13 +323,15 @@ export function rememberDivision(user: AuthUser, pathname: string) {
   try { localStorage.setItem(divisionKey(user.id), key); } catch { /* no storage: the choice just won't persist */ }
 }
 
-// Where a user lands after login and at /dashboard: the last division opened if still allowed,
-// else Manajemen (superadmin) or the first visible division. "/dashboard" itself means no access.
+// Where a user lands after login and at /dashboard: superadmin (the system owner) always on its own
+// dashboard; others on the last division opened if still allowed, else the first visible one.
+// "/dashboard" itself means no access.
+export const SUPERADMIN_PATH = "/dashboard/superadmin";
 export function landingPath(user: AuthUser): string {
+  if (user.isSuperadmin) return SUPERADMIN_PATH;
   let stored: string | null = null;
   try { stored = typeof localStorage === "undefined" ? null : localStorage.getItem(divisionKey(user.id)); } catch { /* ignore */ }
   const keys = visibleNav(user).map((d) => d.key).filter((k) => k !== "superadmin");
-  if (stored && (keys.includes(stored) || (user.isSuperadmin && stored === "manajemen"))) return `/dashboard/${stored}`;
-  if (user.isSuperadmin) return MANAJEMEN_PATH;
+  if (stored && keys.includes(stored)) return `/dashboard/${stored}`;
   return keys[0] ? `/dashboard/${keys[0]}` : "/dashboard";
 }

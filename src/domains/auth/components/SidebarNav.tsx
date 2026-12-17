@@ -2,6 +2,7 @@
 
 import React, { Suspense, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { visibleNav, NAV_DIVISIONS, type NavDivision, type NavGroup, type NavItem, type NavTheme } from "../nav";
 import { dashboardPathFor } from "../api";
 import { useNavBadges } from "../useNavBadges";
@@ -49,6 +50,7 @@ function Badge({ n }: { n?: number }) {
 }
 
 export default function SidebarNav({ user, pathname, onNavigate, rail = false }: Props) {
+  const router = useRouter();
   const divisions = visibleNav(user);
   const badges = useNavBadges(user);
   if (user.isSuperadmin || user.domainCode === "manajemen") divisions.push(MANAJEMEN);
@@ -66,6 +68,8 @@ export default function SidebarNav({ user, pathname, onNavigate, rail = false }:
   const picked = pathDivision ?? pickedState;
   const pick = (key: string) => {
     setPicked(key);
+    router.push(`/dashboard/${key}`);
+    onNavigate?.();
     try { localStorage.setItem(pickKey(user.id), key); } catch { /* the choice just won't persist */ }
   };
   const chosen = pickable.find((d) => d.key === picked);

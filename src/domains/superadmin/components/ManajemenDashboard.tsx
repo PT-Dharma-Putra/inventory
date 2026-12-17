@@ -28,7 +28,7 @@ const LOG_PATH = "/dashboard/superadmin/log-aktivitas";
 const BARANG_PATH = "/dashboard/superadmin/master/data-barang";
 const PEMBELIAN_PATH = "/dashboard/ppic/transaksi/permintaan-pembelian";
 const REKAP_PEMBELIAN_PATH = "/dashboard/purchasing/laporan/rekap-pembelian";
-const fmt = (n: number) => n.toLocaleString("id-ID");
+export const fmt = (n: number) => n.toLocaleString("id-ID");
 const ACTIONS: Record<AuditAction, { label: string; tone: "green" | "blue" | "red" | "amber" }> = {
   CREATE: { label: "Tambah", tone: "green" },
   UPDATE: { label: "Ubah", tone: "blue" },
@@ -36,7 +36,7 @@ const ACTIONS: Record<AuditAction, { label: string; tone: "green" | "blue" | "re
   CANCEL: { label: "Batal", tone: "amber" },
 };
 
-type Stat<T> = { data?: T; error: string };
+export type Stat<T> = { data?: T; error: string };
 
 // Stock out (<= 0) or under its minimum; empty ones are counted separately from "below minimum".
 const isEmpty = (i: ItemListRow) => i.stock <= 0;
@@ -63,7 +63,7 @@ function PengajuanEdit() {
   );
 }
 
-function LogTerbaru() {
+export function LogTerbaru() {
   const router = useRouter();
   const { data, loading, error } = useApiData(() => listAuditLogs({ pageSize: 10 }), "mgmt-logs");
   const rows = data?.rows ?? [];
@@ -85,7 +85,7 @@ function LogTerbaru() {
 }
 
 
-function Chip({ label, stat, href }: { label: string; stat: Stat<number>; href: string }) {
+export function Chip({ label, stat, href }: { label: string; stat: Stat<number>; href: string }) {
   const n = stat.data;
   return (
     <Link href={href} title={stat.error || undefined} className="flex items-center gap-2 rounded-md border border-gray-200 px-3 py-1.5 text-sm hover:border-primary">
@@ -159,7 +159,7 @@ function StokKritis({ items }: { items: ReturnType<typeof useApiData<ItemListRow
   );
 }
 
-// Superadmin landing: one company-wide overview. Every block loads on its own, so one failure never blanks the page.
+// Dashboard divisi Manajemen: one company-wide business overview. Every block loads on its own, so one failure never blanks the page.
 export default function ManajemenDashboard() {
   const today = todayIso();
   const edit = useApiData(countOutboundEditPending, "mgmt-edit");

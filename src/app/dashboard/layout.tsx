@@ -111,7 +111,7 @@ export default function DashboardLayout({
   const userJabatan = user.position || (user.isSuperadmin ? "Super Admin" : user.roleName || "Guest");
 
   return (
-    <div className="min-h-screen bg-white flex flex-col md:flex-row font-sans">
+    <div className="h-dvh overflow-hidden bg-white flex flex-col md:flex-row font-sans">
       {/* Sidebar for Desktop: penuh (w-60) atau rail ikon (w-14) */}
       <aside className={`hidden md:flex flex-col ${sidebarOpen ? 'w-60' : 'w-14'} shrink-0 bg-white shadow-xl border-r border-gray-100 z-10 md:sticky md:top-0 md:h-screen self-start transition-[width]`}>
         <div className={`flex items-center h-12 shrink-0 border-b border-gray-100 ${sidebarOpen ? 'justify-between pl-5 pr-3' : 'justify-center'}`}>
@@ -159,9 +159,9 @@ export default function DashboardLayout({
       )}
 
       {/* Main Content */}
-      <main className="flex-1 flex flex-col min-w-0 bg-white">
+      <main className="flex-1 flex flex-col min-w-0 min-h-0 bg-white">
         {/* Header for Mobile/Desktop */}
-        <header className="h-12 bg-white/90 backdrop-blur-md border-b border-gray-100 flex items-center justify-between gap-4 px-4 md:px-6 z-20 sticky top-0">
+        <header className="h-12 bg-white/90 backdrop-blur-md border-b border-gray-100 flex items-center justify-between gap-4 px-4 md:px-6 z-20 shrink-0">
           <div className="flex min-w-0 items-center gap-2">
             <button
               onClick={() => setMobileNavOpen(true)}
@@ -210,11 +210,12 @@ export default function DashboardLayout({
           </div>
         </header>
 
-        {/* Page Content */}
-        <div className="flex-1 p-4 md:p-6 overflow-y-auto">
+        {/* Header halaman di luar area gulir, tepat di bawah top bar: gulir otomatis Next.js (scrollIntoView ke segmen halaman) tidak bisa lagi menyorongnya ke bawah bar. */}
+        {meta && canAccess(user, pathname) && <div className="shrink-0"><PageHeader {...meta} /></div>}
+
+        {/* Page Content: satu-satunya area gulir. */}
+        <div className="flex-1 min-h-0 p-4 md:p-6 scroll-pt-4 md:scroll-pt-6 overflow-y-auto">
           <AuthUserProvider user={user}>
-            {/* Header halaman; margin negatif membatalkan padding supaya rata dengan toolbar halaman (yang juga -m-6). */}
-            {meta && canAccess(user, pathname) && <div className="-mx-4 -mt-4 mb-4 md:-mx-6 md:-mt-6 md:mb-6"><PageHeader {...meta} /></div>}
             <PageMetaSetterContext.Provider value={setMeta}>
               {canAccess(user, pathname) ? children : <AccessDenied user={user} />}
             </PageMetaSetterContext.Provider>
