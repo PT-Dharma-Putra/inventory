@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { canAccess, visibleNav } from "./nav";
+import { beforeEach, describe, expect, it } from "vitest";
+import { canAccess, landingPath, visibleNav } from "./nav";
 import type { AuthUser } from "./types";
 
 const user = (permissions: string[], isSuperadmin = false): AuthUser => ({
@@ -328,5 +328,29 @@ describe("Barang masuk/keluar Purchasing", () => {
     const hrefs = visibleNav(user([], true)).flatMap((d) => d.groups.flatMap((g) => g.items.map((i) => i.href)));
     expect(hrefs).not.toContain("/dashboard/purchasing/laporan/stock-opname");
     expect(hrefs).not.toContain("/dashboard/ppic/transaksi/approval");
+  });
+});
+
+describe("landingPath", () => {
+  const gudang = withDomain(user(["inbound.view", "item.view"]), "inventory");
+  const set = (u: AuthUser, v: string) => localStorage.setItem(`navDivision:${u.id}`, v);
+  beforeEach(() => localStorage.clear());
+
+  it("superadmin: Manajemen by default, else the last picked division", () => {
+    const admin = user([], true);
+    expect(landingPath(admin)).toBe("/dashboard/manajemen");
+    set(admin, "ppic");
+    expect(landingPath(admin)).toBe("/dashboard/ppic");
+    set(admin, "superadmin");
+    expect(landingPath(admin)).toBe("/dashboard/manajemen");
+  });
+
+  it("others: last opened division if still visible, else the first one; none means /dashboard", () => {
+    expect(landingPath(gudang)).toBe("/dashboard/gudang");
+    set(gudang, "ppic");
+    expect(landingPath(gudang)).toBe("/dashboard/gudang");
+    set(gudang, "manajemen");
+    expect(landingPath(gudang)).toBe("/dashboard/gudang");
+    expect(landingPath(user([]))).toBe("/dashboard");
   });
 });

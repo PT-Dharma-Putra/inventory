@@ -36,6 +36,12 @@ Catatan ini menjelaskan standar tampilan frontend seperti yang sudah dibangun: k
 - Dua blok. Blok global di atas: Dashboard, Notifikasi, Daftar proyek, lalu (superadmin) grup "Master data" dan "Persetujuan" dan "Sistem" (ikon Settings; Users, Roles, Log aktivitas, Laporan masalah, Profil perusahaan, masing-masing berikon dan menjorok). Blok "DIVISI" di bawah (`mt-3 rounded-lg bg-gray-50 p-2`, label kecil kapital): superadmin memakai pemilih "Lihat sebagai" (ikon divisi) lalu grup divisi terpilih; pengguna biasa melihat divisinya sendiri.
 - Grup (Master, Transaksi, Laporan, Persetujuan, ...) adalah baris lipat setinggi `h-9` dengan ikon (Database, ArrowLeftRight, BarChart3, CheckCircle2, cadangan Folder) dan chevron di kanan; terbuka bila memuat item aktif, grup pertama terbuka bila tak ada yang aktif. Item di dalamnya menjorok (`pl-9`) tanpa ikon. Item aktif hanya satu: href terpanjang yang cocok. Bawaan divisi superadmin: divisi dari path, lalu pilihan terakhir (`localStorage` `navDivision:<userId>`), lalu divisi pertama.
 
+### Dashboard dan halaman awal
+
+- `/dashboard` dan `/dashboard/superadmin` tidak punya isi: keduanya meneruskan ke `landingPath(user)` (`src/domains/auth/nav.ts`), yang juga dipakai setelah login (`dashboardPathFor`). Tanpa akses ke divisi mana pun, `/dashboard` menampilkan pesan "Akun Anda belum punya akses...".
+- Aturan: superadmin ke divisi terakhir yang dipilih, bila belum ada ke Manajemen (`/dashboard/manajemen`); pengguna lain ke divisi terakhir yang dibuka bila masih boleh, bila belum ada ke divisi pertama yang terlihat. Divisi terakhir disimpan layout di `localStorage` `navDivision:<userId>` (kunci yang sama dengan pemilih divisi sidebar) setiap kali path berada di bawah sebuah divisi.
+- Setiap divisi punya dashboard kerja di `/dashboard/<divisi>`: kartu angka datar (`StatCard`, tautan ke daftar terkait) dan satu tabel antrean (`QueueCard` + `DataTable`, "Lihat semua" ke daftar penuh). Kartu yang angkanya tidak punya endpoint tidak ditampilkan. Manajemen: pengajuan edit, permintaan pembelian, laporan masalah, pengguna, dan log aktivitas terbaru (hanya superadmin). Keuangan: realisasi SPK, nilai stok, permintaan menunggu. Produksi: total barang dan PO barang per status; Permintaan barang ikut setelah fitur itu dihidupkan.
+
 ### Menu tersembunyi
 
 Entri `hidden: true` di `nav.ts` tidak tampil di menu, tetapi routenya tetap ada dan tetap dijaga `canAccess`. Alasannya dicatat di komentar pada entri itu.

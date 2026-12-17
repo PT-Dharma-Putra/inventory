@@ -3,6 +3,7 @@
 import DatePicker from '@/shared/components/DatePicker';
 import { escapeHtml } from '@/shared/lib/escape-html';
 import React, { useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { Loader2, AlertCircle, Inbox } from 'lucide-react';
 import { exportRequestsReport, getMaterialRequest, getRequestsReport } from '@/domains/inventory/api';
 import { monthStart, todayIso } from '@/domains/inventory/date';
@@ -44,7 +45,9 @@ function DetailRow({ label, children }: { label: string; children: React.ReactNo
 
 export default function RekapPermintaan(){
     const [searchQuery, setSearchQuery] = useState<string>('');
-    const [filterStatus, setFilterStatus] = useState<'ALL' | MaterialRequestStatus>('ALL');
+    // ?status=PENDING (tautan dari kartu dashboard) menyetel filter awal.
+    const statusParam = useSearchParams()?.get('status') ?? '';
+    const [filterStatus, setFilterStatus] = useState<'ALL' | MaterialRequestStatus>(statusParam in STATUS_LABEL ? (statusParam as MaterialRequestStatus) : 'ALL');
     const [startDate, setStartDate] = useState<string>(monthStart());
     const [endDate, setEndDate] = useState<string>(todayIso());
     const [actionError, setActionError] = useState('');

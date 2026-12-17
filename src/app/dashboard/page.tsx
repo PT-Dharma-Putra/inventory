@@ -1,1 +1,1 @@
-export { default } from "@/domains/auth/components/DashboardHome";
+export { default } from "@/domains/auth/components/DashboardEntry";

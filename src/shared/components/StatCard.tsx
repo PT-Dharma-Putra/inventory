@@ -2,18 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
-
-type Tone = "orange" | "purple" | "teal" | "blue" | "green" | "amber" | "red";
-
-const TONE: Record<Tone, string> = {
-  orange: "bg-orange-100 text-orange-600",
-  purple: "bg-purple-100 text-purple-600",
-  teal: "bg-teal-100 text-teal-600",
-  blue: "bg-blue-100 text-blue-600",
-  green: "bg-green-100 text-green-600",
-  amber: "bg-amber-100 text-amber-600",
-  red: "bg-red-100 text-red-600",
-};
+import { ChevronRight } from "lucide-react";
 
 interface Props {
   label: string;
@@ -21,25 +10,29 @@ interface Props {
   value?: React.ReactNode;
   hint?: string;
   error?: string;
-  icon: React.ComponentType<{ className?: string }>;
-  tone?: Tone;
+  // Opsional dan tidak digambar: dipertahankan agar pemanggil lama tetap valid.
+  icon?: React.ComponentType<{ className?: string }>;
+  tone?: string;
+  // Bila ada, kartu menjadi tautan ke daftar terkait (boleh dengan query filter).
   href?: string;
 }
 
 // One summary number on a dashboard. Shows "..." while loading and "-" when the request failed,
 // never an invented value.
-export default function StatCard({ label, value, hint, error, icon: Icon, tone = "blue", href }: Props) {
+export default function StatCard({ label, value, hint, error, href }: Props) {
   const body = (
-    <div className="bg-white rounded-lg p-6 border border-gray-200 h-full flex items-center gap-4">
-      <div className={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 ${TONE[tone]}`}>
-        <Icon className="w-6 h-6" />
+    <div className={`h-full rounded-lg border border-gray-200 bg-white px-4 py-3 transition-colors ${href ? "group-hover/stat:border-primary group-focus-visible/stat:border-primary" : ""}`}>
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-xs text-gray-500">{label}</p>
+        {href && (
+          <span className="flex shrink-0 items-center text-xs text-primary opacity-0 transition-opacity group-hover/stat:opacity-100 group-focus-visible/stat:opacity-100">
+            Lihat<ChevronRight className="size-3" aria-hidden />
+          </span>
+        )}
       </div>
-      <div className="min-w-0">
-        <p className="text-sm font-medium text-gray-500">{label}</p>
-        <p className="text-2xl font-bold text-gray-800" aria-live="polite">{error ? "-" : value ?? "..."}</p>
-        {error ? <p role="alert" className="text-xs text-red-600">{error}</p> : hint && <p className="text-xs text-gray-500">{hint}</p>}
-      </div>
+      <p className="mt-1 text-2xl font-semibold text-gray-900" aria-live="polite">{error ? "-" : value ?? "..."}</p>
+      {error ? <p role="alert" className="text-xs text-red-600">{error}</p> : hint && <p className="text-xs text-gray-500">{hint}</p>}
     </div>
   );
-  return href ? <Link href={href} className="block h-full">{body}</Link> : body;
+  return href ? <Link href={href} className="group/stat block h-full rounded-lg outline-none">{body}</Link> : body;
 }

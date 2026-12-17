@@ -4,12 +4,12 @@ import StatusBadge, { type BadgeTone } from '@/shared/components/StatusBadge';
 import DataTable from '@/shared/components/DataTable';
 import React from 'react';
 import Link from 'next/link';
-import { FileWarning, ClipboardList, ShoppingCart, Hourglass, FileText } from 'lucide-react';
+import { useRouter } from 'next/navigation';
 import StatCard from '@/shared/components/StatCard';
 import { useApiData } from '@/shared/lib/use-api-data';
 import { useCan } from '@/domains/auth/user-context';
 import { listApprovals, listDokubah, listPenawaran, listSpkInternal } from '@/domains/ppic/api';
-import { STATUS_LABEL, lihatPermintaanPath } from '@/domains/ppic/data/pembelian';
+import { STATUS_LABEL } from '@/domains/ppic/data/pembelian';
 import type { ApprovalStatus } from '@/domains/ppic/types';
 import { formatDate } from '@/shared/lib/format-date';
 import PageTitle from '@/shared/components/PageTitle';
@@ -18,35 +18,37 @@ const STATUS_TONE: Record<ApprovalStatus, BadgeTone> = { pending: 'amber', appro
 
 const PEMBELIAN = '/dashboard/ppic/transaksi/permintaan-pembelian';
 
-function Count({ label, fetcher, icon, tone, href, hint }: Omit<React.ComponentProps<typeof StatCard>, 'value' | 'error'> & { fetcher: () => Promise<{ total: number }> }) {
+function Count({ label, fetcher, href, hint }: Omit<React.ComponentProps<typeof StatCard>, 'value' | 'error'> & { fetcher: () => Promise<{ total: number }> }) {
   const { data, error } = useApiData(fetcher, label);
-  return <StatCard label={label} icon={icon} tone={tone} href={href} hint={hint} value={data?.total} error={error} />;
+  return <StatCard label={label} href={href} hint={hint} value={data?.total} error={error} />;
 }
 
 const approvals = (status: ApprovalStatus) => () => listApprovals({ type: 'purchase-request', status, pageSize: 1 });
 
 function PermintaanTerbaru() {
+  const router = useRouter();
   const { data, loading, error } = useApiData(() => listApprovals({ type: 'purchase-request', pageSize: 5 }), 'terbaru');
   const rows = data?.rows ?? [];
   return (
-    <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
-      <div className="p-6 border-b border-gray-100">
-        <h2 className="text-sm font-semibold text-gray-900">Permintaan Pembelian Terbaru</h2>
+    <div className="overflow-hidden rounded-lg border border-gray-200 bg-white">
+      <div className="flex items-center justify-between border-b border-gray-200 px-4 py-3">
+        <h2 className="text-base font-semibold text-gray-900">Permintaan pembelian terbaru</h2>
+        <Link href={PEMBELIAN} className="text-sm text-primary hover:underline">Semua permintaan</Link>
       </div>
       {error ? (
-        <p role="alert" className="p-6 text-sm text-red-600">{error}</p>
+        <p role="alert" className="p-4 text-sm text-red-600">{error}</p>
       ) : loading ? (
-        <p className="p-6 text-sm text-gray-500">Memuat...</p>
+        <p className="p-4 text-sm text-gray-500">Memuat...</p>
       ) : rows.length === 0 ? (
-        <p className="p-6 text-sm text-gray-500">Belum ada permintaan pembelian.</p>
+        <p className="p-4 text-sm text-gray-500">Belum ada permintaan pembelian.</p>
       ) : (
         <div className="overflow-x-auto">
           <DataTable
+            onRowClick={(r) => router.push(`${PEMBELIAN}?detail=${r.id}`)}
             columns={[
               { key: 'tanggal', label: 'Tanggal', render: (r) => formatDate(r.payload?.tanggalPengajuan ?? r.createdAt) },
-              { key: 'ringkasan', label: 'Ringkasan', render: (r) => `${r.payload?.bagian ?? '-'} - ${r.payload?.items?.length ?? 0} barang` },
+              { key: 'ringkasan', label: 'Ringkasan', grow: true, render: (r) => `${r.payload?.bagian ?? '-'} - ${r.payload?.items?.length ?? 0} barang` },
               { key: 'status', label: 'Status', render: (r) => <StatusBadge tone={STATUS_TONE[r.status]}>{STATUS_LABEL[r.status]}</StatusBadge> },
-              { key: 'aksi', label: 'Aksi', render: (r) => <Link href={lihatPermintaanPath(r.id)} className="text-primary font-semibold hover:underline">Lihat</Link> },
             ]}
             rows={rows}
             rowKey={(r) => r.id}
@@ -69,23 +71,23 @@ export default function PPICDashboard() {
 
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-(--section-gap) mb-(--section-gap)">
         {canDokubah && (
-          <Count label="Dokubah Menunggu Persetujuan" icon={FileWarning} tone="purple" href="/dashboard/ppic/transaksi/dokubah"
+          <Count label="Dokubah menunggu persetujuan" href="/dashboard/ppic/transaksi/dokubah"
             fetcher={() => listDokubah({ status: 'PENDING', pageSize: 1 })} />
         )}
         {canSpk && (
-          <Count label="SPK Internal" icon={ClipboardList} tone="blue" href="/dashboard/ppic/transaksi/spk-mutasi-internal"
+          <Count label="SPK internal" href="/dashboard/ppic/transaksi/spk-mutasi-internal"
             fetcher={() => listSpkInternal({ pageSize: 1 })} />
         )}
         {canPembelian && (
           <>
-            <Count label="Permintaan Pembelian Perlu Revisi" icon={ShoppingCart} tone="red" href={PEMBELIAN} hint="Perlu tindakan PPIC"
+            <Count label="Permintaan pembelian perlu revisi" href={PEMBELIAN} hint="Perlu tindakan PPIC"
               fetcher={approvals('revision_requested')} />
-            <Count label="Permintaan Pembelian Menunggu Purchasing" icon={Hourglass} tone="amber" href={PEMBELIAN}
+            <Count label="Permintaan pembelian menunggu purchasing" href={PEMBELIAN}
               fetcher={approvals('pending')} />
           </>
         )}
         {canSph && (
-          <Count label="Penawaran Harga Draft" icon={FileText} tone="teal" href="/dashboard/ppic/master/penawaran-harga"
+          <Count label="Penawaran harga draft" href="/dashboard/ppic/master/penawaran-harga"
             fetcher={() => listPenawaran({ status: 'DRAFT', pageSize: 1 })} />
         )}
       </div>

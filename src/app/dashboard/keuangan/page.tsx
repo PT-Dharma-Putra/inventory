@@ -1,1 +1,1 @@
-export { default } from "@/domains/auth/components/KeuanganIndex";
+export { default } from "@/domains/keuangan/components/KeuanganDashboard";

@@ -9,7 +9,7 @@ import { refreshSession, logout } from '@/domains/auth/api';
 import type { AuthUser } from '@/domains/auth/types';
 import SidebarNav from '@/domains/auth/components/SidebarNav';
 import AccessDenied from '@/domains/auth/components/AccessDenied';
-import { canAccess } from '@/domains/auth/nav';
+import { canAccess, rememberDivision } from '@/domains/auth/nav';
 import { breadcrumbFor } from '@/domains/auth/breadcrumb';
 import { PageMetaSetterContext, PageHeader, type PageMeta } from '@/shared/components/PageTitle';
 import { AuthUserProvider } from '@/domains/auth/user-context';
@@ -56,6 +56,11 @@ export default function DashboardLayout({
   useEffect(() => {
     document.documentElement.dataset.divisi = divisi;
   }, [divisi]);
+
+  // Divisi yang terakhir dibuka menjadi tujuan setelah login (landingPath).
+  useEffect(() => {
+    if (user && pathname) rememberDivision(user, pathname);
+  }, [user, pathname]);
 
   const toggleSidebar = useCallback(() => {
     setSidebarOpen((open) => {

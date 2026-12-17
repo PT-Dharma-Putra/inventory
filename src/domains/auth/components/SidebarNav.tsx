@@ -4,6 +4,7 @@ import React, { Suspense, useState } from "react";
 import Link from "next/link";
 import { visibleNav, NAV_DIVISIONS, type NavDivision, type NavGroup, type NavItem, type NavTheme } from "../nav";
 import { dashboardPathFor } from "../api";
+import { useNavBadges } from "../useNavBadges";
 import type { AuthUser } from "../types";
 import { ArrowLeftRight, Bell, BarChart3, BriefcaseBusiness, Building2, CheckCircle2, ChevronDown, Database, Folder, Settings, KeyRound, LayoutDashboard, MessageSquareWarning, ScrollText, Users, type LucideIcon } from "lucide-react";
 import SelectField from "@/shared/components/SelectField";
@@ -49,6 +50,7 @@ function Badge({ n }: { n?: number }) {
 
 export default function SidebarNav({ user, pathname, onNavigate, rail = false }: Props) {
   const divisions = visibleNav(user);
+  const badges = useNavBadges(user);
   if (user.isSuperadmin || user.domainCode === "manajemen") divisions.push(MANAJEMEN);
 
   // Superadmin: "Master data" dan "Persetujuan" tetap di atas; sisanya lewat pemilih divisi.
@@ -117,7 +119,7 @@ export default function SidebarNav({ user, pathname, onNavigate, rail = false }:
             {group.items.map((item: NavItem) => (
               <Link key={item.href} href={item.href} onClick={onNavigate} title={item.label} className={itemClass(item.href === activeHref)}>
                 <span className="truncate">{item.label}</span>
-                <Badge n={item.badge} />
+                <Badge n={badges[item.href] ?? item.badge} />
               </Link>
             ))}
           </div>

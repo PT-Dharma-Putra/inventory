@@ -16,9 +16,9 @@ function makeUser(overrides: Partial<AuthUser>): AuthUser {
 }
 
 describe("dashboardPathFor", () => {
-  it("routes superadmin to the superadmin dashboard regardless of roleName", () => {
+  it("routes superadmin to the Manajemen dashboard regardless of roleName", () => {
     const user = makeUser({ isSuperadmin: true, roleName: "SomethingElse" });
-    expect(dashboardPathFor(user)).toBe("/dashboard/superadmin");
+    expect(dashboardPathFor(user)).toBe("/dashboard/manajemen");
   });
 
   it("routes other roles to the first division their permissions allow", () => {

@@ -1,8 +1,11 @@
-import { describe, expect, it } from "vitest";
-import { render, screen, within } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { installFakeApi, paged, fail, type FakeRequest } from "@/test/fake-api";
 import { withUser } from "@/test/as-user";
 import PurchasingDashboard from "./PurchasingDashboard";
+
+const { pushed } = vi.hoisted(() => ({ pushed: [] as string[] }));
+vi.mock("next/navigation", async () => (await import("@/test/next-navigation")).navMock("/dashboard/purchasing", { push: (url) => pushed.push(url) }));
 
 const approval = (id: number, currentStepOrder: number, status = "pending") => ({
   id, type: "purchase-request", currentStepOrder, status, createdAt: "2026-11-24T00:00:00Z",
@@ -24,16 +27,17 @@ function setup(rows: ReturnType<typeof approval>[], permissions = ["purchase-ord
   return api;
 }
 
-const section = () => screen.getByRole("heading", { name: "Perlu Tindakan" }).parentElement!.parentElement!;
+const section = () => screen.getByRole("heading", { name: "Perlu tindakan" }).parentElement!.parentElement!;
 
 describe("Dashboard Purchasing: Perlu Tindakan", () => {
   it("hanya menampilkan permintaan yang sudah disetujui PPIC dan menunggu Purchasing", async () => {
     setup([approval(1, 1), approval(2, 1), approval(3, 2), approval(4, 2, "approved"), approval(5, 2, "rejected")]);
     expect(await screen.findByText("Bagian 3")).toBeTruthy();
-    expect(screen.getByText("Siap Diproses")).toBeTruthy();
+    expect(screen.getByText("Siap diproses")).toBeTruthy();
     expect(screen.queryByText("Menunggu Persetujuan")).toBeNull();
     for (const id of [1, 2, 4, 5]) expect(within(section()).queryByText(`Bagian ${id}`)).toBeNull();
-    expect(within(section()).getByRole("link", { name: "Tinjau" }).getAttribute("href")).toBe("/dashboard/purchasing/laporan/rekap-pembelian/permintaan-pembelian/3");
+    fireEvent.click(within(section()).getByText("Bagian 3"));
+    expect(pushed.at(-1)).toBe("/dashboard/purchasing/laporan/rekap-pembelian/permintaan-pembelian/3");
   });
 
   it("membaca halaman berikutnya sebelum membatasi daftar menjadi lima permintaan Purchasing", async () => {
@@ -43,7 +47,7 @@ describe("Dashboard Purchasing: Perlu Tindakan", () => {
     ];
     const api = setup(rows);
     await screen.findByText("Bagian 101");
-    expect(within(section()).getAllByRole("link", { name: "Tinjau" })).toHaveLength(5);
+    expect(within(section()).getAllByRole("row")).toHaveLength(6);
     expect(within(section()).getByText("Bagian 105")).toBeTruthy();
     expect(within(section()).queryByText("Bagian 106")).toBeNull();
     const calls = api.calls("GET /api/v1/approvals").filter((req) => req.query.get("pageSize") === "100");
@@ -54,7 +58,7 @@ describe("Dashboard Purchasing: Perlu Tindakan", () => {
   it("menampilkan keadaan kosong jika semua permintaan masih menunggu PPIC", async () => {
     setup([approval(1, 1)]);
     expect(await screen.findByText("Tidak ada permintaan pembelian yang sudah disetujui PPIC dan siap diproses Purchasing.")).toBeTruthy();
-    expect(within(section()).queryByRole("link", { name: "Tinjau" })).toBeNull();
+    expect(within(section()).queryAllByRole("row")).toHaveLength(0);
   });
 
   it("menampilkan kegagalan pemuatan tanpa menyatakan daftar kosong", async () => {
@@ -66,7 +70,7 @@ describe("Dashboard Purchasing: Perlu Tindakan", () => {
   it("tidak menampilkan daftar tindakan tanpa permission membuat PO", async () => {
     const api = setup([], ["purchase-order.view"]);
     await screen.findByText("Belum ada purchase order.");
-    expect(screen.queryByRole("heading", { name: "Perlu Tindakan" })).toBeNull();
+    expect(screen.queryByRole("heading", { name: "Perlu tindakan" })).toBeNull();
     expect(api.calls("GET /api/v1/approvals")).toHaveLength(0);
   });
 });

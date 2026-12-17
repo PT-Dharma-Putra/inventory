@@ -2,8 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { ArrowDownRight, ArrowUpRight, ClipboardList, Layers } from "lucide-react";
+import { usePathname, useRouter } from "next/navigation";
 import StatCard from "@/shared/components/StatCard";
 import { useApiData } from "@/shared/lib/use-api-data";
 import { useCan } from "@/domains/auth/user-context";
@@ -20,24 +19,24 @@ const fmt = (n: number) => n.toLocaleString("id-ID");
 
 function TotalBarang({ base }: { base: string }) {
   const { data, error } = useApiData(() => listItems({ page: 1, pageSize: 1 }), "dash-items");
-  return <StatCard label="Total Barang" value={data && fmt(data.summary?.totalJenis ?? data.total)} error={error} icon={Layers} tone="orange" href={`${base}/master/data-barang`} />;
+  return <StatCard label="Total barang" value={data && fmt(data.summary?.totalJenis ?? data.total)} error={error} href={`${base}/master/data-barang`} />;
 }
 
 function BarangMasukHariIni({ base }: { base: string }) {
   const today = todayIso();
   const { data, error } = useApiData(() => getInboundReport({ startDate: today, endDate: today, page: 1, pageSize: 1 }), `dash-in-${today}`);
-  return <StatCard label="Barang Masuk Hari Ini" value={data && fmt(data.total)} error={error} icon={ArrowDownRight} tone="blue" href={`${base}/laporan/barang-masuk`} />;
+  return <StatCard label="Barang masuk hari ini" value={data && fmt(data.total)} error={error} href={`${base}/laporan/barang-masuk`} />;
 }
 
 function BarangKeluarHariIni({ base }: { base: string }) {
   const today = todayIso();
   const { data, error } = useApiData(() => getOutboundReport({ startDate: today, endDate: today, page: 1, pageSize: 1 }), `dash-out-${today}`);
-  return <StatCard label="Barang Keluar Hari Ini" value={data && fmt(data.total)} error={error} icon={ArrowUpRight} tone="green" href={`${base}/laporan/barang-keluar`} />;
+  return <StatCard label="Barang keluar hari ini" value={data && fmt(data.total)} error={error} href={`${base}/laporan/barang-keluar`} />;
 }
 
 function PermintaanMenunggu({ base }: { base: string }) {
   const { data, error } = useApiData(() => getRequestsReport({ status: "PENDING", page: 1, pageSize: 1 }), "dash-req");
-  return <StatCard label="Permintaan Material Menunggu" value={data && fmt(data.total)} error={error} icon={ClipboardList} tone="amber" href={`${base}/laporan/rekap-permintaan`} />;
+  return <StatCard label="Permintaan material menunggu" value={data && fmt(data.total)} error={error} href={`${base}/laporan/rekap-permintaan?status=PENDING`} />;
 }
 
 interface Movement {
@@ -48,49 +47,48 @@ interface Movement {
   barang: string;
   qty: number;
   ref: string;
+  href: string;
 }
 
 async function loadMovements(): Promise<Movement[]> {
   const [inb, out] = await Promise.all([getInboundReport({ page: 1, pageSize: 5 }), getOutboundReport({ page: 1, pageSize: 5 })]);
   const rows: Movement[] = [
-    ...inb.rows.map((r) => ({ key: `in-${r.id}`, date: r.date, createdAt: r.createdAt, jenis: "Masuk" as const, barang: r.itemName, qty: r.qtyArrived, ref: r.referenceNo ?? "-" })),
-    ...out.rows.map((r) => ({ key: `out-${r.id}`, date: r.date, createdAt: r.createdAt, jenis: "Keluar" as const, barang: r.itemName, qty: r.lines.reduce((s, l) => s + l.qty, 0), ref: r.spk || "-" })),
+    ...inb.rows.map((r) => ({ key: `in-${r.id}`, date: r.date, createdAt: r.createdAt, jenis: "Masuk" as const, barang: r.itemName, qty: r.qtyArrived, ref: r.referenceNo ?? "-", href: `/laporan/barang-masuk?detail=${r.id}` })),
+    ...out.rows.map((r) => ({ key: `out-${r.id}`, date: r.date, createdAt: r.createdAt, jenis: "Keluar" as const, barang: r.itemName, qty: r.lines.reduce((s, l) => s + l.qty, 0), ref: r.spk || "-", href: `/laporan/barang-keluar?detail=${r.id}` })),
   ];
   return rows.sort((a, b) => b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt));
 }
 
-function PergerakanTerakhir({ canIn, canOut, base }: { canIn: boolean; canOut: boolean; base: string }) {
+function PergerakanTerakhir({ base }: { base: string }) {
+  const router = useRouter();
   const { data, loading, error } = useApiData(loadMovements, "dash-movements");
   return (
-    <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
-      <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between bg-gray-50/50">
-        <h2 className="text-sm font-semibold text-gray-900">Pergerakan Terakhir</h2>
-        <div className="flex gap-4 text-sm font-semibold">
-          {canIn && <Link href={`${base}/laporan/barang-masuk`} className="text-primary hover:text-primary/80">Lihat semua masuk</Link>}
-          {canOut && <Link href={`${base}/laporan/barang-keluar`} className="text-primary hover:text-primary/80">Lihat semua keluar</Link>}
+    <div className="overflow-hidden rounded-lg border border-gray-200 bg-white">
+      <div className="flex items-center justify-between border-b border-gray-200 px-4 py-3">
+        <h2 className="text-base font-semibold text-gray-900">Pergerakan terakhir</h2>
+        <div className="flex gap-4 text-sm">
+          <Link href={`${base}/laporan/barang-masuk`} className="text-primary hover:underline">Semua barang masuk</Link>
+          <Link href={`${base}/laporan/barang-keluar`} className="text-primary hover:underline">Semua barang keluar</Link>
         </div>
       </div>
-      <div className="p-6 overflow-x-auto">
-        {error ? (
-          <p role="alert" className="text-sm text-red-600">{error}</p>
-        ) : loading ? (
-          <p className="text-sm text-gray-500">Memuat...</p>
-        ) : !data?.length ? (
-          <p className="text-sm text-gray-500">Belum ada pergerakan barang.</p>
-        ) : (
-          <DataTable
-            rows={data}
-            rowKey={(m) => m.key}
-            columns={[
-              { key: 'date', label: 'Tanggal', render: (m) => formatDate(m.date) },
-              { key: 'jenis', label: 'Jenis', render: (m) => <StatusBadge tone={m.jenis === "Masuk" ? 'blue' : 'green'}>{m.jenis}</StatusBadge> },
-              { key: 'barang', label: 'Barang', render: (m) => <span className="font-medium text-gray-800">{m.barang}</span> },
-              { key: 'qty', label: 'Qty', render: (m) => fmt(m.qty) },
-              { key: 'ref', label: 'Referensi', render: (m) => m.ref },
-            ]}
-          />
-        )}
-      </div>
+      {error ? (
+        <p role="alert" className="p-4 text-sm text-red-600">{error}</p>
+      ) : (
+        <DataTable
+          rows={data ?? []}
+          rowKey={(m) => m.key}
+          loading={loading}
+          empty="Belum ada pergerakan barang."
+          onRowClick={(m) => router.push(`${base}${m.href}`)}
+          columns={[
+            { key: 'date', label: 'Tanggal', render: (m) => formatDate(m.date) },
+            { key: 'jenis', label: 'Jenis', render: (m) => <StatusBadge tone={m.jenis === "Masuk" ? 'blue' : 'green'}>{m.jenis}</StatusBadge> },
+            { key: 'barang', label: 'Barang', grow: true, render: (m) => m.barang },
+            { key: 'qty', label: 'Qty', align: 'right', render: (m) => fmt(m.qty) },
+            { key: 'ref', label: 'Referensi', render: (m) => m.ref },
+          ]}
+        />
+      )}
     </div>
   );
 }
@@ -108,7 +106,7 @@ export default function GudangDashboard() {
         {canReport && <BarangKeluarHariIni base={base} />}
         {canReport && <PermintaanMenunggu base={base} />}
       </div>
-      {canReport && <PergerakanTerakhir canIn canOut base={base} />}
+      {canReport && <PergerakanTerakhir base={base} />}
     </div>
   );
 }

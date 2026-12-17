@@ -35,11 +35,11 @@ describe("dashboard sidebar", () => {
     expect(link.className).toContain("bg-primary-tint");
   });
 
-  it("superadmin hanya punya satu Dashboard menuju /dashboard/superadmin", () => {
+  it("superadmin hanya punya satu Dashboard menuju landing superadmin", () => {
     render(<SidebarNav user={user} pathname="/dashboard/superadmin" />);
     const links = screen.getAllByRole("link", { name: "Dashboard" });
     expect(links).toHaveLength(1);
-    expect(links[0].getAttribute("href")).toBe("/dashboard/superadmin");
+    expect(links[0].getAttribute("href")).toBe("/dashboard/manajemen");
   });
 });
 

@@ -1,8 +1,7 @@
 "use client";
 
 import React from "react";
-import Link from "next/link";
-import { ShoppingCart, ClipboardCheck, FileClock, Truck } from "lucide-react";
+import { useRouter } from "next/navigation";
 import DataTable from "@/shared/components/DataTable";
 import StatCard from "@/shared/components/StatCard";
 import { useApiData } from "@/shared/lib/use-api-data";
@@ -15,6 +14,7 @@ import { listPurchaseOrders, listSuppliers } from "@/domains/purchasing/api";
 import { formatDate } from "@/shared/lib/format-date";
 import PageTitle from '@/shared/components/PageTitle';
 
+const PO = "/dashboard/purchasing/transaksi/buat-po-barang";
 const REKAP = "/dashboard/purchasing/laporan/rekap-pembelian";
 
 const isoDate = (d: Date) =>
@@ -25,7 +25,7 @@ const listSiapPurchasing = () => fetchAllPages((page, pageSize) => listApprovals
 
 function PendingCard() {
   const { data, error } = useApiData(listSiapPurchasing, "purchasing-siap-po", "Gagal memuat permintaan pembelian yang siap diproses.", 1000);
-  return <StatCard label="Siap Diproses" value={data?.length} error={error} icon={ClipboardCheck} tone="amber" href={REKAP} hint="Sudah disetujui PPIC" />;
+  return <StatCard label="Siap diproses" value={data?.length} error={error} href={REKAP} hint="Sudah disetujui PPIC" />;
 }
 
 function BelumPoCard() {
@@ -33,7 +33,7 @@ function BelumPoCard() {
     () => listApprovals({ type: "purchase-request", status: "approved", hasPurchaseOrder: false, pageSize: 1 }).then((r) => r.total),
     "belum-po",
   );
-  return <StatCard label="Disetujui, Belum Dibuat PO" value={data} error={error} icon={FileClock} tone="orange" href={REKAP} hint="Siap dibuatkan PO" />;
+  return <StatCard label="Disetujui, belum dibuat PO" value={data} error={error} href={REKAP} hint="Siap dibuatkan PO" />;
 }
 
 function PoBulanIniCard() {
@@ -41,43 +41,45 @@ function PoBulanIniCard() {
     const now = new Date();
     return listPurchaseOrders({ pageSize: 1, startDate: isoDate(new Date(now.getFullYear(), now.getMonth(), 1)), endDate: isoDate(now) });
   }, "po-bulan-ini");
-  return <StatCard label="PO Bulan Ini" value={data?.total} error={error} icon={ShoppingCart} tone="teal" hint="Purchase order dibuat bulan ini" />;
+  return <StatCard label="PO bulan ini" value={data?.total} error={error} hint="Purchase order dibuat bulan ini" href={PO} />;
 }
 
 function SupplierCard() {
   const { data, error } = useApiData(() => listSuppliers({ pageSize: 1 }), "suppliers");
-  return <StatCard label="Total Supplier" value={data?.total} error={error} icon={Truck} tone="blue" href="/dashboard/purchasing/master/data-supplier" />;
+  return <StatCard label="Total supplier" value={data?.total} error={error} href="/dashboard/purchasing/master/data-supplier" />;
 }
 
 const Section = ({ title, children }: { title: string; children: React.ReactNode }) => (
-  <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
-    <div className="px-6 py-4 border-b border-gray-100 bg-gray-50/50">
-      <h2 className="text-sm font-semibold text-gray-900">{title}</h2>
+  <div className="overflow-hidden rounded-lg border border-gray-200 bg-white">
+    <div className="border-b border-gray-200 px-4 py-3">
+      <h2 className="text-base font-semibold text-gray-900">{title}</h2>
     </div>
-    <div className="p-6 overflow-x-auto">{children}</div>
+    <div className="overflow-x-auto">{children}</div>
   </div>
 );
 
 const Status = ({ loading, error, empty, text }: { loading: boolean; error: string; empty: boolean; text: string }) =>
-  loading ? <p className="text-sm text-gray-500">Memuat...</p>
-  : error ? <p role="alert" className="text-sm text-red-600">{error}</p>
-  : empty ? <p className="text-sm text-gray-500">{text}</p>
+  loading ? <p className="p-4 text-sm text-gray-500">Memuat...</p>
+  : error ? <p role="alert" className="p-4 text-sm text-red-600">{error}</p>
+  : empty ? <p className="p-4 text-sm text-gray-500">{text}</p>
   : null;
 
 function PoTerbaru() {
+  const router = useRouter();
   const { data, loading, error } = useApiData(() => listPurchaseOrders({ pageSize: 5 }), "po-terbaru");
   const rows = data?.rows ?? [];
   return (
-    <Section title="PO Terbaru">
+    <Section title="PO terbaru">
       <Status loading={loading} error={error} empty={!rows.length} text="Belum ada purchase order." />
       {rows.length > 0 && (
         <DataTable
           rows={rows}
           rowKey={(p) => p.id}
+          onRowClick={(p) => router.push(`${PO}?detail=${p.id}`)}
           columns={[
-            { key: 'nomorPo', label: 'Nomor PO', className: 'font-medium text-gray-800', render: (p) => p.nomorPo },
+            { key: 'nomorPo', label: 'Nomor PO', render: (p) => p.nomorPo },
             { key: 'tanggal', label: 'Tanggal', render: (p) => formatDate(p.tanggalPo) },
-            { key: 'supplier', label: 'Supplier', className: 'text-gray-800', render: (p) => p.supplierName },
+            { key: 'supplier', label: 'Supplier', grow: true, render: (p) => p.supplierName },
             { key: 'grandTotal', label: 'Grand Total', align: 'right', render: (p) => formatRupiah(p.grandTotal) },
           ]}
         />
@@ -87,19 +89,20 @@ function PoTerbaru() {
 }
 
 function PerluTindakan() {
+  const router = useRouter();
   const { data, loading, error } = useApiData(listSiapPurchasing, "purchasing-siap-po", "Gagal memuat permintaan pembelian yang siap diproses.", 1000);
   const rows = data?.slice(0, 5) ?? [];
   return (
-    <Section title="Perlu Tindakan">
+    <Section title="Perlu tindakan">
       <Status loading={loading} error={error} empty={!rows.length} text="Tidak ada permintaan pembelian yang sudah disetujui PPIC dan siap diproses Purchasing." />
       {rows.length > 0 && (
         <DataTable
           rows={rows}
           rowKey={(a) => a.id}
+          onRowClick={(a) => router.push(`${REKAP}/permintaan-pembelian/${a.id}`)}
           columns={[
             { key: 'tanggal', label: 'Tanggal', render: (a) => formatDate(a.payload?.tanggalPengajuan ?? a.createdAt) },
-            { key: 'bagian', label: 'Bagian', className: 'text-gray-800', render: (a) => a.payload?.bagian ?? "-" },
-            { key: 'aksi', label: 'Aksi', align: 'right', render: (a) => <Link href={`${REKAP}/permintaan-pembelian/${a.id}`} className="text-primary font-medium hover:underline">Tinjau</Link> },
+            { key: 'bagian', label: 'Bagian', grow: true, render: (a) => a.payload?.bagian ?? "-" },
           ]}
         />
       )}

@@ -299,6 +299,7 @@ export function canAccess(user: AuthUser, pathname: string): boolean {
     ? "/dashboard/gudang/laporan/realisasi-dokubah"
     : normalized;
   if (path === "/dashboard") return true;
+  if (path === MANAJEMEN_PATH || path.startsWith(`${MANAJEMEN_PATH}/`)) return user.domainCode === "manajemen";
   if (path === "/dashboard/superadmin" || path.startsWith("/dashboard/superadmin/")) return false;
 
   const division = NAV_DIVISIONS.find((d) => path === `/dashboard/${d.key}` || path.startsWith(`/dashboard/${d.key}/`));
@@ -309,4 +310,26 @@ export function canAccess(user: AuthUser, pathname: string): boolean {
     .flatMap((g) => g.items)
     .find((i) => path === i.href || path.startsWith(`${i.href}/`));
   return item ? can(user, item.anyOf) : division.key !== "produksi" || path === "/dashboard/produksi";
+}
+
+// Dashboard lintas divisi (superadmin, dan pengguna divisi "manajemen" di sidebar).
+export const MANAJEMEN_PATH = "/dashboard/manajemen";
+export const divisionKey = (userId: number) => `navDivision:${userId}`;
+
+// Divisi terakhir yang dibuka disimpan per pengguna (kunci yang sama dengan pemilih divisi di sidebar).
+export function rememberDivision(user: AuthUser, pathname: string) {
+  const key = pathname.split("/")[2];
+  if (!key || key === "superadmin" || !(key === "manajemen" || NAV_DIVISIONS.some((d) => d.key === key))) return;
+  try { localStorage.setItem(divisionKey(user.id), key); } catch { /* no storage: the choice just won't persist */ }
+}
+
+// Where a user lands after login and at /dashboard: the last division opened if still allowed,
+// else Manajemen (superadmin) or the first visible division. "/dashboard" itself means no access.
+export function landingPath(user: AuthUser): string {
+  let stored: string | null = null;
+  try { stored = typeof localStorage === "undefined" ? null : localStorage.getItem(divisionKey(user.id)); } catch { /* ignore */ }
+  const keys = visibleNav(user).map((d) => d.key).filter((k) => k !== "superadmin");
+  if (stored && (keys.includes(stored) || (user.isSuperadmin && stored === "manajemen"))) return `/dashboard/${stored}`;
+  if (user.isSuperadmin) return MANAJEMEN_PATH;
+  return keys[0] ? `/dashboard/${keys[0]}` : "/dashboard";
 }

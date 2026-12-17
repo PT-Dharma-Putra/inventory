@@ -1,1 +1,1 @@
-export { default } from "@/domains/produksi/components/ProduksiHome";
+export { default } from "@/domains/produksi/components/ProduksiDashboard";

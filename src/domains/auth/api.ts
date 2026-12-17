@@ -1,5 +1,5 @@
 import { apiClient, refreshSessionData, setAccessToken } from "@/shared/lib/api-client";
-import { visibleNav } from "./nav";
+import { landingPath } from "./nav";
 import type { AuthUser, LoginResult } from "./types";
 
 export async function login(email: string, password: string): Promise<AuthUser> {
@@ -23,12 +23,8 @@ export async function logout(): Promise<void> {
   }
 }
 
-// First division the user may see; the role name is not a route (e.g. "Koor Inventory").
-export function dashboardPathFor(user: AuthUser): string {
-  if (user.isSuperadmin) return "/dashboard/superadmin";
-  const first = visibleNav(user)[0];
-  return first ? `/dashboard/${first.key}` : "/dashboard";
-}
+// Where the user lands (see landingPath); kept as the name login, sidebar and AccessDenied already use.
+export const dashboardPathFor = landingPath;
 
 // Only same-site dashboard paths are accepted from ?next=, so it cannot redirect elsewhere.
 export function safeNextPath(next: string | null): string | null {
