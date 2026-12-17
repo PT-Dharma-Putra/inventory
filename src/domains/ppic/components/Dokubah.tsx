@@ -2,6 +2,7 @@
 
 import DatePicker from '@/shared/components/DatePicker';
 import { PIN_TINT, pin, TABLE, TD, TD_EMPTY, TH, THEAD, TR } from '@/shared/components/table-styles';
+import ListToolbar from '@/shared/components/ListToolbar';
 import ScrollableTable, { STICKY_HEAD_CLASS } from '@/shared/components/ScrollableTable';
 import SelectAllCheckbox from '@/shared/components/SelectAllCheckbox';
 import { FilterToggle } from '@/domains/inventory/components/data-barang/DataBarangToolbar';
@@ -14,7 +15,7 @@ import { escapeHtml } from '@/shared/lib/escape-html';
 import React, { useState } from 'react';
 import { useCan } from '@/domains/auth/user-context';
 import Link from 'next/link';
-import { Search, Plus, CircleCheck, CircleX, Clock, FilePen } from 'lucide-react';
+import { Plus, CircleCheck, CircleX, Clock, FilePen } from 'lucide-react';
 import { buat_dokubah_path, editMaterialPath, type StatusDokubah, viewDokubahPath } from '@/domains/ppic/data/dokubah';
 import { listDokubah, statusToApi } from '@/domains/ppic/api';
 import Pagination from '@/shared/components/Pagination';
@@ -170,23 +171,21 @@ export default function DokubahPPIC() {
 
   return (
     <div className="-m-4 md:-m-6 flex flex-col animate-in fade-in duration-500">
-      <PageTitle title="Dokubah" description="Pengajuan dan pemantauan dokumen perubahan (Dokubah) per SPK / proyek." />
+      <PageTitle title="Dokubah" description="Pengajuan dan pemantauan dokumen perubahan (Dokubah) per SPK / proyek."
+        actions={canCreate ? (
+          <Link href={buat_dokubah_path} className={orangeButtonClass}>
+            <Plus className="w-4 h-4" />
+            <span>Buat Dokubah</span>
+          </Link>
+        ) : undefined}
+      />
 
-      <div className="px-6 py-3 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="relative max-w-md w-full">
-          <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-            <Search className="h-4 w-4 text-gray-400" />
-          </div>
-          <input
-            type="text"
-            value={searchQuery}
-            maxLength={100}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="block w-full pl-10 pr-3 py-1.5 border border-gray-200 rounded-lg leading-5 bg-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary sm:text-sm transition-all h-9"
-            placeholder="Cari No. SPK / Proyek atau nama client..."
-          />
-        </div>
-        <div className="flex flex-wrap items-center gap-1 sm:justify-end print:hidden">
+      <ListToolbar
+        searchValue={searchQuery}
+        onSearchChange={(v) => setSearchQuery(v)}
+        placeholder="Cari No. SPK / Proyek atau nama client..."
+        searchLabel="Cari No. SPK / Proyek atau nama client..."
+        actions={<>
           {checkedRows.length > 0 && (
             <p className="text-xs text-gray-500 mr-2">
               {checkedRows.length} data dicentang, ekspor dan cetak hanya untuk data yang dicentang.
@@ -195,14 +194,8 @@ export default function DokubahPPIC() {
           <ExportExcellButton iconOnly onClick={handleExportExcel} />
           <PrintPdfButton iconOnly onClick={handlePrintPdf} />
           <FilterToggle open={showFilter} count={[filterStatus, filterDari, filterSampai].filter(Boolean).length} onToggle={() => setShowFilter((v) => !v)} />
-          {canCreate && (
-            <Link href={buat_dokubah_path} className={orangeButtonClass}>
-              <Plus className="w-4 h-4" />
-              <span>Buat Dokubah</span>
-            </Link>
-          )}
-        </div>
-      </div>
+        </>}
+      />
 
       {showFilter && (
         <div className="flex flex-wrap items-end gap-4 px-6 py-3 border-b border-gray-100">

@@ -5,7 +5,7 @@ import DatePicker from '@/shared/components/DatePicker';
 import { escapeHtml } from '@/shared/lib/escape-html';
 import React, { useState } from 'react';
 import { usePathname } from 'next/navigation';
-import { Search, Loader2, AlertCircle, Package, Truck, CheckCircle2, Inbox, X } from 'lucide-react';
+import { Loader2, AlertCircle, Package, Truck, CheckCircle2, Inbox } from 'lucide-react';
 import { displayDateTime, monthStart, todayIso } from '@/domains/inventory/date';
 import { cetakHtml } from '@/shared/lib/print-html';
 import { cancelInbound, exportInboundReport, getInboundReport } from '@/domains/inventory/api';
@@ -22,13 +22,13 @@ import { ExportExcellButton, PrintPdfButton } from '@/shared/components/Tombol';
 import SortableTh, { useSort } from '@/shared/components/SortableTh';
 import DetailSheet from '@/shared/components/DetailSheet';
 import { detailNav, useDetailParam } from '@/shared/hooks/useDetailParam';
-import { LABEL } from '@/shared/components/form-styles';
 import { formatDate } from '@/shared/lib/format-date';
 import { cn } from '@/lib/utils';
 import { pin, PIN_TINT, ROW_IGNORE, TABLE, TD, TH, THEAD, TR } from '@/shared/components/table-styles';
 
 const W = { no: 56, ref: 180, tanggal: 200, sumber: 240, qty: 180, qc: 130, lokasi: 120 };
 import PageTitle from '@/shared/components/PageTitle';
+import ListToolbar from '@/shared/components/ListToolbar';
 
 const SUMBER_LABEL: Record<InboundSource, string> = {
   SUPPLIER: 'Supplier External',
@@ -211,7 +211,12 @@ export default function LaporanBarangMasuk() {
 
   return (
     <div className="-m-4 md:-m-6 flex flex-col animate-in fade-in duration-500">
-      <PageTitle title="Rekap barang masuk" description="Arsip pencatatan riwayat penerimaan fisik barang dari supplier dan hasil produksi." />
+      <PageTitle title="Rekap barang masuk" description="Arsip pencatatan riwayat penerimaan fisik barang dari supplier dan hasil produksi."
+      actions={<>
+          <ExportExcellButton iconOnly onClick={handleExport} disabled={exporting || loading || rows.length === 0} />
+          <PrintPdfButton onClick={handlePrintPdf} disabled={loading || rows.length === 0} />
+        </>}
+      />
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 px-6 py-4 border-b border-gray-100">
         <div className="flex items-center gap-3">
@@ -255,11 +260,16 @@ export default function LaporanBarangMasuk() {
       </div>
 
       <div className="flex flex-col">
-        <div className="px-6 py-3 border-b border-gray-100 flex flex-wrap items-end justify-between gap-3 print:hidden">
-          <div className="flex flex-wrap gap-3 items-end">
+        <ListToolbar
+  searchValue={searchQuery}
+  onSearchChange={setSearchQuery}
+  placeholder="Cari No. PO / SJ / SKU..."
+  searchLabel="Cari No. PO / SJ / SKU..."
+  className="print:hidden"
+  
+>
             {showSourceFilter && (
               <div>
-                <label className={LABEL}>Sumber Inbound</label>
                 <SelectField aria-label="Sumber Inbound" value={filterSumber} onValueChange={(v) => setFilterSumber(v as 'ALL' | InboundSource)} className="h-9 min-w-56 rounded-lg bg-white" options={[
                     { value: 'ALL', label: 'Semua Sumber (Supplier / Produksi)' },
                     { value: 'SUPPLIER', label: 'Supplier (PO)' },
@@ -270,45 +280,16 @@ export default function LaporanBarangMasuk() {
             )}
 
             <div>
-              <label className={LABEL}>Periode Tanggal</label>
               <div className="flex items-center gap-2">
+                <span className="text-xs text-gray-500">Periode Tanggal</span>
                 <DatePicker aria-label="Dari tanggal" value={startDate} onChange={setStartDate} />
                 <span className="text-xs text-gray-400 font-medium">s/d</span>
                 <DatePicker aria-label="Sampai tanggal" value={endDate} onChange={setEndDate} />
               </div>
             </div>
 
-            <div>
-              <label className={LABEL}>Pencarian</label>
-              <div className="relative flex items-center w-64">
-                <Search className="w-4 h-4 text-gray-400 absolute left-3 pointer-events-none" />
-                <input
-                  type="text"
-                  placeholder="Cari No. PO / SJ / SKU..."
-                  value={searchQuery}
-                  maxLength={100}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="h-9 w-full rounded-lg border border-gray-200 bg-white pl-9 pr-8 text-sm text-gray-800 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
-                />
-                {searchQuery && (
-                  <button
-                    type="button"
-                    aria-label="Hapus pencarian"
-                    onClick={() => setSearchQuery('')}
-                    className="absolute right-2.5 text-gray-400 hover:text-gray-600"
-                  >
-                    <X className="w-3.5 h-3.5" />
-                  </button>
-                )}
-              </div>
-            </div>
-          </div>
 
-          <div className="flex items-center gap-1 shrink-0">
-            <ExportExcellButton iconOnly onClick={handleExport} disabled={exporting || loading || rows.length === 0} />
-            <PrintPdfButton onClick={handlePrintPdf} disabled={loading || rows.length === 0} />
-          </div>
-        </div>
+          </ListToolbar>
 
         {actionError && (
           <div role="alert" className="mx-6 mt-4 p-3 rounded-lg bg-red-50 border border-red-100 text-sm text-red-600 flex items-center gap-2">

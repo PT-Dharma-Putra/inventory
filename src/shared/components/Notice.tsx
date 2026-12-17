@@ -19,6 +19,7 @@ function readDismissed(key?: string) {
 }
 
 const REOPEN_EVENT = 'notice:reopen';
+const DISMISS_EVENT = 'notice:dismissed';
 
 type Props = { tone: Tone; title: string; children?: ReactNode; dismissKey?: string; className?: string };
 
@@ -37,6 +38,7 @@ export default function Notice({ tone, title, children, dismissKey, className }:
   const dismiss = () => {
     try { localStorage.setItem(storageKey(dismissKey!), '1'); } catch { /* storage unavailable */ }
     setHidden(true);
+    window.dispatchEvent(new CustomEvent(DISMISS_EVENT, { detail: dismissKey }));
   };
 
   return (
@@ -64,10 +66,18 @@ function useReopen(key: string | undefined, onReopen: () => void) {
   });
 }
 
-/** Small "i" button placed beside a page title; shows a previously dismissed notice again. */
+/** Text button beside a page description; shows a previously dismissed notice again. Hidden while the notice is visible. */
 export function NoticeInfoButton({ dismissKey, title }: { dismissKey: string; title: string }) {
+  const [dismissed, setDismissed] = useState(() => readDismissed(dismissKey));
+  useEffect(() => {
+    const on = (e: Event) => { if ((e as CustomEvent<string>).detail === dismissKey) setDismissed(true); };
+    window.addEventListener(DISMISS_EVENT, on);
+    return () => window.removeEventListener(DISMISS_EVENT, on);
+  }, [dismissKey]);
+  if (!dismissed) return null;
   const reopen = () => {
     try { localStorage.removeItem(storageKey(dismissKey)); } catch { /* storage unavailable */ }
+    setDismissed(false);
     window.dispatchEvent(new CustomEvent(REOPEN_EVENT, { detail: dismissKey }));
   };
   return (
@@ -76,9 +86,9 @@ export function NoticeInfoButton({ dismissKey, title }: { dismissKey: string; ti
       onClick={reopen}
       aria-label={`Tampilkan pemberitahuan: ${title}`}
       title={title}
-      className="inline-flex size-5 shrink-0 items-center justify-center rounded-full border border-border text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+      className="shrink-0 rounded text-sm font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
     >
-      <Info className="size-3" aria-hidden="true" />
+      Tampilkan panduan
     </button>
   );
 }

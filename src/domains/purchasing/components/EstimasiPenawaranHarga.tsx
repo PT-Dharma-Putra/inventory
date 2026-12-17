@@ -52,26 +52,28 @@ export default function EstimasiPenawaranHarga() {
     const activeFilters = countActiveFilters(filters);
     return (
         <div className="-m-4 md:-m-6 flex flex-col animate-in fade-in duration-500">
-            <PageTitle title="Estimasi penawaran harga pembelian" />
+            <PageTitle
+                title="Estimasi penawaran harga pembelian"
+                actions={<>
+                    <ExportExcellButton iconOnly onClick={handleExportCSV} disabled={loading || filteredData.length === 0} />
+                    {canCreate && (
+                        <Link
+                            href="/dashboard/purchasing/transaksi/penawaran-harga/baru"
+                            className={buttonVariants()}
+                        >
+                            <Plus className="w-4 h-4" />
+                            Buat Penawaran Baru
+                        </Link>
+                    )}
+                </>}
+            />
 
             <div className="flex flex-col">
                 <ListToolbar
                     searchValue={searchQuery}
                     onSearchChange={setSearchQuery}
                     searchLabel="Cari pembelian"
-                    actions={<>
-                        <ExportExcellButton iconOnly onClick={handleExportCSV} disabled={loading || filteredData.length === 0} />
-                        <FilterToggle open={showFilter} count={activeFilters} onToggle={() => setShowFilter((v) => !v)} />
-                        {canCreate && (
-                            <Link
-                                href="/dashboard/purchasing/transaksi/penawaran-harga/baru"
-                                className={buttonVariants()}
-                            >
-                                <Plus className="w-4 h-4" />
-                                Buat Penawaran Baru
-                            </Link>
-                        )}
-                    </>}
+                    actions={<FilterToggle open={showFilter} count={activeFilters} onToggle={() => setShowFilter((v) => !v)} />}
                 />
 
                 {showFilter && (

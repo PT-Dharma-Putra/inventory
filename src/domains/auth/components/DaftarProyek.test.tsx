@@ -4,7 +4,7 @@ import { installFakeApi } from '@/test/fake-api';
 import DaftarProyekPage from './DaftarProyek';
 import { pickOption } from "@/test/pick-option";
 
-vi.mock('next/navigation', () => ({ usePathname: () => '/dashboard/daftar-proyek' }));
+vi.mock('next/navigation', async () => (await import('@/test/next-navigation')).navMock('/dashboard/daftar-proyek'));
 
 const spk = (n: number) => ({ noSpk: `SPK-${n}`, client: `Klien ${n}`, projectName: `Proyek ${n}` });
 const many = Array.from({ length: 120 }, (_, i) => spk(i + 1));

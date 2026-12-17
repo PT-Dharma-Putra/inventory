@@ -32,7 +32,7 @@ function ReceiptDetail({ itemId }: { itemId: number }) {
   const receipts = data.receipts.filter((receipt) => (!startDate || receipt.date >= startDate) && (!endDate || receipt.date <= endDate) && (!supplier || receipt.supplierName === supplier));
 
   return (
-    <div className="rounded-2xl border border-gray-100 bg-white p-5 sm:p-8 shadow-sm">
+    <div className="bg-white">
       <div className="mb-5">
         <p className="font-bold text-gray-900">{item.name}</p>
         <p className="mt-1 text-sm text-gray-500">Kode barang: {item.code || '-'} · Satuan: {item.unit}</p>
@@ -52,7 +52,7 @@ function ReceiptDetail({ itemId }: { itemId: number }) {
         </div>
         {hasFilter && <Button type="button" onClick={() => { setStartDate(''); setEndDate(''); setSupplier(''); }} variant="link">Reset filter</Button>}
       </div>
-      <div className="overflow-x-auto rounded-xl border border-gray-100">
+      <div className="overflow-x-auto rounded-lg border border-gray-200">
         <table className={cn(TABLE, 'whitespace-nowrap')}>
           <caption className="sr-only">Riwayat penerimaan {item.name}</caption>
           <thead className={THEAD}>

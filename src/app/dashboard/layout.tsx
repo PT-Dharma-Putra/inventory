@@ -11,8 +11,7 @@ import SidebarNav from '@/domains/auth/components/SidebarNav';
 import AccessDenied from '@/domains/auth/components/AccessDenied';
 import { canAccess } from '@/domains/auth/nav';
 import { breadcrumbFor } from '@/domains/auth/breadcrumb';
-import { PageMetaSetterContext, PageInfoButton, type PageMeta } from '@/shared/components/PageTitle';
-import { NoticeInfoButton } from '@/shared/components/Notice';
+import { PageMetaSetterContext, PageHeader, type PageMeta } from '@/shared/components/PageTitle';
 import { AuthUserProvider } from '@/domains/auth/user-context';
 import NotificationBell from '@/domains/notification/components/NotificationBell';
 import TextSizeControl, { applyStoredTextSize, resetTextSize } from '@/shared/components/TextSizeControl';
@@ -83,6 +82,7 @@ export default function DashboardLayout({
 
   const { trail, label } = breadcrumbFor(pathname ?? '');
   const title = meta?.title ?? label ?? '';
+  const crumbs = title ? [...trail, { label: label ?? title }] : trail;
   useEffect(() => {
     if (title) document.title = `${title} · DPSA Sys`;
   }, [title]);
@@ -109,7 +109,7 @@ export default function DashboardLayout({
     <div className="min-h-screen bg-white flex flex-col md:flex-row font-sans">
       {/* Sidebar for Desktop: penuh (w-60) atau rail ikon (w-14) */}
       <aside className={`hidden md:flex flex-col ${sidebarOpen ? 'w-60' : 'w-14'} shrink-0 bg-white shadow-xl border-r border-gray-100 z-10 md:sticky md:top-0 md:h-screen self-start transition-[width]`}>
-        <div className={`flex items-center h-14 shrink-0 border-b border-gray-100 ${sidebarOpen ? 'justify-between pl-5 pr-3' : 'justify-center'}`}>
+        <div className={`flex items-center h-12 shrink-0 border-b border-gray-100 ${sidebarOpen ? 'justify-between pl-5 pr-3' : 'justify-center'}`}>
           {sidebarOpen && (
             <div className="flex items-center gap-2">
               <Package className="w-6 h-6 text-blue-600" />
@@ -137,7 +137,7 @@ export default function DashboardLayout({
         <div className="fixed inset-0 z-40 md:hidden">
           <div className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm" onClick={() => setMobileNavOpen(false)}></div>
           <aside className="relative flex flex-col w-72 max-w-[85%] h-full bg-white shadow-xl">
-            <div className="flex items-center justify-between h-14 px-4 border-b border-gray-100">
+            <div className="flex items-center justify-between h-12 px-4 border-b border-gray-100">
               <div className="flex items-center gap-2">
                 <Package className="w-6 h-6 text-blue-600" />
                 <span className="text-lg font-bold text-gray-800">DPSA Sys</span>
@@ -156,7 +156,7 @@ export default function DashboardLayout({
       {/* Main Content */}
       <main className="flex-1 flex flex-col min-w-0 bg-white">
         {/* Header for Mobile/Desktop */}
-        <header className="h-14 bg-white/90 backdrop-blur-md border-b border-gray-100 flex items-center justify-between gap-4 px-4 md:px-6 z-20 sticky top-0">
+        <header className="h-12 bg-white/90 backdrop-blur-md border-b border-gray-100 flex items-center justify-between gap-4 px-4 md:px-6 z-20 sticky top-0">
           <div className="flex min-w-0 items-center gap-2">
             <button
               onClick={() => setMobileNavOpen(true)}
@@ -165,17 +165,17 @@ export default function DashboardLayout({
             >
               <Menu className="w-5 h-5" />
             </button>
-            <nav aria-label="Breadcrumb" className="hidden sm:flex items-center gap-1.5 text-sm text-gray-500 min-w-0">
-              {trail.map((c, i) => (
-                <React.Fragment key={`${c.label}-${i}`}>
-                  {c.href ? <Link href={c.href} className="truncate hover:text-gray-900">{c.label}</Link> : <span className="truncate">{c.label}</span>}
-                  <ChevronRight className="w-3.5 h-3.5 shrink-0 text-gray-300" aria-hidden="true" />
-                </React.Fragment>
-              ))}
+            <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-sm text-gray-500 min-w-0">
+              {crumbs.map((c, i) => {
+                const last = i === crumbs.length - 1;
+                return (
+                  <React.Fragment key={`${c.label}-${i}`}>
+                    {c.href && !last ? <Link href={c.href} className="hidden sm:inline truncate hover:text-gray-900">{c.label}</Link> : <span className={`truncate ${last ? 'text-gray-700' : 'hidden sm:inline'}`}>{c.label}</span>}
+                    {!last && <ChevronRight className="hidden sm:block w-3.5 h-3.5 shrink-0 text-gray-300" aria-hidden="true" />}
+                  </React.Fragment>
+                );
+              })}
             </nav>
-            {title && <h1 className="truncate text-base font-semibold text-gray-900">{title}</h1>}
-            {meta?.description && <PageInfoButton description={meta.description} />}
-            {meta?.notice && <NoticeInfoButton dismissKey={meta.notice.dismissKey} title={meta.notice.title} />}
           </div>
 
           <div className="flex items-center gap-4">
@@ -208,6 +208,8 @@ export default function DashboardLayout({
         {/* Page Content */}
         <div className="flex-1 p-4 md:p-6 overflow-y-auto">
           <AuthUserProvider user={user}>
+            {/* Header halaman; margin negatif membatalkan padding supaya rata dengan toolbar halaman (yang juga -m-6). */}
+            {meta && canAccess(user, pathname) && <div className="-mx-4 -mt-4 mb-4 md:-mx-6 md:-mt-6 md:mb-6"><PageHeader {...meta} /></div>}
             <PageMetaSetterContext.Provider value={setMeta}>
               {canAccess(user, pathname) ? children : <AccessDenied user={user} />}
             </PageMetaSetterContext.Provider>

@@ -219,14 +219,11 @@ export function DataLokasi() {
 
   return (
     <div className="-m-4 md:-m-6 flex flex-col animate-in fade-in duration-500">
-      <PageTitle title="Data lokasi" description="Kelola kode lokasi rak penyimpanan beserta keterangannya." />
-
-      <div className="flex flex-col">
-        <DataBarangToolbar
-          searchValue={searchQuery}
-          onSearchChange={(query) => leaveRows(() => { setSearchQuery(query); setPage(1); })}
-          placeholder="Cari..."
-          bulkActions={isSuperadmin && canCreate && (
+      <PageTitle
+        title="Data lokasi"
+        description="Kelola kode lokasi rak penyimpanan beserta keterangannya."
+        actions={<>
+          {isSuperadmin && canCreate && (
             <ImportExcelButton
               templateHeaders={LocationTemplateHeaders}
               templateExample={LocationTemplateExample}
@@ -246,7 +243,7 @@ export function DataLokasi() {
               onSuccess={() => reload()}
             />
           )}
-          trailing={canCreate && (
+          {canCreate && (
             <>
               <Button size="lg" onClick={() => setIsBatchOpen(true)} variant="outline" className="ml-1 flex items-center gap-2">
                 <Plus className="w-4 h-4" strokeWidth={2.5} />
@@ -258,6 +255,14 @@ export function DataLokasi() {
               </Button>
             </>
           )}
+        </>}
+      />
+
+      <div className="flex flex-col">
+        <DataBarangToolbar
+          searchValue={searchQuery}
+          onSearchChange={(query) => leaveRows(() => { setSearchQuery(query); setPage(1); })}
+          placeholder="Cari..."
         />
 
         {notice && (

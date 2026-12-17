@@ -156,12 +156,9 @@ export function DaftarPermintaanPembelian({ basePath = permintaan_pembelian_path
 
   return (
     <div className="-m-4 md:-m-6 flex flex-col animate-in fade-in duration-500">
-      <PageTitle title="Daftar permintaan pembelian" description={reviewMode ? 'Kelola dan tinjau permintaan pembelian sebelum diteruskan ke Purchasing.' : 'Kelola pengajuan permintaan pembelian barang.'} />
-
-      <ListToolbar
-        searchValue={searchQuery}
-        onSearchChange={setSearchQuery}
-        placeholder="Cari rincian permintaan..."
+      <PageTitle
+        title="Daftar permintaan pembelian"
+        description={reviewMode ? 'Kelola dan tinjau permintaan pembelian sebelum diteruskan ke Purchasing.' : 'Kelola pengajuan permintaan pembelian barang.'}
         actions={canCreate ? (
           <Link href={`${basePath}/tambah`}>
             <Button className="gap-2 px-5 shrink-0">
@@ -170,6 +167,12 @@ export function DaftarPermintaanPembelian({ basePath = permintaan_pembelian_path
             </Button>
           </Link>
         ) : undefined}
+      />
+
+      <ListToolbar
+        searchValue={searchQuery}
+        onSearchChange={setSearchQuery}
+        placeholder="Cari rincian permintaan..."
       >
           <DateFilter
             className="flex flex-wrap items-center gap-2"

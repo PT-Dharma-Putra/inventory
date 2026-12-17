@@ -65,7 +65,7 @@ export default function PemesananPembelianPurchasing() {
           </Link>
           <PageTitle title="Rekap pembelian gudang" />
         </div>
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 px-6 py-10 text-center text-gray-400 italic">
+        <div className="bg-white px-6 py-10 text-center text-gray-400 italic">
           Permintaan pembelian tidak ditemukan.
         </div>
       </div>
@@ -309,7 +309,7 @@ function FormPemesanan({ permintaan, proyek, noSpk, showHeader, poState, initial
     return (
       <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 pb-10">
         {showHeader && header}
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 px-6 py-10 text-center">
+        <div className="bg-white px-6 py-10 text-center">
           <p className="mb-2 text-sm font-semibold text-gray-900">Proyek: {proyek || 'Belum diisi'}{noSpk ? ` · No SPK: ${noSpk}` : ''}</p>
           <p className="text-base font-bold text-gray-900">PO {dibuat.nomorPo} berhasil disimpan sebagai {dibuat.status || 'DRAFT'}</p>
           <p className="mt-2 text-sm text-gray-600">Supplier {dibuat.supplierName}, grand total Rp. {formatAngka(dibuat.grandTotal)}</p>
@@ -331,7 +331,7 @@ function FormPemesanan({ permintaan, proyek, noSpk, showHeader, poState, initial
     <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 pb-10">
       {showHeader && header}
 
-      <form aria-label={`PO ${proyek || 'Belum diisi'}${initialSupplier ? ` — ${initialSupplier.name}` : ''}`} onSubmit={handleBuat} noValidate className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+      <form aria-label={`PO ${proyek || 'Belum diisi'}${initialSupplier ? ` — ${initialSupplier.name}` : ''}`} onSubmit={handleBuat} noValidate className="bg-white">
         <h2 className="text-base font-bold text-gray-900 text-center mb-6">Pemesanan Pembelian</h2>
 
         <h3 className="mb-4 text-sm font-bold text-gray-900">Proyek: {proyek || 'Belum diisi'}{noSpk ? ` — No SPK: ${noSpk}` : ''}{initialSupplier && ` — Supplier: ${initialSupplier.name}`}</h3>

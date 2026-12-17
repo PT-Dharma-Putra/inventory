@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import React, { useState, useEffect } from "react";
 import {
   Users, UserPlus, ShieldCheck,
-  UserCog, Package, ShoppingCart, Wallet, Search,
+  UserCog, Package, ShoppingCart, Wallet,
   RotateCcw
 } from "lucide-react";
 import {
@@ -23,6 +23,7 @@ import { useClampPage } from "@/shared/lib/use-page";
 import Pagination from "@/shared/components/Pagination";
 import { useSort } from "@/shared/components/SortableTh";
 import DataTable from "@/shared/components/DataTable";
+import ListToolbar from "@/shared/components/ListToolbar";
 import ScrollableTable from "@/shared/components/ScrollableTable";
 import DetailSheet from "@/shared/components/DetailSheet";
 import { useDetailParam } from "@/shared/hooks/useDetailParam";
@@ -454,53 +455,41 @@ export default function UserManagementPage() {
 
   return (
     <div className="-m-4 md:-m-6 flex flex-col animate-in fade-in duration-500">
-      <PageTitle title="Kelola data user" description="Manajemen akun pengguna dan hak akses sistem." />
+      <PageTitle title="Kelola data user" description="Manajemen akun pengguna dan hak akses sistem."
+        actions={canCreate ? (
+          <Button onClick={handleMulaiTambah} className="h-9 font-semibold">
+            <UserPlus className="w-4 h-4" />
+            Tambah User Baru
+          </Button>
+        ) : undefined}
+      />
 
-      {/* Toolbar */}
-      <div className="flex flex-col gap-3 border-b border-gray-100 px-6 py-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-          <div className="relative w-full sm:w-80">
-            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-              <Search className="h-4 w-4 text-gray-400" />
-            </div>
-            <input
-              type="text"
-              placeholder="Cari nama, username, email, atau role..."
-              className="w-full pl-10 pr-3 h-9 bg-white border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-colors text-sm"
-              value={searchTerm}
-              maxLength={100}
-              onChange={(e) => { setSearchTerm(e.target.value); setPage(1); }}
-            />
-          </div>
-          <label className="inline-flex items-center gap-2 text-xs text-gray-600 cursor-pointer select-none">
-            <input
-              type="checkbox"
-              className="rounded border-gray-300 text-primary focus:ring-primary"
-              checked={onlyIncomplete}
-              onChange={(e) => { setOnlyIncomplete(e.target.checked); setPage(1); }}
-            />
-            Hanya identitas belum lengkap
-          </label>
-          <label className="inline-flex items-center gap-2 text-xs text-gray-600 cursor-pointer select-none">
-            <input
-              type="checkbox"
-              className="rounded border-gray-300 text-primary focus:ring-primary"
-              checked={showDeleted}
-              onChange={(e) => { setShowDeleted(e.target.checked); setPage(1); }}
-            />
-            Tampilkan user terhapus
-          </label>
-        </div>
-        <div className="flex items-center gap-3">
-          <span className="flex items-baseline gap-1.5 text-sm"><span className="text-gray-500">Total user</span><strong className="text-gray-900">{users.length}</strong></span>
-          {canCreate && (
-            <Button onClick={handleMulaiTambah} className="h-9 font-semibold">
-              <UserPlus className="w-4 h-4" />
-              Tambah User Baru
-            </Button>
-          )}
-        </div>
-      </div>
+      <ListToolbar
+        searchValue={searchTerm}
+        onSearchChange={(v) => { setSearchTerm(v); setPage(1); }}
+        placeholder="Cari nama, username, email, atau role..."
+        searchLabel="Cari user"
+        actions={<span className="flex items-baseline gap-1.5 text-sm"><span className="text-gray-500">Total user</span><strong className="text-gray-900">{users.length}</strong></span>}
+      >
+        <label className="inline-flex items-center gap-2 text-xs text-gray-600 cursor-pointer select-none">
+          <input
+            type="checkbox"
+            className="rounded border-gray-300 text-primary focus:ring-primary"
+            checked={onlyIncomplete}
+            onChange={(e) => { setOnlyIncomplete(e.target.checked); setPage(1); }}
+          />
+          Hanya identitas belum lengkap
+        </label>
+        <label className="inline-flex items-center gap-2 text-xs text-gray-600 cursor-pointer select-none">
+          <input
+            type="checkbox"
+            className="rounded border-gray-300 text-primary focus:ring-primary"
+            checked={showDeleted}
+            onChange={(e) => { setShowDeleted(e.target.checked); setPage(1); }}
+          />
+          Tampilkan user terhapus
+        </label>
+      </ListToolbar>
 
       {loadError && (
         <div className="mx-6 mt-4 p-3 bg-red-50 border border-red-100 text-red-600 text-sm rounded-lg">{loadError}</div>

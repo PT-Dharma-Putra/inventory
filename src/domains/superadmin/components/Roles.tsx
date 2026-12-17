@@ -154,18 +154,16 @@ export default function RolesPage() {
   };
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-500">
-      <div>
-        <PageTitle title="Kelola role" description="Atur permission yang dimiliki tiap role." />
-      </div>
+    <div className="-m-4 md:-m-6 flex flex-col animate-in fade-in duration-500">
+      <PageTitle title="Kelola role" description="Atur permission yang dimiliki tiap role." />
 
       {loadError && (
-        <div className="p-3 bg-red-50 border border-red-100 text-red-600 text-sm rounded-lg">{loadError}</div>
+        <div className="mx-6 mb-4 p-3 bg-red-50 border border-red-100 text-red-600 text-sm rounded-lg">{loadError}</div>
       )}
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-3 border-t border-gray-100">
         {/* Role list */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4 space-y-1 h-fit">
+        <div className="border-b md:border-b-0 md:border-r border-gray-100 px-6 py-4 space-y-1 h-fit">
           {rolesLoading && roles.length === 0 && <p className="px-3 py-6 text-center text-sm text-gray-400">Memuat data...</p>}
           {!rolesLoading && roles.length === 0 && <p className="px-3 py-6 text-center text-sm text-gray-400">Belum ada role.</p>}
           {roles.map((role) => (
@@ -220,7 +218,7 @@ export default function RolesPage() {
         </div>
 
         {/* Permission panel */}
-        <div className="md:col-span-2 bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+        <div className="md:col-span-2 px-6 py-4">
           {!selected && (
             <p className="py-12 text-center text-sm text-gray-400">Pilih role di sebelah kiri untuk melihat permission-nya.</p>
           )}

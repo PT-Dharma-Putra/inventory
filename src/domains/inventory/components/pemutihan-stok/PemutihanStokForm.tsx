@@ -105,7 +105,7 @@ function FormBody({ detail }: { detail: StockReconciliationDetail | null }) {
   return (
     <div className="pb-10">
       <Link href="/dashboard/ppic/transaksi/pemutihan-stok" className="mb-6 inline-flex items-center gap-2 text-sm font-medium text-gray-600 hover:text-gray-900"><ArrowLeft className="h-4 w-4" />Kembali ke Pemutihan Stok</Link>
-      <div className="rounded-2xl border border-gray-100 bg-white shadow-sm overflow-hidden">
+      <div className="rounded-lg border border-gray-200 bg-white overflow-hidden">
         <div className="p-6">
           <PageTitle title={editing ? 'Edit draft pemutihan' : 'Buat pemutihan stok'} description="Angka sistem hanya untuk review PPIC. Sesuaikan jumlah fisik sebelum posting." />
           <div className={`${FIELD_GRID} mt-4`}>

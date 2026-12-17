@@ -1,13 +1,14 @@
 "use client";
 
 import DataTable, { type Column } from "@/shared/components/DataTable";
+import ListToolbar from "@/shared/components/ListToolbar";
 import ScrollableTable from "@/shared/components/ScrollableTable";
 import DetailSheet from "@/shared/components/DetailSheet";
 import { useDetailParam } from "@/shared/hooks/useDetailParam";
 import { Button } from "@/components/ui/button";
 import { FORM_ERROR, INPUT, LABEL } from "@/shared/components/form-styles";
 import React, { useState } from "react";
-import { Plus, Search, Trash2 } from "lucide-react";
+import { Plus, Trash2 } from "lucide-react";
 import type { ItemLookup } from "@/domains/inventory/api";
 import type { ListParams, PaginatedResult, SortParams } from "@/domains/inventory/types";
 import { useClampPage } from '@/shared/lib/use-page';
@@ -162,35 +163,27 @@ export default function MasterLookup({ config }: { config: LookupConfig }) {
 
   return (
     <div className="-m-4 md:-m-6 flex flex-col animate-in fade-in duration-500">
-      <PageTitle title={title} description={`Daftar ${singular.toLowerCase()} yang bisa dipilih pada data barang.`} />
+      <PageTitle title={title} description={`Daftar ${singular.toLowerCase()} yang bisa dipilih pada data barang.`}
+        actions={canCreate ? (
+          <Button onClick={() => setOpen(true)} className="h-9 font-semibold">
+            <Plus className="w-4 h-4" strokeWidth={2.5} />
+            Tambah {singular}
+          </Button>
+        ) : undefined}
+      />
 
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 px-6 py-3">
-        <div className="relative w-64 lg:w-72">
-          <input
-            type="text"
-            value={search}
-            maxLength={maxLength}
-            onChange={(e) => leaveRows(() => { setSearch(e.target.value); setPage(1); })}
-            placeholder={`Cari ${singular.toLowerCase()}...`}
-            className="h-9 w-full rounded-lg border border-gray-200 bg-white pl-3 pr-9 text-sm text-gray-700 placeholder-gray-400 transition-all focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
-          />
-          <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3">
-            <Search className="h-4 w-4 text-gray-400" />
-          </div>
-        </div>
-        <div className="flex items-center gap-2">
+      <ListToolbar
+        searchValue={search}
+        onSearchChange={(v) => leaveRows(() => { setSearch(v); setPage(1); })}
+        placeholder={`Cari ${singular.toLowerCase()}...`}
+        searchLabel={`Cari ${singular.toLowerCase()}`}
+        actions={<>
           <span className="px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-600">
             {data?.total ?? 0} {singular.toLowerCase()}
           </span>
           {canUpdate && <EditModeBar editing={edit.editing} dirty={edit.dirty} saving={edit.saving} onToggle={edit.toggle} onSave={simpanSemua} onCancel={edit.cancel} />}
-          {canCreate && (
-            <Button onClick={() => setOpen(true)} className="h-9 font-semibold">
-              <Plus className="w-4 h-4" strokeWidth={2.5} />
-              Tambah {singular}
-            </Button>
-          )}
-        </div>
-      </div>
+        </>}
+      />
 
       {actionError && <div className="mx-6 mt-4 p-3 bg-red-50 text-red-600 text-sm rounded-lg">{actionError}</div>}
 

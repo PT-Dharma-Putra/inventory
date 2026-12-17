@@ -50,9 +50,9 @@ function SupplierCard() {
 }
 
 const Section = ({ title, children }: { title: string; children: React.ReactNode }) => (
-  <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+  <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
     <div className="px-6 py-4 border-b border-gray-100 bg-gray-50/50">
-      <h2 className="text-lg font-bold text-gray-800">{title}</h2>
+      <h2 className="text-sm font-semibold text-gray-900">{title}</h2>
     </div>
     <div className="p-6 overflow-x-auto">{children}</div>
   </div>
@@ -116,14 +116,14 @@ export default function PurchasingDashboard() {
     <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
       <PageTitle title="Dashboard purchasing" description="Pantau permintaan pembelian, purchase order, dan supplier." />
 
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6 mb-8">
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-(--section-gap) mb-(--section-gap)">
         {canCreatePo && <PendingCard />}
         {canCreatePo && <BelumPoCard />}
         {canPo && <PoBulanIniCard />}
         {canSupplier && <SupplierCard />}
       </div>
 
-      <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 xl:grid-cols-2 gap-(--section-gap)">
         {canPo && <PoTerbaru />}
         {canCreatePo && <PerluTindakan />}
       </div>

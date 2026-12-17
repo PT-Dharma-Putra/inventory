@@ -116,34 +116,37 @@ export default function DataSupplierScreen({ detailHref }: DataSupplierProps) {
 
   return (
     <div className="-m-4 md:-m-6 flex flex-col animate-in fade-in duration-500">
-      <PageTitle title="Data supplier" description="Kelola informasi mitra pemasok dan rincian kontak mereka." />
+      <PageTitle
+        title="Data supplier"
+        description="Kelola informasi mitra pemasok dan rincian kontak mereka."
+        actions={canCreate ? (
+          <>
+            <Button type="button" variant="outline" onClick={() => { setImportNote(''); setImportOpen(true); }}>
+              <FileDown className="w-4 h-4" />
+              <span>Impor Excel</span>
+            </Button>
+
+            {pendingSupplier && (
+              <ImportSupplierMapping
+                rows={pendingSupplier}
+                onClose={() => setPendingSupplier(null)}
+                onDone={(note) => { setPendingSupplier(null); setImportNote(note); reload(); }}
+              />
+            )}
+
+            <Button type="button" onClick={handleMulaiTambah}>
+              <Plus className="w-4 h-4" />
+              <span>Tambah Data</span>
+            </Button>
+          </>
+        ) : undefined}
+      />
 
       <div className="flex flex-col">
         <ListToolbar
           searchValue={searchTerm}
           onSearchChange={setSearchTerm}
           placeholder="Cari supplier, npwp, atau kode..."
-          actions={canCreate ? (
-            <>
-              <Button type="button" variant="outline" onClick={() => { setImportNote(''); setImportOpen(true); }}>
-                <FileDown className="w-4 h-4" />
-                <span>Impor Excel</span>
-              </Button>
-
-              {pendingSupplier && (
-                <ImportSupplierMapping
-                  rows={pendingSupplier}
-                  onClose={() => setPendingSupplier(null)}
-                  onDone={(note) => { setPendingSupplier(null); setImportNote(note); reload(); }}
-                />
-              )}
-
-              <Button type="button" onClick={handleMulaiTambah}>
-                <Plus className="w-4 h-4" />
-                <span>Tambah Data</span>
-              </Button>
-            </>
-          ) : undefined}
         />
 
         {importOpen && (

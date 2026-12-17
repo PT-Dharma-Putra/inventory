@@ -187,7 +187,7 @@ export function RincianSpkDetail({ noSpk, mode, backHref }: {
                 </Notice>
             )}
 
-            <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden flex flex-col">
+            <div className="bg-white rounded-lg border border-gray-200 overflow-hidden flex flex-col">
                 <div className="p-5 border-b border-gray-100 bg-gray-50/50 flex flex-col lg:flex-row lg:items-end justify-between gap-4">
                     <div className="w-full lg:w-96">
                         <label className="block text-xs text-gray-600 mb-1">Pilih Item Barang</label>

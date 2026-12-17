@@ -150,7 +150,19 @@ export default function DataBarangPPIC() {
   return (
     <div className="-m-4 md:-m-6 flex flex-col animate-in fade-in duration-500">
       <StockNotificationDetail />
-      <PageTitle title="Data barang" description="Kelola master data barang, material, dan stok inventaris PPIC." />
+      <PageTitle
+        title="Data barang"
+        description="Kelola master data barang, material, dan stok inventaris PPIC."
+        actions={<>
+          <ExportExcellButton iconOnly onClick={handleExportCSV} disabled={d.loading || dataBarang.length === 0} />
+          {canCreate && (
+            <Button onClick={handleMulaiTambah} className="gap-2 px-5">
+              <Plus className="w-4 h-4" />
+              <span className="hidden sm:inline">Tambah Data</span>
+            </Button>
+          )}
+        </>}
+      />
 
       <div className="flex flex-col">
         <DataBarangToolbar
@@ -169,15 +181,8 @@ export default function DataBarangPPIC() {
                 {`Pasang Foto Massal${selected.size > 0 ? ` (${selected.size})` : ''}`}
               </Button>
             )}
-            <ExportExcellButton iconOnly onClick={handleExportCSV} disabled={d.loading || dataBarang.length === 0} />
           </>}
           filter={<FilterToggle open={d.showFilter} count={countActiveFilters(d.filters)} onToggle={() => d.setShowFilter((v) => !v)} />}
-          trailing={canCreate && (
-            <Button onClick={handleMulaiTambah} className="gap-2 px-5">
-              <Plus className="w-4 h-4" />
-              <span className="hidden sm:inline">Tambah Data</span>
-            </Button>
-          )}
         />
 
         {d.showFilter && (

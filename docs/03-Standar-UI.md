@@ -21,19 +21,20 @@ Catatan ini menjelaskan standar tampilan frontend seperti yang sudah dibangun: k
 
 ### Kerangka halaman
 
-- Header dashboard setinggi 56 px (`h-14`). Kiri: breadcrumb `Divisi › Grup menu › Nama halaman`; kanan: notifikasi dan menu profil. Di bawah `sm` hanya judul halaman yang tampil.
-- Breadcrumb dihitung oleh `breadcrumbFor` (`src/domains/auth/breadcrumb.ts`) dari `NAV_DIVISIONS` dan path saat ini, tanpa konfigurasi per halaman. Crumb sebelum judul berwarna `text-sm text-gray-500` dan menjadi tautan bila menu punya tujuan. Halaman turunan (mis. detail) menampilkan menu induknya sebagai tautan.
-- Judul halaman adalah satu-satunya `<h1>` dan tampil di header sebagai crumb terakhir (`text-base font-semibold text-gray-900`). Halaman tidak menulis judul besar di dalam isi. Setiap halaman memasang `<PageTitle title description notice />`; tanpa itu judulnya nama menu di sidebar. `document.title` menjadi `<judul> · DPSA Sys`.
+- Top bar dashboard setinggi 48 px (`h-12`, sama dengan baris logo sidebar). Kiri: breadcrumb saja, `Divisi › Grup menu › Nama halaman`; kanan: notifikasi dan menu profil. Di bawah `sm` hanya crumb terakhir yang tampil.
+- Breadcrumb dihitung oleh `breadcrumbFor` (`src/domains/auth/breadcrumb.ts`) dari `NAV_DIVISIONS` dan path saat ini, tanpa konfigurasi per halaman. Semua crumb `text-sm text-gray-500` dan menjadi tautan bila menu punya tujuan; crumb terakhir `text-gray-700` dan bukan `<h1>`. Halaman turunan (mis. detail) menampilkan menu induknya sebagai tautan.
+- Header halaman (content-header) digambar layout di atas isi dari `<PageTitle title description notice actions />` (`px-6 pt-5 pb-4`, tanpa border). Judul adalah satu-satunya `<h1>` (`text-xl font-semibold text-gray-900`); deskripsi di bawahnya `text-sm text-gray-500`, tampil langsung (tanpa popover). Bila halaman memberi `notice` dan pemberitahuannya sudah ditutup, tombol teks "Tampilkan panduan" muncul di samping deskripsi. Slot `actions` di kanan memuat aksi tingkat halaman: Tambah/Buat, Impor Excel, Batch, dan Ekspor seluruh daftar. Tanpa `PageTitle`, judulnya nama menu di sidebar. `document.title` menjadi `<judul> · DPSA Sys`.
 - Deskripsi halaman tidak ditulis sebagai paragraf. Ia tampil di tombol ⓘ di samping judul (popover). `notice` (`dismissKey` dan `title` dari `Notice` halaman) menambah tombol ⓘ kedua yang menampilkan kembali pemberitahuan yang sudah ditutup.
 - Tombol buka-tutup sidebar ada di baris logo sidebar (ikon « atau »), setinggi header supaya garisnya sejajar. Ctrl+B atau Cmd+B juga membukanya, kecuali saat mengetik. Pilihan disimpan di `localStorage` (`sidebarOpen`). Di desktop, sidebar yang ditutup menjadi rail ikon selebar `w-14` dengan tooltip (`title`); di layar kecil sidebar berupa drawer.
 - Area isi berlatar putih. Halaman daftar memakai `-m-4 md:-m-6` untuk melebar penuh; halaman form dan dashboard tetap berpadding dan boleh memakai kartu.
 
 ### Sidebar
 
-- `SidebarNav` (`src/domains/auth/components/SidebarNav.tsx`) membaca menu dari `NAV_DIVISIONS` lewat `visibleNav`. Hanya dua tingkat: label grup (`text-xs font-medium text-gray-500`, huruf kecil kecuali awal kalimat, bisa dilipat) dan item setinggi `h-8` (sidebar selebar `w-60`), satu baris dengan `truncate` dan tooltip `title`.
+- `SidebarNav` (`src/domains/auth/components/SidebarNav.tsx`) membaca menu dari `NAV_DIVISIONS` lewat `visibleNav`. Hanya dua tingkat: grup (baris lipat berikon) dan item setinggi `h-9` (sidebar selebar `w-60`), satu baris dengan `truncate` dan tooltip `title`.
 - Item aktif `bg-primary-tint text-primary font-medium`; hover `bg-primary/5`. Item boleh punya `badge?: number` (pil kecil di kanan); belum ada item yang mengisinya.
 - Label menu memakai huruf kecil kecuali awal kalimat dan tidak mengulang nama grup (di bawah Laporan: "Barang masuk", bukan "Rekap Data Barang Masuk"). Judul halaman (`PageTitle`) tidak ikut berubah.
-- Pengguna biasa melihat divisinya saja. Superadmin melihat pemilih "Lihat sebagai" (titik aksen divisi) tepat di bawah logo, lalu Dashboard, Notifikasi, Daftar proyek, menu satu divisi yang dipilih, grup "Master data" dan "Persetujuan" (terlipat kecuali sedang dibuka), dan grup "Sistem" (Users, Roles, Log aktivitas, Laporan masalah, Profil perusahaan) terlipat di bawah. Item aktif hanya satu: href terpanjang yang cocok. Bawaannya divisi dari path saat ini, kalau tidak ada divisi pilihan terakhir (`localStorage` `navDivision:<userId>`), kalau tidak ada divisi pertama.
+- Dua blok. Blok global di atas: Dashboard, Notifikasi, Daftar proyek, lalu (superadmin) grup "Master data" dan "Persetujuan" dan "Sistem" (ikon Settings; Users, Roles, Log aktivitas, Laporan masalah, Profil perusahaan, masing-masing berikon dan menjorok). Blok "DIVISI" di bawah (`mt-3 rounded-lg bg-gray-50 p-2`, label kecil kapital): superadmin memakai pemilih "Lihat sebagai" (ikon divisi) lalu grup divisi terpilih; pengguna biasa melihat divisinya sendiri.
+- Grup (Master, Transaksi, Laporan, Persetujuan, ...) adalah baris lipat setinggi `h-9` dengan ikon (Database, ArrowLeftRight, BarChart3, CheckCircle2, cadangan Folder) dan chevron di kanan; terbuka bila memuat item aktif, grup pertama terbuka bila tak ada yang aktif. Item di dalamnya menjorok (`pl-9`) tanpa ikon. Item aktif hanya satu: href terpanjang yang cocok. Bawaan divisi superadmin: divisi dari path, lalu pilihan terakhir (`localStorage` `navDivision:<userId>`), lalu divisi pertama.
 
 ### Menu tersembunyi
 
@@ -56,8 +57,8 @@ Entri `hidden: true` di `nav.ts` tidak tampil di menu, tetapi routenya tetap ada
 ### Halaman daftar
 
 - Tanpa kartu: tidak ada kotak putih berborder di atas latar abu-abu. Toolbar di atas tabel (`px-6 py-3`, `border-b`), tabel melebar penuh, baris total di bawah tabel.
-- Baris toolbar memakai `ListToolbar` (`src/shared/components/ListToolbar.tsx`): `flex flex-wrap items-center gap-2 px-6 py-3 border-b`, kolom cari `h-9` berikon di kiri (`searchValue`, `onSearchChange`, `placeholder`, `searchLabel`), filter inline sebagai `children`, tombol di kanan lewat `actions`. `DataBarangToolbar` membungkusnya untuk daftar barang.
-- Tombol toolbar setinggi `h-9`. Ekspor dan Filter berupa tombol ikon dengan `title` dan `aria-label` yang sama dengan teksnya dulu ("Ekspor", "Ekspor Excel", "Filter (2)"). Aksi utama (tambah data) tetap bertulisan.
+- Baris toolbar memakai `ListToolbar` (`src/shared/components/ListToolbar.tsx`): `flex flex-wrap items-center gap-2 px-6 py-3 border-b`, kolom cari `h-9` berikon di kiri (`searchValue`, `onSearchChange`, `placeholder`, `searchLabel`), filter inline sebagai `children`, tombol di kanan lewat `actions`. Toolbar hanya untuk cari, filter, dan aksi per pilihan (Cetak Label QR, Atur Lokasi, Cetak yang dipilih); aksi tingkat halaman ada di `actions` pada `PageTitle`. `DataBarangToolbar` membungkusnya untuk daftar barang.
+- Tombol toolbar setinggi `h-9`. Ekspor dan Filter berupa tombol ikon dengan `title` dan `aria-label` yang sama dengan teksnya dulu ("Ekspor", "Ekspor Excel", "Filter (2)"). Aksi utama (tambah data) tetap bertulisan, di header halaman.
 - Aksi massal (Cetak Label QR, Atur Lokasi) berupa `variant="ghost"` selama belum ada yang dipilih, lalu `outline` dengan jumlah pilihan.
 - Tabel mengisi sisa tinggi layar (`ScrollableTable`, prop `reserve` untuk ruang baris total) dengan header sticky.
 - Centang baris tersembunyi sampai baris di-hover atau difokus; selalu tampil di layar sentuh, dan semua tampil begitu ada yang terpilih. Centang header selalu tampil.
@@ -93,7 +94,7 @@ Semua berkas ada di `src/shared/components` kecuali disebut lain.
 | `SearchableSelect` | Pilihan dengan kolom cari, untuk daftar panjang. |
 | `ActionMenu`, `RowActions` | Menu aksi di atas shadcn `dropdown-menu`. Aksi per baris dan aksi massal tidak ditulis sebagai deretan tombol. |
 | `Sheet` (`src/components/ui/sheet.tsx`) | Panel samping, mis. di `LaporanMasalah`. |
-| `PageTitle` (`PageTitle.tsx`) | Mendaftarkan judul, deskripsi, dan `notice` halaman ke header dashboard. Di luar layout (mis. di test) ia menggambar `<h1>` sendiri. `PageInfoButton` adalah tombol ⓘ-nya. |
+| `PageTitle` (`PageTitle.tsx`) | Mendaftarkan judul, deskripsi, `notice`, dan `actions` halaman; layout menggambarnya sebagai header halaman (`PageHeader`). Di luar layout (mis. di test) ia menggambar header yang sama sendiri. |
 | `DetailSheet` | Panel detail di kanan untuk satu record, dengan prev/next dan footer aksi. Dibuka lewat `useDetailParam` (`?detail=`). |
 | `ListToolbar` | Baris toolbar halaman daftar: cari, filter inline, aksi di kanan. |
 | `PrintPdfButton` (`Tombol.tsx`) | Tombol Cetak; `iconOnly` menjadikannya tombol ikon dengan `title` dan `aria-label` yang sama dengan teksnya. |

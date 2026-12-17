@@ -151,7 +151,7 @@ export default function BuatSpkInternalPPIC() {
         <PageTitle title="Buat SPK internal" />
       </div>
 
-      <form noValidate onSubmit={handlePeriksa} className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+      <form noValidate onSubmit={handlePeriksa} className="bg-white">
         <fieldset disabled={saving} className="min-w-0 border-0 p-0 m-0">
           <p className="mb-4 text-sm text-gray-500">No. SPK Internal dibuat otomatis saat disimpan.</p>
           <div className={FIELD_GRID}>

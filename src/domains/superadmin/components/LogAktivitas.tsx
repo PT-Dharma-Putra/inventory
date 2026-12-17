@@ -88,13 +88,13 @@ function Perubahan({ log }: { log: AuditLog }) {
   if (keys.length === 0) return <p className="text-sm text-gray-500">Tidak ada detail nilai yang disimpan.</p>;
 
   return (
-    <div className="overflow-hidden rounded-xl border border-gray-200 bg-white">
+    <div className="overflow-hidden rounded-lg border border-gray-200">
       <table className="w-full text-sm">
-        <thead className="bg-gray-50 text-xs uppercase tracking-wide text-gray-500">
+        <thead className="bg-white text-xs font-medium text-gray-500 border-b border-gray-200">
           <tr>
-            <th className="px-4 py-2.5 text-left font-semibold">Kolom</th>
-            <th className="px-4 py-2.5 text-left font-semibold">Sebelum</th>
-            <th className="px-4 py-2.5 text-left font-semibold">Sesudah</th>
+            <th className="px-4 py-2.5 text-left font-medium">Kolom</th>
+            <th className="px-4 py-2.5 text-left font-medium">Sebelum</th>
+            <th className="px-4 py-2.5 text-left font-medium">Sesudah</th>
           </tr>
         </thead>
         <tbody className="divide-y divide-gray-100">

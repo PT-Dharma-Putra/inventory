@@ -25,7 +25,7 @@ import { LABEL } from '@/shared/components/form-styles';
 
 const fieldClass = 'w-full px-3 py-2 border border-gray-300 rounded-lg text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors';
 const readOnlyFieldClass = `${fieldClass} bg-gray-50 cursor-default`;
-const cardClass = 'bg-white rounded-xl border border-gray-100 shadow-md p-6 min-h-32';
+const cardClass = 'bg-white rounded-lg border border-gray-200 p-6 min-h-32';
 
 
 function Field({ id, label, children }: { id: string; label: string; children: React.ReactNode }) {
@@ -67,7 +67,7 @@ export default function ViewDokubahPPIC() {
     return (
       <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 pb-10">
         {header}
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 px-6 py-10 text-center text-gray-400 italic">
+        <div className="bg-white px-6 py-10 text-center text-gray-400 italic">
           {loading ? 'Memuat data...' : error || 'Dokubah tidak ditemukan.'}
         </div>
       </div>
@@ -168,7 +168,7 @@ export default function ViewDokubahPPIC() {
     <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 pb-10">
       {header}
 
-      <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+      <div className="bg-white">
         {/* Info SPK */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-x-16 gap-y-3 max-w-4xl mb-8">
           <Field id="view-dokubah-spk" label="Pilih SPK / Proyek">

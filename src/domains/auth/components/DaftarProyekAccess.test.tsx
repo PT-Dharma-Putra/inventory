@@ -8,6 +8,7 @@ import DaftarProyek from './DaftarProyek';
 import SidebarNav from './SidebarNav';
 
 vi.mock('./LaporMasalahButton', () => ({ default: () => null }));
+vi.mock('next/navigation', async () => (await import('@/test/next-navigation')).navMock('/dashboard/daftar-proyek'));
 
 const path = '/dashboard/daftar-proyek';
 const roles = ['inventory', 'ppic', 'purchasing', 'keuangan', 'produksi', 'gudang-barang-jadi', 'kustom', null];

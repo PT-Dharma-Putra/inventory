@@ -79,7 +79,7 @@ describe('checklist dan cetak permintaan Produksi', () => {
     fireEvent.click(screen.getByRole('button', { name: '2' }));
     await screen.findByText('SPK-21');
     fireEvent.click(check(21));
-    fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'tidak ada' } });
+    fireEvent.change(screen.getByRole('textbox', { name: 'Cari permintaan barang' }), { target: { value: 'tidak ada' } });
     await screen.findByText('Belum ada permintaan barang.');
     expect(screen.getByText('2 permintaan dipilih')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Cetak' })).toHaveProperty('disabled', false);
@@ -104,7 +104,7 @@ describe('checklist dan cetak permintaan Produksi', () => {
     });
     mount();
     await screen.findByText('SPK-1');
-    fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'PT A' } });
+    fireEvent.change(screen.getByRole('textbox', { name: 'Cari permintaan barang' }), { target: { value: 'PT A' } });
     await waitFor(() => expect(api.calls('GET /api/v1/material-requests').at(-1)?.query.get('search')).toBe('PT A'));
     await screen.findByText('SPK-1');
     fireEvent.click(screen.getByRole('button', { name: 'Cetak' }));

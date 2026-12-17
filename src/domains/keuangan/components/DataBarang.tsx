@@ -59,13 +59,14 @@ export function DataBarangReport({ showPrice = true, rowActions }: { showPrice?:
 
   return (
     <div className="-m-4 md:-m-6 flex flex-col animate-in fade-in duration-500">
-      <PageTitle title="Data barang" description="Kelola master data barang dan lokasi inventaris gudang." />
+      <PageTitle title="Data barang" description="Kelola master data barang dan lokasi inventaris gudang."
+        actions={<ExportExcellButton iconOnly onClick={handleExportExcel} disabled={d.loading || dataBarang.length === 0} />}
+      />
 
       <div className="flex flex-col">
         <DataBarangToolbar
           searchValue={d.searchQuery}
           onSearchChange={d.setSearchQuery}
-          bulkActions={<ExportExcellButton iconOnly onClick={handleExportExcel} disabled={d.loading || dataBarang.length === 0} />}
           filter={<FilterToggle open={d.showFilter} count={countActiveFilters(d.filters)} onToggle={() => d.setShowFilter((v) => !v)} />}
         />
 

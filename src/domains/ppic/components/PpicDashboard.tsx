@@ -29,9 +29,9 @@ function PermintaanTerbaru() {
   const { data, loading, error } = useApiData(() => listApprovals({ type: 'purchase-request', pageSize: 5 }), 'terbaru');
   const rows = data?.rows ?? [];
   return (
-    <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+    <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
       <div className="p-6 border-b border-gray-100">
-        <h2 className="text-lg font-bold text-gray-800">Permintaan Pembelian Terbaru</h2>
+        <h2 className="text-sm font-semibold text-gray-900">Permintaan Pembelian Terbaru</h2>
       </div>
       {error ? (
         <p role="alert" className="p-6 text-sm text-red-600">{error}</p>
@@ -67,7 +67,7 @@ export default function PPICDashboard() {
     <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
       <PageTitle title="Dashboard PPIC" description="Pantau dokumen perubahan, SPK internal, permintaan pembelian, dan penawaran harga." />
 
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 mb-8">
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-(--section-gap) mb-(--section-gap)">
         {canDokubah && (
           <Count label="Dokubah Menunggu Persetujuan" icon={FileWarning} tone="purple" href="/dashboard/ppic/transaksi/dokubah"
             fetcher={() => listDokubah({ status: 'PENDING', pageSize: 1 })} />

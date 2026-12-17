@@ -109,7 +109,7 @@ export default function BuatDokubahPPIC() {
         <PageTitle title="Buat dokubah" />
       </div>
 
-      <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+      <div className="bg-white">
         <fieldset disabled={saving} className="min-w-0 border-0 p-0 m-0">
           {/* Info SPK */}
           <div className={FIELD_GRID}>

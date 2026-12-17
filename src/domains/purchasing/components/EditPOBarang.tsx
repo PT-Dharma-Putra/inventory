@@ -137,7 +137,7 @@ function FormEditPO({ po }: { po: PurchaseOrder }) {
   </div>;
 
   return (
-    <form aria-label={`Edit ${po.nomorPo}`} onSubmit={save} noValidate className="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
+    <form aria-label={`Edit ${po.nomorPo}`} onSubmit={save} noValidate className="bg-white">
       <h2 className="text-base font-bold text-gray-900 text-center mb-6">Pemesanan Pembelian — {po.nomorPo}</h2>
       <fieldset disabled={saving} className="min-w-0 border-0 p-0 m-0">
         <h3 className="mb-4 text-sm font-bold text-gray-900">No SPK: {noSpk || 'Belum diisi'}</h3>

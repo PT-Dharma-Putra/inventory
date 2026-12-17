@@ -22,12 +22,12 @@ function MaterialSuppliers({ itemId }: { itemId: number }) {
   const summary = supplierPriceSummary(suppliers);
 
   return (
-    <div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm sm:p-8">
+    <div className="bg-white">
       <p className="font-bold text-gray-900">{item.name}</p>
       <p className="mt-1 text-sm text-gray-500">Kode barang: {item.code || '-'} · Satuan: {item.unit}</p>
       <p className="mb-5 mt-3 text-sm text-gray-600">Harga rata-rata = total harga supplier ÷ jumlah supplier.</p>
       {suppliers.length > 0 && summary.average === null && <Notice tone="warning" title="Harga sebagian supplier belum tersedia" className="mb-4">Harga sebagian supplier belum tersedia. Total dan rata-rata ditampilkan setelah seluruh harga tersedia.</Notice>}
-      <div className="overflow-x-auto rounded-xl border border-gray-100">
+      <div className="overflow-x-auto rounded-lg border border-gray-200">
         <table className={TABLE}>
           <caption className="sr-only">Supplier material {item.name}</caption>
           <thead className={THEAD}>

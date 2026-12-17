@@ -126,7 +126,12 @@ export function RealisasiSpkReport({ rowHref }: { rowHref?: (id: string) => stri
 
   return (
     <div className="-m-4 md:-m-6 flex flex-col animate-in fade-in duration-500">
-      <PageTitle title="Realisasi SPK" description="Ringkasan realisasi biaya dan pemakaian material per SPK." notice={{ dismissKey: "realisasi-spk-sumber", title: "Sumber data realisasi" }} />
+      <PageTitle title="Realisasi SPK" description="Ringkasan realisasi biaya dan pemakaian material per SPK." notice={{ dismissKey: "realisasi-spk-sumber", title: "Sumber data realisasi" }}
+        actions={<>
+          <ExportExcellButton iconOnly onClick={handleExcel} disabled={exporting || loading || total === 0} />
+          <PrintPdfButton onClick={handlePdf} disabled={exporting || loading || total === 0} />
+        </>}
+      />
 
       <Notice tone="warning" title="Sumber data realisasi" dismissKey="realisasi-spk-sumber" className="mx-6 mt-4">{SUMBER_DATA_NOTICE}</Notice>
 
@@ -151,8 +156,6 @@ export function RealisasiSpkReport({ rowHref }: { rowHref?: (id: string) => stri
                 {selected.size} dicentang · Reset
               </Button>
             )}
-            <ExportExcellButton iconOnly onClick={handleExcel} disabled={exporting || loading || total === 0} />
-            <PrintPdfButton onClick={handlePdf} disabled={exporting || loading || total === 0} />
           </>}
           filter={<FilterToggle open={showFilter} count={activeCount} onToggle={() => setShowFilter((v) => !v)} />}
         />

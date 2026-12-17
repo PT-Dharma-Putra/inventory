@@ -30,7 +30,7 @@ interface Props {
 // never an invented value.
 export default function StatCard({ label, value, hint, error, icon: Icon, tone = "blue", href }: Props) {
   const body = (
-    <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 h-full flex items-center gap-4 hover:shadow-md transition-shadow">
+    <div className="bg-white rounded-lg p-6 border border-gray-200 h-full flex items-center gap-4">
       <div className={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 ${TONE[tone]}`}>
         <Icon className="w-6 h-6" />
       </div>

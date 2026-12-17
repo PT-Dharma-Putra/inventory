@@ -49,7 +49,7 @@ export default function AlokasiBarangPPIC() {
     return (
       <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 pb-10">
         {header}
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 px-6 py-10 text-center text-gray-400 italic">
+        <div className="bg-white px-6 py-10 text-center text-gray-400 italic">
           {loading ? 'Memuat data...' : error || 'SPK Internal tidak ditemukan.'}
         </div>
       </div>
@@ -92,7 +92,7 @@ export default function AlokasiBarangPPIC() {
     <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 pb-10">
       {header}
 
-      <form onSubmit={handleKaitkan} noValidate className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+      <form onSubmit={handleKaitkan} noValidate className="bg-white">
         <fieldset disabled={saving} className="min-w-0 border-0 p-0 m-0">
           <dl className="mb-4 flex flex-wrap gap-x-8 gap-y-1 text-sm">
             <div><dt className="inline text-gray-500">No. SPK Internal: </dt><dd className="inline font-medium text-gray-900">{spk.noSpk}</dd></div>

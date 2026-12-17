@@ -188,7 +188,16 @@ export default function BarangMasukGudang() {
 
   return (
     <div className="-m-4 md:-m-6 flex flex-col animate-in fade-in duration-500">
-      <PageTitle title="Data barang masuk" description="Kelola rincian kedatangan barang dan rekap pembelian inventaris." />
+      <PageTitle title="Data barang masuk" description="Kelola rincian kedatangan barang dan rekap pembelian inventaris."
+        actions={<>
+          {canCreate && (
+            <Button type="button" size="lg" onClick={openModal}>
+              <Plus className="w-4 h-4" />
+              <span>Barang Baru</span>
+            </Button>
+          )}
+        </>}
+      />
 
       {notice && <p role="status" className="mx-6 mt-4 p-3 bg-green-50 text-green-700 text-sm rounded-lg">{notice}</p>}
 
@@ -212,12 +221,6 @@ export default function BarangMasukGudang() {
             <ExportExcellButton iconOnly label="Export" onClick={handleExportCsv} />
           </>}
           filter={<FilterToggle open={showFilter} count={jumlahFilterAktif} onToggle={() => setShowFilter((v) => !v)} />}
-          trailing={canCreate && (
-            <Button type="button" size="lg" onClick={openModal}>
-              <Plus className="w-4 h-4" />
-              <span>Barang Baru</span>
-            </Button>
-          )}
         />
 
         {showFilter && (

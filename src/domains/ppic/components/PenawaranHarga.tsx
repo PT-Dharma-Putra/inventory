@@ -7,7 +7,7 @@ import React, { useState } from 'react';
 import { useCan } from '@/domains/auth/user-context';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { Search, Plus } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { createPenawaran, listPenawaran } from '@/domains/ppic/api';
 import { estimasiPenawaranPath, penawaranBasePath, STATUS_UI } from '@/domains/ppic/data/penawaran-harga';
 import { ApiError } from '@/shared/lib/api-client';
@@ -16,6 +16,7 @@ import Modal from '@/shared/components/Modal';
 import Pagination from '@/shared/components/Pagination';
 import { useApiData } from '@/shared/lib/use-api-data';
 import PageTitle from '@/shared/components/PageTitle';
+import ListToolbar from '@/shared/components/ListToolbar';
 
 const actionButtonClass = 'w-14 py-1 text-sm font-medium text-center rounded-md transition-colors';
 
@@ -71,29 +72,22 @@ export default function PenawaranHargaPPIC() {
 
   return (
     <div className="-m-4 md:-m-6 flex flex-col animate-in fade-in duration-500">
-      <PageTitle title="Estimasi penawaran harga" />
-
-      <div className="px-6 py-3 border-b border-gray-100 flex flex-wrap items-center justify-between gap-3">
-        <div className="relative w-full max-w-md">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            maxLength={100}
-            placeholder="Cari No Order, Client, atau Projek"
-            aria-label="Cari penawaran harga"
-            className="block w-full pl-10 pr-3 py-1.5 border border-gray-200 rounded-lg leading-5 bg-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary sm:text-sm transition-all h-9"
-          />
-        </div>
-
-        {canCreate && (
+      <PageTitle
+        title="Estimasi penawaran harga"
+        actions={canCreate ? (
           <Button type="button" onClick={bukaModal} className="gap-2 px-5">
             <Plus className="w-4 h-4" />
             <span>Tambah Data</span>
           </Button>
-        )}
-      </div>
+        ) : undefined}
+      />
+
+      <ListToolbar
+        searchValue={searchQuery}
+        onSearchChange={setSearchQuery}
+        placeholder="Cari No Order, Client, atau Projek"
+        searchLabel="Cari penawaran harga"
+      />
 
       <div className="overflow-x-auto">
         <DataTable

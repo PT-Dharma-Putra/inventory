@@ -10,7 +10,6 @@ import type { MaterialRequestDetail, MaterialRequestRow } from '@/domains/invent
 import DetailSheet from '@/shared/components/DetailSheet';
 import { useDetailParam } from "@/shared/hooks/useDetailParam";
 import ScrollableTable, { STICKY_HEAD_CLASS } from '@/shared/components/ScrollableTable';
-import { Search } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import Pagination from '@/shared/components/Pagination';
 import StatusBadge from '@/shared/components/StatusBadge';
@@ -27,6 +26,7 @@ import { PIN_TINT, pin, ROW_IGNORE, TABLE, THEAD, TH, TD, TR, TD_EMPTY } from '@
 import PermintaanBarangForm from './PermintaanBarangForm';
 import { formatDate } from '@/shared/lib/format-date';
 import PageTitle from '@/shared/components/PageTitle';
+import ListToolbar from '@/shared/components/ListToolbar';
 
 const PAGE_SIZE = 20;
 
@@ -112,23 +112,20 @@ function PermintaanBarangScreen() {
 
   return (
     <div className="-m-4 md:-m-6 flex flex-col animate-in fade-in duration-500">
-      <PageTitle title="Permintaan barang" description="Permintaan bahan dan barang dari gudang untuk produksi." />
+      <PageTitle title="Permintaan barang" description="Permintaan bahan dan barang dari gudang untuk produksi."
+        actions={canCreate ? <Button type="button" onClick={() => { setNotice(''); setActionError(''); setShowForm(true); }} className="font-semibold">Buat Permintaan</Button> : undefined}
+      />
       {notice && <p role="status" className="mx-6 mt-4 p-3 rounded-lg bg-green-50 text-green-700 text-sm">{notice}</p>}
       {actionError && <p role="alert" className="mx-6 mt-4 text-sm text-red-600">{actionError}</p>}
-      {!canView ? <div className="m-6 flex flex-wrap items-center justify-between gap-3"><p role="alert" className="text-sm text-gray-600">Anda tidak memiliki izin untuk melihat permintaan barang.</p>{canCreate && <Button type="button" onClick={() => { setNotice(''); setActionError(''); setShowForm(true); }} className="font-semibold">Buat Permintaan</Button>}</div> : (
+      {!canView ? <p role="alert" className="m-6 text-sm text-gray-600">Anda tidak memiliki izin untuk melihat permintaan barang.</p> : (
         <div className="flex flex-col">
-          <div className="px-6 py-3 border-b border-gray-100 flex flex-wrap items-center justify-between gap-3">
-            <div className="relative w-full max-w-md">
-              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                <Search className="h-4 w-4 text-gray-400" />
-              </div>
-              <input type="search" aria-label="Cari permintaan barang" placeholder="Cari SPK, klien, item produksi, atau group tukang" maxLength={100} value={search} onChange={(event) => setSearch(event.target.value)} className="block w-full pl-10 pr-3 py-1.5 border border-gray-200 rounded-lg leading-5 bg-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary sm:text-sm transition-all h-9" />
-            </div>
-            <div className="flex items-center gap-1">
-              {canPrint && <PrintPdfButton onClick={() => void handlePrint()} disabled={printing || (selection.size === 0 && (loading || !!error || searchPending || rows.length === 0))} label={printing ? 'Menyiapkan cetak...' : 'Cetak'} />}
-              {canCreate && <Button type="button" onClick={() => { setNotice(''); setActionError(''); setShowForm(true); }} className="font-semibold">Buat Permintaan</Button>}
-            </div>
-          </div>
+          <ListToolbar
+            searchValue={search}
+            onSearchChange={setSearch}
+            placeholder="Cari SPK, klien, item produksi, atau group tukang"
+            searchLabel="Cari permintaan barang"
+            actions={canPrint ? <PrintPdfButton onClick={() => void handlePrint()} disabled={printing || (selection.size === 0 && (loading || !!error || searchPending || rows.length === 0))} label={printing ? 'Menyiapkan cetak...' : 'Cetak'} /> : undefined}
+          />
           {canPrint && <SelectionBanner count={selection.size} unit="permintaan" disabled={printing} onClear={() => { selection.clear(); setPrintNotice(null); }} />}
           {canPrint && printNotice && <p role={printNotice.error ? 'alert' : 'status'} className={`mx-6 my-4 p-3 rounded-lg text-sm ${printNotice.error ? 'bg-red-50 text-red-600' : 'bg-green-50 text-green-700'}`}>{printNotice.text}</p>}
           {error && <div role="alert" className="px-6 py-3 text-sm text-red-600">{error} <button type="button" onClick={reload} className="underline">Coba lagi</button></div>}
@@ -183,7 +180,7 @@ function PermintaanBarangScreen() {
                 ].map(([label, value]) => <div key={label}><dt className="text-gray-500">{label}</dt><dd className="font-medium">{value}</dd></div>)}
               </dl>
               <div className="overflow-x-auto">
-                <table className="w-full text-left"><thead className="bg-gray-50"><tr>{['Kode Barang', 'Nama Barang', 'Lokasi', 'Jumlah', 'Satuan'].map((label) => <th key={label} scope="col" className="p-3">{label}</th>)}</tr></thead>
+                <table className="w-full text-left"><thead className={THEAD}><tr>{['Kode Barang', 'Nama Barang', 'Lokasi', 'Jumlah', 'Satuan'].map((label) => <th key={label} scope="col" className="p-3">{label}</th>)}</tr></thead>
                   <tbody>{detail.data.lines.map((line, index) => <tr key={`${line.itemId}-${index}`} className="border-b border-gray-100"><td className="p-3">{line.itemCode ?? '-'}</td><td className="p-3">{line.itemName}</td><td className="p-3">{line.locationCode ?? '-'}</td><td className="p-3">{line.qty}</td><td className="p-3">{line.unit}</td></tr>)}</tbody>
                 </table>
               </div>

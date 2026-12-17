@@ -27,36 +27,36 @@ export default function LaporanMasalahSaya() {
   );
 
   return (
-    <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 pb-10">
-      <PageTitle title="Laporan masalah" description="Riwayat laporan masalah Anda dan tanggapan dari tim IT." />
+    <div className="-m-4 md:-m-6 flex flex-col animate-in fade-in duration-500">
+      <PageTitle title="Laporan masalah" description="Riwayat laporan masalah Anda dan tanggapan dari tim IT."
+        actions={
+          <Button
+            type="button"
+            onClick={() => {
+              setSuccess("");
+              setOpen(true);
+            }}
+            className="font-semibold"
+          >
+            <MessageSquareWarning className="h-4 w-4" />
+            Lapor Masalah
+          </Button>
+        }
+      />
 
-      <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden flex flex-col">
-        <div className="p-5 border-b border-gray-100 bg-gray-50/50 flex items-center justify-between gap-4">
-          {success ? (
-            <p role="status" className="text-sm text-green-700">
-              {success}
-            </p>
-          ) : (
-            <span />
-          )}
-          <div className="flex items-center gap-2">
-            <Button type="button" variant="outline" onClick={reload} disabled={loading} className="font-semibold">
-              <RefreshCw className="h-4 w-4" />
-              Muat ulang
-            </Button>
-            <Button
-              type="button"
-              onClick={() => {
-                setSuccess("");
-                setOpen(true);
-              }}
-              className="font-semibold"
-            >
-              <MessageSquareWarning className="h-4 w-4" />
-              Lapor Masalah
-            </Button>
-          </div>
-        </div>
+      <div className="flex items-center justify-between gap-4 border-b border-gray-100 px-6 py-3">
+        {success ? (
+          <p role="status" className="text-sm text-green-700">
+            {success}
+          </p>
+        ) : (
+          <span />
+        )}
+        <Button type="button" variant="outline" onClick={reload} disabled={loading} className="h-9 font-semibold">
+          <RefreshCw className="h-4 w-4" />
+          Muat ulang
+        </Button>
+      </div>
         <div className="overflow-x-auto">
           <DataTable<BugReport>
             columns={[
@@ -83,7 +83,6 @@ export default function LaporanMasalahSaya() {
           />
         </div>
         <Pagination page={page} total={data?.total ?? 0} pageSize={PAGE_SIZE} onPageChange={setPage} />
-      </div>
 
       {open && (
         <LaporMasalahModal

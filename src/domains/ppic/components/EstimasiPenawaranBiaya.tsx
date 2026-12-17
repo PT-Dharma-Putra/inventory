@@ -43,7 +43,7 @@ export default function EstimasiPenawaranBiayaPPIC() {
     return (
       <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 pb-10">
         <PageHeader />
-        <div className={`bg-white rounded-2xl shadow-sm border border-gray-100 px-6 py-10 text-center italic ${error ? 'text-red-600' : 'text-gray-400'}`}>
+        <div className={`bg-white px-6 py-10 text-center italic ${error ? 'text-red-600' : 'text-gray-400'}`}>
           {error || (loading ? 'Memuat data...' : 'Penawaran harga tidak ditemukan.')}
         </div>
       </div>
@@ -179,7 +179,7 @@ function FormEstimasi({ detail }: { detail: PenawaranDetail }) {
     <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 pb-10">
       <PageHeader />
 
-      <form onSubmit={handleSimpan} noValidate className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+      <form onSubmit={handleSimpan} noValidate className="bg-white">
         <fieldset disabled={locked || busy} className="min-w-0 border-0 p-0 m-0">
         <p className="mb-4 text-sm text-gray-600">
           No Order {saved.noOrder} · <span className="font-semibold">{STATUS_UI[saved.status]}</span>

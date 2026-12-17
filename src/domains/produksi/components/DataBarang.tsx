@@ -49,16 +49,15 @@ function DataBarangList() {
 
   return (
     <div className="-m-4 md:-m-6 flex flex-col animate-in fade-in duration-500">
-      <PageTitle title="Data barang" description="Lihat data barang, stok, dan lokasi inventaris." />
+      <PageTitle title="Data barang" description="Lihat data barang, stok, dan lokasi inventaris."
+        actions={<ExportExcellButton iconOnly onClick={handleExport} disabled={d.loading || dataBarang.length === 0} />}
+      />
 
       <ListToolbar
         searchValue={d.searchQuery}
         onSearchChange={d.setSearchQuery}
         placeholder="Cari kode atau nama barang..."
-        actions={<>
-          <ExportExcellButton iconOnly onClick={handleExport} disabled={d.loading || dataBarang.length === 0} />
-          <FilterToggle open={d.showFilter} count={countActiveFilters(d.filters)} onToggle={() => d.setShowFilter((v) => !v)} />
-        </>}
+        actions={<FilterToggle open={d.showFilter} count={countActiveFilters(d.filters)} onToggle={() => d.setShowFilter((v) => !v)} />}
       />
 
       {d.showFilter && (

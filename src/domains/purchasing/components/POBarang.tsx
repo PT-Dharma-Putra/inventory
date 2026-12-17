@@ -91,7 +91,7 @@ function PoSheetBody({ po }: { po: Omit<PurchaseOrder, 'barang'> }) {
               </tbody>
             </table>
           </div>
-          <dl className="mt-4 flex items-center justify-between text-sm"><dt className="font-semibold uppercase text-xs">Grand Total</dt><dd className="font-bold text-gray-900">{formatRupiah(data.grandTotal)}</dd></dl>
+          <dl className="mt-4 flex items-center justify-between text-sm"><dt className="font-semibold text-xs">Grand Total</dt><dd className="font-bold text-gray-900">{formatRupiah(data.grandTotal)}</dd></dl>
         </>
       )}
     </>
@@ -173,7 +173,9 @@ export default function POBarang() {
 
   return (
     <div className="-m-4 md:-m-6 flex flex-col animate-in fade-in duration-500">
-      <PageTitle title="PO barang" description="Kelola pemesanan pembelian barang." />
+      <PageTitle title="PO barang" description="Kelola pemesanan pembelian barang."
+        actions={<ExportExcellButton iconOnly onClick={handleExportCSV} disabled={loading || filteredData.length === 0} />}
+      />
 
       <div className="flex flex-col">
         <ListToolbar
@@ -187,7 +189,6 @@ export default function POBarang() {
                 <span>{printing ? 'Menyiapkan cetak...' : 'Cetak'}</span>
               </Button>
             )}
-            <ExportExcellButton iconOnly onClick={handleExportCSV} disabled={loading || filteredData.length === 0} />
             <FilterToggle open={showFilter} count={activeCount} onToggle={() => setShowFilter((v) => !v)} />
           </>}
         />

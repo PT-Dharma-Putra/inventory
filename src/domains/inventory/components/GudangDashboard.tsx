@@ -62,9 +62,9 @@ async function loadMovements(): Promise<Movement[]> {
 function PergerakanTerakhir({ canIn, canOut, base }: { canIn: boolean; canOut: boolean; base: string }) {
   const { data, loading, error } = useApiData(loadMovements, "dash-movements");
   return (
-    <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+    <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
       <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between bg-gray-50/50">
-        <h2 className="text-lg font-bold text-gray-800">Pergerakan Terakhir</h2>
+        <h2 className="text-sm font-semibold text-gray-900">Pergerakan Terakhir</h2>
         <div className="flex gap-4 text-sm font-semibold">
           {canIn && <Link href={`${base}/laporan/barang-masuk`} className="text-primary hover:text-primary/80">Lihat semua masuk</Link>}
           {canOut && <Link href={`${base}/laporan/barang-keluar`} className="text-primary hover:text-primary/80">Lihat semua keluar</Link>}
@@ -102,7 +102,7 @@ export default function GudangDashboard() {
   return (
     <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
       <PageTitle title="Dashboard gudang" description="Ringkasan stok, barang masuk dan keluar, serta permintaan material hari ini." />
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-(--section-gap) mb-(--section-gap)">
         {canItems && <TotalBarang base={base} />}
         {canReport && <BarangMasukHariIni base={base} />}
         {canReport && <BarangKeluarHariIni base={base} />}

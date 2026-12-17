@@ -5,14 +5,19 @@ import Link from "next/link";
 import { visibleNav, NAV_DIVISIONS, type NavDivision, type NavGroup, type NavItem, type NavTheme } from "../nav";
 import { dashboardPathFor } from "../api";
 import type { AuthUser } from "../types";
-import { Bell, BriefcaseBusiness, Building2, ChevronDown, Folder, KeyRound, LayoutDashboard, MessageSquareWarning, ScrollText, Users, type LucideIcon } from "lucide-react";
+import { ArrowLeftRight, Bell, BarChart3, BriefcaseBusiness, Building2, CheckCircle2, ChevronDown, Database, Folder, Settings, KeyRound, LayoutDashboard, MessageSquareWarning, ScrollText, Users, type LucideIcon } from "lucide-react";
 import SelectField from "@/shared/components/SelectField";
 import LaporMasalahButton from "./LaporMasalahButton";
 
-const row = "flex h-10 items-center gap-3 rounded-lg px-3 text-[0.9375rem] transition-colors";
+const row = "flex h-9 items-center gap-3 rounded-lg px-3 text-[0.9375rem] transition-colors";
 const itemClass = (active: boolean) =>
   `${row} ${active ? "bg-primary-tint text-primary font-semibold" : "text-gray-800 font-medium hover:bg-primary/5 hover:text-primary"}`;
-const groupLabel = "mt-4 flex h-8 cursor-pointer list-none items-center justify-between px-3 text-xs font-semibold uppercase tracking-wide text-gray-500 [&::-webkit-details-marker]:hidden";
+const summaryRow = `${row} cursor-pointer list-none text-gray-800 font-medium hover:bg-primary/5 [&::-webkit-details-marker]:hidden`;
+const chevron = "ml-auto h-4 w-4 shrink-0 text-gray-600 transition-transform group-open/section:-rotate-180";
+
+const GROUP_ICON: Record<string, LucideIcon> = {
+  "Master": Database, "Master data": Database, "Transaksi": ArrowLeftRight, "Laporan": BarChart3, "Persetujuan": CheckCircle2,
+};
 
 const checkActive = (currentPath: string, targetHref: string) => {
   if (currentPath === targetHref) return true;
@@ -30,10 +35,9 @@ interface Props {
 
 type Entry = { href: string; label: string; icon: LucideIcon; exact?: boolean };
 
-// Titik aksen per divisi (kelas penuh supaya Tailwind menemukannya).
-const DOT: Record<NavTheme, string> = {
-  orange: "bg-orange-500", rose: "bg-rose-500", purple: "bg-purple-500", teal: "bg-teal-500",
-  indigo: "bg-indigo-500", emerald: "bg-emerald-500", blue: "bg-blue-500", fuchsia: "bg-fuchsia-500",
+const ICON_TONE: Record<NavTheme, string> = {
+  orange: "text-orange-600", rose: "text-rose-600", purple: "text-purple-600", teal: "text-teal-600",
+  indigo: "text-indigo-600", emerald: "text-emerald-600", blue: "text-blue-600", fuchsia: "text-fuchsia-600",
 };
 
 const MANAJEMEN: NavDivision = { key: "manajemen", label: "Manajemen", icon: BriefcaseBusiness, theme: "fuchsia", anyOf: [], groups: [] };
@@ -97,23 +101,30 @@ export default function SidebarNav({ user, pathname, onNavigate, rail = false }:
     );
   };
 
-  const groupsOf = (groups: NavGroup[], collapsible = false) =>
-    groups.map((group) => (
-      <details key={group.title} className="group/section" open={!collapsible || group.items.some((i) => i.href === activeHref)}>
-        <summary className={groupLabel}>
-          <span className="truncate">{group.title}</span>
-          <ChevronDown className="h-3 w-3 shrink-0 transition-transform group-open/section:-rotate-180" />
-        </summary>
-        <div className="space-y-0.5 pb-1">
-          {group.items.map((item: NavItem) => (
-            <Link key={item.href} href={item.href} onClick={onNavigate} title={item.label} className={itemClass(item.href === activeHref)}>
-              <span className="truncate">{item.label}</span>
-              <Badge n={item.badge} />
-            </Link>
-          ))}
-        </div>
-      </details>
-    ));
+  // Grup menu: baris lipat berikon; terbuka bila memuat item aktif (grup pertama bila tak ada yang aktif di divisi ini).
+  const groupsOf = (groups: NavGroup[], firstOpen = false, tone = "") => {
+    const anyActive = groups.some((g) => g.items.some((i) => i.href === activeHref));
+    return groups.map((group, idx) => {
+      const Icon = GROUP_ICON[group.title] ?? Folder;
+      return (
+        <details key={group.title} className="group/section" open={group.items.some((i) => i.href === activeHref) || (firstOpen && !anyActive && idx === 0)}>
+          <summary className={summaryRow}>
+            <Icon className={`h-5 w-5 shrink-0 ${tone}`} />
+            <span className="truncate">{group.title}</span>
+            <ChevronDown className={chevron} />
+          </summary>
+          <div className="ml-[1.375rem] space-y-0.5 border-l border-gray-200 pl-3">
+            {group.items.map((item: NavItem) => (
+              <Link key={item.href} href={item.href} onClick={onNavigate} title={item.label} className={itemClass(item.href === activeHref)}>
+                <span className="truncate">{item.label}</span>
+                <Badge n={item.badge} />
+              </Link>
+            ))}
+          </div>
+        </details>
+      );
+    });
+  };
 
   if (rail) {
     const railDivisions = divisions.filter((d) => d.key !== "superadmin");
@@ -128,45 +139,56 @@ export default function SidebarNav({ user, pathname, onNavigate, rail = false }:
     );
   }
 
+  const divisionLabel = <p className="px-2 pb-1 text-[11px] font-semibold uppercase tracking-wide text-gray-500">DIVISI</p>;
   return (
     <nav className="space-y-1">
-      {user.isSuperadmin ? (
+      {[home, ...shared].map(link)}
+      {user.isSuperadmin && (
         <>
-          <div className="flex items-center gap-2 pb-2">
-            <span className={`ml-1 h-2.5 w-2.5 shrink-0 rounded-full ${chosen ? DOT[chosen.theme] : "bg-gray-300"}`} aria-hidden="true" />
-            <SelectField aria-label="Lihat sebagai" value={picked} onValueChange={pick} className="h-8 w-full font-medium" options={pickable.map((d) => ({ value: d.key, label: d.label }))} />
-          </div>
-          {[home, ...shared].map(link)}
-          {chosen && groupsOf(chosen.groups)}
-          {groupsOf(adminGroups, true)}
+          {groupsOf(adminGroups)}
           <details className="group/section" open={settings.some((e) => e.href === activeHref)}>
-            <summary className={groupLabel}>
-              <span>Sistem</span>
-              <ChevronDown className="h-3 w-3 shrink-0 transition-transform group-open/section:-rotate-180" />
+            <summary className={summaryRow}>
+              <Settings className="h-5 w-5 shrink-0" />
+              <span className="truncate">Sistem</span>
+              <ChevronDown className={chevron} />
             </summary>
-            <div className="space-y-0.5 pb-1">{settings.map(link)}</div>
+            <div className="ml-[1.375rem] space-y-0.5 border-l border-gray-200 pl-3">{settings.map(link)}</div>
           </details>
         </>
+      )}
+      {user.isSuperadmin ? (
+        <div className="mt-3 space-y-1 rounded-lg bg-gray-50 p-2">
+          {divisionLabel}
+          <div className="flex items-center gap-2 pb-1">
+            {chosen ? <chosen.icon className={`ml-1 h-5 w-5 shrink-0 ${ICON_TONE[chosen.theme]}`} aria-hidden="true" /> : <span className="ml-1 h-2.5 w-2.5 shrink-0 rounded-full bg-gray-300" aria-hidden="true" />}
+            <SelectField aria-label="Lihat sebagai" value={picked} onValueChange={pick} className="h-9 w-full font-semibold text-gray-900" options={pickable.map((d) => ({ value: d.key, label: d.label, icon: <d.icon className={`h-4 w-4 ${ICON_TONE[d.theme]}`} aria-hidden="true" /> }))} />
+          </div>
+          {chosen && groupsOf(chosen.groups, true, ICON_TONE[chosen.theme])}
+        </div>
       ) : (
-        <>
-          {[home, ...shared].map(link)}
-          {divisions.map((div) => {
-            const Icon = div.icon;
-            return (
-              <details key={div.key} className="group pt-1" open>
-                <summary className={`${row} cursor-pointer list-none text-gray-700 [&::-webkit-details-marker]:hidden`}>
-                  <Icon className="h-5 w-5 shrink-0 text-gray-500" />
-                  <span className="truncate font-medium">{div.label}</span>
-                  <ChevronDown className="ml-auto h-4 w-4 shrink-0 text-gray-400 transition-transform group-open:-rotate-180" />
-                </summary>
-                {div.groups.length > 0 && <div className="pl-2">{groupsOf(div.groups)}</div>}
-              </details>
-            );
-          })}
-          <Suspense fallback={null}>
-            <LaporMasalahButton onNavigate={onNavigate} />
-          </Suspense>
-        </>
+        divisions.length > 0 && (
+          <div className="mt-3 space-y-1 rounded-lg bg-gray-50 p-2">
+            {divisionLabel}
+            {divisions.map((div) => {
+              const Icon = div.icon;
+              return (
+                <details key={div.key} className="group" open>
+                  <summary className={`${row} cursor-pointer list-none text-gray-800 font-medium [&::-webkit-details-marker]:hidden`}>
+                    <Icon className={`h-5 w-5 shrink-0 ${ICON_TONE[div.theme]}`} />
+                    <span className="truncate font-medium">{div.label}</span>
+                    <ChevronDown className="ml-auto h-4 w-4 shrink-0 text-gray-600 transition-transform group-open:-rotate-180" />
+                  </summary>
+                  {div.groups.length > 0 && <div className="space-y-0.5 pl-2">{groupsOf(div.groups, true, ICON_TONE[div.theme])}</div>}
+                </details>
+              );
+            })}
+          </div>
+        )
+      )}
+      {!user.isSuperadmin && (
+        <Suspense fallback={null}>
+          <LaporMasalahButton onNavigate={onNavigate} />
+        </Suspense>
       )}
     </nav>
   );

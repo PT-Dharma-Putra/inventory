@@ -28,7 +28,7 @@ export default function ProfilPerusahaan() {
       <div>
         <PageTitle title="Profil perusahaan" description="Direktur dan PIC pemesan yang tercetak di PO Barang." />
       </div>
-      <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-6 max-w-2xl">
+      <div className="bg-white max-w-2xl">
         {loadError ? (
           <p role="alert" className="text-sm text-red-600">{loadError}</p>
         ) : !profile ? (

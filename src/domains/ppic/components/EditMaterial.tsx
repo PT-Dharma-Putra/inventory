@@ -99,7 +99,7 @@ function EditMaterialForm({ dokubah, message }: { dokubah?: DokubahItem; message
     return (
       <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 pb-10">
         {header}
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 px-6 py-10 text-center text-gray-400 italic">
+        <div className="bg-white px-6 py-10 text-center text-gray-400 italic">
           {message}
         </div>
       </div>
@@ -154,7 +154,7 @@ function EditMaterialForm({ dokubah, message }: { dokubah?: DokubahItem; message
     <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 pb-10">
       {header}
 
-      <form onSubmit={handleSimpan} noValidate className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+      <form onSubmit={handleSimpan} noValidate className="bg-white">
         <fieldset disabled={saving} className="min-w-0 border-0 p-0 m-0">
           {/* Info SPK */}
           <dl className="flex flex-wrap gap-x-8 gap-y-1 text-sm">

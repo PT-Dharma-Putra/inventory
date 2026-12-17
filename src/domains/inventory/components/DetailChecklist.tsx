@@ -130,7 +130,7 @@ export default function ChecklistDokubahDetailPage() {
             <ArrowLeft className="w-5 h-5" strokeWidth={2.5} />
           </button>
         </div>
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 px-6 py-10 text-center text-gray-400 italic">
+        <div className="bg-white px-6 py-10 text-center text-gray-400 italic">
           {loading ? "Memuat..." : error || "Checklist Dokubah tidak ditemukan."}
         </div>
       </div>
@@ -234,7 +234,7 @@ function ChecklistForm({ detail }: { detail: ChecklistDokubahDetail }) {
     <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 pb-10">
       {header}
 
-      <form onSubmit={handleSimpan} noValidate className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+      <form onSubmit={handleSimpan} noValidate className="bg-white">
         <PageTitle title="Checklist dokubah" />
 
         {/* Info pekerjaan */}

@@ -53,7 +53,7 @@ export default function DetailPOBarang() {
       ) : error || !po ? (
         <p role="alert" className="py-10 text-center text-sm text-red-600">{error || 'PO tidak ditemukan.'}</p>
       ) : (
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+        <div className="bg-white">
           <h2 className="text-base font-bold text-gray-900 text-center mb-6">Detail Pemesanan Pembelian</h2>
           <dl className="flex flex-wrap items-center gap-x-10 gap-y-4 text-sm text-gray-800">
             <div className="flex items-center gap-3"><dt className="font-medium">Nomor PO</dt><dd className="font-bold">{po.nomorPo}</dd></div>

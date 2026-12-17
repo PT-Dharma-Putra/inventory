@@ -158,20 +158,23 @@ export function StockOpnameList({ basePath, mode }: Props) {
 
   return (
     <div className="-m-4 md:-m-6 flex flex-col animate-in fade-in duration-500">
-      <PageTitle title="Data stok opname" description={mode === 'ppic' ? 'Buka periode opname dan pantau pengisian Gudang.' : 'Isi jumlah fisik untuk opname yang dibuka PPIC.'} />
+      <PageTitle title="Data stok opname" description={mode === 'ppic' ? 'Buka periode opname dan pantau pengisian Gudang.' : 'Isi jumlah fisik untuk opname yang dibuka PPIC.'}
+        actions={<>
+          <ExportExcellButton iconOnly onClick={handleExportExcel} disabled={loading || rows.length === 0} />
+          {mode === 'ppic' && canOpen && (
+            <Button type="button" size="lg" onClick={() => setShowOpen(true)} className="flex items-center justify-center gap-2 shrink-0">
+              <Plus className="w-4 h-4" /><span>Buka Periode</span>
+            </Button>
+          )}
+        </>}
+      />
 
       <div className="flex flex-col">
         <DataBarangToolbar
           searchValue={searchQuery}
           onSearchChange={setSearchQuery}
           placeholder="Cari periode stok opname..."
-          bulkActions={<ExportExcellButton iconOnly onClick={handleExportExcel} disabled={loading || rows.length === 0} />}
           filter={<FilterToggle open={showFilter} count={activeDateFilters} onToggle={() => setShowFilter((v) => !v)} />}
-          trailing={mode === 'ppic' && canOpen && (
-            <Button type="button" size="lg" onClick={() => setShowOpen(true)} className="ml-1 flex items-center justify-center gap-2 shrink-0">
-              <Plus className="w-4 h-4" /><span>Buka Periode</span>
-            </Button>
-          )}
         />
 
         {showFilter && <DateFilter day={filterDay} month={filterMonth} year={filterYear} onDayChange={setFilterDay} onMonthChange={setFilterMonth} onYearChange={setFilterYear} onReset={() => { setFilterDay(''); setFilterMonth(''); setFilterYear(''); }} showDay={false} />}

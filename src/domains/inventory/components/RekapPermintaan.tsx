@@ -3,7 +3,7 @@
 import DatePicker from '@/shared/components/DatePicker';
 import { escapeHtml } from '@/shared/lib/escape-html';
 import React, { useState } from 'react';
-import { Search, Loader2, AlertCircle, Inbox, X } from 'lucide-react';
+import { Loader2, AlertCircle, Inbox } from 'lucide-react';
 import { exportRequestsReport, getMaterialRequest, getRequestsReport } from '@/domains/inventory/api';
 import { monthStart, todayIso } from '@/domains/inventory/date';
 import type { MaterialRequestStatus } from '@/domains/inventory/types';
@@ -17,7 +17,6 @@ import SortableTh, { useSort } from '@/shared/components/SortableTh';
 import { cetakHtml } from '@/shared/lib/print-html';
 import DetailSheet from '@/shared/components/DetailSheet';
 import { detailNav, useDetailParam } from '@/shared/hooks/useDetailParam';
-import { LABEL } from '@/shared/components/form-styles';
 import ScrollableTable, { STICKY_HEAD_CLASS } from '@/shared/components/ScrollableTable';
 import { formatDate } from '@/shared/lib/format-date';
 import { Button } from '@/components/ui/button';
@@ -29,6 +28,7 @@ const REVEAL = 'opacity-0 group-hover:opacity-100 group-focus-within:opacity-100
 const W = { check: 40, no: 56, spk: 170, tanggal: 140, klien: 200, item: 200, group: 140, status: 160 };
 import SelectField from '@/shared/components/SelectField';
 import PageTitle from '@/shared/components/PageTitle';
+import ListToolbar from '@/shared/components/ListToolbar';
 
 const PAGE_SIZE = 20;
 
@@ -182,35 +182,23 @@ export default function RekapPermintaan(){
             <PageTitle title="Rekap permintaan" description="Kelola pengajuan permintaan pengeluaran bahan &amp; barang dari gudang." />
 
             <div className="flex flex-col">
-                <div className="px-6 py-3 border-b border-gray-100 flex flex-wrap items-end justify-between gap-3 print:hidden">
-                    <div className="flex flex-wrap gap-3 items-end">
-                        <div>
-                            <label className={LABEL}>Cari Permintaan</label>
-                            <div className="relative flex items-center w-64 sm:w-72">
-                                <Search className="w-4 h-4 text-gray-400 absolute left-3 pointer-events-none" />
-                                <input
-                                    type="text"
-                                    placeholder="Cari SPK, Proyek, Tukang"
-                                    value={searchQuery}
-                                    maxLength={100}
-                                    onChange={(e) => setSearchQuery(e.target.value)}
-                                    className="h-9 w-full rounded-lg border border-gray-200 bg-white pl-9 pr-8 text-sm text-gray-800 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
-                                />
-                                {searchQuery && (
-                                    <button
-                                        type="button"
-                                        aria-label="Hapus pencarian"
-                                        onClick={() => setSearchQuery('')}
-                                        className="absolute right-2.5 text-gray-400 hover:text-gray-600"
-                                    >
-                                        <X className="w-3.5 h-3.5" />
-                                    </button>
-                                )}
-                            </div>
-                        </div>
+                <ListToolbar
+  searchValue={searchQuery}
+  onSearchChange={setSearchQuery}
+  placeholder="Cari SPK, Proyek, Tukang"
+  searchLabel="Cari SPK, Proyek, Tukang"
+  className="print:hidden"
+  actions={<>                        {anySelected && (
+                            <Button type="button" onClick={() => setSelected(new Set())} variant="outline" size="sm">
+                                {selected.size} dipilih · Reset
+                            </Button>
+                        )}
+                        <ExportExcellButton iconOnly onClick={handleExport} disabled={exporting || loading || rows.length === 0} />
+                        <PrintPdfButton onClick={handlePrintPdf} disabled={loading || rows.length === 0} /></>}
+>
+
 
                         <div>
-                            <label className={LABEL}>Status Permintaan</label>
                             <SelectField
                                 aria-label="Status Permintaan"
                                 className="h-9 w-48"
@@ -226,25 +214,14 @@ export default function RekapPermintaan(){
                         </div>
 
                         <div>
-                            <label className={LABEL}>Periode Tanggal</label>
                             <div className="flex items-center gap-2">
+                                <span className="text-xs text-gray-500">Periode Tanggal</span>
                                 <DatePicker aria-label="Dari tanggal" value={startDate} onChange={setStartDate} />
                                 <span className="text-xs text-gray-400 font-medium">s/d</span>
                                 <DatePicker aria-label="Sampai tanggal" value={endDate} onChange={setEndDate} />
                             </div>
                         </div>
-                    </div>
-
-                    <div className="flex flex-wrap items-center gap-1 shrink-0">
-                        {anySelected && (
-                            <Button type="button" onClick={() => setSelected(new Set())} variant="outline" size="sm">
-                                {selected.size} dipilih · Reset
-                            </Button>
-                        )}
-                        <ExportExcellButton iconOnly onClick={handleExport} disabled={exporting || loading || rows.length === 0} />
-                        <PrintPdfButton onClick={handlePrintPdf} disabled={loading || rows.length === 0} />
-                    </div>
-                </div>
+                    </ListToolbar>
 
                 {actionError && (
                     <div role="alert" className="mx-6 mt-4 p-3 rounded-lg bg-red-50 border border-red-100 text-sm text-red-600 flex items-center gap-2">

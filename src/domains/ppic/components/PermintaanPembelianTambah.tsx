@@ -234,7 +234,7 @@ export default function TambahPermintaanPembelianPPIC({ permintaan, basePath = p
 
       <form noValidate onSubmit={handlePeriksa} className="w-full">
         <fieldset disabled={saving} className="min-w-0 border-0 p-0 m-0">
-          <div className="bg-white rounded-xl shadow-sm border border-gray-200/80 p-6 mb-6">
+          <div className="bg-white rounded-lg border border-gray-200 p-6 mb-6">
             {readOnlyPemohon ? (
               <dl className="mb-4 flex flex-wrap gap-x-8 gap-y-1 text-sm">
                 {([['Nama', header.namaPemohon], ['Jabatan', header.jabatan], ['Bagian / Sub bagian', header.bagian]] as const).map(([k, v]) => (

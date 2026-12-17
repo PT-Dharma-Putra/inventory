@@ -27,13 +27,13 @@ export default function DashboardHome() {
     <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
       <div className="mb-8">
         <PageTitle title="Dashboard" description={`${user ? `Anda masuk sebagai ${user.isSuperadmin ? "Super Admin" : user.roleName}. ` : ""}Pilih divisi untuk mulai bekerja.`} />
-        <h2 className="text-lg font-semibold text-gray-900">
+        <h2 className="text-sm font-semibold text-gray-900">
           Selamat datang{user ? `, ${user.fullName || user.username}` : ""}
         </h2>
       </div>
 
       {user && divisions.length === 0 && !user.isSuperadmin && (
-        <p role="status" className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 text-sm text-gray-600">
+        <p role="status" className="bg-white rounded-lg p-6 border border-gray-200 text-sm text-gray-600">
           Akun Anda belum punya akses ke halaman mana pun. Hubungi Super Admin untuk mengatur peran Anda.
         </p>
       )}
@@ -42,7 +42,7 @@ export default function DashboardHome() {
         {user?.isSuperadmin && (
           <Link
             href="/dashboard/superadmin"
-            className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 hover:border-blue-200 hover:shadow-md transition-all flex items-center gap-4"
+            className="bg-white rounded-lg p-6 border border-gray-200 hover:border-blue-200 transition-all flex items-center gap-4"
           >
             <div className="w-12 h-12 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center shrink-0">
               <ShieldCheck className="w-6 h-6" />
@@ -58,7 +58,7 @@ export default function DashboardHome() {
           const t = THEME[d.theme];
           const Icon = d.icon;
           return (
-            <div key={d.key} className={`bg-white rounded-2xl p-6 shadow-sm border border-gray-100 ${t.border} hover:shadow-md transition-all`}>
+            <div key={d.key} className={`bg-white rounded-lg p-6 border border-gray-200 ${t.border} transition-all`}>
               <Link href={`/dashboard/${d.key}`} className="flex items-center gap-4 mb-4">
                 <div className={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 ${t.icon}`}>
                   <Icon className="w-6 h-6" />

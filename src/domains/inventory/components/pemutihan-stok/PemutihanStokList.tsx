@@ -39,7 +39,11 @@ export function PemutihanStokList({ basePath, mode }: { basePath: string; mode: 
 
   return (
     <div className="-m-4 md:-m-6 flex flex-col animate-in fade-in duration-500">
-      <PageTitle title="Pemutihan stok" description={mode === 'ppic' ? 'Tinjau selisih opname lalu posting pemutihan.' : 'Lihat pemutihan yang sudah diposting.'} />
+      <PageTitle title="Pemutihan stok" description={mode === 'ppic' ? 'Tinjau selisih opname lalu posting pemutihan.' : 'Lihat pemutihan yang sudah diposting.'}
+        actions={mode === 'ppic' && canCreate ? (
+          <Link href={`${basePath}/transaksi/pemutihan-stok/baru`} className="inline-flex h-9 items-center gap-2 rounded-lg bg-primary px-3 text-sm font-medium text-white hover:bg-primary/90"><Plus className="w-4 h-4" />Buat Pemutihan</Link>
+        ) : undefined}
+      />
 
       <div className="flex flex-col">
         <DataBarangToolbar
@@ -47,9 +51,6 @@ export function PemutihanStokList({ basePath, mode }: { basePath: string; mode: 
           onSearchChange={(value) => { setSearch(value); setPage(1); }}
           placeholder="Cari periode pemutihan..."
           filter={<FilterToggle open={showFilter} count={[month, year].filter(Boolean).length} onToggle={() => setShowFilter((v) => !v)} />}
-          trailing={mode === 'ppic' && canCreate && (
-            <Link href={`${basePath}/transaksi/pemutihan-stok/baru`} className="ml-1 inline-flex h-9 items-center gap-2 rounded-lg bg-primary px-3 text-sm font-medium text-white hover:bg-primary/90"><Plus className="w-4 h-4" />Buat Pemutihan</Link>
-          )}
         />
         {showFilter && <DateFilter day="" month={month} year={year} onDayChange={() => undefined} onMonthChange={(v) => { setMonth(v); setPage(1); }} onYearChange={(v) => { setYear(v); setPage(1); }} onReset={() => { setMonth(''); setYear(''); setPage(1); }} showDay={false} />}
         {actionError && <p role="alert" className="px-6 pt-3 text-sm text-red-600">{actionError}</p>}

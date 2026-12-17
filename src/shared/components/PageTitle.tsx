@@ -1,49 +1,42 @@
 "use client";
 
-import { createContext, useContext, useEffect, type Dispatch, type SetStateAction } from 'react';
-import { Info } from 'lucide-react';
+import { createContext, useContext, useEffect, type Dispatch, type ReactNode, type SetStateAction } from 'react';
 import { NoticeInfoButton } from '@/shared/components/Notice';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 
 export type PageNotice = { dismissKey: string; title: string };
-export type PageMeta = { title: string; description?: string; notice?: PageNotice };
+export type PageMeta = { title: string; description?: string; notice?: PageNotice; actions?: ReactNode };
 
-// Layout dashboard menyediakan setter ini; tanpa layout (mis. di test) PageTitle menggambar judul dan deskripsinya sendiri di halaman.
+// Layout dashboard menyediakan setter ini; tanpa layout (mis. di test) PageTitle menggambar header halamannya sendiri di halaman.
 export const PageMetaSetterContext = createContext<Dispatch<SetStateAction<PageMeta | null>> | null>(null);
 
-/** Tombol ⓘ di samping judul: popover berisi deskripsi halaman. */
-export function PageInfoButton({ description }: { description: string }) {
+/** Header halaman (content-header): judul h1, deskripsi satu baris, tombol panduan, dan slot aksi di kanan. */
+export function PageHeader({ title, description, notice, actions }: PageMeta) {
   return (
-    <Popover>
-      <PopoverTrigger
-        aria-label="Tentang halaman ini"
-        className="inline-flex size-6 shrink-0 items-center justify-center rounded-full text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
-      >
-        <Info className="size-4" aria-hidden="true" />
-      </PopoverTrigger>
-      <PopoverContent align="start" className="w-80 text-sm text-gray-600">{description}</PopoverContent>
-    </Popover>
+    <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2 px-6 pt-5 pb-4">
+      <div className="min-w-0">
+        <h1 className="text-xl font-semibold text-gray-900">{title}</h1>
+        {(description || notice) && (
+          <p className="mt-1 flex flex-wrap items-center gap-x-3 text-sm text-gray-500">
+            {description}
+            {notice && <NoticeInfoButton dismissKey={notice.dismissKey} title={notice.title} />}
+          </p>
+        )}
+      </div>
+      {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
+    </div>
   );
 }
 
-/** Judul halaman: tampil sebagai h1 di header dashboard (setelah breadcrumb), deskripsinya di tombol ⓘ. */
-export default function PageTitle({ title, description, notice }: PageMeta) {
+/** Judul halaman: didaftarkan ke layout dashboard, yang menggambarnya sebagai header di atas isi. */
+export default function PageTitle({ title, description, notice, actions }: PageMeta) {
   const set = useContext(PageMetaSetterContext);
   const dk = notice?.dismissKey;
   const nt = notice?.title;
+  // Daftarkan tiap render supaya `actions` (JSX baru) tetap segar; layout merender ulang headernya saja, bukan halaman.
   useEffect(() => {
-    if (!set) return;
-    set({ title, description, notice: dk ? { dismissKey: dk, title: nt ?? title } : undefined });
-    return () => set(null);
-  }, [set, title, description, dk, nt]);
+    set?.({ title, description, notice: dk ? { dismissKey: dk, title: nt ?? title } : undefined, actions });
+  });
+  useEffect(() => () => set?.(null), [set]);
   if (set) return null;
-  return (
-    <div className="mb-4">
-      <div className="flex items-center gap-2">
-        <h1 className="text-base font-semibold text-gray-900">{title}</h1>
-        {dk && <NoticeInfoButton dismissKey={dk} title={nt ?? title} />}
-      </div>
-      {description && <p className="text-sm text-gray-500">{description}</p>}
-    </div>
-  );
+  return <PageHeader title={title} description={description} notice={dk ? { dismissKey: dk, title: nt ?? title } : undefined} actions={actions} />;
 }

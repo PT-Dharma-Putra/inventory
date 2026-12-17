@@ -2,7 +2,7 @@
 
 import DatePicker from '@/shared/components/DatePicker';
 import React, { useState } from "react";
-import { Search, Loader2, Eye, AlertCircle, ClipboardList, X } from "lucide-react";
+import { Loader2, Eye, AlertCircle, ClipboardList } from "lucide-react";
 import { listStockOpname } from "@/domains/inventory/api";
 import { useApiData } from "@/shared/lib/use-api-data";
 import Link from "next/link";
@@ -17,6 +17,7 @@ import ScrollableTable, { STICKY_HEAD_CLASS } from '@/shared/components/Scrollab
 
 const W = { no: 56, periode: 240, tanggal: 180, auditor: 160, aksi: 112 };
 import PageTitle from '@/shared/components/PageTitle';
+import ListToolbar from '@/shared/components/ListToolbar';
 
 const PAGE_SIZE = 20;
 
@@ -58,44 +59,24 @@ export default function RekapStokOpname() {
             <PageTitle title="Rekap stok opname" description="Monitor dan kelola jumlah barang sistem dan fisik." />
 
             <div className="flex flex-col">
-                <div className="px-6 py-3 border-b border-gray-100 flex flex-wrap items-center justify-between gap-3">
-                    <div className="flex flex-wrap items-center gap-3">
-                        <div className="relative flex items-center w-64">
-                            <Search className="w-4 h-4 text-gray-400 absolute left-3 pointer-events-none" />
-                            <input
-                                type="text"
-                                aria-label="Pencarian"
-                                placeholder="Cari Auditor, Nama"
-                                value={searchQuery}
-                                maxLength={100}
-                                onChange={(e) => setSearchQuery(e.target.value)}
-                                className="h-9 w-full rounded-lg border border-gray-200 bg-white pl-9 pr-8 text-sm text-gray-800 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
-                            />
-                            {searchQuery && (
-                                <button
-                                    type="button"
-                                    aria-label="Hapus pencarian"
-                                    onClick={() => setSearchQuery("")}
-                                    className="absolute right-2.5 text-gray-400 hover:text-gray-600"
-                                >
-                                    <X className="w-3.5 h-3.5" />
-                                </button>
-                            )}
-                        </div>
-                        <DatePicker aria-label="Tanggal opname" value={filterDate} onChange={setFilterDate} />
-                        {filterDate && (
-                            <button
-                                type="button"
-                                onClick={() => setFilterDate("")}
-                                className="text-xs font-semibold text-gray-500 hover:text-gray-700 px-2 py-1"
-                            >
-                                Reset
-                            </button>
-                        )}
-                    </div>
-
-                    <StatusBadge tone="gray">{(report?.total ?? 0).toLocaleString("id-ID")} sesi opname</StatusBadge>
-                </div>
+                <ListToolbar
+                    searchValue={searchQuery}
+                    onSearchChange={setSearchQuery}
+                    placeholder="Cari Auditor, Nama"
+                    searchLabel="Pencarian"
+                    actions={<StatusBadge tone="gray">{(report?.total ?? 0).toLocaleString("id-ID")} sesi opname</StatusBadge>}
+                >
+                    <DatePicker aria-label="Tanggal opname" value={filterDate} onChange={setFilterDate} />
+                    {filterDate && (
+                        <button
+                            type="button"
+                            onClick={() => setFilterDate("")}
+                            className="text-xs font-semibold text-gray-500 hover:text-gray-700 px-2 py-1"
+                        >
+                            Reset
+                        </button>
+                    )}
+                </ListToolbar>
 
                 <ScrollableTable ariaLabel="Tabel rekap stok opname" reserve={96}>
                     <table className={cn(TABLE, 'whitespace-nowrap')}>

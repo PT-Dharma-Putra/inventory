@@ -1,6 +1,7 @@
+import type { ReactNode } from 'react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
-export type SelectOption = { value: string; label: string };
+export type SelectOption = { value: string; label: string; icon?: ReactNode };
 
 type Props = {
   value: string;
@@ -22,7 +23,7 @@ export default function SelectField({ value, onValueChange, options, placeholder
       </SelectTrigger>
       <SelectContent alignItemWithTrigger={false}>
         {options.map((o) => (
-          <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
+          <SelectItem key={o.value} value={o.value}>{o.icon ? <span className="flex items-center gap-2">{o.icon}{o.label}</span> : o.label}</SelectItem>
         ))}
       </SelectContent>
     </Select>

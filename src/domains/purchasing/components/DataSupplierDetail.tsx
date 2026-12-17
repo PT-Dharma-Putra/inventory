@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { useParams, useSearchParams } from 'next/navigation';
-import { Search, Download, ArrowLeft } from 'lucide-react';
+import { Download, ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 import { getSupplierPrices } from '@/domains/purchasing/api';
 import DataTable from '@/shared/components/DataTable';
@@ -10,6 +10,7 @@ import StatusBadge from '@/shared/components/StatusBadge';
 import { Button } from '@/components/ui/button';
 import { useApiData } from '@/shared/lib/use-api-data';
 import PageTitle from '@/shared/components/PageTitle';
+import ListToolbar from '@/shared/components/ListToolbar';
 
 const tahunSekarang = new Date().getFullYear();
 
@@ -37,28 +38,18 @@ export default function DetailDataBarang() {
       </div>
 
       <div className="w-full flex flex-col">
-        <div className="px-6 py-3 border-b border-gray-100 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div className="flex flex-wrap items-center gap-4 w-full lg:w-auto">
-            <div className="relative w-full max-w-xs">
-              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                <Search className="h-4 w-4 text-gray-400" />
-              </div>
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                maxLength={100}
-                className="block w-full pl-10 pr-3 py-1.5 h-9 border border-gray-200 rounded-lg leading-5 bg-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary sm:text-sm transition-all"
-                placeholder="Cari kode atau nama barang..."
-              />
-            </div>
-          </div>
-          <Button type="button" variant="outline" className="shrink-0 self-end lg:self-auto">
-            <Download className="h-3.5 w-3.5" />
-            Download PDF
-          </Button>
-        </div>
-
+        <ListToolbar
+          searchValue={searchQuery}
+          onSearchChange={setSearchQuery}
+          placeholder="Cari kode atau nama barang..."
+          searchLabel="Cari kode atau nama barang"
+          actions={
+            <Button type="button" variant="outline" className="h-9">
+              <Download className="h-3.5 w-3.5" />
+              Download PDF
+            </Button>
+          }
+        />
 
         {error && <div className="mx-6 mt-4 p-3 bg-red-50 text-red-600 text-sm rounded-lg">{error}</div>}
 

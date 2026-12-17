@@ -56,20 +56,20 @@ export default function SuperAdminDashboard() {
   const members = users?.rows ?? [];
 
   return (
-    <div className="space-y-8 animate-in fade-in duration-500">
-      {/* Header Section */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <PageTitle title="Super admin dashboard" description="Kontrol penuh sistem dan manajemen akses pengguna." />
-        </div>
-        <Link 
-          href="/dashboard/superadmin/users"
-          className="flex items-center justify-center gap-2 px-6 py-3 bg-primary text-white rounded-xl font-bold shadow-lg hover:bg-primary/90 active:scale-95 transition-all"
-        >
-          <UserPlus className="w-5 h-5" />
-          Kelola Data User
-        </Link>
-      </div>
+    <div className="space-y-(--section-gap) animate-in fade-in duration-500">
+      <PageTitle
+        title="Super admin dashboard"
+        description="Kontrol penuh sistem dan manajemen akses pengguna."
+        actions={
+          <Link
+            href="/dashboard/superadmin/users"
+            className="inline-flex h-9 items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-white hover:bg-primary/90 transition-colors"
+          >
+            <UserPlus className="w-4 h-4" />
+            Kelola Data User
+          </Link>
+        }
+      />
 
       {/* Division Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
@@ -79,7 +79,7 @@ export default function SuperAdminDashboard() {
             <Link 
               key={div.name} 
               href={div.path}
-              className="group relative bg-white p-8 rounded-3xl shadow-sm border border-gray-100 hover:shadow-xl hover:shadow-blue-500/5 hover:-translate-y-1 transition-all duration-300"
+              className="group relative bg-white p-8 rounded-lg border border-gray-200 transition-all duration-300"
             >
               <div className={`w-16 h-16 rounded-2xl bg-linear-to-br ${div.color} flex items-center justify-center text-white mb-6 group-hover:scale-110 transition-transform`}>
                 <Icon className="w-8 h-8" />
@@ -98,13 +98,13 @@ export default function SuperAdminDashboard() {
       </div>
 
       {/* Member Management Table */}
-      <div className="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
+      <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
         <div className="p-6 border-b border-gray-100 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="p-2 bg-blue-50 text-blue-600 rounded-lg">
               <Users className="w-5 h-5" />
             </div>
-            <h2 className="text-lg font-bold text-gray-800">Daftar User</h2>
+            <h2 className="text-sm font-semibold text-gray-900">Daftar User</h2>
           </div>
           <Link
             href="/dashboard/superadmin/users"

@@ -2,6 +2,7 @@
 
 import DatePicker from '@/shared/components/DatePicker';
 import { PIN_TINT, pin, TABLE, TD, TD_EMPTY, TH, THEAD, TR } from '@/shared/components/table-styles';
+import ListToolbar from '@/shared/components/ListToolbar';
 import ScrollableTable, { STICKY_HEAD_CLASS } from '@/shared/components/ScrollableTable';
 import SelectAllCheckbox from '@/shared/components/SelectAllCheckbox';
 import { FilterToggle } from '@/domains/inventory/components/data-barang/DataBarangToolbar';
@@ -11,7 +12,6 @@ import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import { escapeHtml } from '@/shared/lib/escape-html';
 import React, { useState } from 'react';
-import { Search } from 'lucide-react';
 import { listMutations } from '@/domains/ppic/api';
 import { listLocations } from '@/domains/inventory/api';
 import Pagination from '@/shared/components/Pagination';
@@ -202,7 +202,13 @@ export default function RekapMutasiBarang() {
 
   return (
     <div className="-m-4 md:-m-6 flex flex-col animate-in fade-in duration-500">
-      <PageTitle title="Rekap mutasi barang" />
+      <PageTitle
+        title="Rekap mutasi barang"
+        actions={<>
+          <ExportExcellButton iconOnly onClick={handleExportExcel} disabled={exporting || loading || filteredData.length === 0} />
+          <PrintPdfButton iconOnly onClick={handlePrintPdf} disabled={loading || filteredData.length === 0} />
+        </>}
+      />
 
       <dl className="grid grid-cols-1 md:grid-cols-3 gap-px bg-gray-100 border-b border-gray-100">
         {SUMMARY.map(([label, value]) => (
@@ -213,28 +219,15 @@ export default function RekapMutasiBarang() {
         ))}
       </dl>
 
-      <div className="px-6 py-3 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="relative max-w-md w-full">
-          <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-            <Search className="h-4 w-4 text-gray-400" />
-          </div>
-          <input
-            id="mutasi-cari"
-            type="text"
-            aria-label="Cari Data"
-            placeholder="Cari data mutasi..."
-            value={searchQuery}
-            maxLength={100}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="block w-full pl-10 pr-3 py-1.5 border border-gray-200 rounded-lg leading-5 bg-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary sm:text-sm transition-all h-9"
-          />
-        </div>
-        <div className="flex flex-wrap items-center gap-1 sm:justify-end print:hidden">
-          <ExportExcellButton iconOnly onClick={handleExportExcel} disabled={exporting || loading || filteredData.length === 0} />
-          <PrintPdfButton iconOnly onClick={handlePrintPdf} disabled={loading || filteredData.length === 0} />
+      <ListToolbar
+        searchValue={searchQuery}
+        onSearchChange={(v) => setSearchQuery(v)}
+        placeholder="Cari data mutasi..."
+        searchLabel="Cari Data"
+        actions={<>
           <FilterToggle open={showFilter} count={nFilter} onToggle={() => setShowFilter((v) => !v)} />
-        </div>
-      </div>
+        </>}
+      />
 
       {showFilter && (
         <div className="flex flex-wrap items-end gap-4 px-6 py-3 border-b border-gray-100">

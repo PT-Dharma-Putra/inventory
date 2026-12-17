@@ -4,13 +4,14 @@ import DataTable from '@/shared/components/DataTable';
 import React, { useState } from 'react';
 import { useCan } from '@/domains/auth/user-context';
 import Link from 'next/link';
-import { Search, Plus } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { alokasiBarangPath, buat_spk_internal_path, type StatusBarang } from '@/domains/ppic/data/spk-internal';
 import { listSpkInternal } from '@/domains/ppic/api';
 import Pagination from '@/shared/components/Pagination';
 import { useApiData } from '@/shared/lib/use-api-data';
 import SelectField from '@/shared/components/SelectField';
 import PageTitle from '@/shared/components/PageTitle';
+import ListToolbar from '@/shared/components/ListToolbar';
 
 const actionButtonClass = 'px-3 py-1 text-xs font-semibold rounded-lg border transition-colors';
 const orangeButtonClass = 'flex items-center justify-center gap-2 px-5 h-9 bg-primary text-white font-semibold rounded-lg hover:bg-primary/90 transition-all text-sm disabled:opacity-50 disabled:cursor-not-allowed';
@@ -47,7 +48,15 @@ export default function SpkInternalMutasiStokPPIC() {
 
   return (
     <div className="-m-4 md:-m-6 flex flex-col animate-in fade-in duration-500">
-      <PageTitle title="SPK internal & mutasi stok" />
+      <PageTitle
+        title="SPK internal & mutasi stok"
+        actions={canCreate ? (
+          <Link href={buat_spk_internal_path} className={orangeButtonClass}>
+            <Plus className="w-4 h-4" />
+            <span>Buat SPK Internal</span>
+          </Link>
+        ) : undefined}
+      />
 
       {/* Ringkasan stok */}
       <dl className="grid grid-cols-1 md:grid-cols-3 gap-px bg-gray-100 border-b border-gray-100">
@@ -59,36 +68,20 @@ export default function SpkInternalMutasiStokPPIC() {
         ))}
       </dl>
 
-      <div className="px-6 py-3 border-b border-gray-100 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-3 flex-1">
-          <div className="relative w-full max-w-md">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
-            <input
-              type="text"
-              placeholder="Cari kode barang"
-              aria-label="Cari kode barang"
-              value={searchQuery}
-              maxLength={100}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="block w-full pl-10 pr-3 py-1.5 border border-gray-200 rounded-lg leading-5 bg-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary sm:text-sm transition-all h-9"
-            />
-          </div>
-          <SelectField
-            aria-label="Status"
-            className="w-44 h-9"
-            value={filterStatus}
-            onValueChange={(v) => setFilterStatus(v as '' | StatusBarang)}
-            options={[{ value: '', label: 'Status Barang' }, { value: 'BUFFER', label: 'BUFFER' }, { value: 'LOCKED', label: 'LOCKED' }]}
-          />
-        </div>
-
-        {canCreate && (
-          <Link href={buat_spk_internal_path} className={orangeButtonClass}>
-            <Plus className="w-4 h-4" />
-            <span>Buat SPK Internal</span>
-          </Link>
-        )}
-      </div>
+      <ListToolbar
+        searchValue={searchQuery}
+        onSearchChange={setSearchQuery}
+        placeholder="Cari kode barang"
+        searchLabel="Cari kode barang"
+      >
+        <SelectField
+          aria-label="Status"
+          className="w-44 h-9"
+          value={filterStatus}
+          onValueChange={(v) => setFilterStatus(v as '' | StatusBarang)}
+          options={[{ value: '', label: 'Status Barang' }, { value: 'BUFFER', label: 'BUFFER' }, { value: 'LOCKED', label: 'LOCKED' }]}
+        />
+      </ListToolbar>
 
       <div className="overflow-x-auto">
         <DataTable

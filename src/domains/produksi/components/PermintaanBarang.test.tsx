@@ -73,7 +73,7 @@ describe('Permintaan Barang Produksi', () => {
     await screen.findByText('SPK-1');
     fireEvent.click(screen.getByRole('button', { name: '2' }));
     await waitFor(() => expect(api.calls('GET /api/v1/material-requests').at(-1)?.query.get('page')).toBe('2'));
-    fireEvent.change(screen.getByRole('searchbox', { name: 'Cari permintaan barang' }), { target: { value: 'PT A' } });
+    fireEvent.change(screen.getByRole('textbox', { name: 'Cari permintaan barang' }), { target: { value: 'PT A' } });
     await waitFor(() => expect(api.calls('GET /api/v1/material-requests').at(-1)?.query.get('search')).toBe('PT A'));
     expect(api.calls('GET /api/v1/material-requests').at(-1)?.query.get('page')).toBe('1');
     expect(api.calls('GET /api/v1/material-requests').at(-1)?.query.get('pageSize')).toBe('20');

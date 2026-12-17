@@ -73,17 +73,16 @@ export default function RealisasiSPK() {
 
   return (
     <div className="-m-4 md:-m-6 flex flex-col animate-in fade-in duration-500">
-      <PageTitle title="PO barang" description="Barang yang dipesan lewat PO beserta jumlah yang sudah diterima gudang." />
+      <PageTitle title="PO barang" description="Barang yang dipesan lewat PO beserta jumlah yang sudah diterima gudang."
+        actions={<ExportExcellButton iconOnly onClick={handleExport} disabled={rows.length === 0} />}
+      />
 
       <ListToolbar
         searchValue={searchQuery}
         onSearchChange={setSearchQuery}
         placeholder="Cari PO"
         searchLabel="Cari PO"
-        actions={<>
-          <ExportExcellButton iconOnly onClick={handleExport} disabled={rows.length === 0} />
-          <FilterToggle open={showFilter} count={activeCount} onToggle={() => setShowFilter((v) => !v)} />
-        </>}
+        actions={<FilterToggle open={showFilter} count={activeCount} onToggle={() => setShowFilter((v) => !v)} />}
       />
 
       {showFilter && (

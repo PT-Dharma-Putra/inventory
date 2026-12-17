@@ -304,35 +304,39 @@ export default function DataBarangGudang() {
     <div className="-m-4 md:-m-6 flex flex-col animate-in fade-in duration-500">
       <StockNotificationDetail />
       {supplierAction.modal}
-      <PageTitle title="Data barang" description="Kelola master data barang dan lokasi inventaris gudang." />
+      <PageTitle title="Data barang" description="Kelola master data barang dan lokasi inventaris gudang."
+        actions={<>
+          {canCreate && (
+            <ImportExcelButton
+              templateHeaders={mstrDataTemplateHeaders}
+              templateExample={mstrDataTemplateExample}
+              templateFilename="Template_Import_Barang.xlsx"
+              templateReference={referenceLists()}
+              parseRow={MasterData}
+              maxRows={MAX_IMPORT_ROWS}
+              previewColumns={[
+                { header: 'Nama Barang', value: (r) => r.name },
+                { header: 'Kode Bawaan', value: (r) => r.code },
+                { header: 'Keterangan Barang', value: (r) => r.detail },
+                { header: 'Kategori', value: (r) => r.category },
+                { header: 'Satuan', value: (r) => r.unit },
+                { header: 'Lokasi', value: (r) => r.locationCode },
+                { header: 'Harga', value: (r) => r.price },
+                { header: 'Stok', value: (r) => r.stock },
+              ]}
+              saveLabel="Lanjut ke Mapping"
+              onSave={async (rows) => setPendingImport(rows)}
+            />
+          )}
+          <ExportExcellButton iconOnly onClick={handleExportExcel} />
+        </>}
+      />
 
       <div className="flex flex-col">
         <DataBarangToolbar
           searchValue={d.searchQuery}
           onSearchChange={d.setSearchQuery}
           bulkActions={<>
-            {canCreate && (
-              <ImportExcelButton
-                templateHeaders={mstrDataTemplateHeaders}
-                templateExample={mstrDataTemplateExample}
-                templateFilename="Template_Import_Barang.xlsx"
-                templateReference={referenceLists()}
-                parseRow={MasterData}
-                maxRows={MAX_IMPORT_ROWS}
-                previewColumns={[
-                  { header: 'Nama Barang', value: (r) => r.name },
-                  { header: 'Kode Bawaan', value: (r) => r.code },
-                  { header: 'Keterangan Barang', value: (r) => r.detail },
-                  { header: 'Kategori', value: (r) => r.category },
-                  { header: 'Satuan', value: (r) => r.unit },
-                  { header: 'Lokasi', value: (r) => r.locationCode },
-                  { header: 'Harga', value: (r) => r.price },
-                  { header: 'Stok', value: (r) => r.stock },
-                ]}
-                saveLabel="Lanjut ke Mapping"
-                onSave={async (rows) => setPendingImport(rows)}
-              />
-            )}
             <ActionMenu
               label="Aksi Massal"
               count={selected.size}
@@ -366,7 +370,6 @@ export default function DataBarangGudang() {
                 },
               ]}
             />
-            <ExportExcellButton iconOnly onClick={handleExportExcel} />
             {(canUpdate || canAssign) && <EditModeBar editing={edit.editing} dirty={edit.dirty} saving={edit.saving} onToggle={edit.toggle} onSave={simpanSemua} onCancel={edit.cancel} />}
           </>}
           filter={<FilterToggle open={d.showFilter} count={countActiveFilters(d.filters)} onToggle={() => d.setShowFilter((v) => !v)} />}
