@@ -1,4 +1,4 @@
-import { Calendar } from 'lucide-react';
+import SelectField from './SelectField';
 
 const DAYS = Array.from({ length: 31 }, (_, i) => String(i + 1).padStart(2, '0'));
 const MONTHS = [
@@ -9,19 +9,10 @@ const MONTHS = [
 ];
 const YEARS = ['2024', '2025', '2026'];
 
-const selectClass =
-  'appearance-none border border-gray-200 rounded-xl py-2.5 pl-3 pr-8 shadow-sm focus:outline-none focus:ring-2 focus:ring-[#FF8A00]/20 focus:border-orange-500 text-sm text-gray-700 bg-white transition-all duration-200 cursor-pointer';
-
-function Field({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="relative">
-      {children}
-      <div className="absolute inset-y-0 right-0 pr-2 flex items-center pointer-events-none">
-        <Calendar className="h-4 w-4 text-gray-400" />
-      </div>
-    </div>
-  );
-}
+const MONTH_OPTIONS = MONTHS.map((m) => ({ value: m.v, label: m.l }));
+const DAY_OPTIONS = DAYS.map((d) => ({ value: d, label: d }));
+const YEAR_OPTIONS = YEARS.map((y) => ({ value: y, label: y }));
+const trigger = 'h-10 rounded-xl border-gray-200 bg-white text-gray-700 shadow-sm';
 
 type Props = {
   day: string;
@@ -39,28 +30,9 @@ type Props = {
 export default function DateFilter({ day, month, year, onDayChange, onMonthChange, onYearChange, onReset, className, showDay = true }: Props) {
   return (
     <div className={className ?? 'flex flex-wrap items-center gap-2 px-5 py-3 border-b border-gray-100 bg-white'}>
-      {showDay && (
-        <Field>
-          <select value={day} onChange={(e) => onDayChange(e.target.value)} className={`${selectClass} w-24`}>
-            <option value="">Tanggal</option>
-            {DAYS.map((d) => <option key={d} value={d}>{d}</option>)}
-          </select>
-        </Field>
-      )}
-
-      <Field>
-        <select value={month} onChange={(e) => onMonthChange(e.target.value)} className={`${selectClass} w-36`}>
-          <option value="">Bulan</option>
-          {MONTHS.map((m) => <option key={m.v} value={m.v}>{m.l}</option>)}
-        </select>
-      </Field>
-
-      <Field>
-        <select value={year} onChange={(e) => onYearChange(e.target.value)} className={`${selectClass} w-28`}>
-          <option value="">Tahun</option>
-          {YEARS.map((y) => <option key={y} value={y}>{y}</option>)}
-        </select>
-      </Field>
+      {showDay && <SelectField aria-label="Filter tanggal" value={day} onValueChange={onDayChange} options={DAY_OPTIONS} placeholder="Tanggal" className={`${trigger} w-28`} />}
+      <SelectField aria-label="Filter bulan" value={month} onValueChange={onMonthChange} options={MONTH_OPTIONS} placeholder="Bulan" className={`${trigger} w-36`} />
+      <SelectField aria-label="Filter tahun" value={year} onValueChange={onYearChange} options={YEAR_OPTIONS} placeholder="Tahun" className={`${trigger} w-28`} />
 
       {((showDay && day) || month || year) && (
         <button type="button" onClick={onReset} className="text-xs text-orange-600 font-bold hover:underline ml-1">

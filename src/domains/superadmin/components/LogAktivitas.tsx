@@ -1,5 +1,7 @@
 "use client";
 
+import SelectField from '@/shared/components/SelectField';
+import DatePicker from '@/shared/components/DatePicker';
 import { TABLE, THEAD, TH, TD, TR, TD_EMPTY } from "@/shared/components/table-styles";
 import { Button } from "@/components/ui/button";
 import { Fragment, useState } from "react";
@@ -172,28 +174,11 @@ export default function LogAktivitas() {
         <div className="flex flex-wrap items-end gap-3 border-b border-gray-100 p-5">
           <label className={label}>
             Data
-            <select value={tableName} onChange={(e) => setTableName(e.target.value)} className={`${field} min-w-44`}>
-              <option value="">Semua data</option>
-              {tables
-                ?.map((t) => [t, tableLabel(t)] as const)
-                .sort((a, b) => a[1].localeCompare(b[1], "id"))
-                .map(([t, l]) => (
-                  <option key={t} value={t}>
-                    {l}
-                  </option>
-                ))}
-            </select>
+            <SelectField aria-label="Data" value={tableName} onValueChange={setTableName} className="min-w-44 h-9 bg-white" options={[{ value: "", label: "Semua data" }, ...(tables?.map((t) => ({ value: t, label: tableLabel(t) })).sort((a, b) => a.label.localeCompare(b.label, "id")) ?? [])]} />
           </label>
           <label className={label}>
             Aksi
-            <select value={action} onChange={(e) => setAction(e.target.value as typeof action)} className={`${field} min-w-32`}>
-              <option value="">Semua aksi</option>
-              {Object.entries(ACTIONS).map(([value, a]) => (
-                <option key={value} value={value}>
-                  {a.label}
-                </option>
-              ))}
-            </select>
+            <SelectField aria-label="Aksi" value={action} onValueChange={(v) => setAction(v as typeof action)} className="min-w-32 h-9 bg-white" options={[{ value: "", label: "Semua aksi" }, ...Object.entries(ACTIONS).map(([value, a]) => ({ value, label: a.label }))]} />
           </label>
           <label className={label}>
             ID Data
@@ -207,11 +192,11 @@ export default function LogAktivitas() {
           </label>
           <label className={label}>
             Dari tanggal
-            <input type="date" value={startDate} max={endDate || undefined} onChange={(e) => setStartDate(e.target.value)} className={field} />
+            <DatePicker value={startDate} max={endDate} onChange={setStartDate} />
           </label>
           <label className={label}>
             Sampai tanggal
-            <input type="date" value={endDate} min={startDate || undefined} onChange={(e) => setEndDate(e.target.value)} className={field} />
+            <DatePicker value={endDate} min={startDate} onChange={setEndDate} />
           </label>
           {filtered && (
             <Button type="button" variant="ghost" onClick={reset} className="px-2 text-gray-500 hover:text-gray-800">

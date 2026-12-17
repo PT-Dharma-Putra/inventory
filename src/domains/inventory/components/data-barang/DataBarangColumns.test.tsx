@@ -55,6 +55,7 @@ describe.each([
     // Filter PPIC masih berupa tombol tanpa panel; enam layar lain memakai panel supplier.
     if (_division !== 'PPIC') {
       fireEvent.click(filter);
+      fireEvent.click(screen.getByRole('combobox', { name: 'Filter supplier' }));
       expect(await screen.findByRole('option', { name: 'PT Kayu' })).toBeTruthy();
     }
   });

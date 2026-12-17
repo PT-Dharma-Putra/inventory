@@ -1,10 +1,11 @@
 "use client";
 
+import DatePicker from '@/shared/components/DatePicker';
 import { TABLE, THEAD, TH, TD } from '@/shared/components/table-styles';
 import { toast } from 'sonner';
 import { escapeHtml } from '@/shared/lib/escape-html';
-import React, { useRef, useState } from 'react';
-import { Search, ChevronDown, CalendarDays } from 'lucide-react';
+import React, { useState } from 'react';
+import { Search, ChevronDown } from 'lucide-react';
 import { listMutations } from '@/domains/ppic/api';
 import { listLocations } from '@/domains/inventory/api';
 import Pagination from '@/shared/components/Pagination';
@@ -48,7 +49,6 @@ function FilterRow({ id, label, children }: { id: string; label: string; childre
   );
 }
 
-// Input tanggal dengan ikon kalender
 function DateInput({ id, value, onChange, min, max }: {
   id: string;
   value: string;
@@ -56,29 +56,7 @@ function DateInput({ id, value, onChange, min, max }: {
   min?: string;
   max?: string;
 }) {
-  const ref = useRef<HTMLInputElement>(null);
-  return (
-    <>
-      <input
-        ref={ref}
-        id={id}
-        type="date"
-        value={value}
-        min={min}
-        max={max}
-        onChange={(e) => onChange(e.target.value)}
-        className={`${fieldClass} [&::-webkit-calendar-picker-indicator]:hidden`}
-      />
-      <button
-        type="button"
-        aria-label="Buka kalender"
-        onClick={() => ref.current?.showPicker()}
-        className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-800 hover:opacity-70"
-      >
-        <CalendarDays className="w-5 h-5" />
-      </button>
-    </>
-  );
+  return <DatePicker id={id} value={value} onChange={onChange} min={min} max={max} className="w-full" />;
 }
 
 export default function RekapMutasiBarang() {

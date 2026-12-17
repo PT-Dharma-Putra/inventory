@@ -47,7 +47,7 @@ describe('dashboard layout guard', () => {
     renderLayout();
     await waitFor(() => expect(router.replace).toHaveBeenCalledWith('/?next=%2Fdashboard%2Fppic%2Fmaster%2Fdata-barang'));
     expect(screen.queryByText('ISI HALAMAN')).toBeNull();
-    expect(screen.queryByText('Logout')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Menu profil' })).toBeNull();
   });
 
   it('renders children, user name and role for an allowed path', async () => {
@@ -68,8 +68,8 @@ describe('dashboard layout guard', () => {
     expect(await screen.findByText('Akses Ditolak')).not.toBeNull();
     expect(screen.queryByText('ISI HALAMAN')).toBeNull();
     expect(screen.getByText('Kembali ke Beranda').getAttribute('href')).toBe('/dashboard/ppic');
-    // chrome (sidebar) stays visible
-    expect(screen.getAllByText('Logout').length).toBeGreaterThan(0);
+    // chrome (header) stays visible
+    expect(screen.getByRole('button', { name: 'Menu profil' })).not.toBeNull();
   });
 
   it('denies non-superadmins on /dashboard/superadmin and allows superadmins', async () => {
@@ -100,7 +100,8 @@ describe('dashboard layout guard', () => {
     const api = installFakeApi({ 'POST /api/v1/auth/refresh': me([]), 'POST /api/v1/auth/logout': null });
     renderLayout();
     await screen.findByText('ISI HALAMAN');
-    fireEvent.click(screen.getAllByText('Logout')[0]);
+    fireEvent.click(screen.getByRole('button', { name: 'Menu profil' }));
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Keluar' }));
     await waitFor(() => expect(router.push).toHaveBeenCalledWith('/'));
     expect(api.calls('POST /api/v1/auth/logout')).toHaveLength(1);
   });

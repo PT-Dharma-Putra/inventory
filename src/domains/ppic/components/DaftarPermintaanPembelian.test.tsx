@@ -45,7 +45,7 @@ describe.each([
     const button = screen.getByRole('menuitem', { name: 'Cetak' });
     fireEvent.click(button);
     await openActions();
-    expect((screen.getByRole('menuitem', { name: 'Mencetak...' }) as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.getByRole('menuitem', { name: 'Mencetak...' }).getAttribute('aria-disabled')).toBe('true');
     await waitFor(() => expect(cetak.cetakLaporan).toHaveBeenCalledTimes(1));
     const [title, html, options] = cetak.cetakLaporan.mock.calls[0] as unknown as [string, string, { meta: string[] }];
     expect(title).toBe('Form Permintaan Pembelian Bahan Baku');
@@ -61,7 +61,7 @@ describe.each([
     expect(screen.getByRole('menuitem', { name: 'Edit' }).getAttribute('href')).toBe(`${basePath}/1/edit`);
     await act(async () => { finishPrint(); });
     await waitFor(() => expect(screen.getByRole('menuitem', { name: 'Cetak' })).not.toBeNull());
-    expect((screen.getByRole('menuitem', { name: 'Cetak' }) as HTMLButtonElement).disabled).toBe(false);
+    expect(screen.getByRole('menuitem', { name: 'Cetak' }).getAttribute('aria-disabled')).toBe(null);
   });
 
   it('menampilkan kegagalan cetak dan mengaktifkan kembali tombol', async () => {
@@ -72,7 +72,7 @@ describe.each([
     fireEvent.click(screen.getByRole('menuitem', { name: 'Cetak' }));
     expect((await screen.findByRole('alert')).textContent).toBe('Gagal membuka cetak');
     await openActions();
-    expect((screen.getByRole('menuitem', { name: 'Cetak' }) as HTMLButtonElement).disabled).toBe(false);
+    expect(screen.getByRole('menuitem', { name: 'Cetak' }).getAttribute('aria-disabled')).toBe(null);
   });
 
   it('menonaktifkan cetak jika payload tidak tersedia', async () => {
@@ -80,7 +80,7 @@ describe.each([
     render(withUser(<Component />, ['approval.view']));
     await openActions();
     const button = screen.getByRole('menuitem', { name: 'Cetak' });
-    expect((button as HTMLButtonElement).disabled).toBe(true);
+    expect(button.getAttribute('aria-disabled')).toBe('true');
     fireEvent.click(button);
     expect(cetak.cetakLaporan).not.toHaveBeenCalled();
   });

@@ -1,5 +1,6 @@
 "use client";
 
+import DatePicker from '@/shared/components/DatePicker';
 import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
@@ -153,14 +154,12 @@ export default function KartuStokDetail() {
                     <div id="kartu-stok-detail-period" role="group" aria-label="Filter tanggal kartu stok" className="flex flex-wrap items-end gap-3 px-5 py-3 border-b border-gray-100 bg-white">
                         <div>
                             <label htmlFor="ks-mulai" className="block text-xs text-gray-600 mb-1">Dari tanggal</label>
-                            <input id="ks-mulai" type="date" value={startDate} max={endDate || undefined} onChange={(e) => setStartDate(e.target.value)}
-                                className="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white text-gray-800 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" />
+                            <DatePicker id="ks-mulai" value={startDate} onChange={setStartDate} />
                         </div>
                         <span className="pb-2.5 text-xs text-gray-500 font-medium">s/d</span>
                         <div>
                             <label htmlFor="ks-akhir" className="block text-xs text-gray-600 mb-1">Sampai tanggal</label>
-                            <input id="ks-akhir" type="date" value={endDate} min={startDate || undefined} onChange={(e) => setEndDate(e.target.value)}
-                                className="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white text-gray-800 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" />
+                            <DatePicker id="ks-akhir" value={endDate} onChange={setEndDate} />
                         </div>
                         {activeDateFilters > 0 ? (
                             <Button type="button" onClick={() => { setStartDate(''); setEndDate(''); }} variant="link" size="sm" className="pb-2.5">

@@ -1,5 +1,7 @@
 'use client';
 
+import SelectField from '@/shared/components/SelectField';
+import DatePicker from '@/shared/components/DatePicker';
 import { escapeHtml } from '@/shared/lib/escape-html';
 import React, { useState } from 'react';
 import { usePathname } from 'next/navigation';
@@ -251,35 +253,21 @@ export default function LaporanBarangMasuk() {
             {showSourceFilter && (
               <div>
                 <label className="block text-xs font-medium text-gray-600 mb-1.5">Sumber Inbound</label>
-                <select
-                  value={filterSumber}
-                  onChange={(e) => setFilterSumber(e.target.value as 'ALL' | InboundSource)}
-                  className="border border-gray-200 rounded-xl px-3 py-2 text-sm bg-white text-gray-800 shadow-xs focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
-                >
-                  <option value="ALL">Semua Sumber (Supplier / Produksi)</option>
-                  <option value="SUPPLIER">Supplier (PO)</option>
-                  <option value="PRODUKSI">Barang Jadi Produksi</option>
-                  <option value="KLIEN">Barang Kembali</option>
-                </select>
+                <SelectField aria-label="Sumber Inbound" value={filterSumber} onValueChange={(v) => setFilterSumber(v as 'ALL' | InboundSource)} className="h-9 min-w-56 rounded-xl bg-white" options={[
+                    { value: 'ALL', label: 'Semua Sumber (Supplier / Produksi)' },
+                    { value: 'SUPPLIER', label: 'Supplier (PO)' },
+                    { value: 'PRODUKSI', label: 'Barang Jadi Produksi' },
+                    { value: 'KLIEN', label: 'Barang Kembali' },
+                  ]} />
               </div>
             )}
 
             <div>
               <label className="block text-xs font-medium text-gray-600 mb-1.5">Periode Tanggal</label>
               <div className="flex items-center gap-2 bg-white border border-gray-200 rounded-xl px-2.5 py-1.5 shadow-xs focus-within:ring-2 focus-within:ring-blue-500/20 focus-within:border-blue-500">
-                <input
-                  type="date"
-                  value={startDate}
-                  onChange={(e) => setStartDate(e.target.value)}
-                  className="text-sm bg-transparent text-gray-700 focus:outline-none"
-                />
+                <DatePicker aria-label="Dari tanggal" value={startDate} onChange={setStartDate} />
                 <span className="text-xs text-gray-400 font-medium">s/d</span>
-                <input
-                  type="date"
-                  value={endDate}
-                  onChange={(e) => setEndDate(e.target.value)}
-                  className="text-sm bg-transparent text-gray-700 focus:outline-none"
-                />
+                <DatePicker aria-label="Sampai tanggal" value={endDate} onChange={setEndDate} />
               </div>
             </div>
 

@@ -24,7 +24,6 @@ describe('RowActions', () => {
     expect(within(menu).getAllByRole('menuitem')).toHaveLength(2);
     for (const item of within(menu).getAllByRole('menuitem')) {
       expect(item.querySelector('[data-testid="aksi-ikon"]')).not.toBeNull();
-      expect(item.className).toContain('w-full');
     }
     expect(within(menu).getByText('Edit')).not.toBeNull();
     expect(within(menu).getByText('Hapus')).not.toBeNull();

@@ -43,6 +43,7 @@ describe('DataBarang list', () => {
     expect(screen.queryByText('PL-778')).toBeNull();
     expect(screen.getByText('Barang 2')).not.toBeNull();
     fireEvent.click(screen.getByRole('button', { name: /Filter/ }));
+    fireEvent.click(screen.getByRole('combobox', { name: 'Filter supplier' }));
     expect(await screen.findByRole('option', { name: 'PT Kayu' })).not.toBeNull();
   });
 
@@ -121,6 +122,7 @@ describe('DataBarang reference lists', () => {
     await screen.findByText('Barang 1');
     expect(await screen.findByText('Z99')).not.toBeNull();
     fireEvent.click(screen.getByRole('button', { name: /Filter/ }));
+    fireEvent.click(screen.getByRole('combobox', { name: 'Filter supplier' }));
     expect(await screen.findByRole('option', { name: 'PT Halaman Dua' })).not.toBeNull();
     expect(api.calls('GET /api/v1/locations')).toHaveLength(2);
     expect(api.calls('GET /api/v1/suppliers')).toHaveLength(2);

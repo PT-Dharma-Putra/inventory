@@ -1,3 +1,4 @@
+import { pickOption, pickDate } from '@/test/pick-option';
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { installFakeApi, paged } from "@/test/fake-api";
@@ -47,12 +48,12 @@ describe("Log Aktivitas (superadmin)", () => {
       "GET /api/v1/audit-logs/tables": ["items", "suppliers"],
     });
     render(<LogAktivitas />);
-    await screen.findByRole("option", { name: "Supplier" });
+    await waitFor(() => expect(api.calls("GET /api/v1/audit-logs/tables")).toHaveLength(1));
 
-    fireEvent.change(screen.getByLabelText("Data"), { target: { value: "suppliers" } });
-    fireEvent.change(screen.getByLabelText("Aksi"), { target: { value: "DELETE" } });
-    fireEvent.change(screen.getByLabelText("Dari tanggal"), { target: { value: "2026-11-01" } });
-    fireEvent.change(screen.getByLabelText("Sampai tanggal"), { target: { value: "2026-11-14" } });
+    await pickOption("Data", "Supplier");
+    await pickOption("Aksi", /Hapus|Delete/i);
+    await pickDate("Dari tanggal", "2026-11-01");
+    await pickDate("Sampai tanggal", "2026-11-14");
 
     await waitFor(() => {
       const query = api.calls("GET /api/v1/audit-logs").at(-1)!.query;

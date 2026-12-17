@@ -1,5 +1,6 @@
 "use client";
 
+import DatePicker from '@/shared/components/DatePicker';
 import { TABLE, THEAD, TH, TD } from '@/shared/components/table-styles';
 import { toast } from 'sonner';
 import { escapeHtml } from '@/shared/lib/escape-html';
@@ -194,9 +195,9 @@ export default function RekapDokubahView({ detailPath, showAnggaran = false, sor
             <span className={labelClass}>Periode</span>
             <span className="text-gray-800">:</span>
             <div className="flex items-center gap-2">
-              <input type="date" aria-label="Periode dari" value={filterDari} onChange={(e) => setFilterDari(e.target.value)} className={`${fieldClass} pr-3`} />
+              <DatePicker aria-label="Periode dari" value={filterDari} onChange={setFilterDari} />
               <span className="text-xs text-gray-500">s/d</span>
-              <input type="date" aria-label="Periode sampai" value={filterSampai} onChange={(e) => setFilterSampai(e.target.value)} className={`${fieldClass} pr-3`} />
+              <DatePicker aria-label="Periode sampai" value={filterSampai} onChange={setFilterSampai} />
             </div>
           </div>
 

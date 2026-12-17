@@ -80,7 +80,8 @@ for (const [division, Component] of [['Gudang', DataLokasi], ['Superadmin', Data
       clickEdit('A.1.1');
       expect(screen.queryByLabelText('Nama rak B.2.3')).toBeNull();
       expect(screen.getAllByRole('button', { name: 'Simpan' })).toHaveLength(1);
-      expect(rowAction('B.2.3', 'Edit lokasi B.2.3').hasAttribute('disabled')).toBe(true);
+      const edit = rowAction('B.2.3', 'Edit lokasi B.2.3');
+      expect(edit.hasAttribute('disabled') || edit.getAttribute('aria-disabled') === 'true').toBe(true);
       fireEvent.change(screen.getByLabelText('Nama rak A.1.1'), { target: { value: 'C' } });
       fireEvent.click(screen.getByRole('button', { name: 'Batal' }));
       expect(screen.queryByLabelText('Nama rak A.1.1')).toBeNull();

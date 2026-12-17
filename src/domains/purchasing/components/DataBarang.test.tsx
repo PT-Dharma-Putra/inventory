@@ -38,6 +38,7 @@ it('DataBarang memuat semua halaman lokasi dan supplier', async () => {
   // Id 150 hanya ada di halaman kedua.
   expect(screen.queryByRole('columnheader', { name: 'Supplier' })).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: /Filter/ }));
+  fireEvent.click(screen.getByRole('combobox', { name: 'Filter supplier' }));
   expect(await screen.findByRole('option', { name: 'Supplier Terakhir' })).not.toBeNull();
 });
 

@@ -1,5 +1,6 @@
 "use client";
 
+import DatePicker from '@/shared/components/DatePicker';
 import Link from 'next/link';
 import { useState } from 'react';
 import { useParams } from 'next/navigation';
@@ -38,11 +39,11 @@ function ReceiptDetail({ itemId }: { itemId: number }) {
       <div role="group" aria-label="Filter penerimaan barang" className="mb-4 flex flex-wrap items-end gap-3">
         <div>
           <label htmlFor="receipt-start" className="mb-1 block text-xs text-gray-600">Dari tanggal</label>
-          <input id="receipt-start" type="date" value={startDate} max={endDate || undefined} onChange={(e) => setStartDate(e.target.value)} className="rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-700" />
+          <DatePicker id="receipt-start" value={startDate} onChange={setStartDate} />
         </div>
         <div>
           <label htmlFor="receipt-end" className="mb-1 block text-xs text-gray-600">Sampai tanggal</label>
-          <input id="receipt-end" type="date" value={endDate} min={startDate || undefined} onChange={(e) => setEndDate(e.target.value)} className="rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-700" />
+          <DatePicker id="receipt-end" value={endDate} onChange={setEndDate} />
         </div>
         <div className="w-full sm:w-64">
           <span className="mb-1 block text-xs text-gray-600">Supplier</span>

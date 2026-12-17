@@ -1,5 +1,6 @@
 "use client";
 
+import DatePicker from '@/shared/components/DatePicker';
 import { TABLE, THEAD, TH, TD } from '@/shared/components/table-styles';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
@@ -215,9 +216,9 @@ export default function DokubahPPIC() {
               <div>
                 <label className="block text-xs font-medium text-gray-600 mb-1">Tanggal Mulai</label>
                 <div className="flex items-center gap-2">
-                  <input type="date" value={filterDari} onChange={(e) => setFilterDari(e.target.value)} className={filterInputClass} aria-label="Tanggal mulai dari" />
+                  <DatePicker value={filterDari} onChange={setFilterDari} aria-label="Tanggal mulai dari" />
                   <span className="text-xs text-gray-500">s/d</span>
-                  <input type="date" value={filterSampai} onChange={(e) => setFilterSampai(e.target.value)} className={filterInputClass} aria-label="Tanggal mulai sampai" />
+                  <DatePicker value={filterSampai} onChange={setFilterSampai} aria-label="Tanggal mulai sampai" />
                 </div>
               </div>
 

@@ -354,7 +354,7 @@ describe('DataBarang superadmin: pemetaan supplier massal', () => {
 
     fireEvent.click(screen.getByRole('checkbox', { name: 'Pilih Barang 1' }));
     openBulkMenu();
-    expect((screen.getByRole('menuitem', { name: 'Edit Supplier' }) as HTMLButtonElement).disabled).toBe(false);
+    expect(screen.getByRole('menuitem', { name: 'Edit Supplier' }).getAttribute('aria-disabled')).toBe(null);
     expect(screen.queryByRole('menuitem', { name: 'Pasang Foto Massal' })).toBeNull();
     expect(screen.queryByRole('menuitem', { name: 'Ganti Kode Massal' })).toBeNull();
 

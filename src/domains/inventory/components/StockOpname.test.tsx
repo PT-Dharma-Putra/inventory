@@ -1,3 +1,4 @@
+import { pickOption } from '@/test/pick-option';
 import { beforeEach, describe, it, expect, vi } from 'vitest';
 import { render, screen, waitFor, fireEvent, within } from '@testing-library/react';
 import { installFakeApi, paged, fail } from '@/test/fake-api';
@@ -88,9 +89,8 @@ describe('StockOpname list', () => {
     render(withUser(<StockOpname />, ['stock-opname.view']));
     await screen.findByText('Stok Opname Maret 2026');
     fireEvent.click(screen.getByRole('button', { name: /Filter/ }));
-    const [bulan, tahun] = screen.getAllByRole('combobox');
-    fireEvent.change(bulan, { target: { value: '03' } });
-    fireEvent.change(tahun, { target: { value: '2026' } });
+    await pickOption('Filter bulan', 'Maret');
+    await pickOption('Filter tahun', '2026');
     await waitFor(() => expect(api.calls('GET /api/v1/stock-opname').at(-1)!.query.get('month')).toBe('3'));
     expect(api.calls('GET /api/v1/stock-opname').at(-1)!.query.get('year')).toBe('2026');
     fireEvent.click(screen.getByRole('button', { name: /Periode Stock Opname/ }));

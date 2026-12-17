@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import { Package, LogOut, Menu, PanelLeft, X } from 'lucide-react';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { refreshSession, logout } from '@/domains/auth/api';
 import type { AuthUser } from '@/domains/auth/types';
 import SidebarNav from '@/domains/auth/components/SidebarNav';
@@ -10,7 +11,7 @@ import AccessDenied from '@/domains/auth/components/AccessDenied';
 import { canAccess } from '@/domains/auth/nav';
 import { AuthUserProvider } from '@/domains/auth/user-context';
 import NotificationBell from '@/domains/notification/components/NotificationBell';
-import TextSizeControl from '@/shared/components/TextSizeControl';
+import TextSizeControl, { applyStoredTextSize, resetTextSize } from '@/shared/components/TextSizeControl';
 
 export default function DashboardLayout({
   children,
@@ -37,6 +38,10 @@ export default function DashboardLayout({
       .finally(() => setIsMounted(true));
   }, [router]);
 
+  useEffect(() => {
+    if (user) applyStoredTextSize(user.id);
+  }, [user]);
+
   // Warna aksi per divisi (lihat [data-divisi] di globals.css). Dipasang di <html> supaya dialog yang di-portal ke body ikut.
   const divisi = pathname?.split('/')[2] ?? '';
   useEffect(() => {
@@ -55,6 +60,7 @@ export default function DashboardLayout({
 
   const handleLogout = async () => {
     await logout();
+    resetTextSize();
     router.push("/");
   };
 
@@ -84,18 +90,6 @@ export default function DashboardLayout({
           <SidebarNav user={user} pathname={pathname} />
         </div>
 
-        <div className="p-4 border-t border-gray-100">
-          <TextSizeControl />
-          <button 
-            onClick={handleLogout}
-            className="flex items-center gap-3 px-4 py-3 w-full text-red-500 rounded-xl hover:bg-red-50 transition-all duration-200 group"
-          >
-             <div className="w-8 h-8 rounded-lg bg-red-50 flex items-center justify-center group-hover:bg-red-100 transition-colors">
-               <LogOut className="w-4 h-4" />
-             </div>
-             <span className="font-semibold">Logout</span>
-          </button>
-        </div>
       </aside>
 
       {/* Mobile navigation drawer */}
@@ -114,16 +108,6 @@ export default function DashboardLayout({
             </div>
             <div className="flex-1 overflow-y-auto py-6 px-4">
               <SidebarNav user={user} pathname={pathname} onNavigate={() => setMobileNavOpen(false)} />
-            </div>
-            <div className="p-4 border-t border-gray-100">
-              <TextSizeControl />
-              <button
-                onClick={handleLogout}
-                className="flex items-center gap-3 px-4 py-3 w-full text-red-500 rounded-xl hover:bg-red-50 transition-all duration-200"
-              >
-                <LogOut className="w-4 h-4" />
-                <span className="font-semibold">Logout</span>
-              </button>
             </div>
           </aside>
         </div>
@@ -160,13 +144,27 @@ export default function DashboardLayout({
 
           <div className="flex items-center gap-4">
              <NotificationBell />
-             <div className=" flex-col items-end hidden md:flex">
-                <span className="text-sm font-semibold text-gray-800">{userName || "User"}</span>
-                <span className="text-xs text-gray-500">{userJabatan}</span>
-             </div>
-             <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 font-bold shadow-inner">
-               {userName?.charAt(0) || "U"}
-             </div>
+             <DropdownMenu>
+               <DropdownMenuTrigger className="flex items-center gap-3 rounded-lg p-1 hover:bg-gray-100" aria-label="Menu profil">
+                 <div className="flex-col items-end hidden md:flex">
+                   <span className="text-sm font-semibold text-gray-800">{userName || "User"}</span>
+                   <span className="text-xs text-gray-500">{userJabatan}</span>
+                 </div>
+                 <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 font-bold shadow-inner">
+                   {userName?.charAt(0) || "U"}
+                 </div>
+               </DropdownMenuTrigger>
+               <DropdownMenuContent align="end" className="w-64">
+                 <DropdownMenuGroup>
+                   <DropdownMenuLabel>Tampilan</DropdownMenuLabel>
+                   <div className="px-1.5 pb-1.5"><TextSizeControl userId={user.id} /></div>
+                 </DropdownMenuGroup>
+                 <DropdownMenuSeparator />
+                 <DropdownMenuItem variant="destructive" onClick={handleLogout}>
+                   <LogOut /> Keluar
+                 </DropdownMenuItem>
+               </DropdownMenuContent>
+             </DropdownMenu>
           </div>
         </header>
 

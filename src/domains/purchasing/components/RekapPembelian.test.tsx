@@ -1,3 +1,4 @@
+import { pickOption } from '@/test/pick-option';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { fail, installFakeApi, paged, type FakeRequest } from '@/test/fake-api';
@@ -148,12 +149,12 @@ describe('filter permintaan pembelian Purchasing', () => {
     render(<RekapPembelianPurchasing />);
     await screen.findByText('Sudah datang semua');
     fireEvent.click(screen.getByRole('button', { name: 'Filter' }));
-    fireEvent.change(screen.getByRole('combobox', { name: 'Filter status' }), { target: { value: 'Disetujui' } });
+    await pickOption('Filter status', 'Disetujui');
     await waitFor(() => expect(screen.getAllByRole('row')).toHaveLength(3));
-    fireEvent.change(screen.getByRole('combobox', { name: 'Filter kedatangan' }), { target: { value: 'Belum datang semua' } });
+    await pickOption('Filter kedatangan', 'Belum datang semua');
     await waitFor(() => expect(screen.getAllByRole('link', { name: 'Lihat Permintaan' }).map((a) => a.getAttribute('href')))
       .toEqual(['/dashboard/purchasing/laporan/rekap-pembelian/permintaan-pembelian/9']));
-    fireEvent.change(screen.getAllByRole('combobox')[2], { target: { value: '2026' } });
+    await pickOption('Filter tahun', '2026');
     await waitFor(() => expect(api.calls('GET /api/v1/approvals').at(-1)!.query.get('startDate')).toBe('2026-01-01'));
   });
 

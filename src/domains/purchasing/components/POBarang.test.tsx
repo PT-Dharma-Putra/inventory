@@ -1,3 +1,4 @@
+import { pickOption } from '@/test/pick-option';
 import { beforeEach, describe, it, expect, vi } from 'vitest';
 import { render, screen, waitFor, fireEvent, within } from '@testing-library/react';
 import { fail, installFakeApi, paged, type FakeRequest } from '@/test/fake-api';
@@ -44,9 +45,8 @@ describe('purchasing POBarang', () => {
     await waitFor(() => expect(lastQ(api).get('search')).toBe('PO-1'));
     expect(lastQ(api).get('page')).toBe('1');
     fireEvent.click(screen.getByRole('button', { name: 'Filter' }));
-    const selects = screen.getAllByRole('combobox');
-    fireEvent.change(selects[2], { target: { value: '2026' } });
-    fireEvent.change(selects[1], { target: { value: '05' } });
+    await pickOption('Filter tahun', '2026');
+    await pickOption('Filter bulan', 'Mei');
     await waitFor(() => expect(lastQ(api).get('startDate')).toBe('2026-05-01'));
     expect(lastQ(api).get('endDate')).toBe('2026-05-31');
     expect(lastQ(api).get('page')).toBe('1');

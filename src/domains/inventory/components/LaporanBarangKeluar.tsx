@@ -1,5 +1,6 @@
 "use client";
 
+import DatePicker from '@/shared/components/DatePicker';
 import { escapeHtml } from '@/shared/lib/escape-html';
 import React, { useState } from 'react';
 import { Search, Eye, Loader2, AlertCircle, PackageMinus, Layers, Inbox, X } from 'lucide-react';
@@ -243,19 +244,9 @@ export default function LaporanBarangKeluar() {
                         <div>
                             <label className="block text-xs font-medium text-gray-600 mb-1.5">Periode Tanggal</label>
                             <div className="flex items-center gap-2 bg-white border border-gray-200 rounded-xl px-2.5 py-1.5 shadow-xs focus-within:ring-2 focus-within:ring-blue-500/20 focus-within:border-blue-500">
-                                <input
-                                    type="date"
-                                    value={startDate}
-                                    onChange={(e) => setStartDate(e.target.value)}
-                                    className="text-sm bg-transparent text-gray-700 focus:outline-none"
-                                />
+                                <DatePicker aria-label="Dari tanggal" value={startDate} onChange={setStartDate} />
                                 <span className="text-xs text-gray-400 font-medium">s/d</span>
-                                <input
-                                    type="date"
-                                    value={endDate}
-                                    onChange={(e) => setEndDate(e.target.value)}
-                                    className="text-sm bg-transparent text-gray-700 focus:outline-none"
-                                />
+                                <DatePicker aria-label="Sampai tanggal" value={endDate} onChange={setEndDate} />
                             </div>
                         </div>
                     </div>

@@ -1,6 +1,7 @@
 import { AuthUserProvider } from '@/domains/auth/user-context';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, waitFor, fireEvent, within, act } from '@testing-library/react';
+import { pickOption } from '@/test/pick-option';
 import { installFakeApi, paged, fail } from '@/test/fake-api';
 import * as inventoryApi from '@/domains/inventory/api';
 import * as printFormulir from '@/domains/inventory/print-formulir';
@@ -70,8 +71,6 @@ function setup(extra: Record<string, unknown> = {}, rows: unknown = paged([inbou
   return { api, view };
 }
 const lastList = (api: ReturnType<typeof installFakeApi>) => api.calls('GET /api/v1/inbound').at(-1)!.query;
-// DateFilter selects have no label; pick each one by its placeholder option (Tanggal / Bulan / Tahun).
-const dateSelect = (placeholder: string) => screen.getByRole('option', { name: placeholder }).closest('select') as HTMLSelectElement;
 const formDialog = () => screen.getByRole('dialog', { name: 'FORM BARANG MASUK' });
 const previewDialog = () => screen.getByRole('dialog', { name: 'PREVIEW BARANG MASUK' });
 const arrived = (name = 'Triplex 1') => screen.getByLabelText(`Jumlah Sesuai Kedatangan ${name}`) as HTMLInputElement;
@@ -169,9 +168,9 @@ describe('BarangMasuk list', () => {
     await waitFor(() => expect(lastList(api).get('search')).toBe('kayu'));
 
     fireEvent.click(screen.getByRole('button', { name: /^Filter/ }));
-    fireEvent.change(dateSelect('Tahun'), { target: { value: '2026' } });
-    fireEvent.change(dateSelect('Bulan'), { target: { value: '03' } });
-    fireEvent.change(dateSelect('Tanggal'), { target: { value: '05' } });
+    await pickOption('Filter tahun', '2026');
+    await pickOption('Filter bulan', 'Maret');
+    await pickOption('Filter tanggal', '05');
     await waitFor(() => expect(lastList(api).get('startDate')).toBe('2026-03-05'));
     expect(lastList(api).get('endDate')).toBe('2026-03-05');
   });
@@ -180,9 +179,9 @@ describe('BarangMasuk list', () => {
     setup();
     await screen.findByText('Triplex 1');
     fireEvent.click(screen.getByRole('button', { name: 'Filter' }));
-    fireEvent.change(dateSelect('Tahun'), { target: { value: '2026' } });
+    await pickOption('Filter tahun', '2026');
     expect(screen.getByRole('button', { name: 'Filter (1)' })).not.toBeNull();
-    fireEvent.change(dateSelect('Bulan'), { target: { value: '03' } });
+    await pickOption('Filter bulan', 'Maret');
     expect(screen.getByRole('button', { name: 'Filter (2)' })).not.toBeNull();
   });
 

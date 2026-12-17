@@ -24,7 +24,7 @@ for (const [division, Page] of [['Purchasing', Purchasing], ['Superadmin', Super
       expect(screen.queryByRole('menuitem')).toBeNull();
       fireEvent.click(trigger);
       const actions = screen.getAllByRole('menuitem');
-      expect(actions.map((action) => action.getAttribute('aria-label'))).toEqual(labels);
+      expect(actions.map((action) => action.textContent)).toEqual(labels);
       for (const [index, action] of actions.entries()) {
         expect(action.querySelector('svg')).not.toBeNull();
         expect(action.textContent).toBe(labels[index]);

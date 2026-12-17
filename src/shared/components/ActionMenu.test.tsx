@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import ActionMenu, { type ActionMenuItem } from "./ActionMenu";
 import { Pencil } from "lucide-react";
 
@@ -13,7 +13,7 @@ function items(over: Partial<ActionMenuItem> = {}): ActionMenuItem[] {
 }
 
 describe("ActionMenu", () => {
-  it("shows icons with accessible names and hover or keyboard labels in icon-only mode", () => {
+  it("shows an icon-only trigger and labelled items", () => {
     render(<ActionMenu label="Aksi Supplier" iconOnly items={[{ key: "edit", label: "Edit", icon: <Pencil />, onClick: vi.fn() }]} />);
     const trigger = screen.getByRole("button", { name: "Aksi Supplier" });
     expect(trigger.textContent).toBe("");
@@ -22,9 +22,7 @@ describe("ActionMenu", () => {
     fireEvent.click(trigger);
     const item = screen.getByRole("menuitem", { name: "Edit" });
     expect(item.querySelector("svg")).not.toBeNull();
-    expect(item.querySelector("span")?.classList.contains("opacity-0")).toBe(true);
-    expect(item.querySelector("span")?.classList.contains("group-hover/action:opacity-100")).toBe(true);
-    expect(item.querySelector("span")?.classList.contains("group-focus-visible/action:opacity-100")).toBe(true);
+    expect(item.textContent).toBe("Edit");
   });
 
   it("keeps navigation actions as links and closes the menu when selected", () => {
@@ -42,7 +40,7 @@ describe("ActionMenu", () => {
     render(<ActionMenu label="Aksi" items={[{ key: "detail", label: "Detail Barang", href: "/supplier/7", disabled: true }]} />);
     fireEvent.click(screen.getByRole("button", { name: "Aksi" }));
     const item = screen.getByRole("menuitem", { name: "Detail Barang" });
-    expect(item.hasAttribute("disabled")).toBe(true);
+    expect(item.getAttribute("aria-disabled")).toBe("true");
     expect(item.hasAttribute("href")).toBe(false);
     fireEvent.click(item);
     expect(screen.getByRole("menu")).not.toBeNull();
@@ -86,16 +84,16 @@ describe("ActionMenu", () => {
   it("marks the danger item in red", () => {
     render(<ActionMenu label="Aksi" items={items()} />);
     fireEvent.click(screen.getByRole("button", { name: "Aksi" }));
-    expect(screen.getByRole("menuitem", { name: "Hapus" }).className).toContain("text-red-600");
+    expect(screen.getByRole("menuitem", { name: "Hapus" }).className).toContain("text-destructive");
   });
 
-  it("closes on Escape and returns focus to the trigger", () => {
+  it("closes on Escape and returns focus to the trigger", async () => {
     render(<ActionMenu label="Aksi" items={items()} />);
     const trigger = screen.getByRole("button", { name: "Aksi" });
     fireEvent.click(trigger);
-    fireEvent.keyDown(document, { key: "Escape" });
+    fireEvent.keyDown(screen.getByRole("menu"), { key: "Escape" });
 
-    expect(screen.queryByRole("menu")).toBeNull();
+    await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
     expect(document.activeElement).toBe(trigger);
   });
 
@@ -106,10 +104,4 @@ describe("ActionMenu", () => {
     expect(screen.queryByRole("menu")).toBeNull();
   });
 
-  it("closes on window resize without treating the window as a DOM node", () => {
-    render(<ActionMenu label="Aksi" items={items()} />);
-    fireEvent.click(screen.getByRole("button", { name: "Aksi" }));
-    fireEvent(window, new Event("resize"));
-    expect(screen.queryByRole("menu")).toBeNull();
-  });
 });

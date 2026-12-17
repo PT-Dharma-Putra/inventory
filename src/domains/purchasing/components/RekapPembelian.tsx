@@ -1,5 +1,6 @@
 "use client";
 
+import SelectField from '@/shared/components/SelectField';
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { Filter, Search } from 'lucide-react';
@@ -153,14 +154,8 @@ export function RekapPembelianReport({
                 onReset={() => { setDay(''); setMonth(''); setYear(''); setStatusFilter(''); setArrivalFilter(''); }}
               />
               <div className="mt-3 flex flex-wrap gap-3">
-                <select aria-label="Filter status" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className={selectClass}>
-                  <option value="">Semua status</option>
-                  {STATUS_OPTIONS.map((o) => <option key={o} value={o}>{o}</option>)}
-                </select>
-                <select aria-label="Filter kedatangan" value={arrivalFilter} onChange={(e) => setArrivalFilter(e.target.value)} className={selectClass}>
-                  <option value="">Semua kedatangan</option>
-                  {KEDATANGAN_OPTIONS.map((o) => <option key={o} value={o}>{o}</option>)}
-                </select>
+                <SelectField aria-label="Filter status" value={statusFilter} onValueChange={setStatusFilter} className={selectClass} options={[{ value: '', label: 'Semua status' }, ...STATUS_OPTIONS.map((o) => ({ value: o, label: o }))]} />
+                <SelectField aria-label="Filter kedatangan" value={arrivalFilter} onValueChange={setArrivalFilter} className={selectClass} options={[{ value: '', label: 'Semua kedatangan' }, ...KEDATANGAN_OPTIONS.map((o) => ({ value: o, label: o }))]} />
               </div>
             </>}
           </div>

@@ -1,3 +1,4 @@
+import { pickDate } from '@/test/pick-option';
 import { describe, it, expect, vi } from 'vitest';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { fail, installFakeApi } from '@/test/fake-api';
@@ -51,10 +52,10 @@ describe('Halaman detail penerimaan barang', () => {
     const api = installFakeApi({ [URL]: data });
     render(<ItemReceiptDetail />);
     await screen.findByText('Kayu Lapis');
-    fireEvent.change(screen.getByLabelText('Dari tanggal'), { target: { value: '2026-11-10' } });
+    await pickDate('Dari tanggal', '2026-11-10');
     expect(bodyRows()).toHaveLength(1);
     expect(screen.getByText('Seluruh penerimaan')).not.toBeNull();
-    fireEvent.change(screen.getByLabelText('Dari tanggal'), { target: { value: '2026-12-01' } });
+    await pickDate('Dari tanggal', '2026-12-01');
     expect(screen.getByText('Tidak ada penerimaan yang sesuai filter.')).not.toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Reset filter' }));
     expect(bodyRows()).toHaveLength(3);

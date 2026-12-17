@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { ChevronLeft, ChevronRight, MessageSquare, X } from "lucide-react";
 import { fileUrl } from "@/shared/lib/api-client";
 import { useApiData } from "@/shared/lib/use-api-data";
 import DataTable from "@/shared/components/DataTable";
 import { Button } from "@/components/ui/button";
+import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import Pagination from "@/shared/components/Pagination";
 import { listBugReports, updateBugReport } from "@/domains/superadmin/api";
 import type { BugReport, BugReportStatus } from "@/domains/superadmin/types";
@@ -190,35 +191,15 @@ function DetailDrawer({
 }) {
   const [note, setNote] = useState(report.itNote ?? "");
   const [preview, setPreview] = useState(false);
-  const closeRef = useRef<HTMLButtonElement>(null);
   const next = NEXT_STATUS[report.status];
-
-  // Focus moves into the drawer on open. Escape is left to the screenshot preview while it is open.
-  useEffect(() => {
-    closeRef.current?.focus();
-  }, []);
-  useEffect(() => {
-    if (preview) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [preview, onClose]);
 
   return (
     <>
-      <div aria-hidden onClick={onClose} className="fixed inset-0 z-40 bg-gray-900/40 backdrop-blur-sm" />
-      <aside
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={`laporan-${report.id}-judul`}
-        className="fixed inset-y-0 right-0 z-50 flex w-full max-w-xl flex-col bg-white shadow-2xl animate-in slide-in-from-right duration-200"
-      >
+      {/* Escape and outside clicks belong to the screenshot preview while it is open. */}
+      <Sheet open onOpenChange={(open) => { if (!open && !preview) onClose(); }}>
+      <SheetContent side="right" showCloseButton={false} className="w-full gap-0 bg-white sm:max-w-xl">
         <header className="flex items-center justify-between gap-3 border-b border-gray-100 px-6 py-4">
-          <h2 id={`laporan-${report.id}-judul`} className="text-lg font-bold text-gray-900">
-            Detail Laporan
-          </h2>
+          <SheetTitle className="text-lg font-bold text-gray-900">Detail Laporan</SheetTitle>
           <div className="flex items-center gap-1">
             <button
               type="button"
@@ -239,7 +220,6 @@ function DetailDrawer({
               <ChevronRight className="h-4 w-4" aria-hidden />
             </button>
             <button
-              ref={closeRef}
               type="button"
               onClick={onClose}
               aria-label="Tutup"
@@ -308,7 +288,8 @@ function DetailDrawer({
             )}
           </div>
         </footer>
-      </aside>
+      </SheetContent>
+      </Sheet>
       {preview && report.screenshot && <ScreenshotPreview id={report.id} display={report.screenshot.display} onClose={() => setPreview(false)} />}
     </>
   );

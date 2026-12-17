@@ -54,16 +54,8 @@ export default function RootLayout({
   return (
     <html
       lang="id"
-      suppressHydrationWarning
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <head>
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `try{var s=localStorage.getItem('textSize');var v={kecil:'85.7143%',besar:'114.2857%'}[s];if(v)document.documentElement.style.fontSize=v;}catch(e){}`,
-          }}
-        />
-      </head>
       <body className="min-h-full flex flex-col">
         {children}
         <ConfirmHost />
