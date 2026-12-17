@@ -6,13 +6,15 @@ import ItemPhoto from '@/domains/inventory/components/ItemPhoto';
 import type { ItemListRow } from '@/domains/inventory/types';
 import { formatDateTime } from '@/shared/lib/format-date';
 import { cn } from '@/lib/utils';
-import { TABLE, TD, TD_EMPTY, TH, THEAD } from '@/shared/components/table-styles';
+import { pin, ROW_IGNORE, TABLE, TD, TD_EMPTY, TH, THEAD } from '@/shared/components/table-styles';
 
 export type BarangColumn = {
   label: string;
   sortKey?: string;
   align?: 'left' | 'right' | 'center';
   tdClassName?: string;
+  // Lebar tetap (px); wajib bila kolom ikut dibekukan lewat pinLeft.
+  width?: number;
   // tanpa cell hanya kepala kolom
   cell?: (item: ItemListRow, index: number) => ReactNode;
 };
@@ -24,6 +26,8 @@ export type BarangSelection = {
   onToggleAll: () => void;
   checkboxClassName?: string;
   disableAllWhenEmpty?: boolean;
+  // Centang baris tersembunyi sampai baris di-hover/fokus; setelah ada yang terpilih semuanya tampil (pola Google Drive). Baris perlu class `group`.
+  revealOnHover?: boolean;
 };
 
 type Props = {
@@ -39,10 +43,23 @@ type Props = {
   onRowClick?: (item: ItemListRow) => void;
   rowClassName: (item: ItemListRow, index: number) => string;
   tbodyClassName?: string;
+  // Bekukan N kolom pertama (centang, No, Foto, lalu `columns`) dan aksi di kanan. Kolom `columns` yang dibekukan wajib punya width.
+  pinLeft?: number;
+  pinRight?: boolean;
 };
 
+const W = { check: 40, no: 56, foto: 72, aksi: 72, kolom: 160 };
+
 // Tabel Data Barang: kolom No, Foto, kolom per peran, dan Aksi. Kolom centang hanya bila `selection` diisi.
-export default function DataBarangTable({ rows, loading, columns, sort, onSort, photo, selection, rowActions, onRowClick, rowClassName, tbodyClassName }: Props) {
+export default function DataBarangTable({ rows, loading, columns, sort, onSort, photo, selection, rowActions, onRowClick, rowClassName, tbodyClassName, pinLeft = 0, pinRight = false }: Props) {
+  const widths = [
+    ...(selection ? [W.check] : []), W.no, W.foto, ...columns.map((c) => c.width ?? W.kolom), ...(rowActions ? [W.aksi] : []),
+  ];
+  const pr = rowActions && pinRight ? 1 : 0;
+  const b = selection ? 1 : 0;
+  const P = (i: number, head = false) => pin(widths, i, pinLeft, pr, head);
+  // Props sel: className + style pin; `cls` digabung ke className yang ada.
+  const at = (i: number, cls = '', head = false) => ({ className: cn(cls, P(i, head).className), style: P(i, head).style });
   const colSpan = columns.length + 2 + Number(!!selection) + Number(!!rowActions);
   return (
     <ScrollableTable ariaLabel="Tabel Data Barang">
@@ -50,7 +67,7 @@ export default function DataBarangTable({ rows, loading, columns, sort, onSort, 
         <thead className={`${STICKY_HEAD_CLASS} ${THEAD}`}>
           <tr>
             {selection && (
-              <th scope="col" className={TH}>
+              <th scope="col" {...at(0, TH, true)}>
                 <SelectAllCheckbox
                   ariaLabel="Pilih semua barang"
                   checked={selection.allSelected}
@@ -61,14 +78,14 @@ export default function DataBarangTable({ rows, loading, columns, sort, onSort, 
                 />
               </th>
             )}
-            <th scope="col" className={TH}>No</th>
-            <th scope="col" className={TH}>Foto</th>
-            {columns.map((col) => col.sortKey ? (
-              <SortableTh key={col.label} label={col.label} sortKey={col.sortKey} sort={sort} onSort={onSort} align={col.align} />
+            <th scope="col" {...at(b, TH, true)}>No</th>
+            <th scope="col" {...at(b + 1, TH, true)}>Foto</th>
+            {columns.map((col, j) => col.sortKey ? (
+              <SortableTh key={col.label} label={col.label} sortKey={col.sortKey} sort={sort} onSort={onSort} align={col.align} {...at(b + 2 + j, 'px-6 py-4', true)} />
             ) : (
-              <th key={col.label} scope="col" className={`px-6 py-3 ${col.align === 'right' ? 'text-right' : col.align === 'center' ? 'text-center' : ''}`}>{col.label}</th>
+              <th key={col.label} scope="col" {...at(b + 2 + j, `px-6 py-3 ${col.align === 'right' ? 'text-right' : col.align === 'center' ? 'text-center' : ''}`, true)}>{col.label}</th>
             ))}
-            {rowActions && <th scope="col" className={cn(TH, 'text-center')}>Aksi</th>}
+            {rowActions && <th scope="col" {...at(widths.length - 1, cn(TH, 'text-center'), true)}>Aksi</th>}
           </tr>
         </thead>
         <tbody className={tbodyClassName}>
@@ -86,7 +103,7 @@ export default function DataBarangTable({ rows, loading, columns, sort, onSort, 
               onClick={onRowClick ? (event) => {
                 // Klik dari modal yang di-portal tetap naik lewat pohon React; abaikan yang bukan dari DOM baris ini.
                 if (!event.currentTarget.contains(event.target as Node)) return;
-                if ((event.target as Element).closest('button, a, input, select, textarea, label, [data-row-click-ignore]')) return;
+                if ((event.target as Element).closest(ROW_IGNORE)) return;
                 onRowClick(item);
               } : undefined}
               onKeyDown={onRowClick ? (event) => {
@@ -96,18 +113,18 @@ export default function DataBarangTable({ rows, loading, columns, sort, onSort, 
               } : undefined}
             >
               {selection && (
-                <td className={TD}>
-                  <input type="checkbox" aria-label={`Pilih ${item.name}`} checked={selection.selected.has(item.id)} onChange={() => selection.onToggleRow(item)} className={selection.checkboxClassName} />
+                <td {...at(0, TD)}>
+                  <input type="checkbox" aria-label={`Pilih ${item.name}`} checked={selection.selected.has(item.id)} onChange={() => selection.onToggleRow(item)} className={cn(selection.checkboxClassName, selection.revealOnHover && selection.selected.size === 0 && 'opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100')} />
                 </td>
               )}
-              <td className={cn(TD, 'text-gray-500')}>{index + 1}</td>
-              <td className={TD}>
+              <td {...at(b, cn(TD, 'text-gray-500'))}>{index + 1}</td>
+              <td {...at(b + 1, TD)}>
                 <ItemPhoto item={item} canUpload={photo.canUpload} onUploaded={photo.onUploaded} />
               </td>
-              {columns.map((col) => col.cell && (
-                <td key={col.label} className={col.tdClassName ?? 'px-6 py-3'}>{col.cell(item, index)}</td>
+              {columns.map((col, j) => col.cell && (
+                <td key={col.label} {...at(b + 2 + j, col.tdClassName ?? 'px-6 py-3')}>{col.cell(item, index)}</td>
               ))}
-              {rowActions && <td className={cn(TD, 'text-center')}>{rowActions(item)}</td>}
+              {rowActions && <td {...at(widths.length - 1, cn(TD, 'text-center'))}>{rowActions(item)}</td>}
             </tr>
           ))}
         </tbody>

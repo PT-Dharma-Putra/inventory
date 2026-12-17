@@ -47,6 +47,20 @@ describe('DataBarang list', () => {
     expect(await screen.findByRole('option', { name: 'PT Kayu' })).not.toBeNull();
   });
 
+  it('opens a detail sheet from the row with the list data, without new API calls', async () => {
+    const api = setup();
+    await ready(api);
+    await screen.findByText('A01');
+    const calls = api.calls('GET /api/v1/items').length;
+    fireEvent.click(screen.getByText('Barang 2'));
+    const dialog = screen.getByRole('dialog');
+    expect(within(dialog).getAllByText('Barang 2').length).toBeGreaterThan(0);
+    expect(within(dialog).getByText('Satuan')).toBeTruthy();
+    expect(api.calls('GET /api/v1/items').length).toBe(calls);
+    fireEvent.click(within(dialog).getByLabelText('Tutup'));
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
   it('shows empty state and API error', async () => {
     setup({}, paged([]));
     expect(await screen.findByText('Belum ada data barang.')).not.toBeNull();

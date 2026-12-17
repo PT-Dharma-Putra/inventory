@@ -1,13 +1,44 @@
+import type { CSSProperties } from 'react';
 // Standar tabel daftar (panduan UI, gaya lapang: baris mengikuti --row-h, header tanpa huruf besar, garis antarbaris saja).
 // Pakai DataTable bila bisa; konstanta ini untuk tabel yang ditulis manual.
 export const TABLE = 'w-full text-left text-sm border-collapse';
 export const THEAD = 'bg-white text-sm font-medium text-gray-500 border-b border-gray-200';
 export const TH = 'h-(--row-h) px-(--cell-x) whitespace-nowrap font-medium';
 export const TD = 'h-(--row-h) px-(--cell-x) py-2 text-gray-700';
-export const TR = 'border-b border-gray-100 hover:bg-primary/5';
+// --pin-bg: warna latar opak untuk sel yang di-pin (sticky), mengikuti status baris. Sel pin memakai var ini, bukan transparan.
+export const PIN_HOVER = 'hover:bg-primary/5 hover:[--pin-bg:color-mix(in_srgb,var(--primary)_5%,white)]';
+export const PIN_ACTIVE = 'bg-primary/5 [--pin-bg:color-mix(in_srgb,var(--primary)_5%,white)]';
+export const PIN_TINT = 'bg-primary-tint [--pin-bg:var(--primary-tint)]';
+export const PIN_ZEBRA = 'bg-gray-50/60 [--pin-bg:color-mix(in_srgb,#f9fafb_60%,white)]';
+export const TR = `border-b border-gray-100 ${PIN_HOVER}`;
+// Klik pada kontrol ini di dalam baris tidak dihitung sebagai klik baris.
+export const ROW_IGNORE = 'a, button, input, select, textarea, label, [role=checkbox], [role=menuitem], [data-row-click-ignore]';
 // Sel ringkas untuk tabel di modal dan baris sub item.
 export const TD_COMPACT = 'h-10 px-3 py-1.5 text-gray-700';
 export const TD_EMPTY = 'px-4 py-12 text-center text-gray-500';
 // Nama panjang: maksimal 2 baris, teks lengkap lewat title.
 export const CELL_CLAMP = 'line-clamp-2 break-words';
 export const CELL_NUMBER = 'text-right tabular-nums';
+
+// Kolom beku (sticky). Kolom yang di-pin wajib berlebar tetap (px); offset dihitung dari lebar kolom di depannya.
+// Kiri tidak di-pin di bawah sm; bayangan tepi muncul hanya saat area scroll bergeser (atribut data-sl / data-sr, lihat syncScrollEdges).
+const PIN_EDGE_L = 'sm:[[data-sl]_&]:shadow-[6px_0_6px_-6px_rgba(0,0,0,0.2)]';
+const PIN_EDGE_R = '[[data-sr]_&]:shadow-[-6px_0_6px_-6px_rgba(0,0,0,0.2)]';
+export function pin(widths: number[], i: number, left = 0, right = 0, head = false): { className?: string; style?: CSSProperties } {
+  const n = widths.length;
+  const isL = i < left;
+  const isR = !isL && i >= n - right;
+  if (!isL && !isR) return {};
+  const w = widths[i];
+  const sum = (a: number[]) => a.reduce((x, y) => x + y, 0);
+  // Sel isi z-5 (di bawah thead sticky z-10 agar tidak menimpa header saat scroll vertikal); sel header z-20.
+  const className = [isL ? 'sm:sticky' : 'sticky', head ? 'z-20 bg-white' : 'z-[5] bg-[var(--pin-bg,white)]',
+    isL && i === left - 1 ? PIN_EDGE_L : isR && i === n - right ? PIN_EDGE_R : ''].join(' ');
+  return { className, style: { width: w, minWidth: w, maxWidth: w, ...(isL ? { left: sum(widths.slice(0, i)) } : { right: sum(widths.slice(i + 1)) }) } };
+}
+
+// Menandai area scroll yang bergeser ke kanan (data-sl) atau masih punya isi di kanan (data-sr).
+export function syncScrollEdges(root: HTMLElement, scroller: HTMLElement = root) {
+  root.toggleAttribute('data-sl', scroller.scrollLeft > 0);
+  root.toggleAttribute('data-sr', scroller.scrollLeft + scroller.clientWidth < scroller.scrollWidth - 1);
+}

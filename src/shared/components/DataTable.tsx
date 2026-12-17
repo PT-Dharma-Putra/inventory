@@ -6,7 +6,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 import type { Sort } from './SortableTh';
-import { CELL_CLAMP, CELL_NUMBER, TD, TD_EMPTY, TH, THEAD, TR } from './table-styles';
+import { CELL_CLAMP, CELL_NUMBER, pin, ROW_IGNORE, syncScrollEdges, TD, TD_EMPTY, TH, THEAD, TR } from './table-styles';
 
 export type Column<T> = {
   key: string;
@@ -16,7 +16,7 @@ export type Column<T> = {
   /** Kunci sortir yang dikirim ke API (sortBy). Tanpa ini kolom tidak bisa diurutkan. */
   sortKey?: string;
   align?: 'left' | 'right' | 'center';
-  /** Lebar kolom, mis. '30%' atau '120px'. */
+  /** Lebar kolom, mis. '30%' atau '120px'. Kolom yang di-pin wajib berlebar px. */
   width?: string;
   /** Potong teks panjang jadi maksimal 2 baris; teks lengkap di title. */
   clamp?: boolean;
@@ -37,6 +37,10 @@ type Props<T> = {
   /** Header menempel saat di-scroll (dipakai di dalam ScrollableTable). */
   stickyHeader?: boolean;
   rowClassName?: (row: T) => string | undefined;
+  /** Bekukan N kolom pertama di kiri (tidak aktif di bawah sm); kolomnya wajib punya width px. */
+  pinLeft?: number;
+  /** Bekukan N kolom terakhir di kanan. */
+  pinRight?: number;
   className?: string;
 };
 
@@ -47,19 +51,34 @@ const JUSTIFY = { left: 'justify-start', right: 'justify-end', center: 'justify-
 // skeleton saat memuat, pesan kosong. Pagination dan pencarian tetap di halaman pemanggil.
 export default function DataTable<T>({
   columns, rows, rowKey, onRowClick, sort = null, onSort, loading = false,
-  empty = 'Belum ada data.', stickyHeader = false, rowClassName, className,
+  empty = 'Belum ada data.', stickyHeader = false, rowClassName, pinLeft = 0, pinRight = 0, className,
 }: Props<T>) {
+  const wrapRef = React.useRef<HTMLDivElement>(null);
+  const pinned = pinLeft + pinRight > 0;
+  // Lebar tetap kolom pin (px); tanpa width px dipakai 120.
+  const widths = columns.map((c) => (c.width && /px$/.test(c.width) ? parseFloat(c.width) : 120));
+  const container = () => wrapRef.current?.querySelector<HTMLElement>('[data-slot=table-container]');
+  const sync = () => { const c = container(); if (wrapRef.current && c) syncScrollEdges(wrapRef.current, c); };
+  React.useEffect(() => {
+    if (!pinned) return;
+    sync();
+    window.addEventListener('resize', sync);
+    return () => window.removeEventListener('resize', sync);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pinned, rows, columns.length]);
+
   const cell = (row: T, col: Column<T>) => {
     const value = col.render ? col.render(row) : ((row as Record<string, unknown>)[col.key] as React.ReactNode);
     if (!col.clamp) return value;
     return <span className={CELL_CLAMP} title={typeof value === 'string' ? value : undefined}>{value}</span>;
   };
 
-  return (
+  const table = (
     <Table className={cn('border-collapse', className)}>
       <TableHeader className={cn(THEAD, stickyHeader && 'sticky top-0 z-10')}>
         <TableRow className="hover:bg-transparent border-gray-200">
-          {columns.map((col) => {
+          {columns.map((col, ci) => {
+            const p = pin(widths, ci, pinLeft, pinRight, true);
             const align = col.align ?? 'left';
             const active = !!col.sortKey && sort?.by === col.sortKey;
             const Icon = !active ? ArrowUpDown : sort!.dir === 'asc' ? ArrowUp : ArrowDown;
@@ -67,9 +86,9 @@ export default function DataTable<T>({
               <TableHead
                 key={col.key}
                 scope="col"
-                style={col.width ? { width: col.width } : undefined}
+                style={p.style ?? (col.width ? { width: col.width } : undefined)}
                 aria-sort={col.sortKey ? (active ? (sort!.dir === 'asc' ? 'ascending' : 'descending') : 'none') : undefined}
-                className={cn(TH, 'text-gray-500', ALIGN[align], col.className)}
+                className={cn(TH, 'text-gray-500', ALIGN[align], col.className, p.className)}
               >
                 {col.sortKey && onSort ? (
                   <button type="button" onClick={() => onSort(col.sortKey!)} className={cn('inline-flex w-full items-center gap-1.5 font-medium hover:text-gray-900', JUSTIFY[align])}>
@@ -104,7 +123,7 @@ export default function DataTable<T>({
               onClick={onRowClick ? (event) => {
                 // Klik dari portal (modal) atau kontrol di dalam baris tidak membuka detail.
                 if (!event.currentTarget.contains(event.target as Node)) return;
-                if ((event.target as Element).closest('button, a, input, select, textarea, label, [data-row-click-ignore]')) return;
+                if ((event.target as Element).closest(ROW_IGNORE)) return;
                 onRowClick(row);
               } : undefined}
               onKeyDown={onRowClick ? (event) => {
@@ -113,15 +132,20 @@ export default function DataTable<T>({
                 onRowClick(row);
               } : undefined}
             >
-              {columns.map((col) => (
-                <TableCell key={col.key} className={cn(TD, ALIGN[col.align ?? 'left'], col.align === 'right' && CELL_NUMBER, col.className)}>
-                  {cell(row, col)}
-                </TableCell>
-              ))}
+              {columns.map((col, ci) => {
+                const p = pin(widths, ci, pinLeft, pinRight);
+                return (
+                  <TableCell key={col.key} style={p.style} className={cn(TD, ALIGN[col.align ?? 'left'], col.align === 'right' && CELL_NUMBER, col.className, p.className)}>
+                    {cell(row, col)}
+                  </TableCell>
+                );
+              })}
             </TableRow>
           ))
         )}
       </TableBody>
     </Table>
   );
+  if (!pinned) return table;
+  return <div ref={wrapRef} onScrollCapture={sync}>{table}</div>;
 }

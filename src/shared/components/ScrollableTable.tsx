@@ -1,5 +1,6 @@
 "use client";
 
+import { syncScrollEdges } from './table-styles';
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 
 // Header sticky dipasang di <thead> tiap layar, bersama class ini dan background opaque.
@@ -37,15 +38,17 @@ export default function ScrollableTable({ children, className = '', ariaLabel }:
     let frame = 0;
     const measure = () => {
       cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(compute);
+      frame = requestAnimationFrame(() => { compute(); syncScrollEdges(el); });
     };
 
     compute();
+    syncScrollEdges(el);
     // Ukur ulang saat layar berubah atau tata letak di atas tabel berubah
     // (misal panel filter dibuka/ditutup).
     window.addEventListener('resize', measure);
     const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure);
     observer?.observe(document.body);
+    if (el.firstElementChild) observer?.observe(el.firstElementChild);
 
     return () => {
       cancelAnimationFrame(frame);
@@ -58,6 +61,7 @@ export default function ScrollableTable({ children, className = '', ariaLabel }:
     <div
       ref={ref}
       data-scroll-table
+      onScroll={(e) => syncScrollEdges(e.currentTarget)}
       role="region"
       aria-label={ariaLabel}
       tabIndex={0}

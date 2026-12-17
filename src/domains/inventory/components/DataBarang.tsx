@@ -22,6 +22,8 @@ import DataBarangTable, { type BarangColumn, KategoriBadge, StokCell } from './d
 import DataBarangToolbar, { FilterToggle } from './data-barang/DataBarangToolbar';
 import { LokasiBulkModal, LokasiModal } from './data-barang/modals/LokasiModal';
 import { Button } from '@/components/ui/button';
+import DetailSheet from '@/shared/components/DetailSheet';
+import { PIN_HOVER } from '@/shared/components/table-styles';
 
 export default function DataBarangGudang() {
   const canAssign = useCan('item.assign-location');
@@ -38,6 +40,10 @@ export default function DataBarangGudang() {
   const [bulkOpen, setBulkOpen] = useState(false);
   const [bulkLocationId, setBulkLocationId] = useState("");
   const [notice, setNotice] = useState("");
+  // Barang yang detailnya terbuka di panel kanan (diambil dari baris daftar, tanpa panggilan API baru).
+  const [detailId, setDetailId] = useState<number | null>(null);
+  const detailIndex = detailId === null ? -1 : dataBarang.findIndex((it) => it.id === detailId);
+  const detailItem = detailIndex >= 0 ? dataBarang[detailIndex] : null;
 
   const openAssignModal = (item: ItemListRow) => {
     setActiveItem(item);
@@ -103,8 +109,8 @@ export default function DataBarangGudang() {
   };
 
   const columns: BarangColumn[] = [
+    { label: 'Informasi Barang', sortKey: 'name', width: 240, tdClassName: 'px-6 py-4 font-bold text-gray-900 whitespace-normal break-words', cell: (item) => item.name },
     { label: 'Kode Barang', tdClassName: 'px-6 py-4 font-mono text-xs text-gray-500', cell: (item) => item.code ?? '-' },
-    { label: 'Informasi Barang', sortKey: 'name', tdClassName: 'px-6 py-4 font-bold text-gray-900', cell: (item) => item.name },
     { label: 'Stok', sortKey: 'stock', cell: (item) => <StokCell stock={item.stock} /> },
     // Stok minimum hanya diatur PPIC dan Superadmin.
     { label: 'Stok Minimum', cell: (item) => <StokMinimumCell item={item} onSaved={reload} readOnly /> },
@@ -194,14 +200,67 @@ export default function DataBarangGudang() {
             onToggleRow: d.toggleRow,
             onToggleAll: d.toggleAll,
             disableAllWhenEmpty: true,
+            revealOnHover: true,
           }}
           rowActions={renderRowActions}
-          rowClassName={() => 'hover:bg-primary/5 transition-colors group'}
+          rowClassName={(item) => `${PIN_HOVER} transition-colors group cursor-pointer ${item.id === detailId ? 'bg-primary-tint [--pin-bg:var(--primary-tint)]' : ''}`}
+          onRowClick={(item) => setDetailId(item.id)}
+          pinLeft={4}
+          pinRight
           tbodyClassName="divide-y divide-gray-50"
         />
 
         <TableFooter total={total} unit="barang" />
       </div>
+
+      {detailItem && (
+        <DetailSheet
+          open
+          onOpenChange={(open) => { if (!open) setDetailId(null); }}
+          title={detailItem.name}
+          subtitle={detailItem.code ?? 'Belum ada kode'}
+          position={{ index: detailIndex, total: dataBarang.length }}
+          onPrev={detailIndex > 0 ? () => setDetailId(dataBarang[detailIndex - 1].id) : undefined}
+          onNext={detailIndex < dataBarang.length - 1 ? () => setDetailId(dataBarang[detailIndex + 1].id) : undefined}
+          footer={
+            <div className="flex flex-wrap items-center justify-end gap-2">
+              {detailItem.code && (
+                <Button type="button" variant="outline" size="sm" className="inline-flex items-center gap-1.5" onClick={() => { setDetailId(null); setQrItems([detailItem]); }}>
+                  <QrCode className="h-3.5 w-3.5" /> Cetak Label QR
+                </Button>
+              )}
+              {canAssign && (
+                <Button type="button" size="sm" onClick={() => { setDetailId(null); openAssignModal(detailItem); }}>
+                  {detailItem.locationId === null ? 'Tambah Lokasi' : 'Edit Lokasi'}
+                </Button>
+              )}
+            </div>
+          }
+        >
+          <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-3 text-sm">
+            {([
+              ['Nama barang', detailItem.name],
+              ['Kode barang', detailItem.code ?? '-'],
+              ['Kategori', detailItem.category || '-'],
+              ['Satuan', detailItem.unit],
+              ['Stok', detailItem.stock],
+              ['Stok minimum', detailItem.minimumStock ?? '-'],
+              ['Lokasi', locationCode(detailItem.locationId)],
+            ] as const).map(([k, v]) => (
+              <div key={k} className="flex flex-col">
+                <dt className="text-gray-500">{k}</dt>
+                <dd className="font-semibold text-gray-900 break-words">{v}</dd>
+              </div>
+            ))}
+            {detailItem.detail && (
+              <div className="flex flex-col sm:col-span-2">
+                <dt className="text-gray-500">Detail</dt>
+                <dd className="font-semibold text-gray-900 whitespace-pre-wrap break-words">{detailItem.detail}</dd>
+              </div>
+            )}
+          </dl>
+        </DetailSheet>
+      )}
 
       {bulkOpen && (
         <LokasiBulkModal

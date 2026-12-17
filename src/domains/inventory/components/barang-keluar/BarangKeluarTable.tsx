@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, ChevronsDownUp, ChevronsUpDown } from "lucide-react";
 import type { OutboundRow } from "@/domains/inventory/types";
 import { roundQty } from "@/shared/lib/input";
 import SortableTh, { type Sort } from "@/shared/components/SortableTh";
@@ -9,7 +9,12 @@ import { BadgeDibatalkan } from "../BatalkanTransaksi";
 import { AksiPengajuan, TombolEdit } from "./AksiEdit";
 import { formatDate } from "@/shared/lib/format-date";
 import { cn } from '@/lib/utils';
-import { TABLE, TD, TD_EMPTY, TH, THEAD } from '@/shared/components/table-styles';
+import { PIN_ACTIVE, PIN_TINT, PIN_ZEBRA, pin, ROW_IGNORE, TABLE, TD, TD_EMPTY, TH, THEAD } from '@/shared/components/table-styles';
+
+// Lebar kolom (px). Kolom yang dibekukan (centang, chevron, No, Transaksi di kiri; Aksi di kanan) wajib tetap.
+const WIDTHS = [44, 32, 48, 176, 0, 0, 0, 0, 0, 150];
+const PIN_LEFT = 4;
+const PIN_RIGHT = 1;
 
 type Props = {
   rows: OutboundRow[];
@@ -42,21 +47,31 @@ export default function BarangKeluarTable({
   const [hoverTrx, setHoverTrx] = useState<number | null>(null);
   // Transaksi yang rincian barangnya sedang dibuka di tabel
   const [expanded, setExpanded] = useState<Set<number>>(() => new Set());
-  const toggleExpand = (id: number) =>
+  const setOpen = (id: number, open: boolean) =>
     setExpanded((prev) => {
+      if (prev.has(id) === open) return prev;
       const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
+      if (open) next.add(id);
+      else next.delete(id);
       return next;
     });
+  const toggleExpand = (id: number) => setOpen(id, !expanded.has(id));
+  const expandable = rows.filter((trx) => trx.lines.length > 1);
+  const allOpen = expandable.length > 0 && expandable.every((trx) => expanded.has(trx.id));
+  const toggleAllOpen = () => setExpanded(allOpen ? new Set() : new Set(expandable.map((trx) => trx.id)));
   const editProps = { canUpdate, userId, onEdit };
+  // Props sel beku: className (digabung dengan `cls`) dan style.
+  const at = (i: number, cls = '', head = false) => {
+    const p = pin(WIDTHS, i, PIN_LEFT, PIN_RIGHT, head);
+    return { className: cn(cls, p.className), style: p.style };
+  };
 
   return (
     <ScrollableTable ariaLabel="Tabel barang keluar">
       <table className={cn(TABLE, 'whitespace-nowrap')}>
         <thead className={`${STICKY_HEAD_CLASS} ${THEAD}`}>
           <tr>
-            <th scope="col" className={cn(TH, 'text-center')}>
+            <th scope="col" {...at(0, cn(TH, 'text-center'), true)}>
               <label className="inline-flex items-center gap-2 cursor-pointer">
                 <SelectAllCheckbox
                   ariaLabel="Centang semua transaksi"
@@ -68,27 +83,25 @@ export default function BarangKeluarTable({
                 />
               </label>
             </th>
-            <th scope="col" className={TH}>
+            <th scope="col" {...at(1, cn(TH, 'px-1 text-center'), true)}>
+              {expandable.length > 0 && (
+                <button
+                  type="button"
+                  onClick={toggleAllOpen}
+                  aria-label={allOpen ? 'Tutup semua rincian' : 'Buka semua rincian'}
+                  title={allOpen ? 'Tutup semua' : 'Buka semua'}
+                  className="p-0.5 rounded text-gray-500 hover:text-gray-900 hover:bg-gray-200/60"
+                >
+                  {allOpen ? <ChevronsDownUp className="w-4 h-4" /> : <ChevronsUpDown className="w-4 h-4" />}
+                </button>
+              )}
+            </th>
+            <th scope="col" {...at(2, cn(TH, 'px-2 text-right'), true)}>
               No
             </th>
-            <SortableTh
-              label="Transaksi"
-              sortKey="tanggal"
-              sort={sort}
-              onSort={onSort}
-            />
-            <SortableTh
-              label="Client / SPK"
-              sortKey="clientName"
-              sort={sort}
-              onSort={onSort}
-            />
-            <SortableTh
-              label="Nama Item/Projek"
-              sortKey="itemName"
-              sort={sort}
-              onSort={onSort}
-            />
+            <SortableTh label="Transaksi" sortKey="tanggal" sort={sort} onSort={onSort} {...at(3, 'px-6 py-4', true)} />
+            <SortableTh label="Client / SPK" sortKey="clientName" sort={sort} onSort={onSort} />
+            <SortableTh label="Nama Item/Projek" sortKey="itemName" sort={sort} onSort={onSort} />
             <th scope="col" className={TH}>
               Pengambil
             </th>
@@ -98,7 +111,7 @@ export default function BarangKeluarTable({
             <th scope="col" className={cn(TH, 'text-right')}>
               Jumlah
             </th>
-            <th scope="col" className={cn(TH, 'text-center')}>
+            <th scope="col" {...at(9, cn(TH, 'text-center'), true)}>
               Aksi
             </th>
           </tr>
@@ -107,7 +120,7 @@ export default function BarangKeluarTable({
           {loading && (
             <tr>
               <td
-                colSpan={9}
+                colSpan={10}
                 className={TD_EMPTY}
               >
                 Memuat data...
@@ -117,7 +130,7 @@ export default function BarangKeluarTable({
           {!loading && error && (
             <tr>
               <td
-                colSpan={9}
+                colSpan={10}
                 className="px-6 py-10 text-center text-red-500"
               >
                 {error}
@@ -128,72 +141,82 @@ export default function BarangKeluarTable({
             !error &&
             rows.map((trx, trxIndex) => {
               const trxNo = noOffset + trxIndex + 1;
-              // Satu transaksi punya satu warna zebra, satu sorotan hover, dan satu garis aksen di semua barisnya, termasuk baris rincian
+              // Satu transaksi punya satu warna zebra, satu sorotan hover, dan satu garis aksen di sel pertama semua barisnya, termasuk baris rincian
               const aktif = hoverTrx === trx.id;
-              const zebra = trxNo % 2 === 0 ? "bg-gray-50/60" : "bg-white";
-              const garisKiri = `border-l-[3px] ${aktif ? "border-primary" : "border-transparent"}`;
               const terpilih = isSelected(trx.id);
               const terbuka = expanded.has(trx.id);
-              const warna = terbuka || openedId === trx.id ? "bg-primary-tint shadow-[inset_3px_0_0_var(--primary)]" : terpilih ? "bg-primary-tint" : aktif ? "bg-primary/5" : zebra;
-              const barisClass = `transition-colors group ${warna}`;
+              const dibuka = terbuka || openedId === trx.id;
+              const zebra = trxNo % 2 === 0 ? PIN_ZEBRA : "bg-white";
+              const warna = dibuka || terpilih ? PIN_TINT : aktif ? PIN_ACTIVE : zebra;
+              // Baris rincian putih (zebra hanya untuk baris transaksi), tetap ikut sorotan hover dan tanda terbuka.
+              const warnaSub = dibuka ? PIN_TINT : aktif ? PIN_ACTIVE : "bg-white";
+              const aksen = aktif || dibuka ? "shadow-[inset_3px_0_0_var(--primary)]" : "";
               const hoverProps = {
                 "data-hover": aktif ? "true" : undefined,
                 onMouseEnter: () => setHoverTrx(trx.id),
                 onMouseLeave: () => setHoverTrx(null),
               };
               const banyak = trx.lines.length > 1;
+              // Klik di mana saja pada baris membuka/menutup rincian, kecuali pada kontrol di dalamnya.
+              const rowProps = banyak ? {
+                "aria-expanded": terbuka,
+                tabIndex: 0,
+                onClick: (event: React.MouseEvent<HTMLTableRowElement>) => {
+                  if (!event.currentTarget.contains(event.target as Node)) return;
+                  if ((event.target as Element).closest(ROW_IGNORE)) return;
+                  toggleExpand(trx.id);
+                },
+                onKeyDown: (event: React.KeyboardEvent<HTMLTableRowElement>) => {
+                  if (event.target !== event.currentTarget) return;
+                  if (event.key === "Enter" || event.key === "ArrowRight") setOpen(trx.id, true);
+                  else if (event.key === "ArrowLeft") setOpen(trx.id, false);
+                  else return;
+                  event.preventDefault();
+                },
+              } : {};
+              const rowClass = banyak ? "cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary" : "";
               const pertama = trx.lines[0];
               const jumlah = roundQty(trx.lines.reduce((sum, l) => sum + l.qty, 0));
-              // Nama yang bisa diklik membuka pop-up rincian transaksi
-              const tombolRincian = (
-                teks: React.ReactNode,
-                className: string,
-              ) => (
-                <button
-                  type="button"
-                  onClick={() => onRincian(trx)}
-                  aria-label={`Lihat rincian ${trx.id}`}
-                  className={`text-left hover:underline ${className}`}
-                >
-                  {teks}
-                </button>
-              );
               return (
                 <React.Fragment key={trx.id}>
                   <tr
                     {...hoverProps}
-                    className={`${barisClass} border-t border-gray-200`}
+                    {...rowProps}
+                    className={cn("transition-colors group border-t border-gray-200", warna, rowClass)}
                   >
-                    <td className={cn(TD, 'text-center')}>
+                    <td {...at(0, cn(TD, 'text-center', aksen))}>
                       <input type="checkbox" aria-label={`Centang transaksi ${trx.noTransaksi ?? trx.id}`} checked={isSelected(trx.id)} onChange={() => onToggle(trx)} className="w-4 h-4 accent-primary cursor-pointer" />
                     </td>
-                    <td className={`px-6 py-3 text-gray-500 ${garisKiri}`}>
-                      <div className="flex items-center gap-2">
-                        {banyak ? (
-                          <button
-                            type="button"
-                            onClick={() => toggleExpand(trx.id)}
-                            aria-expanded={terbuka}
-                            aria-label={`${terbuka ? "Tutup" : "Buka"} rincian barang ${trx.id}`}
-                            className="p-0.5 rounded text-gray-500 hover:text-gray-900 hover:bg-gray-200/60"
-                          >
-                            <ChevronRight
-                              className={`w-4 h-4 transition-transform ${terbuka ? "rotate-90" : ""}`}
-                            />
-                          </button>
-                        ) : (
-                          <span className="w-5" />
-                        )}
-                        <span>{trxNo}.</span>
-                      </div>
+                    <td {...at(1, cn(TD, 'px-1 text-center'))}>
+                      {banyak && (
+                        <button
+                          type="button"
+                          onClick={() => toggleExpand(trx.id)}
+                          aria-expanded={terbuka}
+                          aria-label={`${terbuka ? "Tutup" : "Buka"} rincian barang ${trx.id}`}
+                          className="p-0.5 rounded text-gray-500 hover:text-gray-900 hover:bg-gray-200/60"
+                        >
+                          <ChevronRight
+                            className={`w-4 h-4 transition-transform ${terbuka ? "rotate-90" : ""}`}
+                          />
+                        </button>
+                      )}
+                    </td>
+                    <td {...at(2, cn(TD, 'px-2 text-right tabular-nums text-gray-500'))}>
+                      {trxNo}
                     </td>
 
-                    <td className={TD}>
+                    <td {...at(3, TD)}>
                       <div className="flex flex-col items-start">
-                        {tombolRincian(
-                          trx.noTransaksi ?? trx.id,
-                          "font-semibold text-gray-900",
-                        )}
+                        {/* Nomor transaksi membuka panel rincian; klik di tempat lain pada baris membuka/menutup barangnya. */}
+                        <button
+                          type="button"
+                          onClick={() => onRincian(trx)}
+                          aria-label={`Lihat rincian ${trx.id}`}
+                          className="text-left font-semibold text-primary hover:underline"
+                        >
+                          {trx.noTransaksi ?? trx.id}
+                        </button>
                         <span className="text-xs text-gray-500">
                           {formatDate(trx.date)}
                         </span>
@@ -213,7 +236,7 @@ export default function BarangKeluarTable({
                     </td>
 
                     <td className={cn(TD, 'text-gray-600')}>
-                      {tombolRincian(trx.itemName, "text-gray-600")}
+                      {trx.itemName}
                     </td>
 
                     <td className={cn(TD, 'text-gray-700')}>
@@ -222,10 +245,9 @@ export default function BarangKeluarTable({
 
                     <td className={TD}>
                       <div className="flex flex-col items-start">
-                        {tombolRincian(
-                          pertama?.itemName ?? "-",
-                          "font-medium text-gray-900",
-                        )}
+                        <span className="font-medium text-gray-900">
+                          {pertama?.itemName ?? "-"}
+                        </span>
                         <span className="text-xs font-mono text-gray-500 mt-0.5">
                           {pertama?.itemCode ?? "-"}
                         </span>
@@ -239,7 +261,7 @@ export default function BarangKeluarTable({
                       {jumlah}
                     </td>
 
-                    <td className={TD}>
+                    <td {...at(9, TD)}>
                       {/* Menggunakan kontainer flex agar tombol berjejer rapi ke samping */}
                       <div className="flex items-center justify-center gap-2">
                         {/* Aksi pengajuan selalu terlihat pada baris transaksi. */}
@@ -255,28 +277,35 @@ export default function BarangKeluarTable({
                       <tr
                         key={lineIndex}
                         {...hoverProps}
-                        className={barisClass}
+                        {...rowProps}
+                        tabIndex={undefined}
+                        aria-expanded={undefined}
+                        className={cn("transition-colors group", warnaSub, rowClass)}
                       >
+                        <td {...at(0, cn(TD, aksen))} />
+                        <td {...at(1, TD)} />
+                        <td {...at(2, TD)} />
+                        <td {...at(3, TD)} />
                         <td className={TD} />
-                        <td className={`px-6 py-3 ${garisKiri}`} />
                         <td className={TD} />
                         <td className={TD} />
-                        <td className={TD} />
-                        <td className={TD} />
-                        <td className="py-3 pl-12 pr-6">
-                          <div className="flex flex-col">
-                            <span className="font-medium text-gray-900">
-                              {line.itemName}
-                            </span>
-                            <span className="text-xs font-mono text-gray-500 mt-0.5">
-                              {line.itemCode ?? "-"}
-                            </span>
+                        <td className="py-3 pl-6 pr-6">
+                          <div className="flex items-start gap-2">
+                            <span aria-hidden className="text-gray-300 leading-5">{lineIndex === trx.lines.length - 1 ? "└" : "├"}</span>
+                            <div className="flex flex-col">
+                              <span className="font-medium text-gray-900">
+                                {line.itemName}
+                              </span>
+                              <span className="text-xs font-mono text-gray-500 mt-0.5">
+                                {line.itemCode ?? "-"}
+                              </span>
+                            </div>
                           </div>
                         </td>
                         <td className={cn(TD, 'text-right font-bold text-gray-800')}>
                           {line.qty}
                         </td>
-                        <td className={TD}>
+                        <td {...at(9, TD)}>
                           <div className="flex items-center justify-center gap-2">
                             <TombolEdit trx={trx} lineIndex={lineIndex} {...editProps} />
                           </div>
@@ -289,7 +318,7 @@ export default function BarangKeluarTable({
           {!loading && !error && rows.length === 0 && (
             <tr>
               <td
-                colSpan={9}
+                colSpan={10}
                 className="px-6 py-10 text-center text-gray-400 italic"
               >
                 Data tidak ditemukan untuk filter tersebut.

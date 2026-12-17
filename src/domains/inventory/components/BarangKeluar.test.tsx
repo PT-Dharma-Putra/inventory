@@ -262,10 +262,10 @@ describe('BarangKeluar list', () => {
   it('shows the Pengambil once per transaction, right after Nama Item/Projek', async () => {
     setup({}, paged([{ ...trx(1), lines: [{ itemId: 1, itemCode: 'BRG-1', itemName: 'Triplex', qty: 4, pic: 'Andi' }, { itemId: 2, itemCode: 'BRG-2', itemName: 'Paku', qty: 9, pic: 'Budi' }] }]));
     await screen.findByText('Triplex');
-    expect(screen.getAllByRole('columnheader').slice(0, 9).map((th) => th.textContent))
-      .toEqual(['', 'No', 'Transaksi', 'Client / SPK', 'Nama Item/Projek', 'Pengambil', 'Barang', 'Jumlah', 'Aksi']);
-    // Pengambil (6th td) is the first line's pic on the collapsed row; the sub-row of Paku leaves it empty
-    const pengambilOf = (name: string) => screen.getByText(name).closest('tr')!.querySelectorAll('td')[5].textContent;
+    expect(screen.getAllByRole('columnheader').slice(0, 10).map((th) => th.textContent))
+      .toEqual(['', '', 'No', 'Transaksi', 'Client / SPK', 'Nama Item/Projek', 'Pengambil', 'Barang', 'Jumlah', 'Aksi']);
+    // Pengambil (7th td) is the first line's pic on the collapsed row; the sub-row of Paku leaves it empty
+    const pengambilOf = (name: string) => screen.getByText(name).closest('tr')!.querySelectorAll('td')[6].textContent;
     expect(pengambilOf('Triplex')).toBe('Andi');
     fireEvent.click(screen.getByRole('button', { name: 'Buka rincian barang 1' }));
     expect(pengambilOf('Paku')).toBe('');
@@ -294,7 +294,7 @@ describe('BarangKeluar list', () => {
     expect(screen.getAllByRole('row')).toHaveLength(4); // header, transaksi, 2 barang
     expect(screen.getByLabelText('Edit barang keluar 1 Triplex')).toBeTruthy();
     expect(screen.getByLabelText('Edit barang keluar 1 Paku')).toBeTruthy();
-    expect(screen.getByText('Paku').closest('tr')!.querySelectorAll('td')[7].textContent).toBe('9');
+    expect(screen.getByText('Paku').closest('tr')!.querySelectorAll('td')[8].textContent).toBe('9');
     fireEvent.click(screen.getByRole('button', { name: 'Tutup rincian barang 1' }));
     expect(screen.getAllByRole('row')).toHaveLength(2);
   });
@@ -303,7 +303,7 @@ describe('BarangKeluar list', () => {
     setup({}, paged([disetujui()]));
     await screen.findByText('Triplex');
     const row = screen.getByText('+1 barang lainnya').closest('tr')!;
-    expect(row.querySelectorAll('td')[7].textContent).toBe('13');
+    expect(row.querySelectorAll('td')[8].textContent).toBe('13');
     expect(row.querySelector('button[aria-label^="Edit"]')).not.toBeNull();
   });
 
@@ -313,7 +313,7 @@ describe('BarangKeluar list', () => {
     expect(screen.queryByRole('button', { name: /rincian barang/ })).toBeNull();
     expect(screen.queryByText(/barang lainnya/)).toBeNull();
     const row = screen.getByLabelText('Edit barang keluar 1 Triplex').closest('tr')!;
-    expect(row.querySelectorAll('td')[7].textContent).toBe('4');
+    expect(row.querySelectorAll('td')[8].textContent).toBe('4');
     expect(screen.getAllByRole('row')).toHaveLength(2);
   });
 
@@ -331,7 +331,7 @@ describe('BarangKeluar list', () => {
   it('opens the rincian pop-up from the transaction number with every line and the edit status', async () => {
     setup();
     await screen.findAllByText('Klien 1');
-    // The number, the Nama Item/Projek and the Barang name all open the same pop-up
+    // Only the transaction number opens the pop-up; the rest of the row expands it
     fireEvent.click(screen.getAllByRole('button', { name: 'Lihat rincian 1' })[0]);
     const dialog = screen.getByRole('dialog', { name: 'Rincian Barang Keluar' });
     expect(within(dialog).getByText('Triplex')).toBeTruthy();
@@ -341,7 +341,24 @@ describe('BarangKeluar list', () => {
     fireEvent.click(within(dialog).getByLabelText('Tutup'));
     expect(screen.queryByRole('dialog')).toBeNull();
     fireEvent.click(screen.getByText('Proyek 1'));
-    expect(screen.getByRole('dialog', { name: 'Rincian Barang Keluar' })).toBeTruthy();
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Tutup rincian barang 1' })).toBeTruthy();
+  });
+
+  it('toggles the sub-rows when the row is clicked or by keyboard, but not when a control inside is clicked', async () => {
+    setup({}, paged([disetujui()]));
+    await screen.findAllByText('Klien 1');
+    const row = screen.getByText('Klien 1').closest('tr')!;
+    fireEvent.click(screen.getByText('Klien 1'));
+    expect(screen.getAllByRole('row')).toHaveLength(4);
+    fireEvent.click(screen.getByLabelText('Centang transaksi 1'));
+    expect(screen.getAllByRole('row')).toHaveLength(4);
+    fireEvent.keyDown(row, { key: 'ArrowLeft' });
+    expect(screen.getAllByRole('row')).toHaveLength(2);
+    fireEvent.keyDown(row, { key: 'Enter' });
+    expect(screen.getAllByRole('row')).toHaveLength(4);
+    fireEvent.click(screen.getByRole('button', { name: 'Tutup semua rincian' }));
+    expect(screen.getAllByRole('row')).toHaveLength(2);
   });
 
   it('edits a line from the rincian pop-up, which closes before the edit form opens', async () => {
