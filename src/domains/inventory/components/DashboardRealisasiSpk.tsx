@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
-import { AlertCircle, AlertTriangle, Filter, FolderKanban, Inbox, Loader2, Search, Wallet, X } from 'lucide-react';
+import { AlertCircle, AlertTriangle, FolderKanban, Inbox, Loader2, Wallet } from 'lucide-react';
 import { formatRupiah } from '@/domains/ppic/data/dokubah';
 import { toDateRange } from '@/domains/inventory/date';
 import { SUMBER_DATA_NOTICE, loadRealisasiList, periodeLabel, type RealisasiListRow, type StatusRealisasi } from '@/domains/inventory/components/RealisasiSPK';
@@ -16,12 +16,18 @@ import DateFilter from '@/shared/components/DateFilter';
 import { ExportExcellButton, PrintPdfButton } from '@/shared/components/Tombol';
 import { Button } from '@/components/ui/button';
 import StatusBadge from '@/shared/components/StatusBadge';
-import { THEAD } from '@/shared/components/table-styles';
+import { pin, PIN_TINT, ROW_IGNORE, TABLE, TD, TH, THEAD, TR } from '@/shared/components/table-styles';
+import ScrollableTable, { STICKY_HEAD_CLASS } from '@/shared/components/ScrollableTable';
+import { cn } from '@/lib/utils';
+import DataBarangToolbar, { FilterToggle } from './data-barang/DataBarangToolbar';
+
+// Centang baris tersembunyi sampai baris di-hover/fokus; semua tampil begitu ada yang terpilih.
+const REVEAL = 'opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100';
+const W = { check: 40, no: 56, spk: 170, client: 280, angka: 150, status: 130 };
 import Notice from "@/shared/components/Notice";
 import PageTitle from '@/shared/components/PageTitle';
 
 const PAGE_SIZE = 20;
-const cellClass = 'px-4 py-3';
 const checkboxClass = 'w-4 h-4 accent-primary rounded cursor-pointer disabled:cursor-not-allowed';
 
 const statusBadge = (s: StatusRealisasi | null) => s === null ? <span className="text-gray-400">-</span> : (
@@ -104,88 +110,52 @@ export function RealisasiSpkReport({ rowHref }: { rowHref?: (id: string) => stri
   const handleExcel = () => jalankan((data) => exportRealisasiExcel(data, periode));
   const handlePdf = () => void jalankan((data) => printRealisasiPdf(data, periode), 'Gagal mencetak PDF.');
 
-  return (
-    <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 pb-10 space-y-6">
-      <div>
-        <PageTitle title="Realisasi SPK" description="Ringkasan realisasi biaya dan pemakaian material per SPK." notice={{ dismissKey: "realisasi-spk-sumber", title: "Sumber data realisasi" }} />
+  const widths = [W.check, W.no, W.spk, W.client, W.angka, W.angka, W.angka, W.status];
+  const P = (i: number, head = false) => pin(widths, i, 3, 0, head);
+  const at = (i: number, cls = '', head = false) => ({ className: cn(cls, P(i, head).className), style: P(i, head).style });
+  const stat = (icon: React.ReactNode, tint: string, title: string, value: React.ReactNode, sub: string) => (
+    <div className="flex items-center gap-3">
+      <div className={`w-10 h-10 rounded-lg ${tint} flex items-center justify-center shrink-0`}>{icon}</div>
+      <div className="min-w-0">
+        <h2 className="text-xs font-semibold text-gray-500">{title}</h2>
+        {value}
+        <p className="text-xs text-gray-400 mt-0.5">{sub}</p>
       </div>
+    </div>
+  );
 
-      <Notice tone="warning" title="Sumber data realisasi" dismissKey="realisasi-spk-sumber">{SUMBER_DATA_NOTICE}</Notice>
+  return (
+    <div className="-m-4 md:-m-6 flex flex-col animate-in fade-in duration-500">
+      <PageTitle title="Realisasi SPK" description="Ringkasan realisasi biaya dan pemakaian material per SPK." notice={{ dismissKey: "realisasi-spk-sumber", title: "Sumber data realisasi" }} />
+
+      <Notice tone="warning" title="Sumber data realisasi" dismissKey="realisasi-spk-sumber" className="mx-6 mt-4">{SUMBER_DATA_NOTICE}</Notice>
 
       {/* Ringkasan global */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="bg-white p-5 border border-gray-100 rounded-2xl shadow-sm flex items-center gap-4">
-          <div className="w-11 h-11 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
-            <FolderKanban className="w-5 h-5" />
-          </div>
-          <div className="min-w-0">
-            <h2 className="text-xs font-semibold text-gray-500 uppercase tracking-wide">Total SPK Aktif</h2>
-            <p className="text-lg font-bold text-gray-900 mt-0.5 tabular-nums">{total.toLocaleString('id-ID')} Proyek</p>
-            <p className="text-xs text-gray-400 mt-0.5">Sesuai filter yang aktif</p>
-          </div>
-        </div>
-
-        <div className="bg-white p-5 border border-gray-100 rounded-2xl shadow-sm flex items-center gap-4">
-          <div className="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
-            <Wallet className="w-5 h-5" />
-          </div>
-          <div className="min-w-0">
-            <h2 className="text-xs font-semibold text-gray-500 uppercase tracking-wide">Anggaran vs Realisasi</h2>
-            <p className="text-lg font-bold text-gray-900 mt-0.5 tabular-nums">{formatRupiah(realisasiTotal)}</p>
-            <p className="text-xs text-gray-400 mt-0.5">Dari anggaran (belum tersedia)</p>
-          </div>
-        </div>
-
-        <div className="bg-white p-5 border border-gray-100 rounded-2xl shadow-sm flex items-center gap-4">
-          <div className="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
-            <AlertTriangle className="w-5 h-5" />
-          </div>
-          <div className="min-w-0">
-            <h2 className="text-xs font-semibold text-gray-500 uppercase tracking-wide">SPK Rugi (Overbudget)</h2>
-            <p className="text-lg font-bold text-gray-400 mt-0.5">-</p>
-            <p className="text-xs text-gray-400 mt-0.5">Butuh anggaran dokubah</p>
-          </div>
-        </div>
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 px-6 py-4 border-b border-gray-100">
+        {stat(<FolderKanban className="w-5 h-5" />, 'bg-blue-50 text-blue-600', 'Total SPK Aktif',
+          <p className="text-lg font-bold text-gray-900 mt-0.5 tabular-nums">{total.toLocaleString('id-ID')} Proyek</p>, 'Sesuai filter yang aktif')}
+        {stat(<Wallet className="w-5 h-5" />, 'bg-emerald-50 text-emerald-600', 'Anggaran vs Realisasi',
+          <p className="text-lg font-bold text-gray-900 mt-0.5 tabular-nums">{formatRupiah(realisasiTotal)}</p>, 'Dari anggaran (belum tersedia)')}
+        {stat(<AlertTriangle className="w-5 h-5" />, 'bg-amber-50 text-amber-600', 'SPK Rugi (Overbudget)',
+          <p className="text-lg font-bold text-gray-400 mt-0.5">-</p>, 'Butuh anggaran dokubah')}
       </div>
 
-      <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden flex flex-col">
-        {/* Toolbar */}
-        <div className="p-4 sm:p-5 border-b border-gray-100 bg-gray-50/50 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div className="relative w-full max-w-xs">
-            <Search className="h-4 w-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-            <input
-              type="text" value={searchQuery} maxLength={100} onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Cari No. SPK atau klien..." aria-label="Cari SPK"
-              className="block w-full pl-9 pr-8 py-2 border border-gray-200 rounded-xl bg-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary text-sm transition-all shadow-xs"
-            />
-            {searchQuery && (
-              <button
-                type="button"
-                aria-label="Hapus pencarian"
-                onClick={() => setSearchQuery('')}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
-              >
-                <X className="w-3.5 h-3.5" />
-              </button>
-            )}
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-col">
+        <DataBarangToolbar
+          searchValue={searchQuery}
+          onSearchChange={setSearchQuery}
+          placeholder="Cari No. SPK atau klien..."
+          bulkActions={<>
             {selected.size > 0 && (
               <Button type="button" onClick={() => setSelected(new Map())} variant="outline" size="sm">
                 {selected.size} dicentang · Reset
               </Button>
             )}
-            <button
-              type="button" onClick={() => setShowFilter((v) => !v)} aria-expanded={showFilter}
-              className={`flex items-center gap-2 px-3 py-2 border rounded-lg transition-colors text-sm font-medium ${showFilter || activeCount > 0 ? 'bg-primary-tint border-primary/30 text-primary' : 'bg-white border-gray-200 text-gray-600 hover:bg-gray-50'}`}
-            >
-              <Filter className="w-4 h-4" />
-              <span>Filter{activeCount > 0 ? ` (${activeCount})` : ''}</span>
-            </button>
-            <ExportExcellButton onClick={handleExcel} disabled={exporting || loading || total === 0} />
+            <ExportExcellButton iconOnly onClick={handleExcel} disabled={exporting || loading || total === 0} />
             <PrintPdfButton onClick={handlePdf} disabled={exporting || loading || total === 0} />
-          </div>
-        </div>
+          </>}
+          filter={<FilterToggle open={showFilter} count={activeCount} onToggle={() => setShowFilter((v) => !v)} />}
+        />
 
         {showFilter && (
           <DateFilter
@@ -195,49 +165,54 @@ export function RealisasiSpkReport({ rowHref }: { rowHref?: (id: string) => stri
           />
         )}
         {exportError && (
-          <div role="alert" className="mx-5 mt-4 p-3 bg-red-50 border border-red-100 text-red-600 text-sm rounded-xl flex items-center gap-2">
+          <div role="alert" className="mx-6 mt-4 p-3 bg-red-50 border border-red-100 text-red-600 text-sm rounded-lg flex items-center gap-2">
             <AlertCircle className="w-4 h-4 shrink-0" />
             <span>{exportError}</span>
           </div>
         )}
 
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm whitespace-nowrap divide-y divide-gray-100">
-            <thead className={THEAD}>
+        <ScrollableTable ariaLabel="Tabel realisasi SPK" reserve={96}>
+          <table className={cn(TABLE, 'whitespace-nowrap')}>
+            <thead className={`${STICKY_HEAD_CLASS} ${THEAD}`}>
               <tr>
-                <th scope="col" className={`${cellClass} text-center w-14`}>No</th>
-                <SortableTh label="No. SPK" sortKey="noSpk" sort={sort} onSort={toggle} className={cellClass} />
-                <SortableTh label="Klien & Proyek" sortKey="client" sort={sort} onSort={toggle} className={cellClass} />
-                <th scope="col" className={`${cellClass} text-right`}>Anggaran</th>
-                <SortableTh label="Realisasi" sortKey="realisasi" sort={sort} onSort={toggle} className={cellClass} align="right" />
-                <th scope="col" className={`${cellClass} text-right`}>Sisa Anggaran</th>
-                <th scope="col" className={`${cellClass} text-center`}>Status</th>
-                <th scope="col" className={`${cellClass} text-center w-24`}>
-                  <label className="inline-flex items-center justify-center gap-1.5 cursor-pointer">
-                    <span>Check</span>
-                    <input type="checkbox" checked={allChecked} onChange={toggleAll} disabled={rows.length === 0} aria-label="Centang semua" className={checkboxClass} />
-                  </label>
+                <th scope="col" {...at(0, TH, true)}>
+                  <input type="checkbox" checked={allChecked} onChange={toggleAll} disabled={rows.length === 0} aria-label="Centang semua" className={checkboxClass} />
                 </th>
+                <th scope="col" {...at(1, TH, true)}>No</th>
+                <SortableTh label="No. SPK" sortKey="noSpk" sort={sort} onSort={toggle} {...at(2, TH, true)} />
+                <SortableTh label="Klien & Proyek" sortKey="client" sort={sort} onSort={toggle} {...at(3, TH, true)} />
+                <th scope="col" {...at(4, cn(TH, 'text-right'), true)}>Anggaran</th>
+                <SortableTh label="Realisasi" sortKey="realisasi" sort={sort} onSort={toggle} align="right" {...at(5, TH, true)} />
+                <th scope="col" {...at(6, cn(TH, 'text-right'), true)}>Sisa Anggaran</th>
+                <th scope="col" {...at(7, cn(TH, 'text-center'), true)}>Status</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-100 bg-white text-gray-600">
+            <tbody className="text-gray-600">
               {rows.map((r, i) => (
                 <tr
                   key={r.id}
-                  onClick={rowHref ? () => router.push(rowHref(r.id)) : undefined}
-                  className={`${rowHref ? 'cursor-pointer' : ''} transition-colors ${selected.has(r.id) ? 'bg-primary-tint' : 'hover:bg-primary/5'}`}
+                  tabIndex={rowHref ? 0 : undefined}
+                  onClick={rowHref ? (event) => {
+                    if ((event.target as Element).closest(ROW_IGNORE)) return;
+                    router.push(rowHref(r.id));
+                  } : undefined}
+                  onKeyDown={rowHref ? (event) => {
+                    if (event.target !== event.currentTarget || (event.key !== 'Enter' && event.key !== ' ')) return;
+                    event.preventDefault();
+                    router.push(rowHref(r.id));
+                  } : undefined}
+                  className={cn(TR, 'group', rowHref && 'cursor-pointer', selected.has(r.id) && PIN_TINT)}
                 >
-                  <td className={`${cellClass} text-center text-gray-400 tabular-nums`}>{(page - 1) * PAGE_SIZE + i + 1}</td>
-                  <td className={`${cellClass} font-mono font-semibold text-blue-600`}>{r.noSpk}</td>
-                  <td className={`${cellClass} font-medium text-gray-900`}>{r.client}</td>
-                  <td className={`${cellClass} text-right tabular-nums`}>{r.anggaran === null ? '-' : formatRupiah(r.anggaran)}</td>
-                  <td className={`${cellClass} text-right font-semibold text-gray-900 tabular-nums`}>{formatRupiah(r.realisasi)}</td>
-                  <td className={`${cellClass} text-right tabular-nums ${(r.sisa ?? 0) < 0 ? 'text-red-600 font-semibold' : ''}`}>{r.sisa === null ? '-' : formatRupiah(r.sisa)}</td>
-                  <td className={`${cellClass} text-center`}>{statusBadge(r.status)}</td>
-                  {/* Sel centang tidak ikut membuka rincian */}
-                  <td className={`${cellClass} text-center cursor-default`} onClick={(e) => e.stopPropagation()}>
-                    <input type="checkbox" checked={selected.has(r.id)} onChange={() => toggleOne(r)} aria-label={`Centang ${r.noSpk}`} className={`${checkboxClass} align-middle`} />
+                  <td {...at(0, TD)}>
+                    <input type="checkbox" checked={selected.has(r.id)} onChange={() => toggleOne(r)} aria-label={`Centang ${r.noSpk}`} className={cn(checkboxClass, 'align-middle', selected.size === 0 && REVEAL)} />
                   </td>
+                  <td {...at(1, cn(TD, 'text-gray-500'))}>{(page - 1) * PAGE_SIZE + i + 1}</td>
+                  <td {...at(2, cn(TD, 'font-mono font-semibold text-primary'))}>{r.noSpk}</td>
+                  <td {...at(3, cn(TD, 'font-medium text-gray-900 truncate'))}>{r.client}</td>
+                  <td {...at(4, cn(TD, 'text-right tabular-nums'))}>{r.anggaran === null ? '-' : formatRupiah(r.anggaran)}</td>
+                  <td {...at(5, cn(TD, 'text-right font-semibold text-gray-900 tabular-nums'))}>{formatRupiah(r.realisasi)}</td>
+                  <td {...at(6, cn(TD, 'text-right tabular-nums', (r.sisa ?? 0) < 0 && 'text-red-600 font-semibold'))}>{r.sisa === null ? '-' : formatRupiah(r.sisa)}</td>
+                  <td {...at(7, cn(TD, 'text-center'))}>{statusBadge(r.status)}</td>
                 </tr>
               ))}
               {rows.length === 0 && (
@@ -245,7 +220,7 @@ export function RealisasiSpkReport({ rowHref }: { rowHref?: (id: string) => stri
                   <td colSpan={8} className="px-6 py-12 text-center">
                     {loading ? (
                       <div className="flex items-center justify-center gap-2.5 text-gray-500">
-                        <Loader2 className="w-5 h-5 animate-spin text-blue-600" />
+                        <Loader2 className="w-5 h-5 animate-spin text-primary" />
                         <span>Memuat data...</span>
                       </div>
                     ) : error ? (
@@ -267,7 +242,7 @@ export function RealisasiSpkReport({ rowHref }: { rowHref?: (id: string) => stri
               )}
             </tbody>
           </table>
-        </div>
+        </ScrollableTable>
         <Pagination page={page} pageSize={PAGE_SIZE} total={total} onPageChange={setPage} />
       </div>
     </div>

@@ -68,8 +68,8 @@ export default function PemutihanStokDetail() {
   return (
     <div className="pb-10">
       <Link href={listPath} className="mb-6 inline-flex items-center gap-2 text-sm font-medium text-gray-600 hover:text-gray-900"><ArrowLeft className="h-4 w-4" />Kembali ke Pemutihan Stok</Link>
-      <div className="rounded-2xl border border-gray-100 bg-white shadow-sm overflow-hidden">
-        <div className="flex flex-wrap items-start justify-between gap-4 p-6">
+      <div className="-mx-4 md:-mx-6 overflow-hidden">
+        <div className="flex flex-wrap items-start justify-between gap-4 px-6 pb-4">
           <div>
             <PageTitle title={`Pemutihan stok ${BULAN[detail.month - 1]} ${detail.year}`} />
             <p className="mt-2 text-sm text-gray-500">Status: <span className="font-semibold text-gray-700">{detail.status === 'POSTED' ? 'Diposting' : 'Draft'}</span></p>

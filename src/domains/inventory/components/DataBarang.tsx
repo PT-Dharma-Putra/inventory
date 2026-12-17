@@ -109,14 +109,14 @@ export default function DataBarangGudang() {
   };
 
   const columns: BarangColumn[] = [
-    { label: 'Informasi Barang', sortKey: 'name', width: 260, tdClassName: 'px-6 py-3 font-semibold text-gray-900 whitespace-normal break-words', cell: (item) => item.name },
-    { label: 'Kode Barang', tdClassName: 'px-6 py-4 font-mono text-xs text-gray-500', cell: (item) => item.code ?? '-' },
-    { label: 'Stok', sortKey: 'stock', cell: (item) => <StokCell stock={item.stock} /> },
+    { label: 'Informasi Barang', sortKey: 'name', width: 260, tdClassName: 'font-medium text-gray-900 whitespace-normal break-words', cell: (item) => item.name },
+    { label: 'Kode Barang', tdClassName: 'font-mono text-xs text-gray-500', cell: (item) => item.code ?? '-' },
+    { label: 'Stok', sortKey: 'stock', align: 'right', cell: (item) => <StokCell stock={item.stock} /> },
     // Stok minimum hanya diatur PPIC dan Superadmin.
-    { label: 'Stok Minimum', cell: (item) => <StokMinimumCell item={item} onSaved={reload} readOnly /> },
-    { label: 'Satuan', tdClassName: 'px-6 py-4 text-gray-600', cell: (item) => item.unit },
-    { label: 'Kategori', sortKey: 'category', tdClassName: 'px-6 py-3 text-gray-600', cell: (item) => item.category || '-' },
-    { label: 'Lokasi', sortKey: 'locationCode', cell: (item) => (
+    { label: 'Stok Minimum', align: 'right', cell: (item) => <StokMinimumCell item={item} onSaved={reload} readOnly /> },
+    { label: 'Satuan', tdClassName: 'text-gray-600', cell: (item) => item.unit },
+    { label: 'Kategori', sortKey: 'category', tdClassName: 'text-gray-600', cell: (item) => item.category || '-' },
+    { label: 'Lokasi', sortKey: 'locationCode', grow: true, cell: (item) => (
       <span className="inline-flex items-center gap-1 text-gray-600 font-medium">
         <div className="w-1.5 h-1.5 rounded-full bg-primary"></div>
         {locationCode(item.locationId)}

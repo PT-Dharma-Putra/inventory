@@ -80,8 +80,8 @@ export default function KartuStokDetail() {
                 <ArrowLeft className="w-4 h-4" /> Kembali ke daftar
             </Link>
 
-            <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden flex flex-col">
-                <div className="p-5 border-b border-gray-100 bg-gray-50/50 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="-mx-4 md:-mx-6 flex flex-col">
+                <div className="px-6 py-3 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div>
                         <PageTitle title={`Kartu stok${data ? ` · ${data.item.name}` : ''}`} />
                         {data && (
@@ -118,7 +118,7 @@ export default function KartuStokDetail() {
                             <CalendarDays className="w-4 h-4" />
                             <span>Filter Tanggal</span>
                         </button>
-                        <ExportExcellButton onClick={() => exportData && filteredKartu && exportKartuExcel(exportData, filteredKartu)} disabled={exportDisabled} />
+                        <ExportExcellButton iconOnly onClick={() => exportData && filteredKartu && exportKartuExcel(exportData, filteredKartu)} disabled={exportDisabled} />
                         <Button type="button" onClick={handlePrint} disabled={exportDisabled} variant="outline" className="flex items-center gap-2">
                             <Printer className="w-4 h-4" />
                             <span className="hidden sm:inline">Cetak PDF</span>
@@ -129,17 +129,17 @@ export default function KartuStokDetail() {
                     </div>
                 </div>
 
-                {printError && <p role="alert" className="px-5 py-2 text-sm text-red-600 border-b border-gray-100">{printError}</p>}
+                {printError && <p role="alert" className="px-6 py-2 text-sm text-red-600 border-b border-gray-100">{printError}</p>}
 
                 {showFilter && (
-                    <div id="kartu-stok-detail-filters" role="group" aria-label="Filter mutasi kartu stok" className="flex flex-wrap items-end gap-3 px-5 py-3 border-b border-gray-100 bg-white">
+                    <div id="kartu-stok-detail-filters" role="group" aria-label="Filter mutasi kartu stok" className="flex flex-wrap items-end gap-3 px-6 py-3 border-b border-gray-100 bg-white">
                         <div className="w-full sm:w-60">
-                            <label htmlFor="ks-proyek" className="block text-xs text-gray-600 mb-1">Nama Proyek/Item</label>
+                            <label htmlFor="ks-proyek" className="block text-sm text-gray-800 mb-1.5">Nama Proyek/Item</label>
                             <input id="ks-proyek" type="text" value={project} maxLength={191} onChange={(e) => setProject(e.target.value)} placeholder="Cari nama proyek/item..."
                                 className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white text-gray-800 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" />
                         </div>
                         <div className="w-full sm:w-60">
-                            <label htmlFor="ks-penggunaan" className="block text-xs text-gray-600 mb-1">Penggunaan</label>
+                            <label htmlFor="ks-penggunaan" className="block text-sm text-gray-800 mb-1.5">Penggunaan</label>
                             <input id="ks-penggunaan" type="text" value={usage} maxLength={191} onChange={(e) => setUsage(e.target.value)} placeholder="Cari nama perusahaan/klien..."
                                 className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white text-gray-800 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" />
                         </div>
@@ -152,14 +152,14 @@ export default function KartuStokDetail() {
                 )}
 
                 {showPeriod && (
-                    <div id="kartu-stok-detail-period" role="group" aria-label="Filter tanggal kartu stok" className="flex flex-wrap items-end gap-3 px-5 py-3 border-b border-gray-100 bg-white">
+                    <div id="kartu-stok-detail-period" role="group" aria-label="Filter tanggal kartu stok" className="flex flex-wrap items-end gap-3 px-6 py-3 border-b border-gray-100 bg-white">
                         <div>
-                            <label htmlFor="ks-mulai" className="block text-xs text-gray-600 mb-1">Dari tanggal</label>
+                            <label htmlFor="ks-mulai" className="block text-sm text-gray-800 mb-1.5">Dari tanggal</label>
                             <DatePicker id="ks-mulai" value={startDate} onChange={setStartDate} />
                         </div>
                         <span className="pb-2.5 text-xs text-gray-500 font-medium">s/d</span>
                         <div>
-                            <label htmlFor="ks-akhir" className="block text-xs text-gray-600 mb-1">Sampai tanggal</label>
+                            <label htmlFor="ks-akhir" className="block text-sm text-gray-800 mb-1.5">Sampai tanggal</label>
                             <DatePicker id="ks-akhir" value={endDate} onChange={setEndDate} />
                         </div>
                         {activeDateFilters > 0 ? (
@@ -173,17 +173,17 @@ export default function KartuStokDetail() {
                 )}
 
                 {hasTextFilters && (
-                    <p className="px-5 pt-3 text-xs text-gray-500">Total masuk/keluar mengikuti hasil filter. Saldo mengikuti seluruh mutasi pada periode ini.</p>
+                    <p className="px-6 pt-3 text-xs text-gray-500">Total masuk/keluar mengikuti hasil filter. Saldo mengikuti seluruh mutasi pada periode ini.</p>
                 )}
 
                 {rentangTerbalik && (
-                    <p role="alert" className="mx-5 mt-5 p-3 bg-red-50 text-red-600 text-sm rounded-lg">
+                    <p role="alert" className="mx-6 mt-5 p-3 bg-red-50 text-red-600 text-sm rounded-lg">
                         Tanggal mulai tidak boleh setelah tanggal akhir. Filter tanggal diabaikan sampai diperbaiki.
                     </p>
                 )}
 
                 {tidakSinkron && kartu && data && (
-                    <div className="mx-5 mt-5 flex items-start gap-2 p-3 bg-amber-50 text-amber-800 text-sm rounded-lg">
+                    <div className="mx-6 mt-5 flex items-start gap-2 p-3 bg-amber-50 text-amber-800 text-sm rounded-lg">
                         <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
                         <span>
                             Saldo akhir kartu ({fmt(kartu.saldoAkhir)}) berbeda dari stok barang ({fmt(data.item.stock)}). Ada perubahan stok yang belum tercatat sebagai mutasi.

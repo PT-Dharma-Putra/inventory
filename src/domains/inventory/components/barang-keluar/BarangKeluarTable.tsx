@@ -101,16 +101,16 @@ export default function BarangKeluarTable({
             <th scope="col" {...at(2, cn(TH, 'px-2 text-right'), true)}>
               No
             </th>
-            <SortableTh label="Transaksi" sortKey="tanggal" sort={sort} onSort={onSort} {...at(3, 'px-6 py-4', true)} />
+            <SortableTh label="Transaksi" sortKey="tanggal" sort={sort} onSort={onSort} {...at(3, 'px-(--cell-x) h-10 whitespace-nowrap', true)} />
             <SortableTh label="Client / SPK" sortKey="clientName" sort={sort} onSort={onSort} />
-            <SortableTh label="Nama Item/Projek" sortKey="itemName" sort={sort} onSort={onSort} />
+            <SortableTh label="Nama Item/Projek" sortKey="itemName" sort={sort} onSort={onSort} className="px-(--cell-x) h-10 w-full min-w-48" />
             <th scope="col" className={TH}>
               Pengambil
             </th>
             <th scope="col" className={TH}>
               Barang
             </th>
-            <th scope="col" className={cn(TH, 'text-right')}>
+            <th scope="col" className={cn(TH, 'w-px text-right')}>
               Jumlah
             </th>
             <th scope="col" {...at(9, cn(TH, 'text-center'), true)}>
@@ -250,8 +250,8 @@ export default function BarangKeluarTable({
                       </div>
                     </td>
 
-                    <td className={cn(TD, 'text-gray-600')}>
-                      {trx.itemName}
+                    <td className={cn(TD, 'w-full min-w-48 whitespace-normal break-words text-gray-600')} title={trx.itemName}>
+                      <span className="line-clamp-2">{trx.itemName}</span>
                     </td>
 
                     <td className={cn(TD, 'text-gray-700')}>
@@ -272,7 +272,7 @@ export default function BarangKeluarTable({
                       </div>
                     </td>
 
-                    <td className={cn(TD, 'text-right font-bold text-gray-800')}>
+                    <td className={cn(TD, 'w-px text-right tabular-nums font-semibold text-gray-800')}>
                       {jumlah}
                     </td>
 
@@ -317,7 +317,7 @@ export default function BarangKeluarTable({
                             </div>
                           </div>
                         </td>
-                        <td className={cn(TD, 'text-right font-bold text-gray-800')}>
+                        <td className={cn(TD, 'w-px text-right tabular-nums font-semibold text-gray-800')}>
                           {line.qty}
                         </td>
                         <td {...at(9, TD)}>

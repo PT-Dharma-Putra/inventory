@@ -2,7 +2,7 @@
 
 import { useCan } from '@/domains/auth/user-context';
 import { useState } from 'react';
-import { Search, Plus, Filter, Printer, X, FileUp } from 'lucide-react';
+import { Plus, Printer, X } from 'lucide-react';
 import { createInboundScanBatch, type InboundScanBatchInput, getItem, listInbound } from '@/domains/inventory/api';
 import type { InboundRow } from '@/domains/inventory/types';
 import { toDateRange } from '@/domains/inventory/date';
@@ -17,14 +17,21 @@ import { useSelection } from '@/shared/lib/use-selection';
 import DateFilter from '@/shared/components/DateFilter';
 import SelectionBanner from '@/shared/components/SelectionBanner';
 import SelectAllCheckbox from '@/shared/components/SelectAllCheckbox';
-import { BadgeDibatalkan } from './BatalkanTransaksi';
+import { BadgeDibatalkan, InfoPembatalan } from './BatalkanTransaksi';
 import FormBarangMasukModal from './barang-masuk/FormBarangMasukModal';
 import { cetakFormulir, dokumenFormulir, lembarFormulir, lembarPerHalaman, tabelMaterial, type KopFormulir } from '@/domains/inventory/print-formulir';
 import { escapeHtml } from '@/shared/lib/escape-html';
 import { formatDate } from '@/shared/lib/format-date';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { TABLE, TD, TD_EMPTY, TH, THEAD, TR } from '@/shared/components/table-styles';
+import { pin, ROW_IGNORE, TABLE, TD, TD_EMPTY, TH, THEAD, TR } from '@/shared/components/table-styles';
+import DetailSheet from '@/shared/components/DetailSheet';
+import { ExportExcellButton } from '@/shared/components/Tombol';
+import DataBarangToolbar, { FilterToggle } from './data-barang/DataBarangToolbar';
+
+// Centang baris tersembunyi sampai baris di-hover/fokus; semua tampil begitu ada yang terpilih.
+const REVEAL = 'opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100';
+const W = { check: 40, no: 56, info: 240, tanggal: 120, po: 140, spk: 140, supplier: 180, qty: 140 };
 import PageTitle from '@/shared/components/PageTitle';
 
 // Nama supplier, atau nama klien bila barang masuk dari klien.
@@ -108,6 +115,8 @@ export default function BarangMasukGudang() {
   const [printing, setPrinting] = useState(false);
   const [actionError, setActionError] = useState("");
   const [notice, setNotice] = useState("");
+  // Baris yang detailnya terbuka di panel kanan (dari data baris daftar, tanpa panggilan API).
+  const [detailId, setDetailId] = useState<number | null>(null);
 
   const dateRange = toDateRange(filterDay, filterMonth, filterYear);
 
@@ -166,65 +175,49 @@ export default function BarangMasukGudang() {
     }
   };
 
+  const detailIndex = detailId === null ? -1 : rows.findIndex((r) => r.id === detailId);
+  const detailRow = detailIndex >= 0 ? rows[detailIndex] : null;
+  const widths = [W.check, W.no, W.info, W.tanggal, W.po, W.spk, W.supplier, W.qty, W.qty];
+  const P = (i: number, head = false) => pin(widths, i, 3, 0, head);
+  const at = (i: number, cls = '', head = false) => ({ className: cn(cls, P(i, head).className), style: P(i, head).style });
+  const baris = (item: InboundRow) => (event: React.MouseEvent) => {
+    if (!event.currentTarget.contains(event.target as Node) || (event.target as Element).closest(ROW_IGNORE)) return;
+    setDetailId(item.id);
+  };
+
   return (
-    <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 pb-10">
+    <div className="-m-4 md:-m-6 flex flex-col animate-in fade-in duration-500">
       <PageTitle title="Data barang masuk" description="Kelola rincian kedatangan barang dan rekap pembelian inventaris." />
 
-      {notice && <p role="status" className="mb-4 p-3 bg-green-50 text-green-700 text-sm rounded-lg">{notice}</p>}
+      {notice && <p role="status" className="mx-6 mt-4 p-3 bg-green-50 text-green-700 text-sm rounded-lg">{notice}</p>}
 
       {actionError && (
-        <div role="alert" className="mb-4 flex items-center justify-between gap-3 p-3 bg-red-50 text-red-600 text-sm rounded-lg">
+        <div role="alert" className="mx-6 mt-4 flex items-center justify-between gap-3 p-3 bg-red-50 text-red-600 text-sm rounded-lg">
           <span>{actionError}</span>
           <button type="button" onClick={() => setActionError("")} aria-label="Tutup pesan cetak"><X className="w-4 h-4" /></button>
         </div>
       )}
 
-      <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden flex flex-col">
-        {/* Toolbar */}
-        <div className="p-5 border-b border-gray-100 bg-gray-50/50 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div className="flex flex-wrap items-center gap-4 w-full lg:w-auto">
-            <div className="relative w-full max-w-xs">
-              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                <Search className="h-4 w-4 text-gray-400" />
-              </div>
-              <input
-                type="text"
-                value={searchQuery}
-                maxLength={100}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="block w-full pl-10 pr-3 py-2.5 border border-gray-200 rounded-xl leading-5 bg-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary sm:text-sm transition-all shadow-sm"
-                placeholder="Cari kode, nama barang, atau supplier..."
-              />
-            </div>
-          </div>
-
-          <div className="flex flex-wrap gap-2 w-full lg:w-auto lg:justify-end">
-            <Button type="button" variant="outline" onClick={printSelected} disabled={printing || (selection.size === 0 && (loading || !!error || rows.length === 0))}>
+      <div className="flex flex-col">
+        <DataBarangToolbar
+          searchValue={searchQuery}
+          onSearchChange={setSearchQuery}
+          placeholder="Cari kode, nama barang, atau supplier..."
+          bulkActions={<>
+            <Button type="button" size="lg" variant={selection.size > 0 ? 'outline' : 'ghost'} onClick={printSelected} disabled={printing || (selection.size === 0 && (loading || !!error || rows.length === 0))}>
               <Printer className="w-4 h-4" />
               <span>{printing ? "Menyiapkan cetak..." : "Cetak"}</span>
             </Button>
-            {canCreate && (
-              <Button type="button" onClick={openModal}>
-                <Plus className="w-4 h-4" />
-                <span>Barang Baru</span>
-              </Button>
-            )}
-            <Button type="button" variant="outline" onClick={handleExportCsv}>
-              <FileUp className="w-4 h-4" />
-              <span>Export</span>
+            <ExportExcellButton iconOnly label="Export" onClick={handleExportCsv} />
+          </>}
+          filter={<FilterToggle open={showFilter} count={jumlahFilterAktif} onToggle={() => setShowFilter((v) => !v)} />}
+          trailing={canCreate && (
+            <Button type="button" size="lg" onClick={openModal}>
+              <Plus className="w-4 h-4" />
+              <span>Barang Baru</span>
             </Button>
-
-            <button
-              type="button"
-              onClick={() => setShowFilter((v) => !v)}
-              aria-expanded={showFilter}
-              className={`flex items-center gap-2 px-3 py-2 border rounded-lg transition-colors text-sm font-medium ${showFilter || jumlahFilterAktif > 0 ? 'bg-primary-tint border-primary/30 text-primary' : 'bg-white border-gray-200 text-gray-600 hover:bg-gray-50'}`}
-            >
-              <Filter className="w-4 h-4" />
-              <span>Filter{jumlahFilterAktif > 0 ? ` (${jumlahFilterAktif})` : ''}</span>
-            </button>
-          </div>
-        </div>
+          )}
+        />
 
         {showFilter && (
           <DateFilter
@@ -238,33 +231,30 @@ export default function BarangMasukGudang() {
           />
         )}
 
-        <SelectionBanner count={selection.size} onClear={selection.clear} />
+        <SelectionBanner count={selection.size} onClear={selection.clear} className="mx-6" />
 
-        {/* Tabel */}
-        <ScrollableTable ariaLabel="Tabel barang masuk">
+        <ScrollableTable ariaLabel="Tabel barang masuk" reserve={40}>
           <table className={cn(TABLE, 'whitespace-nowrap')}>
             <thead className={`${STICKY_HEAD_CLASS} ${THEAD}`}>
               <tr>
-                <th scope="col" className={cn(TH, 'text-center')}>
-                  <label className="inline-flex items-center gap-2 cursor-pointer">
-                    <SelectAllCheckbox
-                      ariaLabel="Centang semua baris"
-                      checked={allChecked}
-                      indeterminate={rows.some((row) => selection.isSelected(row.id))}
-                      onChange={() => selection.toggleMany(rows)}
-                      disabled={loading || !!error || rows.length === 0}
-                      className="w-4 h-4 accent-primary"
-                    />
-                  </label>
+                <th scope="col" {...at(0, TH, true)}>
+                  <SelectAllCheckbox
+                    ariaLabel="Centang semua baris"
+                    checked={allChecked}
+                    indeterminate={rows.some((row) => selection.isSelected(row.id))}
+                    onChange={() => selection.toggleMany(rows)}
+                    disabled={loading || !!error || rows.length === 0}
+                    className="w-4 h-4 accent-primary"
+                  />
                 </th>
-                <th scope="col" className={TH}>No</th>
-                <SortableTh label="Tanggal" sortKey="date" sort={sort} onSort={toggle} />
-                <SortableTh label="Nomor PO" sortKey="referenceNo" sort={sort} onSort={toggle} />
-                <th scope="col" className={TH}>No. SPK</th>
-                <SortableTh label="Informasi Barang" sortKey="itemName" sort={sort} onSort={toggle} />
-                <th scope="col" className={TH}>Supplier</th>
-                <th scope="col" className={cn(TH, 'text-center')}>Jumlah Kedatangan</th>
-                <th scope="col" className={cn(TH, 'text-center')}>Jumlah Rekap</th>
+                <th scope="col" {...at(1, TH, true)}>No</th>
+                <SortableTh label="Informasi Barang" sortKey="itemName" sort={sort} onSort={toggle} {...at(2, TH, true)} />
+                <SortableTh label="Tanggal" sortKey="date" sort={sort} onSort={toggle} {...at(3, TH, true)} />
+                <SortableTh label="Nomor PO" sortKey="referenceNo" sort={sort} onSort={toggle} {...at(4, TH, true)} />
+                <th scope="col" {...at(5, TH, true)}>No. SPK</th>
+                <th scope="col" {...at(6, TH, true)}>Supplier</th>
+                <th scope="col" {...at(7, cn(TH, 'text-center'), true)}>Jumlah Kedatangan</th>
+                <th scope="col" {...at(8, cn(TH, 'text-center'), true)}>Jumlah Rekap</th>
               </tr>
             </thead>
             <tbody>
@@ -275,26 +265,34 @@ export default function BarangMasukGudang() {
                 <tr><td colSpan={9} className="px-6 py-10 text-center text-red-500">{error}</td></tr>
               )}
               {!loading && !error && rows.map((item, index) => (
-                <tr key={item.id} className={cn(TR, 'group')}>
-                  <td className={TD}>
-                    <input type="checkbox" aria-label={`Centang ${item.itemName}`} checked={selection.isSelected(item.id)} onChange={() => selection.toggle(item)} className="w-4 h-4 accent-primary" />
+                <tr
+                  key={item.id}
+                  className={cn(TR, 'group cursor-pointer', item.id === detailId && 'bg-primary-tint [--pin-bg:var(--primary-tint)] shadow-[inset_3px_0_0_var(--primary)]')}
+                  tabIndex={0}
+                  onClick={baris(item)}
+                  onKeyDown={(event) => {
+                    if (event.target !== event.currentTarget || (event.key !== 'Enter' && event.key !== ' ')) return;
+                    event.preventDefault();
+                    setDetailId(item.id);
+                  }}
+                >
+                  <td {...at(0, TD)}>
+                    <input type="checkbox" aria-label={`Centang ${item.itemName}`} checked={selection.isSelected(item.id)} onChange={() => selection.toggle(item)} className={cn('w-4 h-4 accent-primary', selection.size === 0 && REVEAL)} />
                   </td>
-                  <td className={cn(TD, 'text-gray-500 text-center')}>{index + 1}.</td>
-                  <td className={cn(TD, 'text-gray-500')}>{formatDate(item.date)}</td>
-                  <td className={cn(TD, 'text-gray-500')}>{item.referenceNo ?? '-'}</td>
-                  <td className={cn(TD, 'text-gray-500')}>{item.spk || '-'}</td>
-
-                  <td className={TD}>
+                  <td {...at(1, cn(TD, 'text-gray-500'))}>{index + 1}</td>
+                  <td {...at(2, TD)}>
                     <div className="flex flex-col">
-                      <span className="font-bold text-gray-900">{item.itemName}</span>
+                      <span className="font-bold text-gray-900 truncate">{item.itemName}</span>
                       <span className="text-xs font-mono text-gray-500 mt-0.5">{item.itemCode ?? '-'}</span>
                       <BadgeDibatalkan row={item} />
                     </div>
                   </td>
-
-                  <td className={cn(TD, 'text-gray-600')}>{item.supplierName ?? '-'}</td>
-                  <td className={cn(TD, 'text-center font-bold text-gray-800')}>{item.qtyArrived}</td>
-                  <td className={cn(TD, 'text-center font-bold text-primary')}>{item.qtyPurchased ?? '-'}</td>
+                  <td {...at(3, cn(TD, 'text-gray-500'))}>{formatDate(item.date)}</td>
+                  <td {...at(4, cn(TD, 'text-gray-500'))}>{item.referenceNo ?? '-'}</td>
+                  <td {...at(5, cn(TD, 'text-gray-500'))}>{item.spk || '-'}</td>
+                  <td {...at(6, cn(TD, 'text-gray-600'))}>{item.supplierName ?? '-'}</td>
+                  <td {...at(7, cn(TD, 'text-center font-bold text-gray-800'))}>{item.qtyArrived}</td>
+                  <td {...at(8, cn(TD, 'text-center font-bold text-primary'))}>{item.qtyPurchased ?? '-'}</td>
                 </tr>
               ))}
               {!loading && !error && rows.length === 0 && (
@@ -308,8 +306,40 @@ export default function BarangMasukGudang() {
           </table>
         </ScrollableTable>
 
-        <TableFooter total={total} unit="transaksi" />
+        <TableFooter total={total} unit="transaksi" className="px-6 py-2" />
       </div>
+
+      {detailRow && (
+        <DetailSheet
+          open
+          onOpenChange={(open) => { if (!open) setDetailId(null); }}
+          title={detailRow.itemName}
+          subtitle={detailRow.itemCode ?? 'Belum ada kode'}
+          position={{ index: detailIndex, total: rows.length }}
+          onPrev={detailIndex > 0 ? () => setDetailId(rows[detailIndex - 1].id) : undefined}
+          onNext={detailIndex < rows.length - 1 ? () => setDetailId(rows[detailIndex + 1].id) : undefined}
+        >
+          <InfoPembatalan row={detailRow} />
+          <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-3 text-sm">
+            {([
+              ['Tanggal', formatDate(detailRow.date)],
+              ['Nomor PO', detailRow.referenceNo ?? '-'],
+              ['No. SPK', detailRow.spk || '-'],
+              ['Supplier', namaSupplier(detailRow)],
+              ['Jumlah kedatangan', detailRow.qtyArrived],
+              ['Jumlah rekap', detailRow.qtyPurchased ?? '-'],
+              ['Lokasi', detailRow.locationCode ?? '-'],
+              ['No. surat jalan', detailRow.supplierDeliveryNo ?? '-'],
+              ['Catatan', detailRow.notes || '-'],
+            ] as const).map(([k, v]) => (
+              <div key={k} className="flex flex-col">
+                <dt className="text-gray-500">{k}</dt>
+                <dd className="font-semibold text-gray-900 break-words">{v}</dd>
+              </div>
+            ))}
+          </dl>
+        </DetailSheet>
+      )}
 
       {isModalOpen && <FormBarangMasukModal onClose={() => setIsModalOpen(false)} onSave={handleSimpan} />}
     </div>

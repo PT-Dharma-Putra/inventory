@@ -12,7 +12,10 @@ import SortableTh, { useSort } from "@/shared/components/SortableTh";
 import { formatDateTime } from "@/shared/lib/format-date";
 import StatusBadge from '@/shared/components/StatusBadge';
 import { cn } from '@/lib/utils';
-import { TD, TH, THEAD } from '@/shared/components/table-styles';
+import { pin, TABLE, TD, TH, THEAD, TR } from '@/shared/components/table-styles';
+import ScrollableTable, { STICKY_HEAD_CLASS } from '@/shared/components/ScrollableTable';
+
+const W = { no: 56, periode: 240, tanggal: 180, auditor: 160, aksi: 112 };
 import PageTitle from '@/shared/components/PageTitle';
 
 const PAGE_SIZE = 20;
@@ -46,77 +49,71 @@ export default function RekapStokOpname() {
     );
     const filteredData = report?.rows ?? [];
 
+    const widths = [W.no, W.periode, W.tanggal, W.auditor, W.aksi];
+    const P = (i: number, head = false) => pin(widths, i, 2, 1, head);
+    const at = (i: number, cls = '', head = false) => ({ className: cn(cls, P(i, head).className), style: P(i, head).style });
+
     return (
-        <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 pb-10 space-y-6">
-            <div>
-                <PageTitle title="Rekap stok opname" description="Monitor dan kelola jumlah barang sistem dan fisik." />
-            </div>
+        <div className="-m-4 md:-m-6 flex flex-col animate-in fade-in duration-500">
+            <PageTitle title="Rekap stok opname" description="Monitor dan kelola jumlah barang sistem dan fisik." />
 
-            <div className="bg-white border border-gray-100 rounded-2xl shadow-sm overflow-hidden">
-                <div className="p-4 sm:p-5 border-b border-gray-100 bg-gray-50/50 flex flex-wrap items-end justify-between gap-4">
-                    <div className="flex flex-wrap gap-3 items-end">
-                        <div>
-                            <label className="block text-xs font-medium text-gray-600 mb-1.5">Pencarian</label>
-                            <div className="relative flex items-center w-64">
-                                <Search className="w-4 h-4 text-gray-400 absolute left-3 pointer-events-none" />
-                                <input
-                                    type="text"
-                                    placeholder="Cari Auditor, Nama"
-                                    value={searchQuery}
-                                    maxLength={100}
-                                    onChange={(e) => setSearchQuery(e.target.value)}
-                                    className="border border-gray-200 rounded-xl pl-9 pr-8 py-2 text-sm w-full bg-white text-gray-800 placeholder:text-gray-400 shadow-xs focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
-                                />
-                                {searchQuery && (
-                                    <button
-                                        type="button"
-                                        aria-label="Hapus pencarian"
-                                        onClick={() => setSearchQuery("")}
-                                        className="absolute right-2.5 text-gray-400 hover:text-gray-600"
-                                    >
-                                        <X className="w-3.5 h-3.5" />
-                                    </button>
-                                )}
-                            </div>
+            <div className="flex flex-col">
+                <div className="px-6 py-3 border-b border-gray-100 flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex flex-wrap items-center gap-3">
+                        <div className="relative flex items-center w-64">
+                            <Search className="w-4 h-4 text-gray-400 absolute left-3 pointer-events-none" />
+                            <input
+                                type="text"
+                                aria-label="Pencarian"
+                                placeholder="Cari Auditor, Nama"
+                                value={searchQuery}
+                                maxLength={100}
+                                onChange={(e) => setSearchQuery(e.target.value)}
+                                className="h-9 w-full rounded-lg border border-gray-200 bg-white pl-9 pr-8 text-sm text-gray-800 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                            />
+                            {searchQuery && (
+                                <button
+                                    type="button"
+                                    aria-label="Hapus pencarian"
+                                    onClick={() => setSearchQuery("")}
+                                    className="absolute right-2.5 text-gray-400 hover:text-gray-600"
+                                >
+                                    <X className="w-3.5 h-3.5" />
+                                </button>
+                            )}
                         </div>
-
-                        <div>
-                            <label className="block text-xs font-medium text-gray-600 mb-1.5">Periode Tanggal</label>
-                            <div className="flex items-center gap-2">
-                                <DatePicker aria-label="Tanggal opname" value={filterDate} onChange={setFilterDate} />
-                                {filterDate && (
-                                    <button
-                                        type="button"
-                                        onClick={() => setFilterDate("")}
-                                        className="text-xs font-semibold text-gray-500 hover:text-gray-700 px-2 py-1"
-                                    >
-                                        Reset
-                                    </button>
-                                )}
-                            </div>
-                        </div>
+                        <DatePicker aria-label="Tanggal opname" value={filterDate} onChange={setFilterDate} />
+                        {filterDate && (
+                            <button
+                                type="button"
+                                onClick={() => setFilterDate("")}
+                                className="text-xs font-semibold text-gray-500 hover:text-gray-700 px-2 py-1"
+                            >
+                                Reset
+                            </button>
+                        )}
                     </div>
 
                     <StatusBadge tone="gray">{(report?.total ?? 0).toLocaleString("id-ID")} sesi opname</StatusBadge>
                 </div>
 
-                <div className="overflow-x-auto">
-                    <table className="min-w-full divide-y divide-gray-100 text-sm">
-                        <thead className={THEAD}>
+                <ScrollableTable ariaLabel="Tabel rekap stok opname" reserve={96}>
+                    <table className={cn(TABLE, 'whitespace-nowrap')}>
+                        <thead className={`${STICKY_HEAD_CLASS} ${THEAD}`}>
                             <tr>
-                                <th className={cn(TH, 'text-center w-12')}>No</th>
-                                <SortableTh label="Stock Opname" sortKey="period" sort={sort} onSort={toggle} className="px-4 py-3" align="left" />
-                                <SortableTh label="Tanggal" sortKey="createdAt" sort={sort} onSort={toggle} className="px-4 py-3" align="center" />
-                                <SortableTh label="Auditor" sortKey="createdBy" sort={sort} onSort={toggle} className="px-4 py-3" align="center" />
-                                <th className={cn(TH, 'text-center')}>Aksi</th>
+                                <th scope="col" {...at(0, TH, true)}>No</th>
+                                <SortableTh label="Stock Opname" sortKey="period" sort={sort} onSort={toggle} align="left" {...at(1, TH, true)} />
+                                <SortableTh label="Tanggal" sortKey="createdAt" sort={sort} onSort={toggle} align="left" {...at(2, TH, true)} />
+                                <SortableTh label="Auditor" sortKey="createdBy" sort={sort} onSort={toggle} align="left" {...at(3, TH, true)} />
+                                <th scope="col" {...at(4, cn(TH, 'text-center'), true)}>Aksi</th>
                             </tr>
                         </thead>
-                        <tbody className="divide-y divide-gray-100 bg-white">
+                        <tbody>
                             {isLoading ? (
                             <tr>
                                 <td colSpan={5} className="px-4 py-12 text-center text-gray-500">
                                 <div className="flex items-center justify-center gap-2.5">
-                                    <Loader2 className="w-5 h-5 animate-spin text-blue-600" />
+                                    <Loader2 className="w-5 h-5 animate-spin text-primary" />
                                     <span>Memuat data rekap stok opname...</span>
                                 </div>
                                 </td>
@@ -144,19 +141,17 @@ export default function RekapStokOpname() {
                             </tr>
                         ) : (
                             filteredData.map((item, index) => (
-                            <tr key={item.id} className="hover:bg-blue-50/30 transition-colors">
-                            <td className={cn(TD, 'text-center text-gray-400 tabular-nums')}>{(page - 1) * PAGE_SIZE + index + 1}</td>
-                            <td className={cn(TD, 'text-gray-900 font-medium')}>Stok Opname {BULAN[item.month - 1]} {item.year}</td>
-                            <td className={cn(TD, 'text-center font-mono text-xs font-semibold text-blue-600 whitespace-nowrap')}>
-                                {formatDateTime(item.createdAt)}
-                            </td>
-                            <td className={cn(TD, 'text-center')}>
+                            <tr key={item.id} className={TR}>
+                            <td {...at(0, cn(TD, 'text-gray-500'))}>{(page - 1) * PAGE_SIZE + index + 1}</td>
+                            <td {...at(1, cn(TD, 'text-gray-900 font-medium'))}>Stok Opname {BULAN[item.month - 1]} {item.year}</td>
+                            <td {...at(2, cn(TD, 'text-gray-600'))}>{formatDateTime(item.createdAt)}</td>
+                            <td {...at(3, TD)}>
                                 <StatusBadge tone="gray">User #{item.createdBy}</StatusBadge>
                             </td>
-                            <td className={cn(TD, 'text-center')}>
+                            <td {...at(4, cn(TD, 'text-center'))}>
                                 <Link
                                 href={`${pathname}/${item.id}`}
-                                className="inline-flex items-center justify-center gap-1.5 text-blue-600 hover:text-blue-700 font-medium text-xs bg-blue-50 hover:bg-blue-100 px-3 py-1.5 rounded-lg transition-colors"
+                                className="inline-flex items-center justify-center gap-1.5 text-primary hover:text-primary font-medium text-xs bg-primary-tint hover:bg-primary/10 px-3 py-1.5 rounded-lg transition-colors"
                                 >
                                 <Eye className="h-3.5 w-3.5" />
                                 <span>Detail</span>
@@ -167,7 +162,7 @@ export default function RekapStokOpname() {
                         )}
                         </tbody>
                     </table>
-                </div>
+                </ScrollableTable>
 
                 <Pagination page={page} pageSize={PAGE_SIZE} total={report?.total ?? 0} onPageChange={setPage} />
             </div>

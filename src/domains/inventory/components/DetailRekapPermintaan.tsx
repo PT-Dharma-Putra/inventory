@@ -15,20 +15,14 @@ import type { MaterialRequestDetail } from "../types";
 import { formatDate } from "@/shared/lib/format-date";
 import { cn } from '@/lib/utils';
 import { TD, TH } from '@/shared/components/table-styles';
+import { LABEL } from '@/shared/components/form-styles';
 import PageTitle from '@/shared/components/PageTitle';
 
-interface InfoRowProps {
-  label: string;
-  value?: string;
-  labelWidth?: string;
-}
-
-function InfoRow({ label, value, labelWidth = "w-[150px]" }: InfoRowProps) {
+function InfoRow({ label, value }: { label: string; value?: string }) {
   return (
-    <div className="flex items-center">
-      <span className={`${labelWidth} shrink-0 text-sm text-gray-700`}>{label}</span>
-      <span className="w-6 shrink-0 text-center text-gray-700">:</span>
-      <div className="flex min-h-10 flex-1 items-center rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-bold text-gray-900 shadow-sm">
+    <div>
+      <span className={LABEL}>{label}</span>
+      <div className="flex min-h-10 items-center rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-bold text-gray-900">
         {value}
       </div>
     </div>
@@ -113,21 +107,13 @@ export default function DetailRekapPermintaan() {
           <InfoRow label="Nama Proyek" value={header?.clientName} />
         </div>
         <div className="flex flex-col gap-4">
-          <InfoRow
-            label="Tanggal Mulai"
-            value={formatDate(dokubah?.tanggalMulai)}
-            labelWidth="w-[110px]"
-          />
-          <InfoRow
-            label="Tanggal Selesai"
-            value={formatDate(dokubah?.tanggalSelesai)}
-            labelWidth="w-[110px]"
-          />
+          <InfoRow label="Tanggal Mulai" value={formatDate(dokubah?.tanggalMulai)} />
+          <InfoRow label="Tanggal Selesai" value={formatDate(dokubah?.tanggalSelesai)} />
         </div>
       </div>
 
       {/* Tabel bahan */}
-      <div className="overflow-x-auto border border-gray-200 rounded-lg bg-white shadow-sm">
+      <div className="overflow-x-auto border border-gray-200 rounded-lg bg-white">
         <table className="min-w-full divide-y divide-gray-200 text-sm">
           <thead className="bg-gray-100 font-semibold text-gray-700">
             <tr>

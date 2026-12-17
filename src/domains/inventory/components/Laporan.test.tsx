@@ -4,6 +4,12 @@ import { installFakeApi } from '@/test/fake-api';
 import LaporanBarangKeluar from './LaporanBarangKeluar';
 import LaporanBarangMasuk from './LaporanBarangMasuk';
 
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ push: vi.fn(), replace: vi.fn(), back: vi.fn() }),
+  useParams: () => ({}),
+  usePathname: () => '/dashboard/gudang/laporan',
+  useSearchParams: () => new URLSearchParams(),
+}));
 const print = vi.hoisted(() => ({ cetakHtml: vi.fn(async () => {}) }));
 vi.mock('@/shared/lib/print-html', () => print);
 

@@ -15,6 +15,8 @@ export type BarangColumn = {
   tdClassName?: string;
   // Lebar tetap (px); wajib bila kolom ikut dibekukan lewat pinLeft.
   width?: number;
+  // Kolom yang mengambil sisa lebar (satu per tabel); tanpa penanda dipakai kolom teks pertama yang tidak dibekukan. Lainnya menyusut sebesar isinya.
+  grow?: boolean;
   // tanpa cell hanya kepala kolom
   cell?: (item: ItemListRow, index: number) => ReactNode;
 };
@@ -64,6 +66,12 @@ export default function DataBarangTable({ rows, loading, columns, sort, onSort, 
   const P = (i: number, head = false) => pin(widths, i, pinLeft, pr, head);
   // Props sel: className + style pin; `cls` digabung ke className yang ada.
   const at = (i: number, cls = '', head = false) => ({ className: cn(cls, P(i, head).className), style: P(i, head).style });
+  const lead = b + 1 + f;
+  const marked = columns.findIndex((c) => c.grow);
+  const growIdx = marked >= 0 ? marked : columns.findIndex((c, j) => lead + j >= pinLeft && c.align !== 'right' && c.align !== 'center');
+  // Kolom bebas (tidak dibekukan, bukan grow) menyusut sebesar isinya.
+  const fit = (j: number) => lead + j >= pinLeft && j !== growIdx && 'w-px';
+  const ALIGN = { left: '', right: 'text-right tabular-nums', center: 'text-center' };
   const colSpan = columns.length + 1 + f + Number(!!selection) + Number(!!rowActions);
   return (
     <ScrollableTable ariaLabel="Tabel Data Barang" reserve={bottomReserve}>
@@ -85,9 +93,9 @@ export default function DataBarangTable({ rows, loading, columns, sort, onSort, 
             <th scope="col" {...at(b, TH, true)}>No</th>
             {photo && <th scope="col" {...at(b + 1, TH, true)}>Foto</th>}
             {columns.map((col, j) => col.sortKey ? (
-              <SortableTh key={col.label} label={col.label} sortKey={col.sortKey} sort={sort} onSort={onSort} align={col.align} {...at(b + 1 + f + j, 'px-6 py-4', true)} />
+              <SortableTh key={col.label} label={col.label} sortKey={col.sortKey} sort={sort} onSort={onSort} align={col.align} {...at(lead + j, cn('px-(--cell-x) h-10 whitespace-nowrap', fit(j)), true)} />
             ) : (
-              <th key={col.label} scope="col" {...at(b + 1 + f + j, `px-6 py-3 ${col.align === 'right' ? 'text-right' : col.align === 'center' ? 'text-center' : ''}`, true)}>{col.label}</th>
+              <th key={col.label} scope="col" {...at(lead + j, cn(TH, ALIGN[col.align ?? 'left'], fit(j)), true)}>{col.label}</th>
             ))}
             {rowActions && <th scope="col" {...at(widths.length - 1, cn(TH, 'text-center'), true)}>Aksi</th>}
           </tr>
@@ -128,7 +136,7 @@ export default function DataBarangTable({ rows, loading, columns, sort, onSort, 
                 </td>
               )}
               {columns.map((col, j) => col.cell && (
-                <td key={col.label} {...at(b + 1 + f + j, col.tdClassName ?? 'px-6 py-3')}>{col.cell(item, index)}</td>
+                <td key={col.label} {...at(lead + j, cn(TD, 'whitespace-nowrap', (col.tdClassName ?? '').replace(/\bp[xy]-\d+\b/g, ''), ALIGN[col.align ?? 'left'], fit(j)))}>{col.cell(item, index)}</td>
               ))}
               {rowActions && <td {...at(widths.length - 1, cn(TD, 'text-center'))}>{rowActions(item)}</td>}
             </tr>

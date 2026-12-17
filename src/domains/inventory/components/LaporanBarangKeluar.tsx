@@ -3,7 +3,7 @@
 import DatePicker from '@/shared/components/DatePicker';
 import { escapeHtml } from '@/shared/lib/escape-html';
 import React, { useState } from 'react';
-import { Search, Eye, Loader2, AlertCircle, PackageMinus, Layers, Inbox, X } from 'lucide-react';
+import { Search, Loader2, AlertCircle, PackageMinus, Layers, Inbox, X } from 'lucide-react';
 import { monthStart, todayIso } from '@/domains/inventory/date';
 import { cancelOutbound, exportOutboundReport, getOutboundReport } from '@/domains/inventory/api';
 import BatalkanTransaksi, { BadgeDibatalkan, InfoPembatalan } from './BatalkanTransaksi';
@@ -16,11 +16,14 @@ import TableFooter from '@/shared/components/TableFooter';
 import SortableTh, { useSort } from '@/shared/components/SortableTh';
 import { ExportExcellButton, PrintPdfButton } from '@/shared/components/Tombol';
 import { cetakHtml } from '@/shared/lib/print-html';
-import Modal from '@/shared/components/Modal';
+import DetailSheet from '@/shared/components/DetailSheet';
+import { detailNav, useDetailParam } from '@/shared/hooks/useDetailParam';
+import { LABEL } from '@/shared/components/form-styles';
 import { formatDate } from '@/shared/lib/format-date';
-import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { TD, TH, THEAD } from '@/shared/components/table-styles';
+import { pin, PIN_TINT, ROW_IGNORE, TABLE, TD, TH, THEAD, TR } from '@/shared/components/table-styles';
+
+const W = { no: 56, spk: 170, barang: 260, penerima: 260, tanggal: 140, jumlah: 110 };
 import SelectField from '@/shared/components/SelectField';
 import PageTitle from '@/shared/components/PageTitle';
 
@@ -45,7 +48,6 @@ export default function LaporanBarangKeluar() {
     const [filterPenerima, setFilterPenerima] = useState<'ALL' | RecipientType>('ALL');
     const [startDate, setStartDate] = useState<string>(monthStart());
     const [endDate, setEndDate] = useState<string>(todayIso());
-    const [selectedDetail, setSelectedDetail] = useState<OutboundRow | null>(null);
 
     const [actionError, setActionError] = useState('');
     const [exporting, setExporting] = useState(false);
@@ -170,41 +172,50 @@ export default function LaporanBarangKeluar() {
         })),
     );
 
-    return (
-        <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 pb-10 space-y-6">
-            <div>
-                <PageTitle title="Rekap barang keluar" description="Arsip pencatatan riwayat pengeluaran fisik barang dari gudang." />
-            </div>
+    const detail = useDetailParam();
+    const nav = detailNav(rows, (r) => r.id, detail.detailId);
+    // Saat daftar dimuat ulang (mis. setelah pembatalan), panel tetap menampilkan transaksi terakhir.
+    const [lastRow, setLastRow] = useState<OutboundRow | null>(null);
+    if (nav.row && nav.row !== lastRow) setLastRow(nav.row);
+    const selectedDetail = detail.detailId !== null && String(lastRow?.id) === detail.detailId ? lastRow : null;
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                <div className="bg-white p-5 border border-gray-100 rounded-2xl shadow-sm flex items-center gap-4">
-                    <div className="w-11 h-11 rounded-xl bg-primary-tint text-primary flex items-center justify-center shrink-0">
+    const widths = [W.no, W.spk, W.barang, W.penerima, W.tanggal, W.jumlah];
+    const P = (i: number, head = false) => pin(widths, i, 2, 0, head);
+    const at = (i: number, cls = '', head = false) => ({ className: cn(cls, P(i, head).className), style: P(i, head).style });
+
+    return (
+        <div className="-m-4 md:-m-6 flex flex-col animate-in fade-in duration-500">
+            <PageTitle title="Rekap barang keluar" description="Arsip pencatatan riwayat pengeluaran fisik barang dari gudang." />
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 px-6 py-4 border-b border-gray-100">
+                <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-lg bg-primary-tint text-primary flex items-center justify-center shrink-0">
                         <PackageMinus className="w-5 h-5" />
                     </div>
                     <div className="min-w-0">
-                        <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide">Total Barang Keluar</p>
+                        <p className="text-xs font-semibold text-gray-500">Total Barang Keluar</p>
                         <p className="text-lg font-bold text-gray-900 mt-0.5 tabular-nums">{totalTransaksi.toLocaleString('id-ID')} Transaksi</p>
                         <p className="text-xs text-gray-400 mt-0.5">Sesuai filter yang aktif</p>
                     </div>
                 </div>
 
-                <div className="bg-white p-5 border border-gray-100 rounded-2xl shadow-sm flex items-center gap-4">
-                    <div className="w-11 h-11 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center shrink-0">
+                <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center shrink-0">
                         <Layers className="w-5 h-5" />
                     </div>
                     <div className="min-w-0">
-                        <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide">Total Volume Keluar</p>
+                        <p className="text-xs font-semibold text-gray-500">Total Volume Keluar</p>
                         <p className="text-lg font-bold text-gray-900 mt-0.5 tabular-nums">{totalQty.toLocaleString('id-ID')} Qty</p>
                         <p className="text-xs text-gray-400 mt-0.5">Akumulasi qty dari transaksi terfilter</p>
                     </div>
                 </div>
             </div>
 
-            <div className="bg-white border border-gray-100 rounded-2xl shadow-sm overflow-hidden">
-                <div className="p-4 sm:p-5 border-b border-gray-100 bg-gray-50/50 flex flex-col lg:flex-row lg:items-end justify-between gap-4 print:hidden">
+            <div className="flex flex-col">
+                <div className="px-6 py-3 border-b border-gray-100 flex flex-wrap items-end justify-between gap-3 print:hidden">
                     <div className="flex flex-wrap gap-3 items-end">
                         <div>
-                            <label className="block text-xs font-medium text-gray-600 mb-1.5">Pencarian</label>
+                            <label className={LABEL}>Pencarian</label>
                             <div className="relative flex items-center w-64">
                                 <Search className="w-4 h-4 text-gray-400 absolute left-3 pointer-events-none" />
                                 <input
@@ -213,7 +224,7 @@ export default function LaporanBarangKeluar() {
                                     value={searchQuery}
                                     maxLength={100}
                                     onChange={(e) => setSearchQuery(e.target.value)}
-                                    className="border border-gray-200 rounded-xl pl-9 pr-8 py-2 text-sm w-full bg-white text-gray-800 placeholder:text-gray-400 shadow-xs focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+                                    className="h-9 w-full rounded-lg border border-gray-200 bg-white pl-9 pr-8 text-sm text-gray-800 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
                                 />
                                 {searchQuery && (
                                     <button
@@ -229,10 +240,10 @@ export default function LaporanBarangKeluar() {
                         </div>
 
                         <div>
-                            <label className="block text-xs font-medium text-gray-600 mb-1.5">Tujuan / Penerima</label>
+                            <label className={LABEL}>Tujuan / Penerima</label>
                             <SelectField
                                 aria-label="Tujuan / Penerima"
-                                className="w-52"
+                                className="h-9 w-52"
                                 value={filterPenerima}
                                 onValueChange={(v) => setFilterPenerima(v as 'ALL' | RecipientType)}
                                 options={[
@@ -245,8 +256,8 @@ export default function LaporanBarangKeluar() {
                         </div>
 
                         <div>
-                            <label className="block text-xs font-medium text-gray-600 mb-1.5">Periode Tanggal</label>
-                            <div className="flex items-center gap-2 bg-white border border-gray-200 rounded-xl px-2.5 py-1.5 shadow-xs focus-within:ring-2 focus-within:ring-blue-500/20 focus-within:border-blue-500">
+                            <label className={LABEL}>Periode Tanggal</label>
+                            <div className="flex items-center gap-2">
                                 <DatePicker aria-label="Dari tanggal" value={startDate} onChange={setStartDate} />
                                 <span className="text-xs text-gray-400 font-medium">s/d</span>
                                 <DatePicker aria-label="Sampai tanggal" value={endDate} onChange={setEndDate} />
@@ -254,45 +265,44 @@ export default function LaporanBarangKeluar() {
                         </div>
                     </div>
 
-                    <div className="flex items-center gap-2 shrink-0">
-                        <ExportExcellButton onClick={handleExport} disabled={exporting || loading || rows.length === 0} />
+                    <div className="flex items-center gap-1 shrink-0">
+                        <ExportExcellButton iconOnly onClick={handleExport} disabled={exporting || loading || rows.length === 0} />
                         <PrintPdfButton onClick={handlePrintPdf} disabled={loading || rows.length === 0} />
                     </div>
                 </div>
 
                 {actionError && (
-                    <div role="alert" className="mx-5 mt-4 p-3 rounded-xl bg-red-50 border border-red-100 text-sm text-red-600 flex items-center gap-2">
+                    <div role="alert" className="mx-6 mt-4 p-3 rounded-lg bg-red-50 border border-red-100 text-sm text-red-600 flex items-center gap-2">
                         <AlertCircle className="w-4 h-4 shrink-0" />
                         <span>{actionError}</span>
                     </div>
                 )}
 
-                <ScrollableTable ariaLabel="Tabel rekap barang keluar">
-                <table className="min-w-full divide-y divide-gray-100 text-sm">
+                <ScrollableTable ariaLabel="Tabel rekap barang keluar" reserve={40}>
+                <table className={cn(TABLE, 'whitespace-nowrap')}>
                     <thead className={`${STICKY_HEAD_CLASS} ${THEAD}`}>
                         <tr>
-                            <th className={cn(TH, 'text-center w-12')}>No</th>
-                            <th className={cn(TH, 'text-left')}>Informasi Barang</th>
-                            <SortableTh label="Tujuan / Penerima" sortKey="clientName" sort={sort} onSort={toggle} className="px-4 py-3" align="left" />
-                            <SortableTh label="SPK" sortKey="spk" sort={sort} onSort={toggle} className="px-4 py-3" align="right" />
-                            <SortableTh label="Tanggal" sortKey="date" sort={sort} onSort={toggle} className="px-4 py-3" align="center" />
-                            <th className={cn(TH, 'text-center')}>Jumlah</th>
-                            <th className={cn(TH, 'text-center print:hidden')}>Aksi</th>
+                            <th scope="col" {...at(0, TH, true)}>No</th>
+                            <SortableTh label="SPK" sortKey="spk" sort={sort} onSort={toggle} align="left" {...at(1, TH, true)} />
+                            <th scope="col" {...at(2, cn(TH, 'text-left'), true)}>Informasi Barang</th>
+                            <SortableTh label="Tujuan / Penerima" sortKey="clientName" sort={sort} onSort={toggle} align="left" {...at(3, TH, true)} />
+                            <SortableTh label="Tanggal" sortKey="date" sort={sort} onSort={toggle} align="left" {...at(4, TH, true)} />
+                            <th scope="col" {...at(5, cn(TH, 'text-right'), true)}>Jumlah</th>
                         </tr>
                     </thead>
-                    <tbody className="divide-y divide-gray-100 bg-white">
+                    <tbody>
                         {loading ? (
                             <tr>
-                                <td colSpan={7} className="px-4 py-12 text-center text-gray-500">
+                                <td colSpan={6} className="px-4 py-12 text-center text-gray-500">
                                     <div className="flex items-center justify-center gap-2.5">
-                                        <Loader2 className="w-5 h-5 animate-spin text-blue-600" />
+                                        <Loader2 className="w-5 h-5 animate-spin text-primary" />
                                         <span>Memuat data laporan barang keluar...</span>
                                     </div>
                                 </td>
                             </tr>
                         ) : error ? (
                             <tr>
-                                <td colSpan={7} className="px-4 py-12 text-center text-red-500">
+                                <td colSpan={6} className="px-4 py-12 text-center text-red-500">
                                     <div className="flex flex-col items-center justify-center gap-2">
                                         <AlertCircle className="w-6 h-6 text-red-500" />
                                         <span className="font-semibold">{error}</span>
@@ -301,7 +311,7 @@ export default function LaporanBarangKeluar() {
                             </tr>
                         ) : tableRows.length === 0 ? (
                             <tr>
-                                <td colSpan={7} className="px-4 py-14 text-center">
+                                <td colSpan={6} className="px-4 py-14 text-center">
                                     <div className="flex flex-col items-center justify-center gap-2">
                                         <div className="w-12 h-12 rounded-full bg-gray-100 text-gray-400 flex items-center justify-center">
                                             <Inbox className="w-6 h-6" />
@@ -312,34 +322,38 @@ export default function LaporanBarangKeluar() {
                                 </td>
                             </tr>
                         ) : (
+                            // Baris barang sudah tampil semua, jadi klik baris mana pun membuka panel transaksinya.
                             tableRows.map(({ trx, line, no, firstLine }, index) => (
-                                <tr key={`${trx.id}-${index}`} className="hover:bg-blue-50/30 transition-colors">
+                                <tr
+                                    key={`${trx.id}-${index}`}
+                                    className={cn(TR, 'cursor-pointer', String(trx.id) === detail.detailId && `${PIN_TINT} shadow-[inset_3px_0_0_var(--primary)]`)}
+                                    tabIndex={0}
+                                    onClick={(event) => {
+                                        if (!event.currentTarget.contains(event.target as Node) || (event.target as Element).closest(ROW_IGNORE)) return;
+                                        detail.openDetail(trx.id);
+                                    }}
+                                    onKeyDown={(event) => {
+                                        if (event.target !== event.currentTarget || (event.key !== 'Enter' && event.key !== ' ')) return;
+                                        event.preventDefault();
+                                        detail.openDetail(trx.id);
+                                    }}
+                                >
                                     {firstLine && (
-                                        <td rowSpan={trx.lines.length} className={cn(TD, 'text-center text-gray-400 tabular-nums align-top')}>{no}</td>
+                                        <td rowSpan={trx.lines.length} {...at(0, cn(TD, 'text-gray-500 align-top'))}>{no}</td>
                                     )}
-                                    <td className={TD}>
+                                    <td {...at(1, cn(TD, 'font-mono font-semibold text-primary'))}>{trx.spk}{firstLine && <span className="block"><BadgeDibatalkan row={trx} /></span>}</td>
+                                    <td {...at(2, TD)}>
                                         <span className="font-medium text-gray-900">{line.itemName}</span>
                                         <span className="block text-xs font-mono text-gray-400 mt-0.5">
                                             {line.itemCode ?? '-'}{line.locationCode ? ` (${line.locationCode})` : ''}
                                         </span>
                                     </td>
-                                    <td className={TD}>
+                                    <td {...at(3, TD)}>
                                         <span className="font-medium text-gray-900">{RECIPIENT_LABEL[trx.recipientType]}</span>
                                         <span className="block text-xs text-gray-400 mt-0.5">{trx.clientName}{line.pic ? ` - PIC ${line.pic}` : ''}</span>
                                     </td>
-                                    <td className={cn(TD, 'text-right font-mono font-semibold text-blue-600')}>{trx.spk}{firstLine && <span className="block"><BadgeDibatalkan row={trx} /></span>}</td>
-                                    <td className={cn(TD, 'text-center text-gray-700 whitespace-nowrap')}>{formatDate(trx.date)}</td>
-                                    <td className={cn(TD, 'text-center font-bold text-gray-900 tabular-nums')}>{line.qty.toLocaleString('id-ID')}</td>
-                                    <td className={cn(TD, 'text-center print:hidden')}>
-                                        <button
-                                            type="button"
-                                            onClick={() => setSelectedDetail(trx)}
-                                            className="inline-flex items-center justify-center gap-1.5 text-blue-600 hover:text-blue-700 font-medium text-xs bg-blue-50 hover:bg-blue-100 px-3 py-1.5 rounded-lg transition-colors"
-                                        >
-                                            <Eye className="h-3.5 w-3.5" />
-                                            <span>Detail</span>
-                                        </button>
-                                    </td>
+                                    <td {...at(4, cn(TD, 'text-gray-700'))}>{formatDate(trx.date)}</td>
+                                    <td {...at(5, cn(TD, 'text-right font-bold text-gray-900 tabular-nums'))}>{line.qty.toLocaleString('id-ID')}</td>
                                 </tr>
                             ))
                         )}
@@ -347,25 +361,27 @@ export default function LaporanBarangKeluar() {
                 </table>
                 </ScrollableTable>
 
-                <TableFooter total={report?.total ?? rows.length} unit="transaksi" />
+                <TableFooter total={report?.total ?? rows.length} unit="transaksi" className="px-6 py-2" />
             </div>
 
             {selectedDetail && (
-                <Modal
-                    title="Detail Pengeluaran Barang"
-                    onClose={() => setSelectedDetail(null)}
+                <DetailSheet
+                    open
+                    onOpenChange={(open) => { if (!open) detail.closeDetail(); }}
+                    title={selectedDetail.spk}
+                    subtitle="Detail Pengeluaran Barang"
+                    position={nav.index >= 0 ? { index: nav.index, total: rows.length } : undefined}
+                    onPrev={nav.prev ? () => detail.setDetail(nav.prev!.id) : undefined}
+                    onNext={nav.next ? () => detail.setDetail(nav.next!.id) : undefined}
                     footer={
-                        <>
+                        <div className="flex flex-wrap items-center justify-end gap-2">
                             <BatalkanTransaksi
                                 row={selectedDetail}
                                 cancel={cancelOutbound}
                                 label="barang keluar"
-                                onDone={(updated) => { setSelectedDetail(updated); reload(); }}
+                                onDone={(updated) => { setLastRow(updated); reload(); }}
                             />
-                            <Button type="button" onClick={() => setSelectedDetail(null)}>
-                                Tutup
-                            </Button>
-                        </>
+                        </div>
                     }
                 >
                     <InfoPembatalan row={selectedDetail} />
@@ -400,9 +416,8 @@ export default function LaporanBarangKeluar() {
                             </div>
                         )}
                     </div>
-                </Modal>
+                </DetailSheet>
             )}
-
         </div>
     )
 }

@@ -44,8 +44,8 @@ function Detail({ id }: { id: number }) {
   };
 
   return (
-    <div className="rounded-2xl border border-gray-100 bg-white shadow-sm overflow-hidden">
-      <div className="p-6">
+    <div className="-mx-4 md:-mx-6 overflow-hidden">
+      <div className="px-6 pb-4">
         <PageTitle title={`Stok opname ${BULAN[detail.month - 1]} ${detail.year}`} />
         <p className="mt-2 text-sm text-gray-500">Status: <span className="font-semibold text-gray-700">{STATUS_LABEL[detail.status]}</span></p>
         {detail.progress && <p className="mt-1 text-sm text-gray-500">Progress: {detail.progress.filled} / {detail.progress.total} barang</p>}

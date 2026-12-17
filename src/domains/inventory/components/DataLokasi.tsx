@@ -2,12 +2,13 @@
 
 import { useAuthUser, useCan } from '@/domains/auth/user-context';
 import React, { useState } from 'react';
-import { Search, Plus } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { createLocation, deleteLocation, importLocationData, listLocations, updateLocation } from '../api';
 import { useClampPage } from '@/shared/lib/use-page';
 import Pagination from '@/shared/components/Pagination';
-import RowActions from '@/shared/components/RowActions';
-import ActionIcon from '@/shared/components/ActionIcon';
+import ScrollableTable, { STICKY_HEAD_CLASS } from '@/shared/components/ScrollableTable';
+import DetailSheet from '@/shared/components/DetailSheet';
+import DataBarangToolbar from './data-barang/DataBarangToolbar';
 import Modal from '@/shared/components/Modal';
 import { confirmAction } from '@/shared/components/ConfirmHost';
 import SortableTh, { useSort } from '@/shared/components/SortableTh';
@@ -20,7 +21,9 @@ import BarangLokasi from './BarangLokasi';
 import { Button } from '@/components/ui/button';
 import { FORM_ERROR, FORM_FOOTER, INPUT, LABEL } from '@/shared/components/form-styles';
 import { cn } from '@/lib/utils';
-import { TD, TD_EMPTY, TH, THEAD } from '@/shared/components/table-styles';
+import { pin, PIN_TINT, ROW_IGNORE, TABLE, TD, TD_EMPTY, TH, THEAD, TR } from '@/shared/components/table-styles';
+
+const W = { no: 64, kode: 150, nama: 130, nomor: 130, ket: 240, info: 300, aksi: 150 };
 import PageTitle from '@/shared/components/PageTitle';
 
 // ---------- Import Excel ----------
@@ -92,6 +95,8 @@ export function DataLokasi() {
   const [saving, setSaving] = useState(false);
   const [actionError, setActionError] = useState("");
   const [notice, setNotice] = useState<string | null>(null);
+  // Lokasi yang detailnya terbuka di panel kanan (dari data baris, tanpa panggilan API baru).
+  const [detailId, setDetailId] = useState<number | null>(null);
 
   const kodePreview = parseKodeLokasi(modalData.kode);
 
@@ -202,176 +207,204 @@ export function DataLokasi() {
     }
   };
 
+  const detailIndex = detailId === null ? -1 : dataLokasi.findIndex((l) => l.id === detailId);
+  const detailLokasi = detailIndex >= 0 ? dataLokasi[detailIndex] : null;
+  const widths = [W.no, W.kode, W.nama, W.nomor, W.ket, W.info, W.aksi];
+  const P = (i: number, head = false) => pin(widths, i, 2, 1, head);
+  const at = (i: number, cls = '', head = false) => ({ className: cn(cls, P(i, head).className), style: P(i, head).style });
+  const sel = "w-full border border-gray-200 rounded-lg py-1.5 px-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary";
+
   return (
-    <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 pb-10">
+    <div className="-m-4 md:-m-6 flex flex-col animate-in fade-in duration-500">
       <PageTitle title="Data lokasi" description="Kelola kode lokasi rak penyimpanan beserta keterangannya." />
 
-      <div className="bg-white w-full rounded-2xl shadow-sm border border-gray-100 overflow-hidden flex flex-col">
-        {/* Toolbar */}
-        <div className="p-5 border-b border-gray-100 bg-gray-50/50 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div className="relative w-full max-w-72">
-            <input
-              type="text"
-              value={searchQuery}
-              maxLength={100}
-              onChange={(e) => { const query = e.target.value; leaveRows(() => { setSearchQuery(query); setPage(1); }); }}
-              placeholder="Cari..."
-              className="w-full border border-gray-200 rounded-full py-2.5 pl-5 pr-10 shadow-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary text-sm text-gray-700 placeholder-gray-400 transition-all duration-200"
+      <div className="flex flex-col">
+        <DataBarangToolbar
+          searchValue={searchQuery}
+          onSearchChange={(query) => leaveRows(() => { setSearchQuery(query); setPage(1); })}
+          placeholder="Cari..."
+          bulkActions={isSuperadmin && canCreate && (
+            <ImportExcelButton
+              templateHeaders={LocationTemplateHeaders}
+              templateExample={LocationTemplateExample}
+              templateFilename="Template_Import_Lokasi.xlsx"
+              parseRow={LocationData}
+              previewColumns={[
+                { header: 'Nama Rak', value: (r) => r.NamaRak },
+                { header: 'Nomor Rak', value: (r) => r.NomorRak },
+              ]}
+              onSave={async (rows) => {
+                const res = await importLocationData(rows);
+                const dilewati = res.skipped.length > 0
+                  ? `, ${res.skipped.length} dilewati karena kodenya sudah ada: ${res.skipped.map((s) => s.code).join(", ")}`
+                  : "";
+                setNotice(`${res.created} lokasi ditambahkan${dilewati}`);
+              }}
+              onSuccess={() => reload()}
             />
-            <div className="absolute inset-y-0 right-0 pr-4 flex items-center pointer-events-none">
-              <Search className="h-4 w-4 text-gray-400" strokeWidth={2.5} />
-            </div>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            {isSuperadmin && canCreate && (
-              <ImportExcelButton
-                templateHeaders={LocationTemplateHeaders}
-                templateExample={LocationTemplateExample}
-                templateFilename="Template_Import_Lokasi.xlsx"
-                parseRow={LocationData}
-                previewColumns={[
-                  { header: 'Nama Rak', value: (r) => r.NamaRak },
-                  { header: 'Nomor Rak', value: (r) => r.NomorRak },
-                ]}
-                onSave={async (rows) => {
-                  const res = await importLocationData(rows);
-                  const dilewati = res.skipped.length > 0
-                    ? `, ${res.skipped.length} dilewati karena kodenya sudah ada: ${res.skipped.map((s) => s.code).join(", ")}`
-                    : "";
-                  setNotice(`${res.created} lokasi ditambahkan${dilewati}`);
-                }}
-                onSuccess={() => reload()}
-              />
-            )}
-            {canCreate && (
-              <Button onClick={() => setIsBatchOpen(true)} variant="outline" className="flex items-center gap-2">
+          )}
+          trailing={canCreate && (
+            <>
+              <Button size="lg" onClick={() => setIsBatchOpen(true)} variant="outline" className="ml-1 flex items-center gap-2">
                 <Plus className="w-4 h-4" strokeWidth={2.5} />
                 Batch
               </Button>
-            )}
-            {canCreate && (
-              <Button onClick={() => { setModalData(emptyModal); setFormError(""); setIsModalOpen(true); }} className="flex items-center gap-2">
+              <Button size="lg" onClick={() => { setModalData(emptyModal); setFormError(""); setIsModalOpen(true); }} className="ml-1 flex items-center gap-2">
                 <Plus className="w-4 h-4" strokeWidth={2.5} />
                 Data
               </Button>
-            )}
-          </div>
-        </div>
+            </>
+          )}
+        />
 
         {notice && (
-          <div className="mx-5 mt-5 p-3 bg-green-50 text-green-700 text-sm rounded-lg flex items-start justify-between gap-3">
+          <div className="mx-6 mt-4 p-3 bg-green-50 text-green-700 text-sm rounded-lg flex items-start justify-between gap-3">
             <span>{notice}</span>
             <button type="button" onClick={() => setNotice(null)} aria-label="Tutup notifikasi" className="font-bold leading-none text-green-700 hover:text-green-900">×</button>
           </div>
         )}
 
         {error && !isModalOpen && (
-          <div className="mx-5 mt-5 p-3 bg-red-50 border border-red-100 text-red-600 text-sm rounded-lg font-medium transition-all duration-300 animate-in fade-in slide-in-from-top-1">{error}</div>
+          <div className="mx-6 mt-4 p-3 bg-red-50 border border-red-100 text-red-600 text-sm rounded-lg font-medium transition-all duration-300 animate-in fade-in slide-in-from-top-1">{error}</div>
         )}
 
-        {/* Table */}
-        <div className="overflow-hidden w-full">
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[60rem] table-fixed text-left text-sm">
-              <colgroup>
-                <col className="w-16" />
-                <col className="w-[15%]" />
-                <col className="w-[13%]" />
-                <col className="w-[13%]" />
-                <col className="w-[17%]" />
-                <col className="w-[24%]" />
-                <col />
-              </colgroup>
-              <thead className={THEAD}>
-                <tr>
-                  <th scope="col" className={cn(TH, 'text-center')}>No</th>
-                  <SortableTh label="Kode Lokasi" sortKey="code" sort={sort} onSort={sortBy} className="px-4 py-4 whitespace-nowrap" />
-                  <SortableTh label="Nama Rak" sortKey="rackName" sort={sort} onSort={sortBy} className="px-4 py-4 whitespace-nowrap" />
-                  <SortableTh label="Nomer Rak" sortKey="rackNumber" sort={sort} onSort={sortBy} className="px-4 py-4 whitespace-nowrap" />
-                  <SortableTh label="Keterangan" sortKey="description" sort={sort} onSort={sortBy} className="px-4 py-4 text-left whitespace-nowrap" />
-                  <th scope="col" className={cn(TH, 'text-left whitespace-nowrap')}>Informasi Barang</th>
-                  {dataLokasi.length !== 0 && (
-                    <th className={cn(TH, 'text-center whitespace-nowrap')}>Aksi</th>
-                  )}
-                </tr>
-              </thead>
-              <tbody>
-                {loading && (
-                  <tr><td colSpan={7} className={TD_EMPTY}>Memuat data...</td></tr>
-                )}
-                {!loading && dataLokasi.length === 0 && (
-                  <tr><td colSpan={7} className={TD_EMPTY}>Belum ada data lokasi.</td></tr>
-                )}
-                {!loading && dataLokasi.map((item, i) => {
-                  const isEditing = canUpdate && editingId === item.id;
-                  const nama = edit.value(item.id, "rackName", item.rackName);
-                  const nomor = edit.value(item.id, "rackNumber", item.rackNumber);
-                  const sel = "w-full border border-gray-200 rounded-lg py-1.5 px-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary";
-                  return (
-                    <tr key={item.id} className={`${edit.isDirty(item.id) ? "bg-amber-50" : ""} hover:bg-primary/5 transition-colors duration-200`}>
-                      <td className={cn(TD, 'text-center text-gray-500')}>{(page - 1) * pageSize + i + 1}</td>
-                      <td className={cn(TD, 'h-13 text-gray-700 font-medium whitespace-normal wrap-break-word')}>
-                        {isEditing ? `${nama}.${nomor}` : item.code}
-                        {edit.errors[item.id] && <p className="text-xs font-normal text-red-600">{edit.errors[item.id]}</p>}
-                      </td>
-                      <td className={cn(TD, 'text-gray-600 whitespace-normal wrap-break-word')}>
-                        {isEditing ? (
-                          <input disabled={edit.saving} aria-label={`Nama rak ${item.code}`} className={sel} maxLength={10} value={nama} onChange={(e) => edit.set(item.id, "rackName", e.target.value.toUpperCase(), item.rackName)} />
-                        ) : item.rackName}
-                      </td>
-                      <td className={cn(TD, 'text-gray-600 whitespace-normal wrap-break-word')}>
-                        {isEditing ? (
-                          <input disabled={edit.saving} aria-label={`Nomer rak ${item.code}`} className={sel} maxLength={10} placeholder="Kolom.Baris" value={nomor} onChange={(e) => edit.set(item.id, "rackNumber", e.target.value, item.rackNumber)} />
-                        ) : item.rackNumber}
-                      </td>
-                      <td className="px-4 py-2 text-gray-600">
-                        {isEditing ? (
-                          <input disabled={edit.saving} aria-label={`Keterangan ${item.code}`} className={`${sel} w-full text-sm px-2 py-1`} maxLength={255} placeholder="Opsional" value={edit.value(item.id, "description", item.description ?? "")} onChange={(e) => edit.set(item.id, "description", e.target.value, item.description ?? "")} />
-                        ) : (
-                          <span className="block text-sm wrap-break-word whitespace-normal">
-                            {item.description || "-"}
-                          </span>
-                        )}
-                      </td>
-                      <td className={cn(TD, 'text-gray-600')}><BarangLokasi location={item} /></td>
-                      <td className={cn(TD, 'text-center text-gray-600 whitespace-nowrap')}>
+        <ScrollableTable ariaLabel="Tabel data lokasi" reserve={96}>
+          <table className={cn(TABLE, 'table-fixed')} style={{ minWidth: widths.reduce((x, y) => x + y, 0) }}>
+            <colgroup>
+              {widths.map((w, i) => <col key={i} style={i === 4 ? undefined : { width: w }} />)}
+            </colgroup>
+            <thead className={`${STICKY_HEAD_CLASS} ${THEAD}`}>
+              <tr>
+                <th scope="col" {...at(0, cn(TH, 'text-center'), true)}>No</th>
+                <SortableTh label="Kode Lokasi" sortKey="code" sort={sort} onSort={sortBy} {...at(1, cn(TH, 'whitespace-nowrap'), true)} />
+                <SortableTh label="Nama Rak" sortKey="rackName" sort={sort} onSort={sortBy} {...at(2, cn(TH, 'whitespace-nowrap'), true)} />
+                <SortableTh label="Nomer Rak" sortKey="rackNumber" sort={sort} onSort={sortBy} {...at(3, cn(TH, 'whitespace-nowrap'), true)} />
+                <SortableTh label="Keterangan" sortKey="description" sort={sort} onSort={sortBy} {...at(4, cn(TH, 'whitespace-nowrap'), true)} />
+                <th scope="col" {...at(5, cn(TH, 'text-left whitespace-nowrap'), true)}>Informasi Barang</th>
+                <th scope="col" {...at(6, cn(TH, 'text-center whitespace-nowrap'), true)}>Aksi</th>
+              </tr>
+            </thead>
+            <tbody>
+              {loading && (
+                <tr><td colSpan={7} className={TD_EMPTY}>Memuat data...</td></tr>
+              )}
+              {!loading && dataLokasi.length === 0 && (
+                <tr><td colSpan={7} className={TD_EMPTY}>Belum ada data lokasi.</td></tr>
+              )}
+              {!loading && dataLokasi.map((item, i) => {
+                const isEditing = canUpdate && editingId === item.id;
+                const nama = edit.value(item.id, "rackName", item.rackName);
+                const nomor = edit.value(item.id, "rackNumber", item.rackNumber);
+                return (
+                  <tr
+                    key={item.id}
+                    className={cn(TR, 'transition-colors', editingId === null && 'cursor-pointer', edit.isDirty(item.id) && 'bg-amber-50 [--pin-bg:#fffbeb]', item.id === detailId && `${PIN_TINT} shadow-[inset_3px_0_0_var(--primary)]`)}
+                    tabIndex={editingId === null ? 0 : undefined}
+                    onClick={(event) => {
+                      if (editingId !== null || !event.currentTarget.contains(event.target as Node) || (event.target as Element).closest(ROW_IGNORE)) return;
+                      setDetailId(item.id);
+                    }}
+                    onKeyDown={(event) => {
+                      if (editingId !== null || event.target !== event.currentTarget || (event.key !== 'Enter' && event.key !== ' ')) return;
+                      event.preventDefault();
+                      setDetailId(item.id);
+                    }}
+                  >
+                    <td {...at(0, cn(TD, 'text-center text-gray-500'))}>{(page - 1) * pageSize + i + 1}</td>
+                    <td {...at(1, cn(TD, 'text-gray-900 font-semibold whitespace-normal wrap-break-word'))}>
+                      {isEditing ? `${nama}.${nomor}` : item.code}
+                      {edit.errors[item.id] && <p className="text-xs font-normal text-red-600">{edit.errors[item.id]}</p>}
+                    </td>
+                    <td {...at(2, cn(TD, 'text-gray-600 whitespace-normal wrap-break-word'))}>
+                      {isEditing ? (
+                        <input disabled={edit.saving} aria-label={`Nama rak ${item.code}`} className={sel} maxLength={10} value={nama} onChange={(e) => edit.set(item.id, "rackName", e.target.value.toUpperCase(), item.rackName)} />
+                      ) : item.rackName}
+                    </td>
+                    <td {...at(3, cn(TD, 'text-gray-600 whitespace-normal wrap-break-word'))}>
+                      {isEditing ? (
+                        <input disabled={edit.saving} aria-label={`Nomer rak ${item.code}`} className={sel} maxLength={10} placeholder="Kolom.Baris" value={nomor} onChange={(e) => edit.set(item.id, "rackNumber", e.target.value, item.rackNumber)} />
+                      ) : item.rackNumber}
+                    </td>
+                    <td {...at(4, cn(TD, 'text-gray-600'))}>
+                      {isEditing ? (
+                        <input disabled={edit.saving} aria-label={`Keterangan ${item.code}`} className={sel} maxLength={255} placeholder="Opsional" value={edit.value(item.id, "description", item.description ?? "")} onChange={(e) => edit.set(item.id, "description", e.target.value, item.description ?? "")} />
+                      ) : (
+                        <span className="block text-sm wrap-break-word whitespace-normal">
+                          {item.description || "-"}
+                        </span>
+                      )}
+                    </td>
+                    <td {...at(5, cn(TD, 'text-gray-600'))}><BarangLokasi location={item} /></td>
+                    <td {...at(6, cn(TD, 'text-center text-gray-600 whitespace-nowrap'))}>
+                      {isEditing && (
                         <div className="flex flex-wrap items-center justify-center gap-2">
-                          {isEditing ? (
-                            <>
-                              <button
-                                type="button"
-                                disabled={edit.saving}
-                                onClick={() => void simpanBaris()}
-                                className="px-3 py-1 bg-green-50 text-green-700 font-bold rounded-lg text-xs hover:bg-green-100 border border-green-100 disabled:opacity-50"
-                              >
-                                Simpan
-                              </button>
-                              <button
-                                type="button"
-                                disabled={edit.saving}
-                                onClick={cancelEdit}
-                                className="px-3 py-1 bg-gray-50 text-gray-600 font-bold rounded-lg text-xs hover:bg-gray-100 border border-gray-200 disabled:opacity-50"
-                              >
-                                Batal
-                              </button>
-                            </>
-                          ) : (
-                            <RowActions label={`Aksi lokasi ${item.code}`} items={[
-                              { key: 'edit', label: `Edit lokasi ${item.code}`, icon: <ActionIcon action="edit" />, onClick: () => { edit.cancel(); setEditingId(item.id); }, disabled: editingId !== null || edit.saving, hidden: !canUpdate },
-                              { key: 'delete', label: `Hapus lokasi ${item.code}`, icon: <ActionIcon action="delete" />, onClick: () => handleHapus(item.id), danger: true, disabled: editingId !== null || edit.saving, hidden: !(isSuperadmin && canDelete) },
-                            ]} />
-                          )}
+                          <button
+                            type="button"
+                            disabled={edit.saving}
+                            onClick={() => void simpanBaris()}
+                            className="px-3 py-1 bg-green-50 text-green-700 font-bold rounded-lg text-xs hover:bg-green-100 border border-green-100 disabled:opacity-50"
+                          >
+                            Simpan
+                          </button>
+                          <button
+                            type="button"
+                            disabled={edit.saving}
+                            onClick={cancelEdit}
+                            className="px-3 py-1 bg-gray-50 text-gray-600 font-bold rounded-lg text-xs hover:bg-gray-100 border border-gray-200 disabled:opacity-50"
+                          >
+                            Batal
+                          </button>
                         </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        </div>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </ScrollableTable>
         <Pagination page={page} pageSize={pageSize} total={loaded?.total ?? 0} onPageChange={(p) => leaveRows(() => setPage(p))} />
       </div>
+
+      {detailLokasi && (
+        <DetailSheet
+          open
+          onOpenChange={(open) => { if (!open) setDetailId(null); }}
+          title={detailLokasi.code}
+          subtitle={`Rak ${detailLokasi.rackName}`}
+          position={{ index: detailIndex, total: dataLokasi.length }}
+          onPrev={detailIndex > 0 ? () => setDetailId(dataLokasi[detailIndex - 1].id) : undefined}
+          onNext={detailIndex < dataLokasi.length - 1 ? () => setDetailId(dataLokasi[detailIndex + 1].id) : undefined}
+          footer={(canUpdate || (isSuperadmin && canDelete)) ? (
+            <div className="flex flex-wrap items-center justify-end gap-2">
+              {isSuperadmin && canDelete && (
+                <Button type="button" variant="outline" size="sm" className="border-red-200 text-red-600 hover:bg-red-50 hover:text-red-700" onClick={() => { const id = detailLokasi.id; setDetailId(null); void handleHapus(id); }}>
+                  {`Hapus lokasi ${detailLokasi.code}`}
+                </Button>
+              )}
+              {canUpdate && (
+                <Button type="button" size="sm" onClick={() => { edit.cancel(); setEditingId(detailLokasi.id); setDetailId(null); }}>
+                  {`Edit lokasi ${detailLokasi.code}`}
+                </Button>
+              )}
+            </div>
+          ) : undefined}
+        >
+          <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-3 text-sm">
+            {([
+              ['Kode lokasi', detailLokasi.code],
+              ['Nama rak', detailLokasi.rackName],
+              ['Nomer rak', detailLokasi.rackNumber],
+              ['Keterangan', detailLokasi.description || '-'],
+            ] as const).map(([k, v]) => (
+              <div key={k} className="flex flex-col">
+                <dt className="text-gray-500">{k}</dt>
+                <dd className="font-semibold text-gray-900 break-words">{v}</dd>
+              </div>
+            ))}
+          </dl>
+        </DetailSheet>
+      )}
 
       {pendingLeave && (
         <Modal title="Perubahan belum disimpan" onClose={() => setPendingLeave(null)} footer={

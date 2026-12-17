@@ -5,7 +5,8 @@ import Modal from "@/shared/components/Modal";
 import type { useItemSearch } from "@/domains/inventory/use-item-search";
 import type { TrackingSpkProduct } from "@/domains/ppic/types";
 import SearchableSelect from "@/shared/components/SearchableSelect";
-import { detailProdukClass, fieldClass, labelClass, rowClass, rowLabelClass, selectClass } from "../styles";
+import DatePicker from "@/shared/components/DatePicker";
+import { detailProdukClass, fieldClass, labelClass, selectClass } from "../styles";
 import type { useEditBarangKeluar } from "../useEditBarangKeluar";
 import type { useFormBarangKeluar } from "../useFormBarangKeluar";
 import { formatNamaPengambil } from "../form-utils";
@@ -220,18 +221,12 @@ function TambahBody({ f, itemSearch, onBack, requestMode = false }: TambahProps)
               <label htmlFor="form-bk-tanggal" className={labelClass}>
                 Tanggal
               </label>
-              <input
-                id="form-bk-tanggal"
-                type="date"
-                value={form.tanggal}
-                onChange={(e) => f.patchForm({ tanggal: e.target.value })}
-                className={fieldClass}
-              />
+              <DatePicker id="form-bk-tanggal" value={form.tanggal} onChange={(tanggal) => f.patchForm({ tanggal })} className="h-10 w-full" />
             </div>
-            <div className={`${rowClass} col-span-full`}>
+            <div className="col-span-full">
               <label
                 htmlFor={modeKeluar === "stok" ? "form-bk-nama-item" : undefined}
-                className={rowLabelClass}
+                className={labelClass}
               >
                 Nama Item
               </label>
@@ -358,13 +353,7 @@ function EditBody({ edit, itemSearch }: EditProps) {
               <label htmlFor="edit-bk-tanggal" className={labelClass}>
                 Tanggal
               </label>
-              <input
-                id="edit-bk-tanggal"
-                type="date"
-                value={editForm.tanggal}
-                onChange={(e) => edit.update({ tanggal: e.target.value })}
-                className={fieldClass}
-              />
+              <DatePicker id="edit-bk-tanggal" value={editForm.tanggal} onChange={(tanggal) => edit.update({ tanggal })} className="h-10 w-full" />
             </div>
             <div>
               <label htmlFor="edit-bk-client" className={labelClass}>

@@ -12,9 +12,10 @@ type Props = {
   filter?: ReactNode;
   // tombol di kanan tombol filter (tambah data)
   trailing?: ReactNode;
+  placeholder?: string;
 };
 
-export default function DataBarangToolbar({ searchValue, onSearchChange, searchInputClassName = SEARCH_INPUT_CLASS, bulkActions, filter, trailing }: Props) {
+export default function DataBarangToolbar({ searchValue, onSearchChange, searchInputClassName = SEARCH_INPUT_CLASS, bulkActions, filter, trailing, placeholder = "Cari kode atau nama barang..." }: Props) {
   return (
     <div className="px-6 py-3 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       <div className="relative max-w-md w-full">
@@ -27,7 +28,7 @@ export default function DataBarangToolbar({ searchValue, onSearchChange, searchI
           maxLength={100}
           onChange={(e) => onSearchChange(e.target.value)}
           className={searchInputClassName}
-          placeholder="Cari kode atau nama barang..."
+          placeholder={placeholder}
         />
       </div>
       <div className="flex flex-wrap items-center gap-1 sm:justify-end">

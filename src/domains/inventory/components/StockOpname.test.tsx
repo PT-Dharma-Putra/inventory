@@ -46,8 +46,8 @@ describe('StockOpname list', () => {
     });
     render(withUser(<StockOpnameList basePath="/dashboard/ppic" mode="ppic" />, permissions));
     fireEvent.click(await screen.findByRole('button', { name: 'Buka Periode' }));
-    fireEvent.change(screen.getByLabelText('Bulan opname'), { target: { value: '4' } });
-    fireEvent.change(screen.getByLabelText('Tahun opname'), { target: { value: '2026' } });
+    await pickOption('Bulan opname', 'April');
+    await pickOption('Tahun opname', '2026');
     fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Buka Periode' }));
     await waitFor(() => expect(nav.push).toHaveBeenCalledWith('/dashboard/ppic/transaksi/stock-opname/9'));
   });

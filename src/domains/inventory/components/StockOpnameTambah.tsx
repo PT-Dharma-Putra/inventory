@@ -196,7 +196,7 @@ function FormIsi({ detail, base }: { detail: StockOpnameDetail; base: string }) 
               <QrCameraScanner onScan={(code) => void handleScan(code)} lockedLabel={lockedName} rejected={scanError !== ''} onFail={(message) => { setScanError(message); setCameraOn(false); }} />
               {scanError && <p role="alert" className={FORM_ERROR}>{scanError}</p>}
               {scanned && (
-                <div className="mb-4 p-4 max-w-sm bg-white border border-gray-200 rounded-xl shadow-sm text-sm">
+                <div className="mb-4 p-4 max-w-sm bg-white border border-gray-200 rounded-lg text-sm">
                   <p className="font-bold text-gray-900">{scanned.line.itemName}</p>
                   <p className="text-xs font-mono text-gray-500">{scanned.line.itemCode ?? '-'}</p>
                   <label className={`${LABEL} mt-3`}>Jumlah fisik
@@ -210,7 +210,7 @@ function FormIsi({ detail, base }: { detail: StockOpnameDetail; base: string }) 
         </div>
       )}
 
-      <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+      <div className="-mx-6 overflow-hidden">
         <fieldset disabled={saving || submitting} className="min-w-0 border-0 p-0 m-0">
         <ScrollableTable ariaLabel="Tabel isi stok opname">
           <table className={cn(TABLE, 'whitespace-nowrap')}>

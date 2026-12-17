@@ -20,14 +20,10 @@ async function renderAs(isSuperadmin: boolean) {
   await screen.findByText('A.1.1');
 }
 
-// Superadmin dengan 2 aksi memakai menu titik tiga; satu aksi tampil langsung.
+// Aksi lokasi ada di footer panel detail; klik baris membuka panel.
 function rowAction(code: string, label: string) {
-  const direct = screen.queryByRole('button', { name: label });
-  if (direct) return direct;
-  const trigger = `Aksi lokasi ${code}`;
-  if (screen.queryByRole('menu', { name: trigger })) fireEvent.click(screen.getByRole('button', { name: trigger }));
-  fireEvent.click(screen.getByRole('button', { name: trigger }));
-  return screen.getByRole('menuitem', { name: label });
+  if (!screen.queryByRole('dialog')) fireEvent.click(screen.getByText(code).closest('tr')!);
+  return screen.getByRole('button', { name: label });
 }
 const clickEdit = (code: string) => fireEvent.click(rowAction(code, `Edit lokasi ${code}`));
 
@@ -80,12 +76,14 @@ for (const [division, Component] of [['Gudang', DataLokasi], ['Superadmin', Data
       clickEdit('A.1.1');
       expect(screen.queryByLabelText('Nama rak B.2.3')).toBeNull();
       expect(screen.getAllByRole('button', { name: 'Simpan' })).toHaveLength(1);
-      const edit = rowAction('B.2.3', 'Edit lokasi B.2.3');
-      expect(edit.hasAttribute('disabled') || edit.getAttribute('aria-disabled') === 'true').toBe(true);
+      // Selama mode edit, klik baris lain tidak membuka panel detail.
+      fireEvent.click(screen.getByText('B.2.3').closest('tr')!);
+      expect(screen.queryByRole('dialog')).toBeNull();
       fireEvent.change(screen.getByLabelText('Nama rak A.1.1'), { target: { value: 'C' } });
       fireEvent.click(screen.getByRole('button', { name: 'Batal' }));
       expect(screen.queryByLabelText('Nama rak A.1.1')).toBeNull();
       expect(rowAction('A.1.1', 'Edit lokasi A.1.1')).toBeTruthy();
+      fireEvent.click(screen.getByRole('button', { name: 'Tutup' }));
       clickEdit('B.2.3');
       expect(screen.getByLabelText('Nama rak B.2.3')).toBeTruthy();
       expect(screen.queryByLabelText('Nama rak A.1.1')).toBeNull();

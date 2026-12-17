@@ -16,8 +16,6 @@ const paths = [
   '/dashboard/gudang-barang-jadi/transaksi/stock-opname',
   '/dashboard/gudang/laporan/stock-opname',
   '/dashboard/gudang-barang-jadi/laporan/stock-opname',
-  '/dashboard/purchasing/laporan/stock-opname',
-  '/dashboard/keuangan/laporan/stock-opname',
 ];
 
 describe.each(paths)('Stok opname %s', (base) => {

@@ -142,9 +142,9 @@ describe('BarangMasuk list', () => {
     const first = (await screen.findByText('Triplex 1')).closest('tr')!;
     const second = screen.getByText('Triplex 2').closest('tr')!;
     expect(screen.getAllByRole('columnheader').slice(1).map((cell) => cell.textContent))
-      .toEqual(['No', 'Tanggal', 'Nomor PO', 'No. SPK', 'Informasi Barang', 'Supplier', 'Jumlah Kedatangan', 'Jumlah Rekap']);
+      .toEqual(['No', 'Informasi Barang', 'Tanggal', 'Nomor PO', 'No. SPK', 'Supplier', 'Jumlah Kedatangan', 'Jumlah Rekap']);
     expect(within(first).getAllByRole('cell').slice(6).map((cell) => cell.textContent)).toEqual(['PT Kayu', '10', '12']);
-    expect(within(first).getAllByRole('cell')[3].textContent).toBe('PO-1');
+    expect(within(first).getAllByRole('cell')[4].textContent).toBe('PO-1');
     expect(within(second).getAllByRole('cell')[6].textContent).toBe('-');
     expect(within(second).queryByText('Budi')).toBeNull();
   });
@@ -188,6 +188,17 @@ describe('BarangMasuk list', () => {
   it('search input has maxLength 100', async () => {
     setup();
     expect((screen.getByPlaceholderText(/Cari kode/) as HTMLInputElement).maxLength).toBe(100);
+  });
+});
+
+describe('BarangMasuk detail', () => {
+  it('opens the detail sheet when a row is clicked', async () => {
+    setup();
+    fireEvent.click((await screen.findByText('Triplex 1')).closest('tr')!);
+    const sheet = await screen.findByRole('dialog');
+    expect(within(sheet).getByText('PO-1')).not.toBeNull();
+    fireEvent.click(within(sheet).getByRole('button', { name: 'Berikutnya' }));
+    expect(within(sheet).getByText('Triplex 2')).not.toBeNull();
   });
 });
 

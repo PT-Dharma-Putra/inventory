@@ -10,6 +10,7 @@ vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn(), back: vi.fn() }),
   useParams: () => ({}),
   usePathname: () => nav.pathname,
+  useSearchParams: () => new URLSearchParams(),
 }));
 
 const summary = { total: 5, supplier: 3, produksi: 1, klien: 1, qtyTotal: 50, qtySupplier: 30, qtyProduksi: 10, qtyKlien: 10 };

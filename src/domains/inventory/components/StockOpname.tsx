@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from 'react';
-import { Search, Plus, Filter } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { usePathname, useRouter } from 'next/navigation';
 import { gudangBasePath } from '../base-path';
 import { getStockOpname, listStockOpname, openStockOpname, submitStockOpname } from '@/domains/inventory/api';
@@ -24,7 +24,14 @@ import { ExportExcellButton } from '@/shared/components/Tombol';
 import { useCan } from '@/domains/auth/user-context';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { TABLE, TD, TD_EMPTY, TH, THEAD, TR } from '@/shared/components/table-styles';
+import { pin, TABLE, TD, TD_EMPTY, TH, THEAD, TR } from '@/shared/components/table-styles';
+import SelectField from '@/shared/components/SelectField';
+import { LABEL } from '@/shared/components/form-styles';
+import DataBarangToolbar, { FilterToggle } from './data-barang/DataBarangToolbar';
+
+// Centang baris tersembunyi sampai baris di-hover/fokus; semua tampil begitu ada yang terpilih.
+const REVEAL = 'opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100';
+const W = { check: 40, no: 56, periode: 240, status: 140, progress: 140, aksi: 72 };
 import PageTitle from '@/shared/components/PageTitle';
 
 const BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
@@ -145,51 +152,44 @@ export function StockOpnameList({ basePath, mode }: Props) {
   const actionHref = (id: number, status: StockOpnameStatus | undefined) =>
     mode === 'gudang' && status === 'OPEN' ? `${basePath}/transaksi/stock-opname/isi/${id}` : `${basePath}/transaksi/stock-opname/${id}`;
 
+  const widths = [W.check, W.no, W.periode, W.status, W.progress, W.aksi];
+  const P = (i: number, head = false) => pin(widths, i, 3, 1, head);
+  const at = (i: number, cls = '', head = false) => ({ className: cn(cls, P(i, head).className), style: P(i, head).style });
+
   return (
-    <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 pb-10">
+    <div className="-m-4 md:-m-6 flex flex-col animate-in fade-in duration-500">
       <PageTitle title="Data stok opname" description={mode === 'ppic' ? 'Buka periode opname dan pantau pengisian Gudang.' : 'Isi jumlah fisik untuk opname yang dibuka PPIC.'} />
 
-      <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden flex flex-col">
-        <div className="p-5 border-b border-gray-100 bg-gray-50/50 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div className="flex flex-wrap items-center gap-4 w-full lg:w-auto">
-            <div className="relative w-full max-w-xs">
-              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none"><Search className="h-4 w-4 text-gray-400" /></div>
-              <input type="text" value={searchQuery} maxLength={100} onChange={(e) => setSearchQuery(e.target.value)}
-                className="block w-full pl-10 pr-3 py-2.5 border border-gray-200 rounded-xl leading-5 bg-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary sm:text-sm transition-all shadow-sm"
-                placeholder="Cari periode stok opname..." />
-            </div>
-          </div>
-
-          <div className="flex gap-2 w-full lg:w-auto">
-            <ExportExcellButton onClick={handleExportExcel} disabled={loading || rows.length === 0} />
-            {mode === 'ppic' && canOpen && (
-              <Button type="button" onClick={() => setShowOpen(true)} className="flex items-center justify-center gap-2 shrink-0 w-full lg:w-auto">
-                <Plus className="w-4 h-4" /><span>Buka Periode</span>
-              </Button>
-            )}
-            <button type="button" onClick={() => setShowFilter((v) => !v)} aria-expanded={showFilter}
-              className={`flex items-center gap-2 px-3 py-2 border rounded-lg transition-colors text-sm font-medium ${showFilter || activeDateFilters > 0 ? 'bg-primary-tint border-primary/30 text-primary' : 'bg-white border-gray-200 text-gray-600 hover:bg-gray-50'}`}>
-              <Filter className="w-4 h-4" /><span>Filter{activeDateFilters > 0 ? ` (${activeDateFilters})` : ''}</span>
-            </button>
-          </div>
-        </div>
+      <div className="flex flex-col">
+        <DataBarangToolbar
+          searchValue={searchQuery}
+          onSearchChange={setSearchQuery}
+          placeholder="Cari periode stok opname..."
+          bulkActions={<ExportExcellButton iconOnly onClick={handleExportExcel} disabled={loading || rows.length === 0} />}
+          filter={<FilterToggle open={showFilter} count={activeDateFilters} onToggle={() => setShowFilter((v) => !v)} />}
+          trailing={mode === 'ppic' && canOpen && (
+            <Button type="button" size="lg" onClick={() => setShowOpen(true)} className="ml-1 flex items-center justify-center gap-2 shrink-0">
+              <Plus className="w-4 h-4" /><span>Buka Periode</span>
+            </Button>
+          )}
+        />
 
         {showFilter && <DateFilter day={filterDay} month={filterMonth} year={filterYear} onDayChange={setFilterDay} onMonthChange={setFilterMonth} onYearChange={setFilterYear} onReset={() => { setFilterDay(''); setFilterMonth(''); setFilterYear(''); }} showDay={false} />}
-        <SelectionBanner count={selection.size} onClear={selection.clear} />
+        <SelectionBanner count={selection.size} onClear={selection.clear} className="mx-6" />
         {(actionError || (error && !loading)) && <p role="alert" className="px-6 pt-3 text-sm text-red-500">{actionError || error}</p>}
 
-        <ScrollableTable ariaLabel="Tabel stok opname">
+        <ScrollableTable ariaLabel="Tabel stok opname" reserve={40}>
           <table className={cn(TABLE, 'whitespace-nowrap')}>
             <thead className={`${STICKY_HEAD_CLASS} ${THEAD}`}>
               <tr>
-                <th scope="col" className={cn(TH, 'print:hidden w-12')}>
-                  <SelectAllCheckbox ariaLabel="Pilih semua stok opname" checked={allSelected} indeterminate={rows.some((row) => selection.isSelected(row.id))} onChange={() => selection.toggleMany(rows)} className="w-4 h-4 accent-blue-600 cursor-pointer" />
+                <th scope="col" {...at(0, cn(TH, 'print:hidden'), true)}>
+                  <SelectAllCheckbox ariaLabel="Pilih semua stok opname" checked={allSelected} indeterminate={rows.some((row) => selection.isSelected(row.id))} onChange={() => selection.toggleMany(rows)} className="w-4 h-4 accent-primary cursor-pointer" />
                 </th>
-                <th scope="col" className={cn(TH, 'w-16 text-center')}>No</th>
-                <SortableTh label='Periode Stock Opname' sortKey='period' sort={sort} onSort={toggle} />
-                <th scope="col" className={TH}>Status</th>
-                <th scope="col" className={TH}>Progress</th>
-                <th scope="col" className={cn(TH, 'text-center')}>Aksi</th>
+                <th scope="col" {...at(1, TH, true)}>No</th>
+                <SortableTh label='Periode Stock Opname' sortKey='period' sort={sort} onSort={toggle} {...at(2, TH, true)} />
+                <th scope="col" {...at(3, TH, true)}>Status</th>
+                <th scope="col" {...at(4, TH, true)}>Progress</th>
+                <th scope="col" {...at(5, cn(TH, 'text-center'), true)}>Aksi</th>
               </tr>
             </thead>
             <tbody>
@@ -197,14 +197,14 @@ export function StockOpnameList({ basePath, mode }: Props) {
               {!loading && error && <tr><td colSpan={6} className="px-6 py-10 text-center text-red-500">{error}</td></tr>}
               {!loading && !error && rows.map((item, index) => (
                 <tr key={item.id} className={cn(TR, 'group')}>
-                  <td className={cn(TD, 'print:hidden w-12')}>
-                    <input type="checkbox" aria-label={`Pilih ${periodeLabel(item.month, item.year)} #${item.id}`} checked={selection.isSelected(item.id)} onChange={() => selection.toggle(item)} className="w-4 h-4 accent-blue-600 cursor-pointer" />
+                  <td {...at(0, cn(TD, 'print:hidden'))}>
+                    <input type="checkbox" aria-label={`Pilih ${periodeLabel(item.month, item.year)} #${item.id}`} checked={selection.isSelected(item.id)} onChange={() => selection.toggle(item)} className={cn('w-4 h-4 accent-primary cursor-pointer', selection.size === 0 && REVEAL)} />
                   </td>
-                  <td className={cn(TD, 'text-gray-500 text-center')}>{index + 1}.</td>
-                  <td className={cn(TD, 'font-bold text-gray-900')}>{periodeLabel(item.month, item.year)}</td>
-                  <td className={TD}>{item.status ? STATUS_LABEL[item.status] : '-'}</td>
-                  <td className={TD}>{item.progress ? `${item.progress.filled} / ${item.progress.total}` : '-'}</td>
-                  <td className={cn(TD, 'text-center')}>
+                  <td {...at(1, cn(TD, 'text-gray-500'))}>{index + 1}</td>
+                  <td {...at(2, cn(TD, 'font-bold text-gray-900'))}>{periodeLabel(item.month, item.year)}</td>
+                  <td {...at(3, TD)}>{item.status ? STATUS_LABEL[item.status] : '-'}</td>
+                  <td {...at(4, TD)}>{item.progress ? `${item.progress.filled} / ${item.progress.total}` : '-'}</td>
+                  <td {...at(5, cn(TD, 'text-center'))}>
                     <div className="flex items-center justify-center">
                       <RowActions label={`Aksi stok opname ${item.id}`} items={[
                         { key: 'detail', label: mode === 'gudang' && item.status === 'OPEN' ? 'Isi Opname' : 'Detail', href: actionHref(item.id, item.status), icon: <ActionIcon action={mode === 'gudang' && item.status === 'OPEN' ? 'edit' : 'detail'} /> },
@@ -218,7 +218,7 @@ export function StockOpnameList({ basePath, mode }: Props) {
             </tbody>
           </table>
         </ScrollableTable>
-        <TableFooter total={total} unit="stok opname" />
+        <TableFooter total={total} unit="stok opname" className="px-6 py-2" />
       </div>
 
       {showOpen && (
@@ -228,12 +228,14 @@ export function StockOpnameList({ basePath, mode }: Props) {
         </>}>
           <p className="mb-4 text-sm text-gray-700">Satu bulan hanya boleh punya satu stok opname. Gudang akan mengisi jumlah fisik setelah periode dibuka.</p>
           <div className="flex gap-3">
-            <select aria-label="Bulan opname" value={openMonth} onChange={(e) => setOpenMonth(e.target.value)} className="border border-gray-200 rounded-lg py-2 px-3 text-sm">
-              {BULAN.map((b, i) => <option key={b} value={i + 1}>{b}</option>)}
-            </select>
-            <select aria-label="Tahun opname" value={openYear} onChange={(e) => setOpenYear(e.target.value)} className="border border-gray-200 rounded-lg py-2 px-3 text-sm">
-              {[new Date().getFullYear() - 1, new Date().getFullYear(), new Date().getFullYear() + 1].map((y) => <option key={y} value={y}>{y}</option>)}
-            </select>
+            <div className="flex-1">
+              <span className={LABEL}>Bulan</span>
+              <SelectField aria-label="Bulan opname" value={openMonth} onValueChange={setOpenMonth} className="h-10 w-full" options={BULAN.map((b, i) => ({ value: String(i + 1), label: b }))} />
+            </div>
+            <div className="flex-1">
+              <span className={LABEL}>Tahun</span>
+              <SelectField aria-label="Tahun opname" value={openYear} onValueChange={setOpenYear} className="h-10 w-full" options={[new Date().getFullYear() - 1, new Date().getFullYear(), new Date().getFullYear() + 1].map((y) => ({ value: String(y), label: String(y) }))} />
+            </div>
           </div>
           {actionError && <p role="alert" className="mt-3 text-sm text-red-600">{actionError}</p>}
         </Modal>
