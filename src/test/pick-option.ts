@@ -19,9 +19,9 @@ export async function pickOption(label: string | RegExp, option: string | RegExp
 
 const monthIndex = (iso: string) => Number(iso.slice(0, 4)) * 12 + Number(iso.slice(5, 7)) - 1;
 
-/** Open a DatePicker (by label) and click the given 'yyyy-MM-dd' day, paging months as needed. */
-export async function pickDate(label: string | RegExp, iso: string) {
-  fireEvent.click(screen.getByLabelText(label));
+/** Open a DatePicker (by label or trigger element) and click the given 'yyyy-MM-dd' day, paging months as needed. */
+export async function pickDate(label: string | RegExp | HTMLElement, iso: string) {
+  fireEvent.click(label instanceof HTMLElement ? label : screen.getByLabelText(label));
   const popup = () => document.querySelector('[data-slot="popover-content"]');
   await waitFor(() => expect(popup()).not.toBeNull());
   let shown = popup()!;

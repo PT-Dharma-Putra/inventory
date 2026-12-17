@@ -7,6 +7,9 @@ import { useParams } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
 import { useCan } from '@/domains/auth/user-context';
 import { formatAngka, formatRupiah } from '@/domains/ppic/data/dokubah';
+import DatePicker from '@/shared/components/DatePicker';
+import { FIELD_GRID, FORM_ERROR, FORM_FOOTER, LABEL, LINE_INPUT, LINE_TABLE, LINE_TD, LINE_TH, LINE_THEAD, LINE_WRAP } from '@/shared/components/form-styles';
+import { cn } from '@/lib/utils';
 import StatusBadge from '@/shared/components/StatusBadge';
 import { useApiData } from '@/shared/lib/use-api-data';
 import { INTEGER_INPUT, decimalOnly, digitsOnly, parsePpn } from '@/shared/lib/input';
@@ -16,9 +19,7 @@ import { purchaseOrderTotals } from '../po-totals';
 import type { PurchaseOrder, PurchaseOrderLineInput, Supplier } from '../types';
 import { PurchaseOrderParties, PurchaseOrderTotalsSection } from './PurchaseOrderSections';
 
-const fieldClass = 'w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-primary/20';
-const cellClass = 'px-3 py-2 border-b border-r border-gray-300';
-const cellInputClass = 'w-full min-w-24 px-2 py-1 bg-white border border-gray-300 rounded-md text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary';
+const cellInputClass = `${LINE_INPUT} min-w-28`;
 const dividerClass = 'border-t border-gray-400 my-6';
 type DraftLine = { lineIndex?: number; noSpk?: string | null; kodeBarang: string; namaBarang: string; satuan: string; jumlah: string; hargaSatuan: string; diskon: string };
 
@@ -137,13 +138,12 @@ function FormEditPO({ po }: { po: PurchaseOrder }) {
   return (
     <form aria-label={`Edit ${po.nomorPo}`} onSubmit={save} noValidate className="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
       <h2 className="text-base font-bold text-gray-900 text-center mb-6">Pemesanan Pembelian — {po.nomorPo}</h2>
-      <fieldset disabled={saving}>
+      <fieldset disabled={saving} className="min-w-0 border-0 p-0 m-0">
         <h3 className="mb-4 text-sm font-bold text-gray-900">No SPK: {noSpk || 'Belum diisi'}</h3>
-        <div className="flex flex-col gap-2 max-w-sm">
-          <div className="flex items-center gap-2">
-            <label htmlFor="edit-po-tanggal" className="w-24 shrink-0 text-sm font-medium text-gray-800">Tanggal PO</label>
-            <span className="text-gray-800">:</span>
-            <input id="edit-po-tanggal" type="date" value={tanggal} onChange={(event) => setTanggal(event.target.value)} className={fieldClass} />
+        <div className={FIELD_GRID}>
+          <div>
+            <label htmlFor="edit-po-tanggal" className={LABEL}>Tanggal PO</label>
+            <DatePicker id="edit-po-tanggal" value={tanggal} onChange={setTanggal} className="h-10 w-full justify-start" />
           </div>
         </div>
         <hr className={dividerClass} />
@@ -157,17 +157,17 @@ function FormEditPO({ po }: { po: PurchaseOrder }) {
           project={noSpk || '-'}
         />
         <hr className={dividerClass} />
-        <h3 className="text-xs font-bold text-gray-900 mb-3">Daftar / Spesifikasi Barang Yang Dipesan :</h3>
-        <div className="overflow-x-auto border-t border-l border-gray-300 rounded-sm">
-          <table aria-label="Daftar barang PO" className="w-full text-left text-sm whitespace-nowrap border-collapse">
-            <thead className="bg-gray-100 text-gray-900 font-bold text-xs"><tr>{['Pilih', 'No.', 'Kode Barang', 'Nama Item / Barang', 'Satuan', 'No SPK', 'Jumlah', 'Harga / Sat (Rp)', 'Diskon (Rp)', 'Total Harga (Rp)'].map((title) => <th scope="col" key={title} className={`${cellClass} text-center ${title === 'Pilih' ? 'w-24' : title === 'No.' ? 'w-12' : ''}`}>{title}</th>)}</tr></thead>
+        <h3 className="text-sm font-semibold text-gray-900 mb-3">Daftar / Spesifikasi Barang yang Dipesan</h3>
+        <div className={LINE_WRAP}>
+          <table aria-label="Daftar barang PO" className={`${LINE_TABLE} whitespace-nowrap`}>
+            <thead className={LINE_THEAD}><tr>{['Pilih', 'No.', 'Kode Barang', 'Nama Item / Barang', 'Satuan', 'No SPK', 'Jumlah', 'Harga / Sat (Rp)', 'Diskon (Rp)', 'Total Harga (Rp)'].map((title) => <th scope="col" key={title} className={cn(LINE_TH, 'text-center', title === 'Pilih' && 'w-24', title === 'No.' && 'w-12')}>{title}</th>)}</tr></thead>
             <tbody className="text-gray-800">{lines.map((line, index) => <tr key={index} className={(selected[index] ?? true) ? '' : 'opacity-50'}>
-              <td className={`${cellClass} text-center`}><input type="checkbox" aria-label={`Pilih baris ${index + 1}`} checked={selected[index] ?? true} onChange={() => setSelected((prev) => ({ ...prev, [index]: !(prev[index] ?? true) }))} /></td>
-              <td className={`${cellClass} text-center`}>{index + 1}.</td>
-              {(['kodeBarang', 'namaBarang', 'satuan'] as const).map((key) => <td className={cellClass} key={key}><input type="text" aria-label={`${key === 'kodeBarang' ? 'Kode barang' : key === 'namaBarang' ? 'Nama barang' : 'Satuan'} baris ${index + 1}`} value={line[key]} maxLength={key === 'satuan' ? 50 : 191} onChange={(event) => patchLine(index, key, event.target.value)} className={cellInputClass} /></td>)}
-              <td className={`${cellClass} whitespace-nowrap`}>{line.noSpk || '-'}</td>
-              {(['jumlah', 'hargaSatuan', 'diskon'] as const).map((key) => <td className={cellClass} key={key}><input {...INTEGER_INPUT} aria-label={`${key === 'jumlah' ? 'Jumlah' : key === 'hargaSatuan' ? 'Harga satuan' : 'Diskon'} baris ${index + 1}`} value={line[key]} maxLength={key === 'jumlah' ? 7 : 10} onChange={(event) => patchLine(index, key, digitsOnly(event.target.value))} className={`${cellInputClass} text-right`} /></td>)}
-              <td className={`${cellClass} text-right font-semibold`}>{formatAngka(numericLines[index].jumlah * numericLines[index].hargaSatuan - numericLines[index].diskon)}</td>
+              <td className={`${LINE_TD} text-center`}><input type="checkbox" aria-label={`Pilih baris ${index + 1}`} checked={selected[index] ?? true} onChange={() => setSelected((prev) => ({ ...prev, [index]: !(prev[index] ?? true) }))} /></td>
+              <td className={`${LINE_TD} text-center`}>{index + 1}.</td>
+              {(['kodeBarang', 'namaBarang', 'satuan'] as const).map((key) => <td className={LINE_TD} key={key}><input type="text" aria-label={`${key === 'kodeBarang' ? 'Kode barang' : key === 'namaBarang' ? 'Nama barang' : 'Satuan'} baris ${index + 1}`} value={line[key]} maxLength={key === 'satuan' ? 50 : 191} onChange={(event) => patchLine(index, key, event.target.value)} className={cellInputClass} /></td>)}
+              <td className={`${LINE_TD} whitespace-nowrap`}>{line.noSpk || '-'}</td>
+              {(['jumlah', 'hargaSatuan', 'diskon'] as const).map((key) => <td className={LINE_TD} key={key}><input {...INTEGER_INPUT} aria-label={`${key === 'jumlah' ? 'Jumlah' : key === 'hargaSatuan' ? 'Harga satuan' : 'Diskon'} baris ${index + 1}`} value={line[key]} maxLength={key === 'jumlah' ? 7 : 10} onChange={(event) => patchLine(index, key, digitsOnly(event.target.value))} className={`${cellInputClass} text-right`} /></td>)}
+              <td className={`${LINE_TD} text-right font-semibold`}>{formatAngka(numericLines[index].jumlah * numericLines[index].hargaSatuan - numericLines[index].diskon)}</td>
             </tr>)}</tbody>
           </table>
         </div>
@@ -181,8 +181,8 @@ function FormEditPO({ po }: { po: PurchaseOrder }) {
           jasaMaxLength={10}
         />
         <div className="border-t-4 border-double border-gray-400 mt-6" />
-        {error && <p role="alert" className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-600">{error}</p>}
-        <div className="mt-6 flex justify-end gap-3">
+        {error && <p role="alert" className={`${FORM_ERROR} mt-4`}>{error}</p>}
+        <div className={`${FORM_FOOTER} mt-6`}>
           <Link href={po_barang_path} aria-disabled={saving} onClick={(event) => { if (saving) event.preventDefault(); }} className={buttonVariants({ variant: 'outline' })}>Batal</Link>
           <Button type="submit" disabled={saving}>{saving ? 'Menyimpan...' : 'Simpan Perubahan'}</Button>
         </div>

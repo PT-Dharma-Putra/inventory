@@ -4,6 +4,7 @@ import { installFakeApi, paged, fail, type FakeRequest } from '@/test/fake-api';
 import { AuthUserProvider } from '@/domains/auth/user-context';
 import type { AuthUser } from '@/domains/auth/types';
 import Users from './Users';
+import { pickOption } from '@/test/pick-option';
 import { confirmAction } from '@/shared/components/ConfirmHost';
 
 vi.mock('@/shared/components/ConfirmHost', () => ({ confirmAction: vi.fn().mockResolvedValue(true) }));
@@ -59,11 +60,27 @@ function setup(routes: Record<string, unknown> = {}, auth?: AuthUser) {
 }
 const lastQuery = (api: ReturnType<typeof installFakeApi>) => api.calls('GET /api/v1/superadmin/users').at(-1)!.query;
 const ph = (p: string) => screen.getByPlaceholderText(p) as HTMLInputElement;
-const bagianSelect = () => screen.getByRole('combobox', { name: 'Bagian' }) as HTMLSelectElement;
-const positionSelect = () => screen.getByRole('combobox', { name: 'Jabatan' }) as HTMLSelectElement;
-const optionLabels = (select: HTMLSelectElement) => Array.from(select.options).map((o) => o.textContent);
-const chooseBagian = (value: string) => fireEvent.change(bagianSelect(), { target: { value } });
-const choosePosition = (value: string) => fireEvent.change(positionSelect(), { target: { value } });
+const BAGIAN: Record<string, string> = { 'domain:1': 'PPIC', 'domain:2': 'Gudang', superadmin: 'Superadmin' };
+const POSISI: Record<string, string> = { Koor: 'Koordinator' };
+const bagianTrigger = () => screen.getByRole('combobox', { name: 'Bagian' });
+const positionTrigger = () => screen.getByRole('combobox', { name: 'Jabatan' });
+const bagianText = () => bagianTrigger().textContent?.replace('▼', '');
+const positionText = () => positionTrigger().textContent?.replace('▼', '');
+// Open a select, read its option labels, then close it again.
+async function optionLabels(trigger: HTMLElement) {
+  fireEvent.pointerDown(trigger);
+  fireEvent.mouseDown(trigger);
+  fireEvent.click(trigger);
+  const options = await screen.findAllByRole('option');
+  const labels = options.map((o) => o.textContent);
+  fireEvent.pointerDown(trigger);
+  fireEvent.mouseDown(trigger);
+  fireEvent.click(trigger);
+  await waitFor(() => expect(screen.queryAllByRole('option')).toHaveLength(0));
+  return labels;
+}
+const chooseBagian = (value: string) => pickOption('Bagian', BAGIAN[value]);
+const choosePosition = (value: string) => pickOption('Jabatan', POSISI[value] ?? value);
 
 async function clickUserAction(username: string, label: string) {
   fireEvent.click(await screen.findByRole('button', { name: `Aksi user ${username}` }));
@@ -74,18 +91,18 @@ async function openAdd() {
   await screen.findByText('user1');
   fireEvent.click(screen.getByText('Tambah User Baru', { selector: 'button' }));
   await screen.findByRole('heading', { name: 'Tambah User Baru' });
-  await waitFor(() => expect(optionLabels(bagianSelect())).toContain('Gudang'));
+  await waitFor(() => expect(screen.queryByText('Memuat daftar bagian...')).toBeNull());
 }
 // the form has native `required`/minLength; jsdom enforces them on form.requestSubmit, not fireEvent.click, so submit the form directly.
 const submitForm = () => fireEvent.submit(screen.getByText('Simpan Akun User').closest('form')!);
 
-function fillRequiredCreate({ bagian = 'domain:2', position = 'Staf' } = {}) {
+async function fillRequiredCreate({ bagian = 'domain:2', position = 'Staf' } = {}) {
   fireEvent.change(ph('johndoe'), { target: { value: 'budi' } });
   fireEvent.change(ph('john@example.com'), { target: { value: 'budi@x.id' } });
   fireEvent.change(ph('Budi Santoso'), { target: { value: 'Budi Santoso' } });
   fireEvent.change(ph('Min. 8 karakter'), { target: { value: 'rahasia123' } });
-  chooseBagian(bagian);
-  choosePosition(position);
+  await chooseBagian(bagian);
+  await choosePosition(position);
 }
 
 const viewer = (permissions: string[]): AuthUser => ({
@@ -103,7 +120,7 @@ describe('Users list', () => {
     const api = setup();
     expect(await screen.findByText('user1')).not.toBeNull();
     expect(screen.getByText('u2@x.id')).not.toBeNull();
-    expect(screen.getByText('Total User').nextSibling?.textContent).toBe('2');
+    expect(screen.getByText('Total user').nextSibling?.textContent).toBe('2');
     expect(lastQuery(api).get('page')).toBe('1');
     expect(lastQuery(api).get('pageSize')).toBe('20');
   });
@@ -167,8 +184,6 @@ describe('Users form', () => {
     expect(ph('Budi Santoso').required).toBe(true);
     expect(ph('0812-3456-7890').maxLength).toBe(30);
     expect(ph('0812-3456-7890').required).toBe(false);
-    expect(bagianSelect().required).toBe(true);
-    expect(positionSelect().required).toBe(true);
   });
 
   it('username is lowercased with whitespace removed', async () => {
@@ -181,34 +196,34 @@ describe('Users form', () => {
   it('bagian dropdown groups Koor and Staf roles by divisi', async () => {
     setup();
     await openAdd();
-    expect(optionLabels(bagianSelect())).toEqual(['Pilih bagian', 'Superadmin', 'PPIC', 'Gudang']);
-    chooseBagian('domain:2');
-    expect(bagianSelect().value).toBe('domain:2');
+    expect(await optionLabels(bagianTrigger())).toEqual(['Superadmin', 'PPIC', 'Gudang']);
+    await chooseBagian('domain:2');
+    expect(bagianText()).toBe('Gudang');
   });
 
   it('narrows jabatan to the selected bagian and clears one from another bagian', async () => {
     setup();
     await openAdd();
-    expect(optionLabels(positionSelect())).toEqual(['Pilih jabatan']);
+    expect(screen.getByText('Pilih bagian dulu untuk melihat pilihan jabatan.')).not.toBeNull();
 
-    chooseBagian('domain:1');
-    expect(optionLabels(positionSelect())).toEqual(['Pilih jabatan', 'Koordinator', 'Staf']);
-    choosePosition('Staf');
+    await chooseBagian('domain:1');
+    expect(await optionLabels(positionTrigger())).toEqual(['Koordinator', 'Staf']);
+    await choosePosition('Staf');
 
     // Same short jabatan in the new bagian: keep it and remap to the new role.
-    chooseBagian('domain:2');
-    expect(positionSelect().value).toBe('Staf');
-    expect(optionLabels(positionSelect())).toEqual(['Pilih jabatan', 'Koordinator', 'Staf']);
+    await chooseBagian('domain:2');
+    expect(positionText()).toBe('Staf');
+    expect(await optionLabels(positionTrigger())).toEqual(['Koordinator', 'Staf']);
 
-    chooseBagian('superadmin');
-    expect(positionSelect().value).toBe('');
-    expect(optionLabels(positionSelect())).toEqual(['Pilih jabatan', 'Superadmin']);
+    await chooseBagian('superadmin');
+    expect(positionText()).toBe('Pilih jabatan');
+    expect(await optionLabels(positionTrigger())).toEqual(['Superadmin']);
   });
 
   it('create POSTs username, email, password, identity, numeric roleId and reloads', async () => {
     const api = setup({ 'POST /api/v1/superadmin/users': { id: 9 } });
     await openAdd();
-    fillRequiredCreate();
+    await fillRequiredCreate();
     submitForm();
     await waitFor(() => expect(api.calls('POST /api/v1/superadmin/users')).toHaveLength(1));
     expect(api.calls('POST /api/v1/superadmin/users')[0].body).toEqual({
@@ -227,7 +242,7 @@ describe('Users form', () => {
   it('maps Koor and Staf to the matching role in the selected bagian', async () => {
     const api = setup({ 'POST /api/v1/superadmin/users': { id: 9 } });
     await openAdd();
-    fillRequiredCreate({ bagian: 'domain:1', position: 'Koor' });
+    await fillRequiredCreate({ bagian: 'domain:1', position: 'Koor' });
     submitForm();
     await waitFor(() => expect(api.calls('POST /api/v1/superadmin/users')).toHaveLength(1));
     expect(api.calls('POST /api/v1/superadmin/users')[0].body).toMatchObject({
@@ -240,9 +255,9 @@ describe('Users form', () => {
   it('remaps the role when the same jabatan exists in the new bagian', async () => {
     const api = setup({ 'POST /api/v1/superadmin/users': { id: 9 } });
     await openAdd();
-    fillRequiredCreate({ bagian: 'domain:1', position: 'Staf' });
-    chooseBagian('domain:2');
-    expect(positionSelect().value).toBe('Staf');
+    await fillRequiredCreate({ bagian: 'domain:1', position: 'Staf' });
+    await chooseBagian('domain:2');
+    expect(positionText()).toBe('Staf');
     submitForm();
     await waitFor(() => expect(api.calls('POST /api/v1/superadmin/users')).toHaveLength(1));
     expect(api.calls('POST /api/v1/superadmin/users')[0].body).toMatchObject({
@@ -255,7 +270,7 @@ describe('Users form', () => {
   it('sends the optional phone on create when filled', async () => {
     const api = setup({ 'POST /api/v1/superadmin/users': { id: 9 } });
     await openAdd();
-    fillRequiredCreate();
+    await fillRequiredCreate();
     fireEvent.change(ph('0812-3456-7890'), { target: { value: '0812-3456-7890' } });
     submitForm();
     await waitFor(() => expect(api.calls('POST /api/v1/superadmin/users')).toHaveLength(1));
@@ -275,7 +290,7 @@ describe('Users form', () => {
   it('rejects a password shorter than 8 characters on create and edit', async () => {
     const api = setup({ 'PUT /api/v1/superadmin/users/2': { id: 2 } });
     await openAdd();
-    fillRequiredCreate({ bagian: 'domain:1', position: 'Staf' });
+    await fillRequiredCreate({ bagian: 'domain:1', position: 'Staf' });
     fireEvent.change(ph('Min. 8 karakter'), { target: { value: 'pendek' } });
     submitForm();
     expect(await screen.findByText('Password minimal 8 karakter.')).not.toBeNull();
@@ -308,14 +323,14 @@ describe('Users form', () => {
     expect(ph('Budi Santoso').value).toBe('Nama 2');
     expect(ph('Min. 8 karakter').value).toBe('');
     expect(ph('Min. 8 karakter').required).toBe(false);
-    expect(bagianSelect().value).toBe('domain:2');
-    expect(positionSelect().value).toBe('Asisten');
-    expect(optionLabels(positionSelect())).toContain('Asisten (jabatan lama)');
+    expect(bagianText()).toBe('Gudang');
+    expect(positionText()).toBe('Asisten (jabatan lama)');
+    expect(await optionLabels(positionTrigger())).toContain('Asisten (jabatan lama)');
 
     fireEvent.change(ph('johndoe'), { target: { value: 'baru' } });
-    chooseBagian('domain:1');
-    expect(positionSelect().value).toBe('');
-    choosePosition('Koor');
+    await chooseBagian('domain:1');
+    expect(positionText()).toBe('Pilih jabatan');
+    await choosePosition('Koor');
     submitForm();
     await waitFor(() => expect(api.calls('PUT /api/v1/superadmin/users/2')).toHaveLength(1));
     expect(api.calls('PUT /api/v1/superadmin/users/2')[0].body).toEqual({
@@ -355,8 +370,8 @@ describe('Users form', () => {
     fireEvent.change(ph('johndoe'), { target: { value: 'budi' } });
     fireEvent.change(ph('john@example.com'), { target: { value: 'budi@x.id' } });
     fireEvent.change(ph('Min. 8 karakter'), { target: { value: 'rahasia123' } });
-    chooseBagian('domain:2');
-    choosePosition('Staf');
+    await chooseBagian('domain:2');
+    await choosePosition('Staf');
     submitForm();
     expect(await screen.findByText('Lengkapi semua data.')).not.toBeNull();
     expect(api.calls('POST /api/v1/superadmin/users')).toHaveLength(0);
@@ -375,7 +390,7 @@ describe('Users form', () => {
 
   it('shows backend error (e.g. duplicate email) and keeps the modal open', async () => {
     await (async () => { setup({ 'POST /api/v1/superadmin/users': fail(409, 'Email sudah terdaftar') }); await openAdd(); })();
-    fillRequiredCreate();
+    await fillRequiredCreate();
     submitForm();
     expect(await screen.findByText('Email sudah terdaftar')).not.toBeNull();
     expect(screen.getByRole('heading', { name: 'Tambah User Baru' })).not.toBeNull();
@@ -389,13 +404,13 @@ describe('Users form', () => {
     await openAdd();
     fireEvent.click(screen.getByRole('button', { name: 'Tambah Role Baru' }));
     fireEvent.change(screen.getByLabelText('Nama role baru'), { target: { value: 'keuangan' } });
-    fireEvent.change(screen.getByLabelText('Divisi role baru'), { target: { value: '1' } });
+    await pickOption('Divisi role baru', 'PPIC');
     fireEvent.click(screen.getByRole('button', { name: 'Simpan Role' }));
 
     await waitFor(() => expect(api.calls('POST /api/v1/superadmin/roles')).toHaveLength(1));
     expect(api.calls('POST /api/v1/superadmin/roles')[0].body).toEqual({ name: 'keuangan', domainId: 1, isSuperadmin: false });
-    await waitFor(() => expect(bagianSelect().value).toBe('domain:1'));
-    expect(positionSelect().value).toBe('');
+    await waitFor(() => expect(bagianText()).toBe('PPIC'));
+    expect(positionText()).toBe('Pilih jabatan');
 
     fireEvent.click(screen.getByRole('button', { name: 'Tambah Jabatan' }));
     fireEvent.change(screen.getByLabelText('Nama jabatan baru'), { target: { value: 'Supervisor PPIC' } });
@@ -403,7 +418,7 @@ describe('Users form', () => {
 
     await waitFor(() => expect(api.calls('POST /api/v1/superadmin/positions')).toHaveLength(1));
     expect(api.calls('POST /api/v1/superadmin/positions')[0].body).toEqual({ roleId: 6, name: 'Supervisor' });
-    await waitFor(() => expect(positionSelect().value).toBe('Supervisor'));
+    await waitFor(() => expect(positionText()).toBe('Supervisor'));
   });
 
   it('adds a jabatan for the selected bagian and picks it', async () => {
@@ -411,21 +426,21 @@ describe('Users form', () => {
       'POST /api/v1/superadmin/positions': (req: FakeRequest) => ({ id: 99, ...(req.body as object) }),
     });
     await openAdd();
-    chooseBagian('domain:1');
+    await chooseBagian('domain:1');
     fireEvent.click(screen.getByRole('button', { name: 'Tambah Jabatan' }));
     fireEvent.change(screen.getByLabelText('Nama jabatan baru'), { target: { value: 'Supervisor PPIC' } });
     fireEvent.click(screen.getByRole('button', { name: 'Simpan Jabatan' }));
 
     await waitFor(() => expect(api.calls('POST /api/v1/superadmin/positions')).toHaveLength(1));
     expect(api.calls('POST /api/v1/superadmin/positions')[0].body).toEqual({ roleId: 2, name: 'Supervisor' });
-    await waitFor(() => expect(positionSelect().value).toBe('Supervisor'));
-    expect(optionLabels(positionSelect())).toContain('Supervisor');
+    await waitFor(() => expect(positionText()).toBe('Supervisor'));
+    expect(await optionLabels(positionTrigger())).toContain('Supervisor');
   });
 
   it('shows the backend error when the jabatan already exists', async () => {
     setup({ 'POST /api/v1/superadmin/positions': fail(409, 'Jabatan sudah ada untuk role ini') });
     await openAdd();
-    chooseBagian('domain:1');
+    await chooseBagian('domain:1');
     fireEvent.click(screen.getByRole('button', { name: 'Tambah Jabatan' }));
     fireEvent.change(screen.getByLabelText('Nama jabatan baru'), { target: { value: 'Staf PPIC' } });
     fireEvent.click(screen.getByRole('button', { name: 'Simpan Jabatan' }));

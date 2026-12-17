@@ -28,7 +28,7 @@ async function load(bisa = 6, extra: Record<string, unknown> = {}) {
     ...extra,
   });
   render(<AlokasiBarang />);
-  await screen.findByDisplayValue('SPKI-3');
+  await screen.findByText('SPKI-3');
   await waitFor(() => expect(api.calls('GET /api/v1/dokubah').length).toBeGreaterThan(0));
   return api;
 }
@@ -43,8 +43,8 @@ beforeEach(() => replace.mockClear());
 describe('AlokasiBarang', () => {
   it('shows the SPK Internal row matching the route id and its stock bebas', async () => {
     await load();
-    expect((screen.getByLabelText('SKU & Nama Barang') as HTMLInputElement).value).toBe('SKU-3 - Barang 3');
-    expect(screen.getByText('Stock bebas : 6 pcs')).toBeTruthy();
+    expect(screen.getByText('SKU & Nama Barang:').nextElementSibling?.textContent).toBe('SKU-3 - Barang 3');
+    expect(screen.getByText('Stock bebas:').nextElementSibling?.textContent).toBe('6 pcs');
   });
 
   it('not found when the id is unknown (404)', async () => {
@@ -132,7 +132,7 @@ describe('AlokasiBarang', () => {
 
   it('catatan textarea is limited to 500 chars like the other catatan fields', async () => {
     await load();
-    expect((screen.getByLabelText('Catatan :') as HTMLTextAreaElement).maxLength).toBe(500);
+    expect((screen.getByLabelText('Catatan') as HTMLTextAreaElement).maxLength).toBe(500);
   });
 });
 

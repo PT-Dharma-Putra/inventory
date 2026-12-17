@@ -1,7 +1,7 @@
 import { AuthUserProvider } from '@/domains/auth/user-context';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, waitFor, fireEvent, within, act } from '@testing-library/react';
-import { pickOption } from '@/test/pick-option';
+import { pickDate, pickOption } from '@/test/pick-option';
 import { installFakeApi, paged, fail } from '@/test/fake-api';
 import * as inventoryApi from '@/domains/inventory/api';
 import * as printFormulir from '@/domains/inventory/print-formulir';
@@ -374,7 +374,7 @@ describe('BarangMasuk create inbound', () => {
     const { api } = setup();
     await openBaru();
     await fillBaru();
-    fireEvent.change(screen.getByLabelText('Tanggal'), { target: { value: '2026-04-01' } });
+    await pickDate('Tanggal', '2026-04-01');
     simpan();
     const preview = previewDialog();
     expect(within(preview).getByText(/PT Kayu/)).not.toBeNull();
@@ -428,7 +428,7 @@ describe('BarangMasuk preview', () => {
     const { api } = setup();
     await openBaru();
     await fillBaru();
-    fireEvent.change(screen.getByLabelText('Tanggal'), { target: { value: '2026-11-12' } });
+    await pickDate('Tanggal', '2026-11-12');
     simpan();
     expect(within(previewDialog()).getByText('12/11/2026')).not.toBeNull();
     expect(api.calls(BATCH)).toHaveLength(0);
@@ -440,7 +440,7 @@ describe('BarangMasuk preview', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Input Manual' }));
     await pickItem('Paku (BRG-3) · SPK-3', 1);
     fireEvent.change(arrived('Paku'), { target: { value: '7' } });
-    fireEvent.change(screen.getByLabelText('Tanggal'), { target: { value: '2026-11-13' } });
+    await pickDate('Tanggal', '2026-11-13');
     simpan();
     expect(within(previewDialog()).getByText('13/11/2026')).not.toBeNull();
     for (const value of ['BRG-3', 'Paku', '7', '12']) expect(within(tableRow('BRG-3')).getByText(value)).not.toBeNull();
@@ -477,7 +477,8 @@ describe('BarangMasuk preview', () => {
     const { api } = setup();
     await openBaru();
     await fillBaru();
-    fireEvent.change(screen.getByLabelText('Tanggal'), { target: { value: '' } });
+    fireEvent.click(screen.getByLabelText('Tanggal'));
+    fireEvent.click(await screen.findByRole('button', { name: 'Hapus' }));
     simpan('Simpan + Cetak');
     expect(screen.getByText('Nomor PO dan tanggal wajib diisi.')).not.toBeNull();
     expect(screen.queryByRole('dialog', { name: 'Preview barang masuk' })).toBeNull();
@@ -526,7 +527,7 @@ describe('BarangMasuk scan inside Barang Baru', () => {
     expect(api.calls(BATCH)).toHaveLength(0);
     expect(screen.queryByRole('dialog', { name: 'Preview barang masuk' })).toBeNull();
     fireEvent.change(arrived('Paku'), { target: { value: '10' } });
-    fireEvent.change(screen.getByLabelText('Tanggal'), { target: { value: '2026-11-12' } });
+    await pickDate('Tanggal', '2026-11-12');
     simpan();
     expect(within(tableRow('BRG-3')).getByText('Paku')).not.toBeNull();
     confirm();

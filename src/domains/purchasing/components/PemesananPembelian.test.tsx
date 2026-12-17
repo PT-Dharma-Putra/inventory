@@ -1,5 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, cleanup, screen, fireEvent, waitFor, within } from '@testing-library/react';
+import { pickDate } from '@/test/pick-option';
 import { installFakeApi, paged, fail, type FakeRequest } from '@/test/fake-api';
 import PemesananPembelian from './PemesananPembelian';
 import { AuthUserProvider } from '@/domains/auth/user-context';
@@ -47,7 +48,7 @@ async function pickSupplier() {
   fireEvent.click(await screen.findByText('S3 - PT Kayu'));
 }
 async function fillValid() {
-  fireEvent.change(screen.getByLabelText('Tanggal PO'), { target: { value: '2026-03-10' } });
+  await pickDate('Tanggal PO', '2026-03-10');
   await pickSupplier();
   type('PIC / Telp', ' Andi / 0811 ');
   type('Kode barang Triplex', 'TRP-1');
@@ -116,7 +117,7 @@ describe('PemesananPembelian preview totals', () => {
     await fillValid();
     type('Jasa', '300');
     expect(val('Total harga setelah diskon')).toBe('14.500');
-    expect(val('DPP Lain :')).toBe('13.292');
+    expect(val('DPP Lain')).toBe('13.292');
     expect(val('Nilai PPN')).toBe('1.595');
     expect(val('Total harga setelah PPN')).toBe('16.095');
     expect(val('Grand total')).toBe('16.395');
@@ -208,12 +209,12 @@ describe('PemesananPembelian submit', () => {
   });
 
   it.each([
-    ['Tanggal PO wajib diisi.', () => fireEvent.change(screen.getByLabelText('Tanggal PO'), { target: { value: '' } })],
-    ['Pilih supplier terlebih dahulu.', () => fireEvent.change(screen.getByLabelText('Tanggal PO'), { target: { value: '2026-03-10' } })],
+    ['Tanggal PO wajib diisi.', async () => { fireEvent.click(screen.getByLabelText('Tanggal PO')); fireEvent.click(await screen.findByRole('button', { name: 'Hapus' })); }],
+    ['Pilih supplier terlebih dahulu.', () => pickDate('Tanggal PO', '2026-03-10')],
   ])('validation: %s', async (msg, prep) => {
     const api = setup();
     await ready();
-    prep();
+    await prep();
     await submit();
     expect(await screen.findByText(msg)).not.toBeNull();
     expect(api.calls('POST /api/v1/purchase-orders')).toHaveLength(0);
@@ -222,7 +223,7 @@ describe('PemesananPembelian submit', () => {
   it('validates pic, kode barang, harga > 0, discount and ppn limits in order', async () => {
     const api = setup();
     await ready();
-    fireEvent.change(screen.getByLabelText('Tanggal PO'), { target: { value: '2026-03-10' } });
+    await pickDate('Tanggal PO', '2026-03-10');
     await pickSupplier();
     await submit();
     expect(await screen.findByText('PIC supplier wajib diisi.')).not.toBeNull();
@@ -331,7 +332,7 @@ describe('pemisahan otomatis per proyek', () => {
 
   async function fillProject(name: string, items: string[], supplierName = 'S3 - PT Kayu') {
     const form = within(screen.getByRole('form', { name: `PO ${name}` }));
-    fireEvent.change(form.getByLabelText('Tanggal PO'), { target: { value: '2026-03-10' } });
+    await pickDate(form.getByLabelText('Tanggal PO'), '2026-03-10');
     fireEvent.click(form.getByLabelText('Data Supplier'));
     fireEvent.click(await form.findByText(supplierName));
     fireEvent.change(form.getByLabelText('PIC / Telp'), { target: { value: `PIC ${name}` } });

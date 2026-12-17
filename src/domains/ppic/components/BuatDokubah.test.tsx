@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { pickDate } from '@/test/pick-option';
 import { installFakeApi, fail } from '@/test/fake-api';
 import { vi as viTimeout } from 'vitest';
 viTimeout.setConfig({ testTimeout: 30000 });
@@ -22,8 +23,8 @@ async function renderForm(extra: Record<string, unknown> = {}) {
 const fillHeader = async (mulai = '2026-05-01', selesai = '2026-05-31') => {
   fireEvent.click(screen.getByLabelText('Pilih SPK / Proyek'));
   fireEvent.click(await screen.findByRole('option', { name: 'SPK-001' }));
-  type('Tanggal Mulai', mulai);
-  type('Tanggal Selesai', selesai);
+  await pickDate('Tanggal Mulai', mulai);
+  await pickDate('Tanggal Selesai', selesai);
 };
 const fillRow = (n: number, kode: string, nama: string, kuota: string, satuan = 'lembar') => {
   type(`Kode barang baris ${n}`, kode);
@@ -38,7 +39,7 @@ describe('BuatDokubah', () => {
   it('fills the client from the chosen SPK and lists SPKs', async () => {
     await renderForm();
     await fillHeader();
-    expect(val('Nama Client').value).toBe('PT Maju');
+    expect(screen.getByText('Nama Client:').nextElementSibling?.textContent).toBe('PT Maju');
     fireEvent.click(screen.getByLabelText('Pilih SPK / Proyek'));
     expect(await screen.findByRole('option', { name: 'SPK-002' })).toBeTruthy();
   });
@@ -99,7 +100,11 @@ describe('BuatDokubah', () => {
 
   it('rejects selesai before mulai', async () => {
     const api = await renderForm();
-    await fillHeader('2026-05-10', '2026-05-01');
+    fireEvent.click(screen.getByLabelText('Pilih SPK / Proyek'));
+    fireEvent.click(await screen.findByRole('option', { name: 'SPK-001' }));
+    // The picker blocks an earlier end date, so set the end first and then move the start past it.
+    await pickDate('Tanggal Selesai', '2026-05-01');
+    await pickDate('Tanggal Mulai', '2026-05-10');
     fireEvent.click(screen.getByText('Simpan Draft'));
     expect(await screen.findByText('Tanggal Selesai tidak boleh sebelum Tanggal Mulai.')).toBeTruthy();
     expect(api.calls('POST /api/v1/dokubah')).toHaveLength(0);
@@ -160,8 +165,10 @@ describe('BuatDokubah', () => {
     expect(screen.queryByLabelText('Kode barang baris 6')).toBeNull();
     fireEvent.click(screen.getByText('Tambah Baris'));
     expect(screen.getByLabelText('Kode barang baris 6')).toBeTruthy();
-    type('Tanggal Mulai', '2026-05-01');
-    expect(val('Tanggal Selesai').min).toBe('2026-05-01');
+    await pickDate('Tanggal Mulai', '2026-05-10');
+    fireEvent.click(screen.getByLabelText('Tanggal Selesai'));
+    await waitFor(() => expect(document.querySelector('td[data-day="2026-05-09"] button')).toHaveProperty('disabled', true));
+    expect(document.querySelector('td[data-day="2026-05-11"] button')).toHaveProperty('disabled', false);
   });
 
   it('shows sisa kuota with unit for a filled row', async () => {

@@ -14,6 +14,7 @@ import DataTable from '@/shared/components/DataTable';
 import { Button } from '@/components/ui/button';
 import ActionMenu from '@/shared/components/ActionMenu';
 import ActionIcon from '@/shared/components/ActionIcon';
+import { FORM_ERROR, FORM_FOOTER, INPUT, LABEL, TEXTAREA } from '@/shared/components/form-styles';
 import Modal from '@/shared/components/Modal';
 import { confirmAction } from '@/shared/components/ConfirmHost';
 import type { SupplierImportRow } from '@/domains/purchasing/modal/supplier';
@@ -215,81 +216,81 @@ export default function DataSupplierScreen({ detailHref }: DataSupplierProps) {
 
       {/* Modal Tambah/Edit Data */}
       {isModalOpen && (
-        <Modal title="Data supplier" size="lg" onClose={() => setIsModalOpen(false)} footer={<>
-              <Button variant="outline" onClick={() => setIsModalOpen(false)}>
-                Batal
-              </Button>
-              <Button onClick={handleSimpan} disabled={saving}>
-                {saving ? "Menyimpan..." : "Simpan"}
-              </Button>
-            </>}>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-5 mb-6">
+        <Modal title="Data supplier" size="lg" onClose={() => setIsModalOpen(false)}>
+          <form onSubmit={(e) => { e.preventDefault(); void handleSimpan(); }} noValidate>
+          <fieldset disabled={saving} className="min-w-0 border-0 p-0 m-0">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4 mb-4">
               <div>
-                <label className="block text-base font-medium text-gray-800 mb-2">Kode Supplier</label>
+                <label htmlFor="supplier-code" className={LABEL}>Kode Supplier</label>
                 <input
+                  id="supplier-code"
                   type="text"
                   value={formData.code}
                   onChange={(e) => setFormData({ ...formData, code: e.target.value })}
                   maxLength={20}
                   placeholder="Masukan kode supplier"
-                  className="w-full px-4 py-2.5 border border-gray-300 rounded-lg placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors"
+                  className={INPUT}
                 />
               </div>
 
               <div>
-                <label className="block text-base font-medium text-gray-800 mb-2">Nama Supplier</label>
+                <label htmlFor="supplier-name" className={LABEL}>Nama Supplier</label>
                 <input
+                  id="supplier-name"
                   type="text"
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                   maxLength={191}
                   placeholder="Masukan nama supplier"
-                  className="w-full px-4 py-2.5 border border-gray-300 rounded-lg placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors"
+                  className={INPUT}
                 />
               </div>
 
               <div>
-                <label className="block text-base font-medium text-gray-800 mb-2">Jenis Bank</label>
+                <label htmlFor="supplier-bank" className={LABEL}>Jenis Bank</label>
                 <input
+                  id="supplier-bank"
                   type="text"
                   value={formData.bank}
                   onChange={(e) => setFormData({ ...formData, bank: e.target.value })}
                   maxLength={100}
                   placeholder="Masukan nama Bank"
-                  className="w-full px-4 py-2.5 border border-gray-300 rounded-lg placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors"
+                  className={INPUT}
                 />
               </div>
 
               <div>
-                <label className="block text-base font-medium text-gray-800 mb-2">Npwp</label>
+                <label htmlFor="supplier-npwp" className={LABEL}>Npwp</label>
                 <input
+                  id="supplier-npwp"
                   type="text"
                   value={formData.npwp}
                   onChange={(e) => setFormData({ ...formData, npwp: e.target.value.replace(/[^\d.\-]/g, "") })}
                   maxLength={50}
                   inputMode="numeric"
                   placeholder="Masukan Npwp"
-                  className="w-full px-4 py-2.5 border border-gray-300 rounded-lg placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors"
+                  className={INPUT}
                 />
               </div>
 
               <div>
-                <label className="block text-base font-medium text-gray-800 mb-2">Nama PIC</label>
+                <label htmlFor="supplier-pic" className={LABEL}>Nama PIC</label>
                 <input
+                  id="supplier-pic"
                   type="text"
                   value={formData.pic}
                   onChange={(e) => setFormData({ ...formData, pic: e.target.value })}
                   maxLength={100}
                   placeholder="Masukan nama PIC"
-                  className="w-full px-4 py-2.5 border border-gray-300 rounded-lg placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors"
+                  className={INPUT}
                 />
               </div>
 
               <fieldset>
-                <legend className="block text-base font-medium text-gray-800 mb-2">Pajak Vendor</legend>
+                <legend className={LABEL}>Pajak Vendor</legend>
                 <div className="grid grid-cols-2 gap-2">
                   {([['NON_PKP', 'Non PKP'], ['PKP', 'PKP']] as const).map(([value, label]) => (
-                    <label key={value} className="flex items-center gap-2 py-2.5 text-gray-800 cursor-pointer">
+                    <label key={value} className="flex items-center gap-2 h-10 text-sm text-gray-800 cursor-pointer">
                       <input
                         type="radio"
                         name="supplier-pajak"
@@ -306,21 +307,22 @@ export default function DataSupplierScreen({ detailHref }: DataSupplierProps) {
               </fieldset>
 
               <div>
-                <label className="block text-base font-medium text-gray-800 mb-2">Nomor Kontak</label>
+                <label htmlFor="supplier-phone" className={LABEL}>Nomor Kontak</label>
                 <input
+                  id="supplier-phone"
                   type="text"
                   value={formData.phone}
                   onChange={(e) => setFormData({ ...formData, phone: e.target.value.replace(/[^\d\s+\-()]/g, "") })}
                   maxLength={30}
                   inputMode="tel"
                   placeholder="Masukan nomor kontak"
-                  className="w-full px-4 py-2.5 border border-gray-300 rounded-lg placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors"
+                  className={INPUT}
                 />
               </div>
             </div>
 
-            <div className="mb-6">
-              <label htmlFor="supplier-address" className="block text-base font-medium text-gray-800 mb-2">Alamat</label>
+            <div className="mb-4">
+              <label htmlFor="supplier-address" className={LABEL}>Alamat</label>
               <textarea
                 id="supplier-address"
                 rows={3}
@@ -328,13 +330,23 @@ export default function DataSupplierScreen({ detailHref }: DataSupplierProps) {
                 onChange={(e) => setFormData({ ...formData, address: e.target.value })}
                 maxLength={255}
                 placeholder="Masukan alamat"
-                className="w-full resize-y px-4 py-2.5 border border-gray-300 rounded-lg placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors"
+                className={`${TEXTAREA} resize-y`}
               />
             </div>
 
             {modalError && (
-              <div className="mb-4 p-3 bg-red-50 text-red-600 text-sm rounded-lg">{modalError}</div>
+              <div role="alert" className={FORM_ERROR}>{modalError}</div>
             )}
+            <div className={FORM_FOOTER}>
+              <Button type="button" variant="outline" onClick={() => setIsModalOpen(false)}>
+                Batal
+              </Button>
+              <Button type="submit" disabled={saving}>
+                {saving ? "Menyimpan..." : "Simpan"}
+              </Button>
+            </div>
+          </fieldset>
+          </form>
         </Modal>
       )}
 

@@ -152,7 +152,8 @@ describe('DataBarang assign location', () => {
   it('PUTs assign-location with the picked location only', async () => {
     const api = setup({ 'PUT /api/v1/items/2/assign-location': { id: 2 } });
     await openAssign(api);
-    fireEvent.change(screen.getByText('Pilih Lokasi', { selector: 'option' }).parentElement!, { target: { value: '2' } });
+    fireEvent.click(screen.getByRole('combobox', { name: 'Lokasi' }));
+    fireEvent.click(await screen.findByRole('option', { name: 'B02' }));
     fireEvent.click(screen.getByText('Simpan'));
     await waitFor(() => expect(api.calls('PUT /api/v1/items/2/assign-location').length).toBe(1));
     expect(api.calls('PUT /api/v1/items/2/assign-location')[0].body).toEqual({ locationId: 2 });
@@ -171,7 +172,8 @@ describe('DataBarang assign location', () => {
   it('shows backend error without closing and disables Simpan while saving', async () => {
     const api = setup({ 'PUT /api/v1/items/2/assign-location': fail(409, 'Kode dipakai') });
     await openAssign(api);
-    fireEvent.change(screen.getByText('Pilih Lokasi', { selector: 'option' }).parentElement!, { target: { value: '2' } });
+    fireEvent.click(screen.getByRole('combobox', { name: 'Lokasi' }));
+    fireEvent.click(await screen.findByRole('option', { name: 'B02' }));
     fireEvent.click(screen.getByText('Simpan'));
     expect((screen.getByText('Menyimpan...') as HTMLButtonElement).disabled).toBe(true);
     expect(await screen.findByText('Kode dipakai')).not.toBeNull();
@@ -250,7 +252,8 @@ describe('DataBarang bulk location', () => {
     fireEvent.click(screen.getByLabelText('Pilih Barang 2'));
     fireEvent.click(screen.getByText('Atur Lokasi (2)'));
     expect(screen.getByText(/1 barang sudah punya lokasi/)).not.toBeNull();
-    fireEvent.change(screen.getByLabelText('Lokasi'), { target: { value: '2' } });
+    fireEvent.click(screen.getByRole('combobox', { name: 'Lokasi' }));
+    fireEvent.click(await screen.findByRole('option', { name: 'B02' }));
     fireEvent.click(screen.getByText('Simpan 2 barang'));
     await waitFor(() => expect(api.calls('POST /api/v1/items/assign-location/bulk')).toHaveLength(1));
     expect(api.calls('POST /api/v1/items/assign-location/bulk')[0].body).toEqual({ itemIds: [1, 2], locationId: 2 });

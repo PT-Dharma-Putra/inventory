@@ -2,21 +2,23 @@
 
 import { Button } from '@/components/ui/button';
 import React, { useState, useRef, useEffect } from 'react';
-import { createPortal } from 'react-dom';
 import { useCan } from '@/domains/auth/user-context';
 import NoPermission from './NoPermission';
-import { ArrowLeft, Trash2 } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { createPurchaseRequest, editPurchaseRequest, listTrackingSpk, resubmitApproval } from '@/domains/ppic/api';
 import { permintaan_pembelian_path, type PermintaanPembelian } from '@/domains/ppic/data/pembelian';
 import { PILIHAN_PEMOHON_PEMBELIAN } from '@/domains/ppic/data/pemohon-pembelian';
 import { todayIso } from '@/domains/inventory/date';
 import { ApiError } from '@/shared/lib/api-client';
-import { INTEGER_INPUT, digitsOnly } from '@/shared/lib/input';
 import { useItemSearch } from '@/domains/inventory/use-item-search';
 import { getItem, listItemCategories, listItemUnits } from '@/domains/inventory/api';
 import { useApiData } from '@/shared/lib/use-api-data';
-import SearchableSelect from '@/shared/components/SearchableSelect';
+import SelectField from '@/shared/components/SelectField';
+import DatePicker from '@/shared/components/DatePicker';
+import { FIELD_GRID, FORM_ERROR, FORM_FOOTER, LABEL } from '@/shared/components/form-styles';
+import PermintaanPembelianBarisTable, { barisTerisi, emptyRow, perluKategori, type Row } from './PermintaanPembelianBarisTable';
+import PermintaanPembelianPreviewModal from './PermintaanPembelianPreviewModal';
 import type { ItemListRow } from '@/domains/inventory/types';
 import RekomendasiStokMinimum, { qtySaranRestock } from './RekomendasiStokMinimum';
 import { gudang_permintaan_pembelian_path } from '@/domains/inventory/permintaan-pembelian';
@@ -24,28 +26,12 @@ import { cetakFormPermintaanPembelian, penyetujuPermintaanPembelian } from '@/do
 import { formatDate } from '@/shared/lib/format-date';
 import Notice from "@/shared/components/Notice";
 
-const emptyRow = { itemId: undefined as number | undefined, stok: null as number | null, tanggal: "", supplier: "", keterangan: "", dikirimTanggal: "", namaBarang: "", qty: "", satuan: "", kategori: "", proyek: "", client: "", noSpk: "" };
-type Row = typeof emptyRow;
-
-// Barang Gudang yang belum ada di master (tanpa itemId) wajib punya kategori: kode barang dibuat darinya.
-const perluKategori = (r: Row, gudang: boolean) => gudang && r.itemId === undefined;
 const kolomWajib = (r: Row, gudang: boolean) => [r.namaBarang, r.qty, r.satuan, r.proyek, ...(perluKategori(r, gudang) ? [r.kategori] : [])];
-const barisTerisi = (r: Row) => [r.namaBarang, r.qty, r.satuan, r.proyek, r.tanggal, r.supplier, r.keterangan, r.dikirimTanggal].some(Boolean);
 
 export default function TambahPermintaanPembelianPPIC({ permintaan, basePath = permintaan_pembelian_path, editing = false, initialPemohon, readOnlyPemohon = false, identitasBelumLengkap = false }: { permintaan?: PermintaanPembelian; basePath?: string; editing?: boolean; initialPemohon?: { bagian: string; namaPemohon: string; jabatan: string }; readOnlyPemohon?: boolean; identitasBelumLengkap?: boolean }) {
   const router = useRouter();
   const isGudang = basePath === gudang_permintaan_pembelian_path;
   const canCreate = useCan("purchase-request.create");
-  const [barisAktif, setBarisAktif] = useState<number | null>(null);
-
-  const [posisiDropdown, setPosisiDropdown] = useState({
-    top: 0,
-    left: 0,
-    width: 0,
-  });
-
-  const inputBarangRefs = useRef<Record<number, HTMLInputElement | null>>({});
-
   const [header, setHeader] = useState({
     periode: permintaan?.periode ?? "",
     bagian: permintaan?.bagian ?? initialPemohon?.bagian ?? "",
@@ -61,9 +47,13 @@ export default function TambahPermintaanPembelianPPIC({ permintaan, basePath = p
   const submitting = useRef(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [preview, setPreview] = useState(false);
+  // Setelah Periksa pertama, baris yang kurang diberi tanda.
+  const [dicoba, setDicoba] = useState(false);
   // Server errors per row, keyed by the row index in tableData.
   const [rowErrors, setRowErrors] = useState<Record<number, string>>({});
-  const { items: dataBarang, onSearch: searchItems, error: itemError } = useItemSearch();
+  const itemSearch = useItemSearch();
+  const itemError = itemSearch.error;
   const { data: daftarKategori, error: kategoriError } = useApiData(
     () => isGudang && canCreate ? listItemCategories() : Promise.resolve([]),
     `permintaan-kategori|${isGudang}|${canCreate}`,
@@ -102,12 +92,14 @@ export default function TambahPermintaanPembelianPPIC({ permintaan, basePath = p
     setTableData((prev) => prev.map((row, i) => (i === index ? { ...row, [field]: value, ...(field === 'namaBarang' ? { itemId: undefined, stok: null, satuan: '', kategori: '', supplier: '' } : {}) } : row)));
   };
 
+  const pickItem = (index: number, item: ItemListRow) =>
+    patchRow(index, { itemId: item.id, stok: item.stock, namaBarang: item.name, satuan: item.unit ?? '', kategori: item.category ?? '', supplier: '' });
+
   const patchRow = (index: number, patch: Partial<Row>) =>
     setTableData((prev) => prev.map((row, i) => (i === index ? { ...row, ...patch } : row)));
 
   const hapusBaris = (index: number) => {
     setTableData((prev) => prev.filter((_, i) => i !== index));
-    setBarisAktif(null);
     setRowErrors((prev) => Object.fromEntries(
       Object.entries(prev)
         .filter(([i]) => Number(i) !== index)
@@ -117,7 +109,7 @@ export default function TambahPermintaanPembelianPPIC({ permintaan, basePath = p
 
   // Gudang tidak menetapkan supplier; pilihan supplier dilakukan Purchasing.
   const tambahDariRekomendasi = (item: ItemListRow) => {
-    const barisBaru = { ...emptyRow, itemId: item.id, stok: item.stock, namaBarang: item.name, satuan: item.unit, supplier: isGudang ? '' : item.supplierName ?? '', qty: String(qtySaranRestock(item)) };
+    const barisBaru = { ...emptyRow, itemId: item.id, stok: item.stock, namaBarang: item.name, satuan: item.unit, kategori: item.category ?? '', supplier: isGudang ? '' : item.supplierName ?? '', qty: String(qtySaranRestock(item)) };
     setTableData((rows) => {
       const kosong = rows.findIndex((row) => !barisTerisi(row));
       return kosong >= 0 ? rows.map((row, i) => (i === kosong ? barisBaru : row)) : [...rows, barisBaru];
@@ -147,18 +139,29 @@ export default function TambahPermintaanPembelianPPIC({ permintaan, basePath = p
     }
   };
 
-  const handleSubmit = async () => {
+  // Periksa: validasi lalu tampilkan preview. Tidak ada yang tersimpan sebelum dikonfirmasi.
+  const handlePeriksa = (e: React.FormEvent) => {
+    e.preventDefault();
     if (submitting.current || identitasBelumLengkap) return;
-    const { bagian, namaPemohon, jabatan, tanggalPengajuan, periode } = header;
+    const { bagian, namaPemohon, jabatan, tanggalPengajuan } = header;
+    setDicoba(true);
     if (!bagian || !namaPemohon || !jabatan || !tanggalPengajuan) {
       setError("Lengkapi bagian, nama, jabatan, dan tanggal pengajuan.");
       return;
     }
-    const filled = tableData.filter(barisTerisi); // UBAH
-    if (filled.length === 0 || filled.some((row) => kolomWajib(row, isGudang).some((v) => !v) || Number(row.qty) < 1)) { // UBAH
+    const filled = tableData.filter(barisTerisi);
+    if (filled.length === 0 || filled.some((row) => kolomWajib(row, isGudang).some((v) => !v) || Number(row.qty) < 1)) {
       setError("Lengkapi semua kolom di setiap baris barang yang dipakai (QTY minimal 1).");
       return;
     }
+    setError("");
+    setPreview(true);
+  };
+
+  const handleSubmit = async () => {
+    if (submitting.current) return;
+    const { bagian, namaPemohon, jabatan, tanggalPengajuan, periode } = header;
+    const filled = tableData.filter(barisTerisi);
     submitting.current = true;
     setSaving(true);
     setError("");
@@ -190,6 +193,7 @@ export default function TambahPermintaanPembelianPPIC({ permintaan, basePath = p
       else await createPurchaseRequest(payload);
       router.push(basePath);
     } catch (err) {
+      setPreview(false);
       if (err instanceof ApiError && err.errors) {
         // The API indexes errors by the submitted (filled) rows; map them back to table rows.
         const filledIndexes = tableData.flatMap((row, i) => (barisTerisi(row) ? [i] : [])); // UBAH
@@ -207,37 +211,22 @@ export default function TambahPermintaanPembelianPPIC({ permintaan, basePath = p
     }
   };
 
-  useEffect(() => {
-    const tutupDropdown = (e: MouseEvent) => {
-      const target = e.target as Node;
-
-      const klikInput = Object.values(
-        inputBarangRefs.current
-      ).some((input) => input?.contains(target));
-
-      const klikDropdown = document
-        .getElementById('dropdown-autocomplete-barang')
-        ?.contains(target);
-
-      if (!klikInput && !klikDropdown) {
-        setBarisAktif(null);
-      }
-    };
-
-    document.addEventListener('mousedown', tutupDropdown);
-
-    return () => {
-      document.removeEventListener('mousedown', tutupDropdown);
-    };
-  }, []);
-
   if (!canCreate) return <NoPermission action="mengajukan permintaan pembelian" />;
+
+  const opsi = (nilai: string, daftar: readonly string[]) => [...(nilai && !daftar.includes(nilai) ? [nilai] : []), ...daftar].map((v) => ({ value: v, label: v }));
+  const pilihHeader = (field: 'namaPemohon' | 'jabatan' | 'bagian', label: string, aria: string, placeholder: string) => (
+    <div>
+      <p className={LABEL}>{label}</p>
+      <SelectField aria-label={aria} value={header[field]} onValueChange={(v) => setHeader({ ...header, [field]: v })} options={opsi(header[field], PILIHAN_PEMOHON_PEMBELIAN[field])} placeholder={placeholder} className="w-full" />
+    </div>
+  );
+  const pesan = [error, itemError, kategoriError, satuanError, proyekError].filter(Boolean);
+  const labelKonfirmasi = editing ? 'Konfirmasi simpan' : 'Konfirmasi ajukan';
 
   return (
     <div className="flex flex-col min-h-screen p-6">
-      {/* Header */}
       <div className="flex items-center gap-3 mb-6">
-        <button onClick={() => router.back()} className="text-gray-800 hover:opacity-70 transition-opacity">
+        <button type="button" onClick={() => router.back()} aria-label="Kembali" className="text-gray-800 hover:opacity-70 transition-opacity">
           <ArrowLeft className="w-5 h-5" strokeWidth={2.5} />
         </button>
         <h1 className="text-xl font-extrabold text-black tracking-wide">
@@ -245,275 +234,84 @@ export default function TambahPermintaanPembelianPPIC({ permintaan, basePath = p
         </h1>
       </div>
 
-      <div className="w-full">
-        {/* Main Card */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200/80 px-8 py-10 w-full mb-6 relative">
-          <div className="absolute top-0 left-0 w-full h-1 bg-linear-to-r from-orange-400 to-amber-300 rounded-t-xl"></div>
-
-          <div className="text-center mb-10 w-full">
-            <h2 className="text-lg font-bold text-gray-900 tracking-wide">FORM PERMINTAAN PEMBELIAN BAHAN BAKU</h2>
-          </div>
-
-          {/* Form Inputs Header shrinked left align */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-5 mb-10 w-full">
-            <div className="flex flex-col gap-5">
-              <div className="flex items-center">
-                <span className="w-45 text-base font-semibold text-gray-700">Nama</span>
-                <span className="w-8 text-center text-gray-700 font-semibold">:</span>
-                {readOnlyPemohon ? (
-                  <input aria-label="Nama pemohon" type="text" readOnly value={header.namaPemohon} className="flex-1 max-w-xs border border-gray-200 bg-gray-50/50 rounded-lg py-2 px-4 text-sm text-gray-800 focus:outline-none" />
-                ) : (
-                <select aria-label="Nama pemohon" value={header.namaPemohon} onChange={(e) => setHeader({ ...header, namaPemohon: e.target.value })} className="flex-1 max-w-xs border border-gray-200 bg-gray-50/50 rounded-lg py-2 px-4 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary focus:bg-white text-gray-800 placeholder-gray-400 transition-all duration-200">
-                  <option value="">Pilih nama</option>
-                  {header.namaPemohon && !PILIHAN_PEMOHON_PEMBELIAN.namaPemohon.includes(header.namaPemohon) && <option value={header.namaPemohon}>{header.namaPemohon}</option>}
-                  {PILIHAN_PEMOHON_PEMBELIAN.namaPemohon.map((value) => <option key={value} value={value}>{value}</option>)}
-                </select>
-                )}
-              </div>
-              <div className="flex items-center">
-                <span className="w-45 text-base font-semibold text-gray-700">Jabatan</span>
-                <span className="w-8 text-center text-gray-700 font-semibold">:</span>
-                {readOnlyPemohon ? (
-                  <input aria-label="Jabatan" type="text" readOnly value={header.jabatan} className="flex-1 max-w-xs border border-gray-200 bg-gray-50/50 rounded-lg py-2 px-4 text-sm text-gray-800 focus:outline-none" />
-                ) : (
-                <select aria-label="Jabatan" value={header.jabatan} onChange={(e) => setHeader({ ...header, jabatan: e.target.value })} className="flex-1 max-w-xs border border-gray-200 bg-gray-50/50 rounded-lg py-2 px-4 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary focus:bg-white text-gray-800 placeholder-gray-400 transition-all duration-200">
-                  <option value="">Pilih jabatan</option>
-                  {header.jabatan && !PILIHAN_PEMOHON_PEMBELIAN.jabatan.includes(header.jabatan) && <option value={header.jabatan}>{header.jabatan}</option>}
-                  {PILIHAN_PEMOHON_PEMBELIAN.jabatan.map((value) => <option key={value} value={value}>{value}</option>)}
-                </select>
-                )}
+      <form noValidate onSubmit={handlePeriksa} className="w-full">
+        <fieldset disabled={saving} className="min-w-0 border-0 p-0 m-0">
+          <div className="bg-white rounded-xl shadow-sm border border-gray-200/80 p-6 mb-6">
+            {readOnlyPemohon ? (
+              <dl className="mb-4 flex flex-wrap gap-x-8 gap-y-1 text-sm">
+                {([['Nama', header.namaPemohon], ['Jabatan', header.jabatan], ['Bagian / Sub bagian', header.bagian]] as const).map(([k, v]) => (
+                  <div key={k}><dt className="inline text-gray-500">{k}: </dt><dd className="inline font-medium text-gray-900">{v || '-'}</dd></div>
+                ))}
+              </dl>
+            ) : null}
+            <div className={FIELD_GRID}>
+              {!readOnlyPemohon && pilihHeader('namaPemohon', 'Nama', 'Nama pemohon', 'Pilih nama')}
+              {!readOnlyPemohon && pilihHeader('jabatan', 'Jabatan', 'Jabatan', 'Pilih jabatan')}
+              {!readOnlyPemohon && pilihHeader('bagian', 'Bagian / Sub bagian', 'Bagian / Sub Bagian', 'Pilih bagian / sub bagian')}
+              <div>
+                <label htmlFor="pp-tanggal" className={LABEL}>Tanggal Pengajuan</label>
+                <DatePicker id="pp-tanggal" aria-label="Tanggal Pengajuan" value={header.tanggalPengajuan} onChange={(v) => setHeader({ ...header, tanggalPengajuan: v })} className="h-10 w-full" />
               </div>
             </div>
-            <div className="flex flex-col gap-5">
-              <div className="flex items-center">
-                <span className="w-45 text-base font-semibold text-gray-700">Bagian/Sub bagian</span>
-                <span className="w-8 text-center text-gray-700 font-semibold">:</span>
-                {readOnlyPemohon ? (
-                  <input aria-label="Bagian / Sub Bagian" type="text" readOnly value={header.bagian} className="flex-1 max-w-xs border border-gray-200 bg-gray-50/50 rounded-lg py-2 px-4 text-sm text-gray-800 focus:outline-none" />
-                ) : (
-                <select aria-label="Bagian / Sub Bagian" value={header.bagian} onChange={(e) => setHeader({ ...header, bagian: e.target.value })} className="flex-1 max-w-xs border border-gray-200 bg-gray-50/50 rounded-lg py-2 px-4 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary focus:bg-white text-gray-800 placeholder-gray-400 transition-all duration-200">
-                  <option value="">Pilih bagian / sub bagian</option>
-                  {header.bagian && !PILIHAN_PEMOHON_PEMBELIAN.bagian.includes(header.bagian) && <option value={header.bagian}>{header.bagian}</option>}
-                  {PILIHAN_PEMOHON_PEMBELIAN.bagian.map((value) => <option key={value} value={value}>{value}</option>)}
-                </select>
-                )}
-              </div>
-              <div className="flex items-center">
-                <span className="w-45 text-base font-semibold text-gray-700">Tanggal Pengajuan</span>
-                <span className="w-8 text-center text-gray-700 font-semibold">:</span>
-                <input aria-label="Tanggal Pengajuan" type="date" placeholder="DD/MM/YYYY" value={header.tanggalPengajuan} onChange={(e) => setHeader({ ...header, tanggalPengajuan: e.target.value })} className="flex-1 max-w-xs border border-gray-200 bg-gray-50/50 rounded-lg py-2 px-4 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary focus:bg-white text-gray-800 placeholder-gray-400 transition-all duration-200" />
-              </div>
+            {editing && <p className="mt-4 text-sm text-gray-500">Perubahan akan mengulang proses persetujuan permintaan.</p>}
+
+            <div className="mt-6">
+              <RekomendasiStokMinimum existingItemIds={itemIdsTerpilih} onAdd={tambahDariRekomendasi} />
+            </div>
+
+            <h2 className="text-base font-semibold text-gray-900">Rincian daftar barang</h2>
+            <PermintaanPembelianBarisTable
+              rows={tableData}
+              isGudang={isGudang}
+              itemSearch={itemSearch}
+              patchRow={patchRow}
+              changeRow={handleChange}
+              pickItem={pickItem}
+              tambahBaris={() => setTableData((rows) => [...rows, { ...emptyRow }])}
+              hapusBaris={hapusBaris}
+              dicoba={dicoba}
+              namaKategori={(daftarKategori ?? []).map((k) => k.name)}
+              namaSatuan={opsiSatuan}
+              pilihanProyek={pilihanProyek}
+              pilihanSpk={pilihanSpk}
+              detailSpk={detailSpk}
+              proyekLoading={proyekLoading}
+              proyekError={proyekError ?? ''}
+            />
+            <Button type="button" variant="link" onClick={() => setTableData((rows) => [...rows, { ...emptyRow }])} className="mt-2 font-semibold">+ Baris</Button>
+
+            {/* Tanda tangan hanya untuk cetak. */}
+            <div className="hidden print:grid grid-cols-2 gap-8 mt-8 text-center text-sm text-gray-600">
+              <div>Dibuat<p className="mt-12 font-semibold">{header.namaPemohon}</p><p className="text-xs">{header.jabatan || (header.namaPemohon ? '' : 'Kepala Gudang')}</p></div>
+              <div>Disetujui Oleh<p className="mt-12 font-semibold">{isGudang ? 'PPIC' : penyetujuPermintaanPembelian(header.bagian)}</p></div>
             </div>
           </div>
-          {editing && <p className="mb-4 text-sm text-gray-500">Perubahan akan mengulang proses persetujuan permintaan.</p>}
-          {/* Divider Custom */}
-          <div className="w-full h-px bg-gray-200 mb-8 mt-2"></div>
 
-          <RekomendasiStokMinimum existingItemIds={itemIdsTerpilih} onAdd={tambahDariRekomendasi} />
-
-          <div className="mb-4 text-left">
-            <h3 className="text-base font-bold text-gray-900 flex items-center gap-2">
-              <span className="w-2 h-6 bg-primary rounded-full"></span>
-              Rincian Daftar Barang
-            </h3>
-          </div>
-
-          {/* Table List Data */}
-          <div className="overflow-hidden w-full border border-gray-200/80 rounded-xl shadow-sm">
-            <div className="overflow-x-auto w-full">
-              <table className="w-full min-w-275 table-fixed text-left text-sm border-collapse">
-                <colgroup>
-                  {(isGudang ? [4, 18, 6, 6, 5, 12, 14, 14, 15, 6] : [4, 20, 7, 7, 6, 18, 18, 14, 6]).map((width, i) => <col key={i} style={{ width: `${width}%` }} />)}
-                </colgroup>
-                <thead className="bg-gray-50 text-gray-700 text-xs font-bold">
-                  <tr>
-                    {['No', 'Nama Barang', 'Stok', 'QTY', 'SAT', ...(isGudang ? ['Kategori'] : []), 'Proyek', 'No. SPK', 'Keterangan', 'Aksi'].map((label) => (
-                      <th key={label} className="border border-gray-300 px-2 py-3 text-center">{label}</th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody className="text-gray-800">
-                  {tableData.map((row, i) => (
-                    <tr key={i} className="group bg-white hover:bg-primary-tint/20 transition-colors duration-150">
-                      <td className="p-0 text-center text-gray-700 h-11 border border-gray-300">{i + 1}</td>
-                      <td className="p-0 border border-gray-300">
-                        <div className="w-full">
-                          <input
-                            ref={(el) => {
-                              inputBarangRefs.current[i] = el;
-                            }}
-                            aria-label={`Nama Barang baris ${i + 1}`}
-                            type="text"
-                            value={row.namaBarang}
-                            maxLength={191}
-                            placeholder="Ketik nama barang..."
-                            autoComplete="off"
-                            onFocus={(e) => {
-                              const rect = e.currentTarget.getBoundingClientRect();
-
-                              setPosisiDropdown({
-                                top: rect.bottom + 4,
-                                left: rect.left,
-                                width: Math.max(rect.width, 280),
-                              });
-
-                              setBarisAktif(i);
-                              searchItems(row.namaBarang);
-                            }}
-                            onChange={(e) => {
-                              const keyword = e.target.value;
-
-                              // Nama barang berubah: satuan dan supplier ikut dikosongkan (lihat handleChange).
-                              handleChange(i, 'namaBarang', keyword);
-
-                              const rect = e.currentTarget.getBoundingClientRect();
-
-                              setPosisiDropdown({
-                                top: rect.bottom + 4,
-                                left: rect.left,
-                                width: Math.max(rect.width, 280),
-                              });
-
-                              setBarisAktif(i);
-                              searchItems(keyword);
-                            }}
-                            className="w-full h-full min-h-11 px-2 text-left bg-transparent focus:outline-none focus:ring-1 focus:ring-inset focus:ring-primary/50 placeholder-gray-300 not-italic"
-                          />
-
-                          {barisAktif === i &&
-                            typeof document !== 'undefined' &&
-                            createPortal(
-                              <div
-                                id="dropdown-autocomplete-barang"
-                                style={{
-                                  position: 'fixed',
-                                  top: posisiDropdown.top,
-                                  left: posisiDropdown.left,
-                                  width: posisiDropdown.width,
-                                  zIndex: 99999,
-                                }}
-                                className="max-h-56 overflow-y-auto rounded-xl border border-gray-200 bg-white shadow-xl"
-                              >
-                                {dataBarang.length > 0 ? (
-                                  dataBarang.map((item) => (
-                                    <div
-                                      key={item.code ?? item.name}
-                                      role="button"
-                                      tabIndex={0}
-                                      onMouseDown={(e) => {
-                                        e.preventDefault();
-
-                                        patchRow(i, { itemId: item.id, stok: item.stock, namaBarang: item.name, satuan: item.unit ?? '', supplier: isGudang ? '' : item.supplierName ?? '' });
-
-                                        setBarisAktif(null);
-                                      }}
-                                      onKeyDown={(e) => {
-                                        if (e.key === 'Enter') {
-                                          patchRow(i, { itemId: item.id, stok: item.stock, namaBarang: item.name, satuan: item.unit ?? '', supplier: isGudang ? '' : item.supplierName ?? '' });
-
-                                          setBarisAktif(null);
-                                        }
-                                      }}
-                                      className="block w-full px-3 py-2 text-left hover:bg-primary-tint cursor-pointer"
-                                    >
-                                      <p className="text-sm font-medium text-gray-900">
-                                        {item.name}
-                                      </p>
-
-                                      <p className="text-xs text-gray-500">
-                                        {item.code} · {item.unit}
-                                      </p>
-                                    </div>
-                                  ))
-                                ) : (
-                                  <p className="px-3 py-3 text-sm text-gray-500">
-                                    Barang tidak ditemukan.
-                                  </p>
-                                )}
-                              </div>,
-                              document.body
-                            )}
-                        </div>
-                      </td>
-                      <td className="p-0 border border-gray-300">
-                        <input aria-label={`Stok baris ${i + 1}`} readOnly tabIndex={-1} value={row.stok ?? ''} placeholder="-" className="w-full h-full min-h-11 cursor-default bg-gray-50/60 px-1 text-center text-gray-600 focus:outline-none" />
-                      </td>
-                      <td className="p-0 border border-gray-300">
-                        <input aria-label={`QTY baris ${i + 1}`} {...INTEGER_INPUT} maxLength={9} value={row.qty} placeholder="0" onChange={(e) => handleChange(i, 'qty', digitsOnly(e.target.value))} className="w-full h-full min-h-11 px-1 text-center bg-transparent focus:outline-none focus:ring-1 focus:ring-inset focus:ring-primary/50 placeholder-gray-300 not-italic [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none" />
-                      </td>
-                      <td className="p-0 border border-gray-300">
-                        {/* Barang Gudang baru memilih satuan dari master; barang dari master dan form PPIC tetap mengisi bebas. */}
-                        {isGudang && row.itemId === undefined ? (
-                          <select aria-label={`Satuan baris ${i + 1}`} value={row.satuan} onChange={(e) => handleChange(i, 'satuan', e.target.value)} className="w-full h-full min-h-11 px-1 bg-transparent text-sm focus:outline-none focus:ring-1 focus:ring-inset focus:ring-primary/50">
-                            <option value="">Pilih satuan</option>
-                            {opsiSatuan(row.satuan).map((nama) => <option key={nama} value={nama}>{nama}</option>)}
-                          </select>
-                        ) : (
-                          <input aria-label={`Satuan baris ${i + 1}`} type="text" value={row.satuan} maxLength={50} placeholder="SAT" onChange={(e) => handleChange(i, 'satuan', e.target.value)} className="w-full h-full min-h-11 px-1 text-center bg-transparent focus:outline-none focus:ring-1 focus:ring-inset focus:ring-primary/50 placeholder-gray-300 not-italic" />
-                        )}
-                      </td>
-                      {isGudang && (
-                        <td className="p-0 border border-gray-300">
-                          {/* Barang yang dipilih dari master sudah punya kategori; hanya barang baru yang mengisi. */}
-                          <select aria-label={`Kategori baris ${i + 1}`} disabled={row.itemId !== undefined} value={row.itemId !== undefined ? '' : row.kategori} onChange={(e) => handleChange(i, 'kategori', e.target.value)} className="w-full h-full min-h-11 px-1 bg-transparent text-sm focus:outline-none focus:ring-1 focus:ring-inset focus:ring-primary/50 disabled:bg-gray-50/60 disabled:text-gray-400">
-                            <option value="">{row.itemId !== undefined ? '-' : 'Pilih kategori'}</option>
-                            {(daftarKategori ?? []).map((k) => <option key={k.id} value={k.name}>{k.name}</option>)}
-                          </select>
-                        </td>
-                      )}
-                      <td className="p-0 border border-gray-300">
-                        <SearchableSelect
-                          aria-label={`Proyek baris ${i + 1}`}
-                          value={row.proyek}
-                          onChange={(value) => patchRow(i, { proyek: value, ...(value !== row.proyek ? { noSpk: '' } : {}) })}
-                          options={row.proyek && !pilihanProyek.some((option) => option.value === row.proyek) ? [{ value: row.proyek, label: row.proyek }, ...pilihanProyek] : pilihanProyek}
-                          placeholder="Pilih proyek"
-                          pending={proyekLoading}
-                          emptyText={proyekError || 'Belum ada proyek tersedia.'}
-                          className="w-full min-w-0 bg-transparent px-2 py-2.5 focus:outline-primary"
-                        />
-                      </td>
-                      <td className="p-0 border border-gray-300">
-                        <SearchableSelect
-                          aria-label={`No. SPK baris ${i + 1}`}
-                          value={row.noSpk}
-                          onChange={(value) => patchRow(i, { noSpk: value })}
-                          options={pilihanSpk(row)}
-                          placeholder={row.proyek ? 'Pilih SPK' : 'Pilih proyek dulu'}
-                          pending={proyekLoading}
-                          emptyText={proyekError || 'Belum ada SPK untuk proyek ini.'}
-                          className="w-full min-w-0 bg-transparent px-2 py-2.5 focus:outline-primary"
-                        />
-                        {detailSpk(row.noSpk) && <p className="px-2 pb-1 text-xs text-gray-500">{detailSpk(row.noSpk)}</p>}
-                      </td>
-                      <td className="p-0 border border-gray-300"><input aria-label={`Keterangan baris ${i + 1}`} type="text" value={row.keterangan} maxLength={500} onChange={(e) => handleChange(i, 'keterangan', e.target.value)} className="w-full min-w-0 bg-transparent px-2 py-2.5 focus:outline-primary" /></td>
-                      <td className="p-0 border border-gray-300 text-center">
-                        <button type="button" aria-label={`Hapus baris ${i + 1}`} title="Hapus baris" onClick={() => hapusBaris(i)} className="inline-flex h-11 w-full items-center justify-center text-red-500 hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-primary"><Trash2 className="h-3.5 w-3.5" /></button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+          {identitasBelumLengkap && <Notice tone="error" title="Identitas belum lengkap" className="mb-3">Nama lengkap atau jabatan belum diisi. Hubungi Superadmin untuk melengkapi.</Notice>}
+          {(pesan.length > 0 || Object.keys(rowErrors).length > 0) && (
+            <div role="alert" className={FORM_ERROR}>
+              {pesan.map((m) => <p key={m}>{m}</p>)}
+              {Object.entries(rowErrors).map(([i, msg]) => <p key={i}>Baris {Number(i) + 1}: {msg}</p>)}
             </div>
+          )}
+          <div className={FORM_FOOTER}>
+            {basePath === permintaan_pembelian_path && <Button type="button" variant="outline" onClick={() => void handleCetak()}>Cetak</Button>}
+            <Button type="submit" disabled={identitasBelumLengkap}>Periksa</Button>
           </div>
-          <Button type="button" variant="link" onClick={() => setTableData((rows) => [...rows, { ...emptyRow }])} className="mb-6 font-semibold">+ Baris</Button>
-        </div>
-        <div className="grid grid-cols-2 gap-8 mb-8 text-center text-sm text-gray-600">
-          <div>Dibuat<p className="mt-12 font-semibold">{header.namaPemohon}</p><p className="text-xs">{header.jabatan || (header.namaPemohon ? '' : 'Kepala Gudang')}</p></div>
-          <div>Disetujui Oleh<p className="mt-12 font-semibold">{basePath === gudang_permintaan_pembelian_path ? 'PPIC' : penyetujuPermintaanPembelian(header.bagian)}</p></div>
-        </div>
-        {/* Submit Action */}
-        {proyekError && <p role="alert" className="text-sm text-red-500 text-right mb-3">{proyekError}</p>}
-        {(error || itemError || kategoriError || satuanError) && <p className="text-sm text-red-500 text-right mb-3">{error || itemError || kategoriError || satuanError}</p>}
-        {identitasBelumLengkap && <Notice tone="error" title="Identitas belum lengkap" className="mb-3">Nama lengkap atau jabatan belum diisi. Hubungi Superadmin untuk melengkapi.</Notice>}
-        {Object.entries(rowErrors).map(([i, msg]) => <p key={i} className="text-sm text-red-500 text-right mb-1">Baris {Number(i) + 1}: {msg}</p>)}
-        <div className="flex justify-end w-full gap-3">
-          {basePath === permintaan_pembelian_path && <Button type="button" variant="outline" onClick={() => void handleCetak()} className="px-6 border-primary text-primary hover:bg-primary-tint">Cetak</Button>}
-          <Button onClick={handleSubmit} disabled={saving || identitasBelumLengkap} className="px-8">
-            {saving ? 'Menyimpan...' : editing ? 'Simpan Perubahan' : permintaan ? 'Kirim Ulang' : 'Ajukan Permintaan Pembelian'}
-          </Button>
-        </div>
-      </div>
+        </fieldset>
+      </form>
+
+      {preview && (
+        <PermintaanPembelianPreviewModal
+          header={header}
+          rows={tableData}
+          isGudang={isGudang}
+          confirmLabel={labelKonfirmasi}
+          saving={saving}
+          onBack={() => setPreview(false)}
+          onConfirm={() => void handleSubmit()}
+        />
+      )}
     </div>
   );
 }

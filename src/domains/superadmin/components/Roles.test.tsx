@@ -2,6 +2,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { render, screen, waitFor, fireEvent, within } from '@testing-library/react';
 import { installFakeApi, fail } from '@/test/fake-api';
 import Roles from './Roles';
+import { pickOption } from '@/test/pick-option';
 import { confirmAction } from '@/shared/components/ConfirmHost';
 
 vi.mock('@/shared/components/ConfirmHost', () => ({ confirmAction: vi.fn().mockResolvedValue(true) }));
@@ -148,7 +149,7 @@ describe('Roles create', () => {
     const api = setup({ 'POST /api/v1/superadmin/roles': { id: 4, name: 'Kasir', domainId: 2, isSuperadmin: false, permissionIds: [] } });
     await screen.findByRole('button', { name: 'ppic' });
     fireEvent.change(within(createForm()).getByLabelText('Nama role'), { target: { value: 'Kasir' } });
-    fireEvent.change(within(createForm()).getByLabelText('Divisi'), { target: { value: '2' } });
+    await pickOption('Divisi role baru', 'Inventory');
     fireEvent.click(within(createForm()).getByRole('button', { name: 'Tambah' }));
     await waitFor(() => expect(api.calls('POST /api/v1/superadmin/roles')).toHaveLength(1));
     expect(api.calls('POST /api/v1/superadmin/roles')[0].body).toEqual({ name: 'Kasir', domainId: 2, isSuperadmin: false });
@@ -189,14 +190,14 @@ describe('Roles update divisi', () => {
     setup();
     await pick('ppic');
     expect(saveRoleBtn().disabled).toBe(true);
-    fireEvent.change(within(editForm()).getByLabelText('Divisi'), { target: { value: '2' } });
+    await pickOption('Divisi', 'Inventory');
     expect(saveRoleBtn().disabled).toBe(false);
   });
 
   it('changing divisi PUTs the role with its name and new domainId, then reloads roles', async () => {
     const api = setup({ 'PUT /api/v1/superadmin/roles/2': { id: 2, name: 'ppic', domainId: 2, isSuperadmin: false, permissionIds: [1, 3] } });
     await pick('ppic');
-    fireEvent.change(within(editForm()).getByLabelText('Divisi'), { target: { value: '2' } });
+    await pickOption('Divisi', 'Inventory');
     fireEvent.click(saveRoleBtn());
     await waitFor(() => expect(api.calls('PUT /api/v1/superadmin/roles/2')).toHaveLength(1));
     expect(api.calls('PUT /api/v1/superadmin/roles/2')[0].body).toEqual({ name: 'ppic', domainId: 2 });
@@ -207,7 +208,7 @@ describe('Roles update divisi', () => {
     const api = setup({ 'PUT /api/v1/superadmin/roles/2': { id: 2, name: 'Tim PPIC', domainId: null, isSuperadmin: false, permissionIds: [1, 3] } });
     await pick('ppic');
     fireEvent.change(within(editForm()).getByLabelText('Nama role'), { target: { value: '  Tim PPIC ' } });
-    fireEvent.change(within(editForm()).getByLabelText('Divisi'), { target: { value: '' } });
+    await pickOption('Divisi', 'Tanpa divisi');
     fireEvent.click(saveRoleBtn());
     await waitFor(() => expect(api.calls('PUT /api/v1/superadmin/roles/2')).toHaveLength(1));
     expect(api.calls('PUT /api/v1/superadmin/roles/2')[0].body).toEqual({ name: 'Tim PPIC', domainId: null });
@@ -216,7 +217,7 @@ describe('Roles update divisi', () => {
   it('shows backend update error', async () => {
     setup({ 'PUT /api/v1/superadmin/roles/2': fail(403, 'Missing permission: role.update') });
     await pick('ppic');
-    fireEvent.change(within(editForm()).getByLabelText('Divisi'), { target: { value: '2' } });
+    await pickOption('Divisi', 'Inventory');
     fireEvent.click(saveRoleBtn());
     expect(await screen.findByText('Missing permission: role.update')).not.toBeNull();
   });

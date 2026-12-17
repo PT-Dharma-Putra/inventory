@@ -6,6 +6,7 @@ import { ImagePlus, Info } from "lucide-react";
 import Modal from "@/shared/components/Modal";
 import { createBugReport } from "@/domains/superadmin/api";
 import { ApiError } from "@/shared/lib/api-client";
+import { FORM_ERROR, LABEL, TEXTAREA } from "@/shared/components/form-styles";
 
 const MAX_DESCRIPTION = 2000;
 const MAX_SCREENSHOT_BYTES = 10 * 1024 * 1024;
@@ -79,20 +80,20 @@ export default function LaporMasalahModal({ onClose, onSent }: { onClose: () => 
       onClose={close}
       footer={
         <>
-                  <Button type="button" variant="outline" onClick={close} disabled={sending} className="font-semibold">
+                  <Button type="button" variant="outline" onClick={close} disabled={sending}>
                     Batal
                   </Button>
-                  <Button type="submit" form="lapor-masalah-form" disabled={sending || !description.trim()} className="font-semibold">
+                  <Button type="submit" form="lapor-masalah-form" disabled={sending || !description.trim()}>
                     {sending ? "Mengirim..." : "Kirim Laporan"}
                   </Button>
         </>
       }
     >
-      <form id="lapor-masalah-form" onSubmit={submit} onPaste={onPaste}>
+      <form id="lapor-masalah-form" onSubmit={submit} onPaste={onPaste} noValidate>
         <p className="mb-4 text-sm text-gray-500">Laporan dikirim ke tim IT (superadmin).</p>
-              <div className="space-y-5">
+              <fieldset disabled={sending} className="min-w-0 border-0 p-0 m-0 space-y-5">
                 <div>
-                  <label htmlFor="lapor-deskripsi" className="mb-1.5 block text-sm font-semibold text-gray-800">
+                  <label htmlFor="lapor-deskripsi" className={LABEL}>
                     Deskripsi
                   </label>
                   <textarea
@@ -104,7 +105,7 @@ export default function LaporMasalahModal({ onClose, onSent }: { onClose: () => 
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
                     placeholder={"Apa yang terjadi? Apa yang sedang Anda lakukan?\nContoh: Klik Simpan di Barang Keluar, muncul error \"Stok tidak cukup\" padahal stok 20."}
-                    className="w-full resize-none rounded-xl border border-gray-200 px-3 py-2.5 text-sm placeholder:text-gray-400 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+                    className={`${TEXTAREA} resize-none`}
                   />
                   <p className="mt-1 text-right text-xs text-gray-400">
                     {description.length}/{MAX_DESCRIPTION}
@@ -112,9 +113,9 @@ export default function LaporMasalahModal({ onClose, onSent }: { onClose: () => 
                 </div>
 
                 <div>
-                  <span className="mb-1.5 block text-sm font-semibold text-gray-800">Screenshot (sangat disarankan)</span>
+                  <span className={LABEL}>Screenshot (sangat disarankan)</span>
                   {screenshot ? (
-                    <div className="flex items-center gap-3 rounded-xl border border-gray-200 p-2">
+                    <div className="flex items-center gap-3 rounded-lg border border-gray-200 p-2">
                       {preview && (
                         // eslint-disable-next-line @next/next/no-img-element -- local blob preview
                         <img src={preview} alt="Pratinjau screenshot" className="h-16 w-24 rounded-lg object-cover" />
@@ -123,12 +124,12 @@ export default function LaporMasalahModal({ onClose, onSent }: { onClose: () => 
                         <p className="truncate text-sm text-gray-800">{screenshot.name || "Tempelan clipboard"}</p>
                         <p className="text-xs text-gray-500">{(screenshot.size / 1024 / 1024).toFixed(2)} MB</p>
                       </div>
-                      <Button type="button" variant="ghost" size="sm" onClick={() => gantiScreenshot(undefined)} className="font-semibold text-red-600 hover:bg-red-50 hover:text-red-600">
+                      <Button type="button" variant="ghost" size="sm" onClick={() => gantiScreenshot(undefined)} className="text-red-600 hover:bg-red-50 hover:text-red-600">
                         Hapus
                       </Button>
                     </div>
                   ) : (
-                    <label className="flex cursor-pointer flex-col items-center gap-1 rounded-xl border-2 border-dashed border-gray-200 px-4 py-5 text-center transition-colors hover:border-blue-300 hover:bg-blue-50/40 focus-within:border-blue-400">
+                    <label className="flex cursor-pointer flex-col items-center gap-1 rounded-lg border-2 border-dashed border-gray-200 px-4 py-5 text-center transition-colors hover:border-blue-300 hover:bg-blue-50/40 focus-within:border-blue-400">
                       <ImagePlus className="h-6 w-6 text-gray-400" />
                       <span className="text-sm font-medium text-gray-700">Pilih gambar atau tekan Ctrl+V</span>
                       <span className="text-xs text-gray-400">JPEG, PNG, WebP. Maksimal 10 MB.</span>
@@ -143,17 +144,17 @@ export default function LaporMasalahModal({ onClose, onSent }: { onClose: () => 
                   )}
                 </div>
 
-                <p className="flex items-start gap-2 rounded-xl bg-gray-50 px-3 py-2 text-xs text-gray-500">
+                <p className="flex items-start gap-2 rounded-lg bg-gray-50 px-3 py-2 text-xs text-gray-500">
                   <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                   Nama akun dan info browser/perangkat Anda ikut terkirim otomatis. Screenshot membantu tim IT memahami masalahnya.
                 </p>
 
                 {error && (
-                  <p role="alert" className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-600">
+                  <p role="alert" className={FORM_ERROR}>
                     {error}
                   </p>
                 )}
-              </div>
+              </fieldset>
       </form>
     </Modal>
   );

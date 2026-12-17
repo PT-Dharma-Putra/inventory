@@ -9,6 +9,8 @@ import { ApiError } from "@/shared/lib/api-client";
 import { useApiData } from "@/shared/lib/use-api-data";
 import { useCan } from "@/domains/auth/user-context";
 import { permissionLabel, resourceLabel } from "@/domains/superadmin/permission-label";
+import SelectField from '@/shared/components/SelectField';
+import { INPUT, LABEL } from '@/shared/components/form-styles';
 import { confirmAction } from '@/shared/components/ConfirmHost';
 
 const sortIds = (ids: number[]) => [...ids].sort((a, b) => a - b);
@@ -17,8 +19,6 @@ const sortIds = (ids: number[]) => [...ids].sort((a, b) => a - b);
 const toDomainValue = (domainId: number | null) => (domainId === null ? "" : String(domainId));
 const fromDomainValue = (value: string) => (value === "" ? null : Number(value));
 
-const inputClass = "w-full px-3 py-2 rounded-xl border border-gray-200 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-primary disabled:opacity-50";
-const labelClass = "block text-xs font-bold text-gray-500 mb-1";
 
 export default function RolesPage() {
   const { data: rolesData, loading: rolesLoading, error: rolesError, reload: reloadRoles } = useApiData(
@@ -60,6 +60,7 @@ export default function RolesPage() {
   const dirty = !!selected && !selected.isSuperadmin && sortIds(draft).join() !== sortIds(selected.permissionIds).join();
   const roleDirty = !!selected && !selected.isSuperadmin &&
     (editName.trim() !== selected.name || editDomain !== toDomainValue(selected.domainId));
+  const domainOptions = [{ value: "", label: "Tanpa divisi" }, ...domains.map((d) => ({ value: String(d.id), label: d.name }))];
   const loadError = actionError || rolesError || permError || domainsError;
 
   // Grouped by resource; both levels sorted by their Indonesian labels.
@@ -159,12 +160,12 @@ export default function RolesPage() {
       </div>
 
       {loadError && (
-        <div className="p-3 bg-red-50 border border-red-100 text-red-600 text-sm rounded-xl">{loadError}</div>
+        <div className="p-3 bg-red-50 border border-red-100 text-red-600 text-sm rounded-lg">{loadError}</div>
       )}
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {/* Role list */}
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-4 space-y-1 h-fit">
+        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4 space-y-1 h-fit">
           {rolesLoading && roles.length === 0 && <p className="px-3 py-6 text-center text-sm text-gray-400">Memuat data...</p>}
           {!rolesLoading && roles.length === 0 && <p className="px-3 py-6 text-center text-sm text-gray-400">Belum ada role.</p>}
           {roles.map((role) => (
@@ -172,7 +173,7 @@ export default function RolesPage() {
               <button
                 type="button"
                 onClick={() => selectRole(role)}
-                className={`w-full flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm text-left transition-colors ${
+                className={`w-full flex items-center gap-2 px-3 py-2.5 rounded-lg text-sm text-left transition-colors ${
                   role.id === selectedId ? "bg-blue-50 text-blue-600 font-bold" : "text-gray-600 hover:bg-gray-50"
                 }`}
               >
@@ -184,45 +185,42 @@ export default function RolesPage() {
           ))}
 
           {canCreate && (
-            <form aria-label="Tambah role" onSubmit={handleCreate} className="pt-4 mt-3 border-t border-gray-100 space-y-3">
-              <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider">Tambah Role</h3>
+            <form aria-label="Tambah role" onSubmit={handleCreate} noValidate className="pt-4 mt-3 border-t border-gray-100">
+              <fieldset disabled={creating} className="min-w-0 border-0 p-0 m-0 space-y-3">
+              <h3 className="text-sm font-medium text-gray-700">Tambah role</h3>
               <div>
-                <label htmlFor="role-new-name" className={labelClass}>Nama role</label>
+                <label htmlFor="role-new-name" className={LABEL}>Nama role</label>
                 <input
                   id="role-new-name"
                   value={newName}
                   onChange={(e) => setNewName(e.target.value)}
                   disabled={creating}
-                  className={inputClass}
+                  className={INPUT}
                 />
               </div>
               <div>
-                <label htmlFor="role-new-domain" className={labelClass}>Divisi</label>
-                <select
-                  id="role-new-domain"
+                <span className={LABEL}>Divisi</span>
+                <SelectField
+                  aria-label="Divisi role baru"
+                  className="w-full h-10"
                   value={newDomain}
-                  onChange={(e) => setNewDomain(e.target.value)}
-                  disabled={creating}
-                  className={inputClass}
-                >
-                  <option value="">Tanpa divisi</option>
-                  {domains.map((d) => (
-                    <option key={d.id} value={d.id}>{d.name}</option>
-                  ))}
-                </select>
+                  onValueChange={setNewDomain}
+                  options={domainOptions}
+                />
               </div>
               <Button
                 type="submit"
                 disabled={creating}
-                className="w-full font-bold">
+                className="w-full">
                 {creating ? "Menambah..." : "Tambah"}
               </Button>
+              </fieldset>
             </form>
           )}
         </div>
 
         {/* Permission panel */}
-        <div className="md:col-span-2 bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+        <div className="md:col-span-2 bg-white rounded-xl shadow-sm border border-gray-100 p-6">
           {!selected && (
             <p className="py-12 text-center text-sm text-gray-400">Pilih role di sebelah kiri untuk melihat permission-nya.</p>
           )}
@@ -248,40 +246,37 @@ export default function RolesPage() {
               </div>
 
               {!selected.isSuperadmin && canUpdate && (
-                <form aria-label="Edit role" onSubmit={handleUpdateRole} className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
+                <form aria-label="Edit role" onSubmit={handleUpdateRole} noValidate>
+                  <fieldset disabled={savingRole} className="min-w-0 border-0 p-0 m-0 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-4 items-end">
                   <div>
-                    <label htmlFor="role-edit-name" className={labelClass}>Nama role</label>
+                    <label htmlFor="role-edit-name" className={LABEL}>Nama role</label>
                     <input
                       id="role-edit-name"
                       value={editName}
                       onChange={(e) => setEditName(e.target.value)}
                       disabled={savingRole}
-                      className={inputClass}
+                      className={INPUT}
                     />
                   </div>
                   <div>
-                    <label htmlFor="role-edit-domain" className={labelClass}>Divisi</label>
-                    <select
-                      id="role-edit-domain"
+                    <span className={LABEL}>Divisi</span>
+                    <SelectField
+                      aria-label="Divisi"
+                      className="w-full h-10"
                       value={editDomain}
-                      onChange={(e) => setEditDomain(e.target.value)}
-                      disabled={savingRole}
-                      className={inputClass}
-                    >
-                      <option value="">Tanpa divisi</option>
-                      {domains.map((d) => (
-                        <option key={d.id} value={d.id}>{d.name}</option>
-                      ))}
-                    </select>
+                      onValueChange={setEditDomain}
+                      options={domainOptions}
+                    />
                   </div>
                   <div className="sm:col-span-2 flex justify-end">
                     <Button
                       type="submit"
                       disabled={!roleDirty || savingRole}
-                      className="font-bold">
+                     >
                       {savingRole ? "Menyimpan..." : "Simpan Role"}
                     </Button>
                   </div>
+                  </fieldset>
                 </form>
               )}
 
@@ -290,10 +285,10 @@ export default function RolesPage() {
 
               {!permLoading && Object.entries(groups).map(([resource, perms]) => (
                 <div key={resource}>
-                  <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">{resourceLabel(resource)}</h3>
+                  <h3 className="text-sm font-medium text-gray-700 mb-2">{resourceLabel(resource)}</h3>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     {perms.map((p) => (
-                      <label key={p.id} title={p.code} className="flex items-center gap-2 px-3 py-2 rounded-xl border border-gray-100 text-sm text-gray-700">
+                      <label key={p.id} title={p.code} className="flex items-center gap-2 px-3 py-2 rounded-lg border border-gray-100 text-sm text-gray-700">
                         <input
                           type="checkbox"
                           checked={draft.includes(p.id)}
@@ -317,7 +312,7 @@ export default function RolesPage() {
                     type="button"
                     onClick={handleSave}
                     disabled={!dirty || saving}
-                    className="font-bold">
+                   >
                     {saving ? "Menyimpan..." : "Simpan"}
                   </Button>
                 </div>

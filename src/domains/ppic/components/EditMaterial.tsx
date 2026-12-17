@@ -1,13 +1,13 @@
 "use client";
 
-import { TABLE, THEAD, TH, TD } from '@/shared/components/table-styles';
-import { Button } from '@/components/ui/button';
+import { FORM_ERROR, FORM_FOOTER, LINE_CELL, LINE_INPUT, LINE_TABLE, LINE_TD, LINE_TD_READONLY, LINE_TH, LINE_THEAD, LINE_WRAP } from '@/shared/components/form-styles';
+import { Button, buttonVariants } from '@/components/ui/button';
 import React, { useState } from 'react';
 import { useCan } from '@/domains/auth/user-context';
 import NoPermission from './NoPermission';
 import Link from 'next/link';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
-import { ArrowLeft, Plus } from 'lucide-react';
+import { ArrowLeft, Plus, Trash2 } from 'lucide-react';
 import {
   dokubah_path,
   formatAngka,
@@ -58,11 +58,6 @@ const isAngkaValid = (value: string) => value.trim() !== '' && Number.isFinite(N
 const isRowKosong = (row: BahanDraftRow) => 
   row.kodeBarang.trim() === '' && row.namaBahan.trim() === '' && row.kuota.trim() === '' && row.satuan.trim() === '';
 
-const cellClass = TD;
-const inputCellClass = 'p-0 border-b border-r border-gray-200';
-const cellInputClass = 'w-full px-4 py-3 bg-transparent text-gray-800 placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-primary/50';
-const readOnlyFieldClass = 'w-full px-3 py-2 border border-gray-300 rounded-lg text-sm text-gray-800 bg-gray-50 cursor-default focus:outline-none';
-
 export default function EditMaterialPPIC() {
   const { id } = useParams<{ id: string }>();
   const { data, loading, error } = useApiData(() => getDokubah(Number(id)), id, 'Gagal memuat Dokubah.');
@@ -74,6 +69,7 @@ function EditMaterialForm({ dokubah, message }: { dokubah?: DokubahItem; message
   const [draft, setDraft] = useState<BahanDraftRow[]>(() => dokubah?.bahan.map(toDraftRow) ?? []);
   const [showError, setShowError] = useState(false);
   const [saveError, setSaveError] = useState('');
+  const [saving, setSaving] = useState(false);
 
   const searchParams = useSearchParams();
   const from = searchParams.get('from');
@@ -112,8 +108,6 @@ function EditMaterialForm({ dokubah, message }: { dokubah?: DokubahItem; message
   // Filter baris kosong agar tidak ikut memicu validasi error
   const activeRows = draft.filter((b) => !b.isNew || !isRowKosong(b));
   const hasInvalid = activeRows.some((b) => !isAngkaValid(b.kuota) || !isAngkaValid(b.hargaSatuan) || !b.kodeBarang.trim() || !b.namaBahan.trim());
-  // Input numerik merah setelah Simpan ditekan; 'bg-transparent' menggantikan 'bg-white' karena sel input memang transparan
-  const invalidClass = (value: string) => (showError && !isAngkaValid(value) ? 'bg-red-50' : 'bg-transparent');
 
   const handleSimpan = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -135,6 +129,7 @@ function EditMaterialForm({ dokubah, message }: { dokubah?: DokubahItem; message
     }
 
     setSaveError('');
+    setSaving(true);
     try {
       await replaceDokubahMaterials(
         dokubah.id,
@@ -150,6 +145,7 @@ function EditMaterialForm({ dokubah, message }: { dokubah?: DokubahItem; message
       router.replace(viewDokubahPath(dokubah.id));
     } catch (err) {
       setSaveError(err instanceof ApiError ? err.message : 'Gagal menyimpan material.');
+      setSaving(false);
     }
   };
 
@@ -158,120 +154,83 @@ function EditMaterialForm({ dokubah, message }: { dokubah?: DokubahItem; message
       {header}
 
       <form onSubmit={handleSimpan} noValidate className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
-        {/* Info SPK */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-x-16 gap-y-3 max-w-4xl mb-10">
-          <div className="flex items-center gap-2">
-            <label htmlFor="edit-material-spk" className="w-28 shrink-0 text-sm font-medium text-gray-800">Nomor SPK :</label>
-            <input id="edit-material-spk" type="text" readOnly value={dokubah.noSpk} className={readOnlyFieldClass} />
-          </div>
-          <div className="flex items-center gap-2">
-            <label htmlFor="edit-material-client" className="w-28 shrink-0 text-sm font-medium text-gray-800">Nama Client :</label>
-            <input id="edit-material-client" type="text" readOnly value={dokubah.client} className={readOnlyFieldClass} />
-          </div>
-        </div>
+        <fieldset disabled={saving} className="min-w-0 border-0 p-0 m-0">
+          {/* Info SPK */}
+          <dl className="flex flex-wrap gap-x-8 gap-y-1 text-sm">
+            <div><dt className="inline text-gray-500">Nomor SPK: </dt><dd className="inline font-medium text-gray-900">{dokubah.noSpk}</dd></div>
+            <div><dt className="inline text-gray-500">Nama Client: </dt><dd className="inline font-medium text-gray-900">{dokubah.client}</dd></div>
+          </dl>
 
-        {/* Tabel material */}
-        <div className="overflow-x-auto border-t border-l border-gray-200">
-          <table className={`${TABLE} whitespace-nowrap`}>
-            <thead className={THEAD}>
-              <tr>
-                <th scope="col" className={`${TH} w-14 text-center`}>No.</th>
-                <th scope="col" className={TH}>Kode Barang</th>
-                <th scope="col" className={TH}>Nama &amp; Spesifikasi Bahan</th>
-                <th scope="col" className={TH}>Kuota Alokasi (Dokubah)</th>
-                <th scope="col" className={TH}>Realisasi Pengambilan</th>
-                <th scope="col" className={TH}>Sisa Jatah Kuota</th>
-                <th scope="col" className={TH}><span className="sr-only">Aksi</span></th>
-              </tr>
-            </thead>
-            <tbody className="text-gray-600">
-              {draft.map((row, index) => {
-                const nomor = index + 1;
-                const satuan = row.satuan.trim();
-                const kosong = isRowKosong(row);
-                return (
-                  <tr key={index}>
-                    <td className={`${cellClass} bg-gray-50/60 text-center text-gray-700`}>{nomor}</td>
-                    <td className={inputCellClass}>
-                      <input
-                        type="text"
-                        value={row.kodeBarang}
-                        maxLength={191}
-                        onChange={(e) => handleRowChange(row.id, 'kodeBarang', e.target.value)}
-                        placeholder="Contoh: BRG-001"
-                        aria-label={`Kode barang baris ${nomor}`}
-                        className={`${cellInputClass} min-w-36`}
-                      />
-                    </td>
-                    <td className={inputCellClass}>
-                      <input
-                        type="text"
-                        value={row.namaBahan}
-                        maxLength={191}
-                        onChange={(e) => handleRowChange(row.id, 'namaBahan', e.target.value)}
-                        placeholder="Nama & spesifikasi bahan"
-                        aria-label={`Nama dan spesifikasi bahan baris ${nomor}`}
-                        className={`${cellInputClass} min-w-64`}
-                      />
-                    </td>
-                    <td className={inputCellClass}>
-                      <div className="flex items-center">
+          {/* Tabel material */}
+          <div className={LINE_WRAP}>
+            <table className={LINE_TABLE}>
+              <thead className={LINE_THEAD}>
+                <tr>
+                  <th scope="col" className={`${LINE_TH} w-10`}>No</th>
+                  <th scope="col" className={`${LINE_TH} min-w-36`}>Kode Barang</th>
+                  <th scope="col" className={`${LINE_TH} min-w-64`}>Nama &amp; Spesifikasi Bahan</th>
+                  <th scope="col" className={`${LINE_TH} w-28 text-right`}>Kuota Alokasi</th>
+                  <th scope="col" className={`${LINE_TH} w-24`}>Satuan</th>
+                  <th scope="col" className={`${LINE_TH} w-32 text-right`}>Realisasi</th>
+                  <th scope="col" className={`${LINE_TH} w-32 text-right`}>Sisa Kuota</th>
+                  <th scope="col" className={`${LINE_TH} w-10`}><span className="sr-only">Aksi</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                {draft.map((row, index) => {
+                  const nomor = index + 1;
+                  const satuan = row.satuan.trim();
+                  const kosong = isRowKosong(row);
+                  return (
+                    <tr key={index}>
+                      <td className={`${LINE_TD_READONLY} text-center`}>{nomor}</td>
+                      <td className={LINE_TD}>
+                        <input type="text" value={row.kodeBarang} maxLength={191} onChange={(e) => handleRowChange(row.id, 'kodeBarang', e.target.value)} placeholder="Contoh: BRG-001" aria-label={`Kode barang baris ${nomor}`} className={LINE_INPUT} />
+                      </td>
+                      <td className={LINE_TD}>
+                        <input type="text" value={row.namaBahan} maxLength={191} onChange={(e) => handleRowChange(row.id, 'namaBahan', e.target.value)} placeholder="Nama & spesifikasi bahan" aria-label={`Nama dan spesifikasi bahan baris ${nomor}`} className={LINE_INPUT} />
+                      </td>
+                      <td className={LINE_TD}>
                         <input
-                        {...INTEGER_INPUT}
-                        maxLength={9}
+                          {...INTEGER_INPUT}
+                          maxLength={9}
                           value={row.kuota}
                           onChange={(e) => handleRowChange(row.id, 'kuota', digitsOnly(e.target.value))}
                           placeholder="0"
                           aria-label={`Kuota alokasi baris ${nomor}`}
                           aria-invalid={showError && !kosong && !isAngkaValid(row.kuota)}
-                          className={`${cellInputClass} min-w-24 ${kosong ? 'bg-transparent' : invalidClass(row.kuota)}`}
+                          className={`${LINE_INPUT} text-right aria-invalid:border-red-400 aria-invalid:bg-red-50`}
                         />
-                        <input
-                          type="text"
-                          value={row.satuan}
-                          maxLength={50}
-                          onChange={(e) => handleRowChange(row.id, 'satuan', e.target.value)}
-                          placeholder="satuan"
-                          aria-label={`Satuan baris ${nomor}`}
-                          className={`${cellInputClass} w-28 border-l border-gray-200`}
-                        />
-                      </div>
-                    </td>
-                    {/* Dokubah baru belum punya pengambilan, jadi realisasi 0 dan sisa = kuota */}
-                    <td className={`${cellClass} bg-gray-50/60`}>{kosong ? '' : `0 ${satuan}`}</td>
-                    <td className={`${cellClass} bg-gray-50/60`}>
-                      {isAngkaValid(row.kuota) ? `${formatAngka(Number(row.kuota))} ${satuan}` : ''}
-                    </td>
-                    <td className={`${cellClass} text-center`}>
-                      <button type="button" onClick={() => hapusBaris(row.id)} aria-label={`Hapus baris ${nomor}`} className="text-sm text-red-600 hover:underline">Hapus</button>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-        {/* Tombol Tambah Baris */}
-        <div className="flex justify-end me-2 mt-1">
-          <Button
-            type="button"
-            variant="ghost"
-            onClick={tambahBaris}
-            className="mt-3 gap-1.5 text-primary hover:text-primary/90"
-          >
+                      </td>
+                      <td className={LINE_TD}>
+                        <input type="text" value={row.satuan} maxLength={50} onChange={(e) => handleRowChange(row.id, 'satuan', e.target.value)} placeholder="Satuan" aria-label={`Satuan baris ${nomor}`} className={LINE_INPUT} />
+                      </td>
+                      {/* Dokubah baru belum punya pengambilan, jadi realisasi 0 dan sisa = kuota */}
+                      <td className={`${LINE_TD_READONLY} text-right`}>{kosong ? '' : `0 ${satuan}`}</td>
+                      <td className={`${LINE_TD_READONLY} text-right`}>{isAngkaValid(row.kuota) ? `${formatAngka(Number(row.kuota))} ${satuan}` : ''}</td>
+                      <td className={`${LINE_CELL} text-center`}>
+                        <button type="button" onClick={() => hapusBaris(row.id)} aria-label={`Hapus baris ${nomor}`} title="Hapus baris" className="inline-flex h-9 w-full items-center justify-center text-gray-400 hover:text-red-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/30">
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+          <Button type="button" variant="ghost" onClick={tambahBaris} className="mt-2 gap-1.5 text-primary hover:text-primary/90">
             <Plus className="w-4 h-4" />
             Tambah Baris
           </Button>
-        </div>
 
-        {saveError && (
-          <p className="mt-4 p-3 bg-red-50 text-red-600 text-sm rounded-lg">{saveError}</p>
-        )}
+          {saveError && <p role="alert" className={`mt-4 ${FORM_ERROR}`}>{saveError}</p>}
 
-        <div className="flex justify-end mt-6 items-center gap-3">
-          <Link href={backHref} replace className="text-sm text-gray-500 hover:underline">Batal</Link>
-          <Button type="submit" className="px-8">Simpan Perubahan</Button>
-        </div>
+          <div className={`mt-6 ${FORM_FOOTER}`}>
+            <Link href={backHref} replace className={buttonVariants({ variant: 'outline' })}>Batal</Link>
+            <Button type="submit">{saving ? 'Menyimpan...' : 'Simpan Perubahan'}</Button>
+          </div>
+        </fieldset>
       </form>
     </div>
   );

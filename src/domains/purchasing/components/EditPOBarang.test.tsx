@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { installFakeApi, fail, type FakeRequest } from '@/test/fake-api';
+import { pickDate } from '@/test/pick-option';
 import { withUser } from '@/test/as-user';
 import Page from '@/app/dashboard/purchasing/transaksi/buat-po-barang/edit-po/[id]/page';
 import type { PurchaseOrder } from '../types';
@@ -53,7 +54,7 @@ describe('Edit PO Barang', () => {
     await screen.findByRole('form', { name: 'Edit PO-012' });
     expect(screen.getByLabelText('Data Supplier')).toHaveProperty('readOnly', true);
     expect(screen.getByLabelText('Data Supplier')).toHaveProperty('value', 'Supplier Lama');
-    change('Tanggal PO', '2026-11-24');
+    await pickDate('Tanggal PO', '2026-11-24');
     change('PIC / Telp Supplier', ' Budi ');
     change('Kode barang baris 1', ' B2 ');
     change('Nama barang baris 1', ' Barang Baru ');

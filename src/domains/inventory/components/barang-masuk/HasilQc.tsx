@@ -1,5 +1,5 @@
 import JumlahInput from '../JumlahInput';
-import { inputClass } from './styles';
+import { INPUT } from '@/shared/components/form-styles';
 import { MAX_ALASAN, peringatanJumlahMasuk, peringatanQc, totalQc, type useFormBarangMasuk } from './useFormBarangMasuk';
 
 type QcForm = Pick<ReturnType<typeof useFormBarangMasuk>, 'baris' | 'preview' | 'patchBaris'>;
@@ -37,7 +37,7 @@ export default function HasilQc({ f }: { f: QcForm }) {
             </div>
             {Number(row.qtyGagal) > 0 && (f.preview ? <p className="mt-1">Alasan tidak lolos: {row.alasan}</p> : (
               <input type="text" aria-label={`Alasan tidak lolos ${name}`} value={row.alasan} maxLength={MAX_ALASAN} placeholder="Alasan tidak lolos QC"
-                onChange={(event) => f.patchBaris(row.key, { alasan: event.target.value })} className={`${inputClass} mt-2`} />
+                onChange={(event) => f.patchBaris(row.key, { alasan: event.target.value })} className={`${INPUT} mt-2`} />
             ))}
           </div>
         );

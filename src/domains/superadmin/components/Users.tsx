@@ -5,7 +5,7 @@ import React, { useState, useEffect } from "react";
 import {
   Users, UserPlus, ShieldCheck,
   UserCog, Package, ShoppingCart, Wallet, Search,
-  AlertCircle, RotateCcw
+  RotateCcw
 } from "lucide-react";
 import {
   createPosition, createRole, createUser, deleteUser,
@@ -14,6 +14,8 @@ import {
 import type { Domain, Position, Role, UserAccount } from "@/domains/superadmin/types";
 import { ApiError } from "@/shared/lib/api-client";
 import Modal from "@/shared/components/Modal";
+import SelectField from "@/shared/components/SelectField";
+import { FORM_ERROR, FORM_FOOTER, INPUT, LABEL } from "@/shared/components/form-styles";
 import { confirmAction } from "@/shared/components/ConfirmHost";
 import { useApiData } from "@/shared/lib/use-api-data";
 import { useCan } from "@/domains/auth/user-context";
@@ -469,7 +471,7 @@ export default function UserManagementPage() {
             <input
               type="text"
               placeholder="Cari nama, username, email, atau role..."
-              className="w-full pl-10 pr-4 py-2.5 bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary outline-none transition-all text-sm"
+              className="w-full pl-10 pr-4 h-10 bg-white border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-colors text-sm"
               value={searchTerm}
               maxLength={100}
               onChange={(e) => { setSearchTerm(e.target.value); setPage(1); }}
@@ -496,14 +498,14 @@ export default function UserManagementPage() {
             </label>
           </div>
         </div>
-        <div className="bg-white px-4 py-2.5 rounded-xl border border-gray-100 flex items-center justify-between">
-          <span className="text-gray-500 text-xs font-bold uppercase tracking-wider">Total User</span>
+        <div className="bg-white px-4 py-2.5 rounded-lg border border-gray-100 flex items-center justify-between">
+          <span className="text-gray-500 text-sm">Total user</span>
           <span className="text-xl font-black text-blue-600">{users.length}</span>
         </div>
       </div>
 
       {loadError && (
-        <div className="p-3 bg-red-50 border border-red-100 text-red-600 text-sm rounded-xl">{loadError}</div>
+        <div className="p-3 bg-red-50 border border-red-100 text-red-600 text-sm rounded-lg">{loadError}</div>
       )}
 
       {/* Users Table */}
@@ -599,52 +601,44 @@ export default function UserManagementPage() {
 
       {restoring && (
         <Modal title="Pulihkan User" size="sm" onClose={() => setRestoring(null)}>
-          <form onSubmit={handleRestoreSubmit} className="space-y-4">
-            <p className="text-sm text-gray-600">
-              Username atau email <strong>{restoring.username}</strong> sudah dipakai akun lain. Isi yang baru, lalu pulihkan.
-            </p>
-            <div>
-              <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">Username baru</label>
-              <input
-                type="text"
-                aria-label="Username baru"
-                minLength={3}
-                maxLength={50}
-                placeholder="Kosongkan jika tidak diubah"
-                className="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary outline-none transition-all text-sm"
-                value={restoreForm.username}
-                onChange={(e) => setRestoreForm({ ...restoreForm, username: e.target.value.toLowerCase().replace(/\s/g, '') })}
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">Email baru</label>
-              <input
-                type="email"
-                aria-label="Email baru"
-                maxLength={191}
-                placeholder="Kosongkan jika tidak diubah"
-                className="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary outline-none transition-all text-sm"
-                value={restoreForm.email}
-                onChange={(e) => setRestoreForm({ ...restoreForm, email: e.target.value })}
-              />
-            </div>
-            {restoreError && (
-              <div className="p-3 bg-red-50 text-red-600 text-xs rounded-xl flex items-center gap-2">
-                <AlertCircle className="w-4 h-4" />
-                {restoreError}
+          <form onSubmit={handleRestoreSubmit} noValidate>
+            <fieldset disabled={savingRestore} className="min-w-0 border-0 p-0 m-0 space-y-4">
+              <p className="text-sm text-gray-600">
+                Username atau email <strong>{restoring.username}</strong> sudah dipakai akun lain. Isi yang baru, lalu pulihkan.
+              </p>
+              <div>
+                <label htmlFor="restore-username" className={LABEL}>Username baru</label>
+                <input
+                  id="restore-username"
+                  type="text"
+                  aria-label="Username baru"
+                  minLength={3}
+                  maxLength={50}
+                  placeholder="Kosongkan jika tidak diubah"
+                  className={INPUT}
+                  value={restoreForm.username}
+                  onChange={(e) => setRestoreForm({ ...restoreForm, username: e.target.value.toLowerCase().replace(/\s/g, '') })}
+                />
               </div>
-            )}
-            <div className="flex justify-end gap-3">
-              <Button type="button" variant="outline" onClick={() => setRestoring(null)} className="font-bold">
-                Batal
-              </Button>
-              <Button
-                type="submit"
-                disabled={savingRestore}
-                className="font-bold">
-                {savingRestore ? "Memulihkan..." : "Pulihkan"}
-              </Button>
-            </div>
+              <div>
+                <label htmlFor="restore-email" className={LABEL}>Email baru</label>
+                <input
+                  id="restore-email"
+                  type="email"
+                  aria-label="Email baru"
+                  maxLength={191}
+                  placeholder="Kosongkan jika tidak diubah"
+                  className={INPUT}
+                  value={restoreForm.email}
+                  onChange={(e) => setRestoreForm({ ...restoreForm, email: e.target.value })}
+                />
+              </div>
+              {restoreError && <div role="alert" className={FORM_ERROR}>{restoreError}</div>}
+              <div className={FORM_FOOTER}>
+                <Button type="button" variant="outline" onClick={() => setRestoring(null)}>Batal</Button>
+                <Button type="submit">{savingRestore ? "Memulihkan..." : "Pulihkan"}</Button>
+              </div>
+            </fieldset>
           </form>
         </Modal>
       )}
@@ -656,254 +650,239 @@ export default function UserManagementPage() {
           size="md"
           onClose={() => setShowModal(false)}
         >
-              <form onSubmit={handleSubmit} className="space-y-4">
-                <div>
-                  <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">Username</label>
-                  <input
-                    type="text"
-                    required
-                    minLength={3}
-                    maxLength={50}
-                    placeholder="johndoe"
-                    className="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary outline-none transition-all text-sm"
-                    value={formData.username}
-                    onChange={(e) => setFormData({ ...formData, username: e.target.value.toLowerCase().replace(/\s/g, '') })}
-                  />
-                </div>
+          <form onSubmit={handleSubmit} noValidate>
+            <fieldset disabled={saving} className="min-w-0 border-0 p-0 m-0 space-y-4">
+              <div>
+                <label htmlFor="user-username" className={LABEL}>Username</label>
+                <input
+                  id="user-username"
+                  type="text"
+                  required
+                  minLength={3}
+                  maxLength={50}
+                  placeholder="johndoe"
+                  className={INPUT}
+                  value={formData.username}
+                  onChange={(e) => setFormData({ ...formData, username: e.target.value.toLowerCase().replace(/\s/g, '') })}
+                />
+              </div>
 
-                <div>
-                  <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">Email</label>
-                  <input
-                    type="email"
-                    required
-                    maxLength={191}
-                    placeholder="john@example.com"
-                    className="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary outline-none transition-all text-sm"
-                    value={formData.email}
-                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                  />
-                </div>
+              <div>
+                <label htmlFor="user-email" className={LABEL}>Email</label>
+                <input
+                  id="user-email"
+                  type="email"
+                  required
+                  maxLength={191}
+                  placeholder="john@example.com"
+                  className={INPUT}
+                  value={formData.email}
+                  onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                />
+              </div>
 
-                <div>
-                  <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">Nama Lengkap</label>
-                  <input
-                    type="text"
-                    required
-                    maxLength={150}
-                    placeholder="Budi Santoso"
-                    className="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary outline-none transition-all text-sm"
-                    value={formData.fullName}
-                    onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
-                  />
-                </div>
+              <div>
+                <label htmlFor="user-fullname" className={LABEL}>Nama lengkap</label>
+                <input
+                  id="user-fullname"
+                  type="text"
+                  required
+                  maxLength={150}
+                  placeholder="Budi Santoso"
+                  className={INPUT}
+                  value={formData.fullName}
+                  onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
+                />
+              </div>
 
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">Bagian</label>
-                    <select
-                      aria-label="Bagian"
-                      required
-                      className="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary outline-none transition-all text-sm"
-                      value={selectedBagian?.key ?? ""}
-                      onChange={(e) => handleBagianChange(e.target.value)}
-                    >
-                      <option value="">Pilih bagian</option>
-                      {bagianOptions.map((bagian) => (
-                        <option key={bagian.key} value={bagian.key}>{bagian.label}</option>
-                      ))}
-                    </select>
-                    {roles.length === 0 && (
-                      <p className="mt-1 text-xs text-gray-400">Memuat daftar bagian...</p>
-                    )}
-                    {canCreateRole && (
-                      <div className="mt-2">
-                        {!showRoleForm ? (
-                          <Button
-                            type="button"
-                            variant="link"
-                            size="xs"
-                            aria-label="Tambah Role Baru"
-                            onClick={() => { setShowRoleForm(true); setQuickError(""); }}
-                            className="font-bold"
-                          >
-                            + Tambah Role Baru
-                          </Button>
-                        ) : (
-                          <div className="mt-2 space-y-2 p-3 bg-blue-50/60 border border-blue-100 rounded-xl">
-                            <input
-                              type="text"
-                              aria-label="Nama role baru"
-                              maxLength={100}
-                              placeholder="Nama role"
-                              className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary outline-none transition-all text-xs"
-                              value={newRoleName}
-                              onChange={(e) => setNewRoleName(e.target.value)}
-                            />
-                            <select
-                              aria-label="Divisi role baru"
-                              className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary outline-none transition-all text-xs"
-                              value={newRoleDomainId}
-                              onChange={(e) => setNewRoleDomainId(e.target.value)}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-4">
+                <div className="min-w-0">
+                  <span className={LABEL}>Bagian</span>
+                  <SelectField
+                    aria-label="Bagian"
+                    className="w-full h-10"
+                    placeholder="Pilih bagian"
+                    value={selectedBagian?.key ?? ""}
+                    onValueChange={handleBagianChange}
+                    options={bagianOptions.map((b) => ({ value: b.key, label: b.label }))}
+                  />
+                  {roles.length === 0 && (
+                    <p className="mt-1 text-xs text-gray-400">Memuat daftar bagian...</p>
+                  )}
+                  {canCreateRole && (
+                    <div className="mt-2">
+                      {!showRoleForm ? (
+                        <Button
+                          type="button"
+                          variant="link"
+                          size="xs"
+                          aria-label="Tambah Role Baru"
+                          onClick={() => { setShowRoleForm(true); setQuickError(""); }}
+                        >
+                          + Tambah Role Baru
+                        </Button>
+                      ) : (
+                        <div className="mt-2 space-y-2 p-3 bg-blue-50/60 border border-blue-100 rounded-lg">
+                          <input
+                            type="text"
+                            aria-label="Nama role baru"
+                            maxLength={100}
+                            placeholder="Nama role"
+                            className={INPUT}
+                            value={newRoleName}
+                            onChange={(e) => setNewRoleName(e.target.value)}
+                          />
+                          <SelectField
+                            aria-label="Divisi role baru"
+                            className="w-full h-10"
+                            value={newRoleDomainId}
+                            onValueChange={setNewRoleDomainId}
+                            options={[{ value: "", label: "Tanpa divisi" }, ...domains.map((d) => ({ value: String(d.id), label: d.name }))]}
+                          />
+                          <div className="flex gap-2">
+                            <Button
+                              size="sm"
+                              type="button"
+                              aria-label="Simpan Role"
+                              onClick={handleCreateRole}
+                              disabled={savingQuick}
                             >
-                              <option value="">Tanpa divisi</option>
-                              {domains.map((d) => (
-                                <option key={d.id} value={String(d.id)}>{d.name}</option>
-                              ))}
-                            </select>
-                            <div className="flex gap-2">
-                              <Button size="sm"
-                                type="button"
-                                aria-label="Simpan Role"
-                                onClick={handleCreateRole}
-                                disabled={savingQuick}
-                                className="font-bold">
-                                Simpan Role
-                              </Button>
-                              <Button
-                                type="button"
-                                variant="outline"
-                                size="sm"
-                                aria-label="Batal"
-                                onClick={() => { setShowRoleForm(false); setNewRoleName(""); setNewRoleDomainId(""); setQuickError(""); }}
-                                className="font-bold"
-                              >
-                                Batal
-                              </Button>
-                            </div>
+                              Simpan Role
+                            </Button>
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              aria-label="Batal"
+                              onClick={() => { setShowRoleForm(false); setNewRoleName(""); setNewRoleDomainId(""); setQuickError(""); }}
+                            >
+                              Batal
+                            </Button>
                           </div>
-                        )}
-                      </div>
-                    )}
-                  </div>
-                  <div>
-                    <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">Jabatan</label>
-                    <select
-                      aria-label="Jabatan"
-                      required
-                      className="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary outline-none transition-all text-sm"
-                      value={formData.position}
-                      onChange={(e) => handlePositionChange(e.target.value)}
-                    >
-                      <option value="">Pilih jabatan</option>
-                      {positionOptions.map((name) => (
-                        <option key={name} value={name}>{positionLabel(name)}</option>
-                      ))}
-                      {hasLegacyPosition && (
-                        <option value={formData.position}>{formData.position} (jabatan lama)</option>
+                        </div>
                       )}
-                    </select>
-                    {!selectedBagian && (
-                      <p className="mt-1 text-xs text-gray-400">Pilih bagian dulu untuk melihat pilihan jabatan.</p>
-                    )}
-                    {selectedBagian && rolePositions.length === 0 && !hasLegacyPosition && (
-                      <p className="mt-1 text-xs text-gray-400">Belum ada jabatan untuk bagian ini.</p>
-                    )}
-                    {canCreate && (
-                      <div className="mt-2">
-                        {!showPositionForm ? (
-                          <Button
-                            type="button"
-                            variant="link"
-                            size="xs"
-                            aria-label="Tambah Jabatan"
-                            onClick={() => { setShowPositionForm(true); setQuickError(""); }}
-                            className="font-bold"
-                          >
-                            + Tambah Jabatan
-                          </Button>
-                        ) : (
-                          <div className="mt-2 space-y-2 p-3 bg-blue-50/60 border border-blue-100 rounded-xl">
-                            <input
-                              type="text"
-                              aria-label="Nama jabatan baru"
-                              maxLength={100}
-                              placeholder="Nama jabatan"
-                              className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary outline-none transition-all text-xs"
-                              value={newPositionName}
-                              onChange={(e) => setNewPositionName(e.target.value)}
-                              onKeyDown={(e) => {
-                                if (e.key === "Enter") {
-                                  e.preventDefault();
-                                  handleCreatePosition();
-                                }
-                              }}
-                            />
-                            <div className="flex gap-2">
-                              <Button size="sm"
-                                type="button"
-                                aria-label="Simpan Jabatan"
-                                onClick={handleCreatePosition}
-                                disabled={savingQuick}
-                                className="font-bold">
-                                Simpan Jabatan
-                              </Button>
-                              <Button
-                                type="button"
-                                variant="outline"
-                                size="sm"
-                                aria-label="Batal"
-                                onClick={() => { setShowPositionForm(false); setNewPositionName(""); setQuickError(""); }}
-                                className="font-bold"
-                              >
-                                Batal
-                              </Button>
-                            </div>
+                    </div>
+                  )}
+                </div>
+                <div className="min-w-0">
+                  <span className={LABEL}>Jabatan</span>
+                  <SelectField
+                    aria-label="Jabatan"
+                    className="w-full h-10"
+                    placeholder="Pilih jabatan"
+                    value={formData.position}
+                    onValueChange={handlePositionChange}
+                    options={[
+                      ...positionOptions.map((name) => ({ value: name, label: positionLabel(name) })),
+                      ...(hasLegacyPosition ? [{ value: formData.position, label: `${formData.position} (jabatan lama)` }] : []),
+                    ]}
+                  />
+                  {!selectedBagian && (
+                    <p className="mt-1 text-xs text-gray-400">Pilih bagian dulu untuk melihat pilihan jabatan.</p>
+                  )}
+                  {selectedBagian && rolePositions.length === 0 && !hasLegacyPosition && (
+                    <p className="mt-1 text-xs text-gray-400">Belum ada jabatan untuk bagian ini.</p>
+                  )}
+                  {canCreate && (
+                    <div className="mt-2">
+                      {!showPositionForm ? (
+                        <Button
+                          type="button"
+                          variant="link"
+                          size="xs"
+                          aria-label="Tambah Jabatan"
+                          onClick={() => { setShowPositionForm(true); setQuickError(""); }}
+                        >
+                          + Tambah Jabatan
+                        </Button>
+                      ) : (
+                        <div className="mt-2 space-y-2 p-3 bg-blue-50/60 border border-blue-100 rounded-lg">
+                          <input
+                            type="text"
+                            aria-label="Nama jabatan baru"
+                            maxLength={100}
+                            placeholder="Nama jabatan"
+                            className={INPUT}
+                            value={newPositionName}
+                            onChange={(e) => setNewPositionName(e.target.value)}
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter") {
+                                e.preventDefault();
+                                handleCreatePosition();
+                              }
+                            }}
+                          />
+                          <div className="flex gap-2">
+                            <Button
+                              size="sm"
+                              type="button"
+                              aria-label="Simpan Jabatan"
+                              onClick={handleCreatePosition}
+                              disabled={savingQuick}
+                            >
+                              Simpan Jabatan
+                            </Button>
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              aria-label="Batal"
+                              onClick={() => { setShowPositionForm(false); setNewPositionName(""); setQuickError(""); }}
+                            >
+                              Batal
+                            </Button>
                           </div>
-                        )}
-                      </div>
-                    )}
-                  </div>
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </div>
+              </div>
 
-                <div>
-                  <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">
-                    No. HP <span className="font-normal text-gray-400">(opsional)</span>
-                  </label>
-                  <input
-                    type="tel"
-                    maxLength={30}
-                    placeholder="0812-3456-7890"
-                    className="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary outline-none transition-all text-sm"
-                    value={formData.phone}
-                    onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                  />
+              <div>
+                <label htmlFor="user-phone" className={LABEL}>
+                  No. HP <span className="text-gray-400">(opsional)</span>
+                </label>
+                <input
+                  id="user-phone"
+                  type="tel"
+                  maxLength={30}
+                  placeholder="0812-3456-7890"
+                  className={INPUT}
+                  value={formData.phone}
+                  onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                />
+              </div>
+
+              <div>
+                <label htmlFor="user-password" className={LABEL}>
+                  Password {editingId && <span className="text-gray-400">(kosongkan kalau tidak diubah)</span>}
+                </label>
+                <input
+                  id="user-password"
+                  type="password"
+                  required={!editingId}
+                  minLength={8}
+                  maxLength={100}
+                  placeholder="Min. 8 karakter"
+                  className={INPUT}
+                  value={formData.password}
+                  onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+                />
+              </div>
+
+              {(quickError || error) && (
+                <div role="alert" className={FORM_ERROR}>
+                  {quickError && <p>{quickError}</p>}
+                  {error && <p>{error}</p>}
                 </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">
-                    Password {editingId && <span className="font-normal">(kosongkan kalau tidak diubah)</span>}
-                  </label>
-                  <input
-                    type="password"
-                    required={!editingId}
-                    minLength={8}
-                    maxLength={100}
-                    placeholder="Min. 8 karakter"
-                    className="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary outline-none transition-all text-sm"
-                    value={formData.password}
-                    onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                  />
-                </div>
-
-                {quickError && (
-                  <div className="p-3 bg-red-50 text-red-600 text-xs rounded-xl flex items-center gap-2">
-                    <AlertCircle className="w-4 h-4" />
-                    {quickError}
-                  </div>
-                )}
-
-                {error && (
-                  <div className="p-3 bg-red-50 text-red-600 text-xs rounded-xl flex items-center gap-2">
-                    <AlertCircle className="w-4 h-4" />
-                    {error}
-                  </div>
-                )}
-                <div className="pt-2">
-                  <Button type="submit" disabled={saving} className="w-full font-bold">
-                    {saving ? "Menyimpan..." : "Simpan Akun User"}
-                  </Button>
-                </div>
-              </form>
+              )}
+              <div className={FORM_FOOTER}>
+                <Button type="button" variant="outline" onClick={() => setShowModal(false)}>Batal</Button>
+                <Button type="submit">{saving ? "Menyimpan..." : "Simpan Akun User"}</Button>
+              </div>
+            </fieldset>
+          </form>
         </Modal>
       )}
     </div>

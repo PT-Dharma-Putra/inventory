@@ -36,6 +36,6 @@ describe('Profil Perusahaan', () => {
     render(<ProfilPerusahaan />);
     await screen.findByText('PIC sudah dihapus, pilih ulang.');
     fireEvent.click(screen.getByRole('button', { name: 'Simpan' }));
-    expect((await screen.findByRole('alert')).textContent).toBe('PIC tidak aktif');
+    expect((await screen.findAllByRole('alert')).map((a) => a.textContent)).toContain('PIC tidak aktif');
   });
 });

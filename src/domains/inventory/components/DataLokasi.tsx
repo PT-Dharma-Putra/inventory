@@ -18,6 +18,7 @@ import { ImportExcelButton } from '@/shared/components/ImportExcelButton';
 import BatchLokasiModal from './BatchLokasiModal';
 import BarangLokasi from './BarangLokasi';
 import { Button } from '@/components/ui/button';
+import { FORM_ERROR, FORM_FOOTER, INPUT, LABEL } from '@/shared/components/form-styles';
 import { cn } from '@/lib/utils';
 import { TD, TD_EMPTY, TH, THEAD } from '@/shared/components/table-styles';
 
@@ -393,17 +394,11 @@ export function DataLokasi() {
       )}
 
       {isModalOpen && (
-        <Modal
-          title="Tambah data lokasi"
-          onClose={closeModal}
-          footer={
-            <Button onClick={handleSimpan} disabled={saving}>
-              {saving ? "Menyimpan..." : "Simpan"}
-            </Button>
-          }
-        >
-          <div className="mb-6">
-            <label htmlFor="lokasi-kode" className="block text-sm font-semibold text-gray-700 mb-2">Kode Lokasi</label>
+        <Modal title="Tambah data lokasi" onClose={() => { if (!saving) closeModal(); }}>
+          <form onSubmit={(e) => { e.preventDefault(); void handleSimpan(); }} noValidate>
+          <fieldset disabled={saving} className="min-w-0 border-0 p-0 m-0">
+          <div className="mb-4">
+            <label htmlFor="lokasi-kode" className={LABEL}>Kode Lokasi</label>
             <input
               id="lokasi-kode"
               type="text"
@@ -414,7 +409,7 @@ export function DataLokasi() {
               value={modalData.kode}
               onChange={(e) => setModalData({ ...modalData, kode: e.target.value.toUpperCase().replace(/[^A-Z0-9.]/g, '') })}
               onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); void handleSimpan(); } }}
-              className="w-full border border-gray-200 bg-gray-50/50 rounded-lg py-3 px-4 font-mono text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary focus:bg-white text-sm transition-all duration-200"
+              className={`${INPUT} font-mono`}
             />
             {modalData.kode && (
               kodePreview ? (
@@ -430,23 +425,31 @@ export function DataLokasi() {
             )}
           </div>
 
-          <div className="mb-6">
-            <label htmlFor="lokasi-keterangan" className="block text-sm font-semibold text-gray-700 mb-2">Keterangan <span className="font-normal text-gray-400">(opsional)</span></label>
+          <div className="mb-4">
+            <label htmlFor="lokasi-keterangan" className={LABEL}>Keterangan <span className="font-normal text-gray-400">(opsional)</span></label>
             <input
               id="lokasi-keterangan"
               type="text"
               maxLength={255}
               placeholder="Contoh: Rak A baris 1, bahan lembaran"
-              className="w-full border border-gray-200 bg-gray-50/50 rounded-lg py-3 px-4 text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary focus:bg-white text-sm transition-all duration-200"
+              className={INPUT}
               value={modalData.keterangan}
               onChange={(e) => setModalData({ ...modalData, keterangan: e.target.value })}
             />
           </div>
 
           {formError && (
-            <div className="mb-4 p-3 bg-red-50 text-red-600 text-sm rounded-lg">{formError}</div>
+            <div role="alert" className={FORM_ERROR}>{formError}</div>
           )}
 
+          <div className={FORM_FOOTER}>
+            <Button type="button" variant="outline" onClick={closeModal}>Batal</Button>
+            <Button type="submit" disabled={saving}>
+              {saving ? "Menyimpan..." : "Simpan"}
+            </Button>
+          </div>
+          </fieldset>
+          </form>
         </Modal>
       )}
     </div>

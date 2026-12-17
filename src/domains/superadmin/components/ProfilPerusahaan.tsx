@@ -2,16 +2,14 @@
 
 import { Button } from "@/components/ui/button";
 import { useState, type FormEvent } from "react";
-import { AlertCircle } from "lucide-react";
 import { getCompanyProfile, listUsers, updateCompanyProfile } from "@/domains/superadmin/api";
 import type { CompanyProfile } from "@/domains/superadmin/types";
 import { ApiError } from "@/shared/lib/api-client";
 import { fetchAllPages } from "@/shared/lib/fetch-all";
 import { useApiData } from "@/shared/lib/use-api-data";
 import SearchableSelect from "@/shared/components/SearchableSelect";
+import { FIELD_ERROR, FORM_ERROR, FORM_FOOTER, INPUT, LABEL } from "@/shared/components/form-styles";
 
-const fieldClass = "w-full px-3 py-2 bg-white border border-gray-300 rounded-xl text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary";
-const labelClass = "block text-xs font-bold text-gray-700 uppercase mb-1";
 
 export default function ProfilPerusahaan() {
   const { data: loaded, error: loadError } = useApiData(getCompanyProfile, "superadmin-company-profile", "Gagal memuat profil perusahaan.");
@@ -30,7 +28,7 @@ export default function ProfilPerusahaan() {
         <h1 className="text-xl font-bold text-gray-800 tracking-tight">Profil perusahaan</h1>
         <p className="text-gray-500 text-sm mt-1">Direktur dan PIC pemesan yang tercetak di PO Barang.</p>
       </div>
-      <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 max-w-2xl">
+      <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-6 max-w-2xl">
         {loadError ? (
           <p role="alert" className="text-sm text-red-600">{loadError}</p>
         ) : !profile ? (
@@ -86,19 +84,20 @@ function ProfilForm({ profile, users, usersError, onSaved }: {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-5" aria-label="Profil perusahaan">
+    <form onSubmit={handleSubmit} noValidate aria-label="Profil perusahaan">
+      <fieldset disabled={saving} className="min-w-0 border-0 p-0 m-0 space-y-5">
       <div>
-        <label htmlFor="profil-director-name" className={labelClass}>Nama Direktur</label>
-        <input id="profil-director-name" type="text" maxLength={150} value={directorName} onChange={(e) => setDirectorName(e.target.value)} className={fieldClass} />
-        {fieldErrors.directorName?.[0] && <p role="alert" className="mt-1 text-xs text-red-600">{fieldErrors.directorName[0]}</p>}
+        <label htmlFor="profil-director-name" className={LABEL}>Nama Direktur</label>
+        <input id="profil-director-name" type="text" maxLength={150} value={directorName} aria-invalid={!!fieldErrors.directorName} onChange={(e) => setDirectorName(e.target.value)} className={INPUT} />
+        {fieldErrors.directorName?.[0] && <p role="alert" className={FIELD_ERROR}>{fieldErrors.directorName[0]}</p>}
       </div>
       <div>
-        <label htmlFor="profil-director-title" className={labelClass}>Jabatan Direktur</label>
-        <input id="profil-director-title" type="text" maxLength={100} value={directorTitle} onChange={(e) => setDirectorTitle(e.target.value)} className={fieldClass} />
-        {fieldErrors.directorTitle?.[0] && <p role="alert" className="mt-1 text-xs text-red-600">{fieldErrors.directorTitle[0]}</p>}
+        <label htmlFor="profil-director-title" className={LABEL}>Jabatan Direktur</label>
+        <input id="profil-director-title" type="text" maxLength={100} value={directorTitle} aria-invalid={!!fieldErrors.directorTitle} onChange={(e) => setDirectorTitle(e.target.value)} className={INPUT} />
+        {fieldErrors.directorTitle?.[0] && <p role="alert" className={FIELD_ERROR}>{fieldErrors.directorTitle[0]}</p>}
       </div>
       <div>
-        <span className={labelClass}>PIC Pemesan</span>
+        <span className={LABEL}>PIC Pemesan</span>
         <SearchableSelect
           aria-label="PIC Pemesan"
           value={poPicUserId}
@@ -106,22 +105,18 @@ function ProfilForm({ profile, users, usersError, onSaved }: {
           options={options}
           placeholder="Pilih PIC pemesan"
           emptyText={usersError || "Tidak ada user aktif"}
-          className={fieldClass}
+          className={INPUT}
         />
         {profile.poPic?.inactive && <p role="status" className="mt-1 text-xs text-amber-700">PIC sudah dihapus, pilih ulang.</p>}
         {!profile.poPic && <p role="status" className="mt-1 text-xs text-amber-700">PIC pemesan belum dipilih.</p>}
-        {fieldErrors.poPicUserId?.[0] && <p role="alert" className="mt-1 text-xs text-red-600">{fieldErrors.poPicUserId[0]}</p>}
+        {fieldErrors.poPicUserId?.[0] && <p role="alert" className={FIELD_ERROR}>{fieldErrors.poPicUserId[0]}</p>}
       </div>
-      {error && (
-        <div className="p-3 bg-red-50 text-red-600 text-xs rounded-xl flex items-center gap-2">
-          <AlertCircle className="w-4 h-4" />
-          {error}
-        </div>
-      )}
+      {error && <div role="alert" className={FORM_ERROR}>{error}</div>}
       {notice && <p role="status" className="text-xs text-green-700">{notice}</p>}
-      <Button type="submit" disabled={saving} className="font-bold">
-        {saving ? "Menyimpan..." : "Simpan"}
-      </Button>
+      <div className={FORM_FOOTER}>
+        <Button type="submit">{saving ? "Menyimpan..." : "Simpan"}</Button>
+      </div>
+      </fieldset>
     </form>
   );
 }

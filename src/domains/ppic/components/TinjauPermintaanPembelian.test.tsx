@@ -126,9 +126,9 @@ it('PPIC create URL membuka form dengan identitas terisi dari akun', () => {
   installFakeApi({ 'GET /api/v1/tracking/spk': [], 'GET /api/v1/items': paged([]) });
   render(<AuthUserProvider user={{ id: 1, username: 'u', email: 'u@x.id', fullName: 'Dewi', position: 'Staff', roleId: 1, roleName: 'Role', isSuperadmin: false, permissions: ['purchase-request.create'] }}><TambahPpic /></AuthUserProvider>);
   expect(screen.getByLabelText('Nama Barang baris 1')).toBeTruthy();
-  expect((screen.getByLabelText('Bagian / Sub Bagian') as HTMLInputElement).value).toBe('PPIC');
-  expect((screen.getByLabelText('Nama pemohon') as HTMLInputElement).value).toBe('Dewi');
-  expect((screen.getByLabelText('Jabatan') as HTMLInputElement).value).toBe('Staff');
+  expect(screen.getByText('Bagian / Sub bagian:').nextElementSibling?.textContent).toBe('PPIC');
+  expect(screen.getByText('Nama:').nextElementSibling?.textContent).toBe('Dewi');
+  expect(screen.getByText('Jabatan:').nextElementSibling?.textContent).toBe('Staff');
   expect(nav.redirect).not.toHaveBeenCalled();
 });
 

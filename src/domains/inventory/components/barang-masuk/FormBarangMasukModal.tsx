@@ -7,7 +7,8 @@ import SearchableSelect from '@/shared/components/SearchableSelect';
 import QrCameraScanner from '../QrCameraScanner';
 import BarisBarangMasukTable from './BarisBarangMasukTable';
 import HasilQc from './HasilQc';
-import { inputClass, labelClass, rowClass } from './styles';
+import DatePicker from '@/shared/components/DatePicker';
+import { FIELD_GRID, FORM_ERROR, FORM_FOOTER, INPUT, LABEL } from '@/shared/components/form-styles';
 import { useFormBarangMasuk, type SaveBarangMasuk } from './useFormBarangMasuk';
 import { formatDate } from '@/shared/lib/format-date';
 import { Button } from '@/components/ui/button';
@@ -40,30 +41,29 @@ export default function FormBarangMasukModal({ onClose, onSave }: { onClose: () 
 
           {f.preview ? (
             <>
-              <dl className="grid grid-cols-1 md:grid-cols-2 gap-x-16 gap-y-4 mb-4 text-sm">
-                <div className={rowClass}><dt className={labelClass}>Supplier / PO</dt><dd className="font-semibold text-gray-900">
+              <dl className={`${FIELD_GRID} mb-4 text-sm`}>
+                <div className="sm:col-span-2"><dt className={LABEL}>Supplier / PO</dt><dd className="font-semibold text-gray-900">
                   {[...new Set(f.baris.map((row) => row.supplierName))].join(', ')}
                   <span className="ml-2 text-xs font-normal text-gray-500">{[...new Set(f.baris.map((row) => row.poNumber))].join(', ')}</span>
                 </dd></div>
-                <div className={rowClass}><dt className={labelClass}>Tanggal</dt><dd className="font-semibold text-gray-900">{formatDate(f.tanggal)}</dd></div>
+                <div><dt className={LABEL}>Tanggal</dt><dd className="font-semibold text-gray-900">{formatDate(f.tanggal)}</dd></div>
               </dl>
             </>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-16 gap-y-4 mb-6">
-              <div className={rowClass}>
-                <span className={labelClass}>Nomor PO</span>
+            <div className={`${FIELD_GRID} mb-6`}>
+              <div className="sm:col-span-2">
+                <span className={LABEL}>Nomor PO</span>
                 <SearchableSelect value={f.po ? String(f.po.id) : ''} options={f.pilihanPo}
                   onChange={f.pilihPo} pending={f.poLoading}
-                  aria-label="Nomor PO" placeholder="Pilih PO yang sudah disubmit" emptyText="PO tidak tersedia" className={inputClass} />
+                  aria-label="Nomor PO" placeholder="Pilih PO yang sudah disubmit" emptyText="PO tidak tersedia" className={INPUT} />
               </div>
-              <div className={rowClass}>
-                <label htmlFor="barang-masuk-tanggal" className={labelClass}>Tanggal</label>
-                <input id="barang-masuk-tanggal" type="date" value={f.tanggal}
-                  onChange={(event) => f.setTanggal(event.target.value)} className={inputClass} />
+              <div>
+                <label htmlFor="barang-masuk-tanggal" className={LABEL}>Tanggal</label>
+                <DatePicker id="barang-masuk-tanggal" value={f.tanggal} onChange={f.setTanggal} className="h-10 w-full justify-start" />
               </div>
               {f.po && (
-                <div className={rowClass}>
-                  <span className={labelClass}>No SPK</span>
+                <div>
+                  <span className={LABEL}>No SPK</span>
                   <span className="text-sm font-semibold text-gray-900 break-words">{f.spkPo || '-'}</span>
                 </div>
               )}
@@ -87,7 +87,7 @@ export default function FormBarangMasukModal({ onClose, onSave }: { onClose: () 
                     placeholder="Arahkan scanner ke QR barang..."
                     onChange={(event) => { f.setScanValue(event.target.value); f.setScanError(''); }}
                     onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); f.bacaInputScan(); } }}
-                    className={`${inputClass} flex-1 min-w-40 border-2 border-orange-200 py-3`} />
+                    className={`${INPUT} flex-1 min-w-40 border-2 border-orange-200`} />
                   <Button type="button" onClick={f.bacaInputScan} variant="outline">Baca Kode</Button>
                   <Button type="button" aria-pressed={f.cameraOn} onClick={() => { f.setScanError(''); f.setCameraOn((current) => !current); }} variant="outline">
                     <Camera className="w-4 h-4" /> {f.cameraOn ? 'Matikan kamera' : 'Kamera'}
@@ -97,17 +97,17 @@ export default function FormBarangMasukModal({ onClose, onSave }: { onClose: () 
               {f.cameraOn && <div className="mt-4"><QrCameraScanner onScan={(code) => void f.readCode(code)} lockedLabel={f.lockedName} rejected={!!f.scanError}
                 onFail={(message) => { f.setScanError(message); f.setCameraOn(false); }} /></div>}
               {f.pendingScans > 0 && <p role="status" className="mt-2 text-xs text-gray-500">Membaca {f.pendingScans} scan barang...</p>}
-              {f.scanError && <p role="alert" className="mt-3 text-sm text-red-600">{f.scanError}</p>}
+              {f.scanError && <p role="alert" className={`${FORM_ERROR} mt-3`}>{f.scanError}</p>}
             </>
           )}
 
           <BarisBarangMasukTable f={f} />
           <HasilQc f={f} />
-          {visibleError && <p role="alert" className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-600">{visibleError}</p>}
+          {visibleError && <p role="alert" className={`${FORM_ERROR} mt-4`}>{visibleError}</p>}
 
-          <div className="flex flex-wrap items-center justify-between gap-4 mt-3">
+          <div className="flex flex-wrap items-center justify-between gap-4 mt-3 border-t border-gray-200 pt-4">
             <WaktuSekarang />
-            <div className="ml-auto flex flex-wrap items-center justify-end gap-3">
+            <div className={`${FORM_FOOTER} ml-auto border-0 pt-0`}>
               {f.preview ? (
                 <>
                   <Button type="button" disabled={f.saving} onClick={f.kembaliEdit} variant="outline">Kembali Edit</Button>

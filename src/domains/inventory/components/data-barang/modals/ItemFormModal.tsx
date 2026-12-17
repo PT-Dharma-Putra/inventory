@@ -1,5 +1,7 @@
+import type { FormEvent } from 'react';
 import Modal from '@/shared/components/Modal';
 import { Button } from '@/components/ui/button';
+import { FORM_ERROR, FORM_FOOTER, INPUT, LABEL } from '@/shared/components/form-styles';
 
 export type ItemForm = { name: string; unit: string; category: string };
 
@@ -15,67 +17,54 @@ type Props = {
 };
 
 // Form tambah/edit barang (PPIC).
+// ponytail: Satuan/Kategori tetap <select> native (tes ppic memilihnya lewat nilai); pindah ke SelectField bila tes itu ikut diubah.
 export default function ItemFormModal({ form, setForm, units, categories, error, saving, onSave, onCancel }: Props) {
+  const submit = (e: FormEvent) => { e.preventDefault(); onSave(); };
   return (
-    <Modal
-      title="Data barang"
-      onClose={onCancel}
-      size="md"
-      footer={
-        <>
-          <Button onClick={onCancel} variant="outline">
-            Batal
-          </Button>
-          <Button onClick={onSave} disabled={saving}>
-            {saving ? "Menyimpan..." : "Simpan"}
-          </Button>
-        </>
-      }
-    >
-        <div className="space-y-5">
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1.5">Nama</label>
-            <input
-              type="text"
-              value={form.name}
-              maxLength={191}
-              onChange={(e) => setForm({...form, name: e.target.value})}
-              placeholder="Masukan nama barang"
-              className="w-full px-4 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500 outline-none transition-all sm:text-sm text-gray-900 placeholder:text-gray-400"
-            />
-          </div>
-
-          <div className="grid grid-cols-2 gap-4">
+    <Modal title="Data barang" onClose={() => { if (!saving) onCancel(); }} size="md">
+      <form onSubmit={submit} noValidate>
+        <fieldset disabled={saving} className="min-w-0 border-0 p-0 m-0">
+          <div className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">Satuan</label>
-              <select
-                value={form.unit}
-                onChange={(e) => setForm({...form, unit: e.target.value})}
-                className="w-full px-4 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500 outline-none transition-all appearance-none sm:text-sm text-gray-700 bg-white"
-              >
-                <option value="" disabled className="text-gray-400">Pilih satuan</option>
-                {units.map((u) => <option key={u} value={u}>{u}</option>)}
-              </select>
+              <label htmlFor="item-name" className={LABEL}>Nama</label>
+              <input
+                id="item-name"
+                type="text"
+                value={form.name}
+                maxLength={191}
+                autoFocus
+                onChange={(e) => setForm({ ...form, name: e.target.value })}
+                placeholder="Masukan nama barang"
+                className={INPUT}
+              />
             </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">Kategori</label>
-              <select
-                value={form.category}
-                onChange={(e) => setForm({...form, category: e.target.value})}
-                className="w-full px-4 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500 outline-none transition-all appearance-none sm:text-sm text-gray-700 bg-white"
-              >
-                <option value="" disabled className="text-gray-400">Pilih Kategori</option>
-                {categories.map((c) => <option key={c} value={c}>{c}</option>)}
-              </select>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label htmlFor="item-unit" className={LABEL}>Satuan</label>
+                <select id="item-unit" value={form.unit} onChange={(e) => setForm({ ...form, unit: e.target.value })} className={INPUT}>
+                  <option value="" disabled>Pilih satuan</option>
+                  {units.map((u) => <option key={u} value={u}>{u}</option>)}
+                </select>
+              </div>
+              <div>
+                <label htmlFor="item-category" className={LABEL}>Kategori</label>
+                <select id="item-category" value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} className={INPUT}>
+                  <option value="" disabled>Pilih Kategori</option>
+                  {categories.map((c) => <option key={c} value={c}>{c}</option>)}
+                </select>
+              </div>
             </div>
           </div>
 
-        </div>
+          {error && <div role="alert" className={`${FORM_ERROR} mt-4 mb-0`}>{error}</div>}
 
-        {error && (
-          <div className="mt-5 p-3 bg-red-50 text-red-600 text-sm rounded-xl">{error}</div>
-        )}
-
+          <div className={`${FORM_FOOTER} mt-6`}>
+            <Button type="button" onClick={onCancel} variant="outline">Batal</Button>
+            <Button type="submit" disabled={saving}>{saving ? 'Menyimpan...' : 'Simpan'}</Button>
+          </div>
+        </fieldset>
+      </form>
     </Modal>
   );
 }

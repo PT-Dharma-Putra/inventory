@@ -1,7 +1,9 @@
+import type { FormEvent } from 'react';
 import Modal from '@/shared/components/Modal';
 import { decimalOnlyMax } from '@/shared/lib/input';
 import type { ItemListRow } from '@/domains/inventory/types';
 import { Button } from '@/components/ui/button';
+import { FORM_ERROR, FORM_FOOTER, INPUT, LABEL } from '@/shared/components/form-styles';
 
 type Props = {
   item: ItemListRow;
@@ -17,51 +19,53 @@ type Props = {
 
 // Sesuaikan stok satu barang (Superadmin): perubahan boleh negatif dan wajib ada alasan.
 export default function AdjustStokModal({ item, delta, setDelta, reason, setReason, error, saving, onSave, onClose }: Props) {
+  const submit = (e: FormEvent) => { e.preventDefault(); onSave(); };
   return (
-    <Modal
-      title={`Sesuaikan stok · ${item.name}`}
-      onClose={onClose}
-      footer={
-        <Button onClick={onSave} disabled={saving}>
-          {saving ? "Menyimpan..." : "Simpan"}
-        </Button>
-      }
-    >
-        <p className="text-sm text-gray-500 mb-6">
-          Stok saat ini: <span className="font-bold text-gray-800">{item.stock} {item.unit}</span>
-        </p>
+    <Modal title={`Sesuaikan stok · ${item.name}`} onClose={() => { if (!saving) onClose(); }}>
+      <form onSubmit={submit} noValidate>
+        <fieldset disabled={saving} className="min-w-0 border-0 p-0 m-0">
+          <p className="text-sm text-gray-500 mb-4">
+            Stok saat ini: <span className="font-semibold text-gray-800">{item.stock} {item.unit}</span>
+          </p>
 
-        <div className="flex flex-col sm:flex-row gap-6 mb-6">
-          <div className="flex-1">
-            <label className="block text-sm font-semibold text-gray-700 mb-2">Perubahan Jumlah</label>
-            <input
-              type="text"
-              inputMode="decimal"
-              autoComplete="off"
-              maxLength={12}
-              placeholder="Contoh: 10 atau -5"
-              className="w-full border border-gray-200 bg-gray-50/50 rounded-xl py-2.5 px-4 text-gray-700 placeholder-gray-400 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 focus:bg-white transition-all duration-200"
-              value={delta}
-              onChange={(e) => setDelta((e.target.value.startsWith('-') ? '-' : '') + decimalOnlyMax(e.target.value, 3))}
-            />
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label htmlFor="adjust-delta" className={LABEL}>Perubahan Jumlah</label>
+              <input
+                id="adjust-delta"
+                type="text"
+                inputMode="decimal"
+                autoComplete="off"
+                autoFocus
+                maxLength={12}
+                placeholder="Contoh: 10 atau -5"
+                className={INPUT}
+                value={delta}
+                onChange={(e) => setDelta((e.target.value.startsWith('-') ? '-' : '') + decimalOnlyMax(e.target.value, 3))}
+              />
+            </div>
+            <div>
+              <label htmlFor="adjust-reason" className={LABEL}>Alasan</label>
+              <input
+                id="adjust-reason"
+                type="text"
+                placeholder="Contoh: Penerimaan PO-2026-09-001"
+                className={INPUT}
+                value={reason}
+                maxLength={255}
+                onChange={(e) => setReason(e.target.value)}
+              />
+            </div>
           </div>
-          <div className="flex-1">
-            <label className="block text-sm font-semibold text-gray-700 mb-2">Alasan</label>
-            <input
-              type="text"
-              placeholder="Contoh: Penerimaan PO-2026-09-001"
-              className="w-full border border-gray-200 bg-gray-50/50 rounded-xl py-2.5 px-4 text-gray-700 placeholder-gray-400 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 focus:bg-white transition-all duration-200"
-              value={reason}
-              maxLength={255}
-              onChange={(e) => setReason(e.target.value)}
-            />
+
+          {error && <div role="alert" className={`${FORM_ERROR} mt-4 mb-0`}>{error}</div>}
+
+          <div className={`${FORM_FOOTER} mt-6`}>
+            <Button type="button" variant="outline" onClick={onClose}>Batal</Button>
+            <Button type="submit" disabled={saving}>{saving ? 'Menyimpan...' : 'Simpan'}</Button>
           </div>
-        </div>
-
-        {error && (
-          <div className="mb-4 p-3 bg-red-50 text-red-600 text-sm rounded-lg">{error}</div>
-        )}
-
+        </fieldset>
+      </form>
     </Modal>
   );
 }

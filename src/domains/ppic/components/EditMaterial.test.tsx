@@ -24,14 +24,12 @@ describe('EditMaterial kuota validation', () => {
     render(<EditMaterialPPIC />);
     const kuota = await screen.findByLabelText('Kuota alokasi baris 1') as HTMLInputElement;
     fireEvent.change(kuota, { target: { value: '' } });
-    expect(kuota.className).not.toContain('bg-red-50');
     expect(kuota.getAttribute('aria-invalid')).toBe('false');
 
     fireEvent.click(screen.getByRole('button', { name: 'Simpan Perubahan' }));
-    await waitFor(() => expect(kuota.className).toContain('bg-red-50'));
-    expect(kuota.getAttribute('aria-invalid')).toBe('true');
+    await waitFor(() => expect(kuota.getAttribute('aria-invalid')).toBe('true'));
 
     fireEvent.change(kuota, { target: { value: '5' } });
-    expect(kuota.className).not.toContain('bg-red-50');
+    expect(kuota.getAttribute('aria-invalid')).toBe('false');
   });
 });

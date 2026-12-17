@@ -6,6 +6,7 @@ import { importLocationData, listLocations } from '../api';
 import { fetchAllPages } from '@/shared/lib/fetch-all';
 import type { LocationDataImportRow } from './DataLokasi';
 import { Button } from '@/components/ui/button';
+import { FORM_ERROR, FORM_FOOTER, INPUT, LABEL } from '@/shared/components/form-styles';
 
 export const MAX_LOKASI = 2000;
 const MAX_KOLOM_BARIS = 99;
@@ -39,7 +40,7 @@ export function generateLocations(raks: string[], kolom: [number, number], baris
   return rows;
 }
 
-const input = "w-full border border-gray-200 bg-gray-50/50 rounded-lg py-2.5 px-3 text-gray-700 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary focus:bg-white text-sm";
+const input = INPUT;
 
 export default function BatchLokasiModal({ onClose, onSaved }: { onClose: () => void; onSaved: (notice: string) => void }) {
   const [raks, setRaks] = useState("");
@@ -93,7 +94,7 @@ export default function BatchLokasiModal({ onClose, onSaved }: { onClose: () => 
 
   const range = (label: string, val: [string, string], set: (v: [string, string]) => void) => (
     <div className="flex-1">
-      <span className="block text-sm font-semibold text-gray-700 mb-2">{label}</span>
+      <span className={LABEL}>{label}</span>
       <div className="flex items-center gap-2">
         <input type="number" min={1} max={99} aria-label={`${label} dari`} className={input} value={val[0]} onChange={(e) => set([e.target.value, val[1]])} />
         <span className="text-gray-400 text-sm">s/d</span>
@@ -103,34 +104,28 @@ export default function BatchLokasiModal({ onClose, onSaved }: { onClose: () => 
   );
 
   return (
-    <Modal
-      title="Tambah lokasi batch"
-      onClose={onClose}
-      footer={
-        <Button onClick={simpan} disabled={saving || checking || newRows.length === 0}>
-          {saving ? "Menyimpan..." : `Simpan ${newRows.length} lokasi`}
-        </Button>
-      }
-    >
-        <div className="mb-5">
-          <label htmlFor="batch-rak" className="block text-sm font-semibold text-gray-700 mb-2">Rak</label>
+    <Modal title="Tambah lokasi batch" onClose={() => { if (!saving) onClose(); }}>
+      <form onSubmit={(e) => { e.preventDefault(); void simpan(); }} noValidate>
+      <fieldset disabled={saving} className="min-w-0 border-0 p-0 m-0">
+        <div className="mb-4">
+          <label htmlFor="batch-rak" className={LABEL}>Rak</label>
           <input id="batch-rak" className={input} placeholder="Contoh: A-C atau F,G,H,I" value={raks} onChange={(e) => setRaks(e.target.value)} />
         </div>
-        <div className="flex flex-col sm:flex-row gap-6 mb-5">
+        <div className="flex flex-col sm:flex-row gap-6 mb-4">
           {range("Kolom", kolomRaw, setKolom)}
           {range("Baris", barisRaw, setBaris)}
         </div>
-        <div className="mb-5">
-          <label htmlFor="batch-ket" className="block text-sm font-semibold text-gray-700 mb-2">Keterangan <span className="font-normal text-gray-400">(opsional, untuk semua)</span></label>
+        <div className="mb-4">
+          <label htmlFor="batch-ket" className={LABEL}>Keterangan <span className="font-normal text-gray-400">(opsional, untuk semua)</span></label>
           <input id="batch-ket" maxLength={255} className={input} value={keterangan} onChange={(e) => setKeterangan(e.target.value)} />
         </div>
 
         {ignored.length > 0 && <p role="status" className="mb-2 text-sm text-amber-700">{ignored.join(", ")} diabaikan (bukan huruf atau rentang huruf).</p>}
-        {tooMany && <p role="alert" className="mb-2 text-sm text-red-600">Terlalu banyak lokasi ({total.toLocaleString("id-ID")}). Maksimal {MAX_LOKASI.toLocaleString("id-ID")} sekali buat.</p>}
+        {tooMany && <p role="alert" className={`${FORM_ERROR} mb-2`}>Terlalu banyak lokasi ({total.toLocaleString("id-ID")}). Maksimal {MAX_LOKASI.toLocaleString("id-ID")} sekali buat.</p>}
         {checking && <p className="mb-2 text-sm text-gray-500">Memeriksa kode lokasi yang sudah ada...</p>}
         {checkError && <p className="mb-2 text-sm text-amber-700">{checkError}</p>}
         {duplicates.length > 0 && (
-          <p role="alert" className="mb-2 text-sm text-red-600">
+          <p role="alert" className={`${FORM_ERROR} mb-2`}>
             {duplicates.length} kode sudah ada dan tidak akan ditambahkan: {duplicates.slice(0, 10).map((row) => row.code).join(", ")}
             {duplicates.length > 10 && `, +${duplicates.length - 10} lainnya`}.
           </p>
@@ -143,8 +138,16 @@ export default function BatchLokasiModal({ onClose, onSaved }: { onClose: () => 
           })}
         </div>
 
-        {error && <div className="mb-4 p-3 bg-red-50 text-red-600 text-sm rounded-lg">{error}</div>}
+        {error && <div role="alert" className={FORM_ERROR}>{error}</div>}
 
+        <div className={FORM_FOOTER}>
+          <Button type="button" variant="outline" onClick={onClose}>Batal</Button>
+          <Button type="submit" disabled={saving || checking || newRows.length === 0}>
+            {saving ? "Menyimpan..." : `Simpan ${newRows.length} lokasi`}
+          </Button>
+        </div>
+      </fieldset>
+      </form>
     </Modal>
   );
 }

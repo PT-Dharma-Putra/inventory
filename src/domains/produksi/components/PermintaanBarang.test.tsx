@@ -223,7 +223,11 @@ describe('Permintaan Barang Produksi', () => {
     fireEvent.change(screen.getByLabelText('ID Stok / Internal'), { target: { value: 'STOK-123' } });
     fireEvent.change(screen.getByLabelText('Nama Item'), { target: { value: 'Rak Stok' } });
     fireEvent.click(screen.getByRole('button', { name: 'Input Manual' }));
-    await choose('Nama material baris 1', 'Triplex (BRG-1)');
+    // The option list re-renders while items load, so a click can land on a detached option: retry until the row took the material.
+    await waitFor(async () => {
+      if (!screen.queryByRole('combobox', { name: 'Nama material Triplex' })) await choose('Nama material baris 1', 'Triplex (BRG-1)');
+      expect(screen.getByRole('combobox', { name: 'Nama material Triplex' })).toBeTruthy();
+    });
     fireEvent.click(screen.getByRole('button', { name: 'Simpan + Cetak' }));
     expect(screen.getByText('Pengajuan tidak mengurangi stok gudang.', { exact: false })).toBeTruthy();
     expect(screen.queryByRole('columnheader', { name: 'Sisa Setelah Keluar' })).toBeNull();

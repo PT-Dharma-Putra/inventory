@@ -14,6 +14,8 @@ import { createPurchaseOrder, savePurchaseRequestMapping, submitPurchaseOrder } 
 import { todayIso } from '@/domains/inventory/date';
 import { useSupplierSearch } from '@/domains/purchasing/use-supplier-search';
 import SearchableSelect from '@/shared/components/SearchableSelect';
+import DatePicker from '@/shared/components/DatePicker';
+import { FIELD_GRID, FORM_ERROR, FORM_FOOTER, LABEL, LINE_INPUT, LINE_TABLE, LINE_TD, LINE_TH, LINE_THEAD, LINE_WRAP } from '@/shared/components/form-styles';
 import { INTEGER_INPUT, decimalOnly, digitsOnly, parsePpn } from '@/shared/lib/input';
 import { lihatPermintaanPath, lihatPermintaanPoPath, po_barang_path, rekap_pembelian_path } from '@/domains/purchasing/data/pembelian';
 import type { PurchaseOrder, Supplier } from '@/domains/purchasing/types';
@@ -26,9 +28,7 @@ import { groupPoPreparation, readPoPreparation, type PreparedPoLine } from '../p
 
 type BarisHarga = { kodeBarang: string; harga: string; diskon: string };
 
-const cellClass = 'px-3 py-2 border-b border-r border-gray-300';
-const fieldClass = 'w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-sm text-gray-800 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors';
-const cellInputClass = 'w-full min-w-24 px-2 py-1 bg-white border border-gray-300 rounded-md text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors';
+const cellInputClass = `${LINE_INPUT} min-w-28`;
 const dividerClass = 'border-t border-gray-400 my-6';
 
 // Input kosong atau bukan angka dihitung 0
@@ -335,13 +335,11 @@ function FormPemesanan({ permintaan, proyek, noSpk, showHeader, poState, initial
 
         <h3 className="mb-4 text-sm font-bold text-gray-900">Proyek: {proyek || 'Belum diisi'}{noSpk ? ` — No SPK: ${noSpk}` : ''}{initialSupplier && ` — Supplier: ${initialSupplier.name}`}</h3>
         {pesanan.map(({ po }) => <p key={po.id} role="status" className="mb-3 text-sm text-green-700">PO {po.nomorPo} berhasil disimpan sebagai DRAFT untuk proyek {proyek}.</p>)}
-        <fieldset disabled={saving}>
-        {/* Nomor & tanggal PO */}
-        <div className="flex flex-col gap-2 max-w-sm">
-          <div className="flex items-center gap-2">
-            <label htmlFor={`${idPrefix}-po-tanggal`} className="w-24 shrink-0 text-sm font-medium text-gray-800">Tanggal PO</label>
-            <span className="text-gray-800">:</span>
-            <input id={`${idPrefix}-po-tanggal`} type="date" value={tanggalPo} onChange={(e) => setTanggalPo(e.target.value)} className={fieldClass} />
+        <fieldset disabled={saving} className="min-w-0 border-0 p-0 m-0">
+        <div className={FIELD_GRID}>
+          <div>
+            <label htmlFor={`${idPrefix}-po-tanggal`} className={LABEL}>Tanggal PO</label>
+            <DatePicker id={`${idPrefix}-po-tanggal`} value={tanggalPo} onChange={setTanggalPo} className="h-10 w-full justify-start" />
           </div>
         </div>
 
@@ -362,10 +360,12 @@ function FormPemesanan({ permintaan, proyek, noSpk, showHeader, poState, initial
                           ]}
                           placeholder="Kode Supplier"
                           aria-label="Data Supplier"
+                          onPicked={() => document.getElementById(`${idPrefix}-pic`)?.focus()}
                           className={cellInputClass}
                         />
           }
           supplierError={supplierError}
+          picId={`${idPrefix}-pic`}
           pic={picSupplier}
           onPicChange={setPicSupplier}
           project={proyek}
@@ -374,23 +374,23 @@ function FormPemesanan({ permintaan, proyek, noSpk, showHeader, poState, initial
         <hr className={dividerClass} />
 
         {/* Daftar barang */}
-        <h3 className="text-xs font-bold text-gray-900 mb-3">Daftar / Spesifikasi Barang Yang Dipesan :</h3>
-        {poError && <p role="alert" className="mb-3 text-sm text-red-600">{poError} <Button type="button" variant="link" onClick={reload} className="h-auto p-0 text-sm text-red-600 underline">Coba lagi</Button></p>}
-        {!proyek && <p role="alert" className="mb-3 text-sm text-red-600">Proyek barang belum diisi. Perbaiki permintaan pembelian terlebih dahulu.</p>}
+        <h3 className="text-sm font-semibold text-gray-900 mb-3">Daftar / Spesifikasi Barang yang Dipesan</h3>
+        {poError && <p role="alert" className={FORM_ERROR}>{poError} <Button type="button" variant="link" onClick={reload} className="h-auto p-0 text-sm text-red-600 underline">Coba lagi</Button></p>}
+        {!proyek && <p role="alert" className={FORM_ERROR}>Proyek barang belum diisi. Perbaiki permintaan pembelian terlebih dahulu.</p>}
         {poLoading && <p className="mb-3 text-sm text-gray-500">Memuat PO sebelumnya...</p>}
-        <div className="overflow-x-auto border-t border-l border-gray-300 rounded-sm">
-          <table className="w-full text-left text-sm whitespace-nowrap border-collapse">
-            <thead className="bg-gray-100 text-gray-900 font-bold text-xs">
+        <div className={LINE_WRAP}>
+          <table className={`${LINE_TABLE} whitespace-nowrap`}>
+            <thead className={LINE_THEAD}>
               <tr>
-                <th scope="col" className={`${cellClass} w-24 text-center`}>Pilih</th>
-                <th scope="col" className={`${cellClass} w-12 text-center`}>No.</th>
-                <th scope="col" className={`${cellClass} text-center`}>Kode Barang</th>
-                <th scope="col" className={`${cellClass} text-center`}>Nama Item / Barang</th>
-                <th scope="col" className={`${cellClass} text-center`}>Satuan</th>
-                <th scope="col" className={`${cellClass} text-center`}>Jumlah</th>
-                <th scope="col" className={`${cellClass} text-center`}>Harga / Sat (Rp)</th>
-                <th scope="col" className={`${cellClass} text-center`}>Diskon (Rp)</th>
-                <th scope="col" className={`${cellClass} text-center uppercase`}>Total Harga (Rp)</th>
+                <th scope="col" className={cn(LINE_TH, 'w-24 text-center')}>Pilih</th>
+                <th scope="col" className={cn(LINE_TH, 'w-12 text-center')}>No.</th>
+                <th scope="col" className={cn(LINE_TH, 'text-center')}>Kode Barang</th>
+                <th scope="col" className={cn(LINE_TH, 'text-center')}>Nama Item / Barang</th>
+                <th scope="col" className={cn(LINE_TH, 'text-center')}>Satuan</th>
+                <th scope="col" className={cn(LINE_TH, 'text-center')}>Jumlah</th>
+                <th scope="col" className={cn(LINE_TH, 'text-center')}>Harga / Sat (Rp)</th>
+                <th scope="col" className={cn(LINE_TH, 'text-center')}>Diskon (Rp)</th>
+                <th scope="col" className={cn(LINE_TH, 'text-center')}>Total Harga (Rp)</th>
               </tr>
             </thead>
             <tbody className="text-gray-800">
@@ -398,7 +398,7 @@ function FormPemesanan({ permintaan, proyek, noSpk, showHeader, poState, initial
                 const sudah = sudahDipesan.has(b.index);
                 return (
                   <tr key={`${b.namaBarang}-${b.index}`} className={b.dipilih ? '' : 'opacity-50'}>
-                    <td className={`${cellClass} text-center`}>
+                    <td className={`${LINE_TD} text-center`}>
                       {sudah ? (
                         <span className="text-xs text-gray-400">Sudah dipesan</span>
                       ) : preparedLines ? (
@@ -408,8 +408,8 @@ function FormPemesanan({ permintaan, proyek, noSpk, showHeader, poState, initial
                           aria-label={`Pilih ${b.namaBarang}`} />
                       )}
                     </td>
-                    <td className={`${cellClass} text-center`}>{b.index + 1}.</td>
-                    <td className={cellClass}>
+                    <td className={`${LINE_TD} text-center`}>{b.index + 1}.</td>
+                    <td className={LINE_TD}>
                       <input
                         type="text"
                         maxLength={191}
@@ -419,10 +419,10 @@ function FormPemesanan({ permintaan, proyek, noSpk, showHeader, poState, initial
                         className={cellInputClass}
                       />
                     </td>
-                    <td className={cellClass}>{b.namaBarang}</td>
-                    <td className={`${cellClass} text-center`}>{b.satuan}</td>
-                    <td className={`${cellClass} text-center`}>{formatAngka(b.qty)}</td>
-                    <td className={cellClass}>
+                    <td className={LINE_TD}>{b.namaBarang}</td>
+                    <td className={`${LINE_TD} text-center`}>{b.satuan}</td>
+                    <td className={`${LINE_TD} text-center`}>{formatAngka(b.qty)}</td>
+                    <td className={LINE_TD}>
                       <input
                         {...INTEGER_INPUT}
                         maxLength={9}
@@ -437,7 +437,7 @@ function FormPemesanan({ permintaan, proyek, noSpk, showHeader, poState, initial
                         return prepared ? <span className="mt-1 block text-xs text-gray-500">Harga terbaru: {prepared.hargaTerbaru > 0 ? formatAngka(prepared.hargaTerbaru) : '-'}</span> : null;
                       })()}
                     </td>
-                    <td className={cellClass}>
+                    <td className={LINE_TD}>
                       <input
                         {...INTEGER_INPUT}
                         maxLength={9}
@@ -448,13 +448,13 @@ function FormPemesanan({ permintaan, proyek, noSpk, showHeader, poState, initial
                         className={`${cellInputClass} text-right`}
                       />
                     </td>
-                    <td className={`${cellClass} text-right font-semibold ${b.total < 0 ? 'text-red-600' : ''}`}>{formatAngka(b.total)}</td>
+                    <td className={`${LINE_TD} text-right font-semibold ${b.total < 0 ? 'text-red-600' : ''}`}>{formatAngka(b.total)}</td>
                   </tr>
                 );
               })}
               {permintaan.barang.length === 0 && (
                 <tr>
-                  <td colSpan={9} className={`${cellClass} px-6 py-10 text-center text-gray-400 italic`}>
+                  <td colSpan={9} className={`${LINE_TD} px-6 py-10 text-center text-gray-400 italic`}>
                     Belum ada barang pada permintaan ini.
                   </td>
                 </tr>
@@ -477,10 +477,10 @@ function FormPemesanan({ permintaan, proyek, noSpk, showHeader, poState, initial
         <div className="border-t-4 border-double border-gray-400 mt-6" />
 
         {formError && (
-          <p role="alert" className="mt-4 p-3 bg-red-50 text-red-600 text-sm rounded-lg">{formError}</p>
+          <p role="alert" className={`${FORM_ERROR} mt-4`}>{formError}</p>
         )}
 
-        <div className="flex justify-end mt-8">
+        <div className={`${FORM_FOOTER} mt-6`}>
           <Button type="submit" disabled={saving || poLoading || !!poError || sisaBarang.length === 0 || !proyek}>{saving ? 'Menyimpan...' : 'Simpan Draft'}</Button>
         </div>
         </fieldset>

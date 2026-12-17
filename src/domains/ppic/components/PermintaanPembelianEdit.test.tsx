@@ -38,14 +38,15 @@ describe('purchase request edit routes', () => {
     render(withUser(<Page />, ['purchase-request.create']));
     expect(screen.getByRole('status').textContent).toBe('Memuat data...');
     expect(await screen.findByRole('heading', { name: 'Edit permintaan pembelian' })).toBeTruthy();
-    expect((screen.getByLabelText('Nama pemohon') as HTMLInputElement).value).toBe('Fauzi');
+    expect(screen.getAllByText('Fauzi').length).toBeGreaterThan(0);
     expect((screen.getByLabelText('Nama Barang baris 1') as HTMLInputElement).value).toBe('Paku');
     expect((screen.getByLabelText('QTY baris 1') as HTMLInputElement).value).toBe('5');
     expect(screen.queryByRole('heading', { name: 'Daftar permintaan pembelian' })).toBeNull();
     expect(push).not.toHaveBeenCalled();
 
     fireEvent.change(screen.getByLabelText('QTY baris 1'), { target: { value: '8' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Simpan Perubahan' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Periksa' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Konfirmasi simpan' }));
     await waitFor(() => expect(push).toHaveBeenCalledWith(basePath));
     expect(api.calls('GET /api/v1/approvals/7')).toHaveLength(1);
     expect(api.calls('GET /api/v1/approvals')).toHaveLength(0);
@@ -60,7 +61,7 @@ describe('purchase request edit routes', () => {
     installFakeApi({ 'GET /api/v1/approvals/7': { request: request(status), actions: [] } });
     render(withUser(<GudangEditPage />, ['purchase-request.create']));
     expect(await screen.findByText(/Permintaan ini tidak dapat diedit/)).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Simpan Perubahan' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Periksa' })).toBeNull();
     expect(push).not.toHaveBeenCalled();
   });
 
@@ -68,14 +69,14 @@ describe('purchase request edit routes', () => {
     installFakeApi({ 'GET /api/v1/approvals/7': { request: request('pending', 42), actions: [] } });
     render(withUser(<GudangEditPage />, ['purchase-request.create']));
     expect(await screen.findByText(/Permintaan ini tidak dapat diedit/)).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Simpan Perubahan' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Periksa' })).toBeNull();
   });
 
   it('shows a loading error without navigating back to the list', async () => {
     installFakeApi({ 'GET /api/v1/approvals/7': fail(500, 'Gagal mengambil permintaan') });
     render(withUser(<GudangEditPage />, ['purchase-request.create']));
     expect((await screen.findByRole('alert')).textContent).toBe('Gagal mengambil permintaan');
-    expect(screen.queryByRole('button', { name: 'Simpan Perubahan' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Periksa' })).toBeNull();
     expect(push).not.toHaveBeenCalled();
   });
 });

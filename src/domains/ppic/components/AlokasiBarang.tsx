@@ -1,7 +1,7 @@
 "use client";
 
-import { Button } from '@/components/ui/button';
-import React, { useState } from 'react';
+import { Button, buttonVariants } from '@/components/ui/button';
+import { useState } from 'react';
 import { useCan } from '@/domains/auth/user-context';
 import NoPermission from './NoPermission';
 import Link from 'next/link';
@@ -14,20 +14,7 @@ import { ApiError } from '@/shared/lib/api-client';
 import { useApiData } from '@/shared/lib/use-api-data';
 import { spk_internal_path } from '@/domains/ppic/data/spk-internal';
 import { INTEGER_INPUT, digitsOnly } from '@/shared/lib/input';
-
-const fieldClass = 'w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors';
-const readOnlyFieldClass = 'w-full px-3 py-2 border border-gray-300 rounded-lg text-sm text-gray-800 bg-gray-50 cursor-default focus:outline-none';
-const orangeButtonClass = 'min-w-24 px-8 py-2.5 bg-primary text-white font-semibold rounded-xl hover:bg-primary/90 shadow-sm shadow-orange-500/20 transition-all text-sm text-center disabled:opacity-50 disabled:cursor-not-allowed';
-
-function Field({ id, label, children }: { id: string; label: string; children: React.ReactNode }) {
-  return (
-    <div className="flex items-start gap-2">
-      <label htmlFor={id} className="w-40 shrink-0 py-2 text-sm font-medium text-gray-800">{label}</label>
-      <span className="py-2 text-gray-800">:</span>
-      <div className="flex-1 min-w-0">{children}</div>
-    </div>
-  );
-}
+import { FIELD_GRID, FORM_ERROR, FORM_FOOTER, INPUT, LABEL, TEXTAREA } from '@/shared/components/form-styles';
 
 export default function AlokasiBarangPPIC() {
   const canAllocate = useCan('spk-internal.allocate');
@@ -71,7 +58,7 @@ export default function AlokasiBarangPPIC() {
   // Stock bebas = stok yang belum dikaitkan ke SPK klien mana pun
   const stockBebas = spk.totalBisaPakai;
 
-  const handleKaitkan = async (e: React.SubmitEvent<HTMLFormElement>) => {
+  const handleKaitkan = async (e: React.FormEvent) => {
     e.preventDefault();
     if (saving) return;
     const jumlahMutasi = Number(jumlah);
@@ -105,70 +92,53 @@ export default function AlokasiBarangPPIC() {
       {header}
 
       <form onSubmit={handleKaitkan} noValidate className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-x-16 gap-y-4 max-w-4xl mb-6">
-          <Field id="alokasi-spk-internal" label="No. SPK Internal">
-            <input id="alokasi-spk-internal" type="text" readOnly value={spk.noSpk} className={readOnlyFieldClass} />
-          </Field>
-          <Field id="alokasi-spk-klien" label="Pilih SPK Klien">
-            <SearchableSelect
-              value={spkKlien}
-              onChange={(v) => { const d = dokubahRows.find((item) => item.noSpk === v); setSpkKlien(v); setSpkKlienLabel(d ? `${v} - ${d.client}` : v === spkKlien ? spkKlienLabel : v); }}
-              onSearch={searchDokubah}
-              pending={dokubahPending}
-              // SPK Klien terpilih tetap ada di pilihan walau di luar hasil pencarian terakhir
-              options={[
-                ...(spkKlien && !dokubahRows.some((item) => item.noSpk === spkKlien) ? [{ value: spkKlien, label: spkKlienLabel }] : []),
-                ...dokubahRows.map((item) => ({ value: item.noSpk, label: `${item.noSpk} - ${item.client}` })),
-              ]}
-              placeholder="Pilih SPK Klien"
-              aria-label="Pilih SPK Klien"
-              className={fieldClass}
-            />
-          </Field>
+        <fieldset disabled={saving} className="min-w-0 border-0 p-0 m-0">
+          <dl className="mb-4 flex flex-wrap gap-x-8 gap-y-1 text-sm">
+            <div><dt className="inline text-gray-500">No. SPK Internal: </dt><dd className="inline font-medium text-gray-900">{spk.noSpk}</dd></div>
+            <div><dt className="inline text-gray-500">SKU &amp; Nama Barang: </dt><dd className="inline font-medium text-gray-900">{spk.sku} - {spk.namaBarang}</dd></div>
+            <div><dt className="inline text-gray-500">Stock bebas: </dt><dd className={`inline font-medium ${stockBebas === 0 ? 'text-red-600' : 'text-gray-900'}`}>{stockBebas} pcs</dd></div>
+          </dl>
+          <div className={FIELD_GRID}>
+            <div className="sm:col-span-2">
+              <p className={LABEL}>Pilih SPK Klien</p>
+              <SearchableSelect
+                value={spkKlien}
+                onChange={(v) => { const d = dokubahRows.find((item) => item.noSpk === v); setSpkKlien(v); setSpkKlienLabel(d ? `${v} - ${d.client}` : v === spkKlien ? spkKlienLabel : v); }}
+                onSearch={searchDokubah}
+                pending={dokubahPending}
+                // SPK Klien terpilih tetap ada di pilihan walau di luar hasil pencarian terakhir
+                options={[
+                  ...(spkKlien && !dokubahRows.some((item) => item.noSpk === spkKlien) ? [{ value: spkKlien, label: spkKlienLabel }] : []),
+                  ...dokubahRows.map((item) => ({ value: item.noSpk, label: `${item.noSpk} - ${item.client}` })),
+                ]}
+                placeholder="Pilih SPK Klien"
+                aria-label="Pilih SPK Klien"
+                className={INPUT}
+              />
+            </div>
+            <div>
+              <label htmlFor="alokasi-jumlah" className={LABEL}>Jumlah Mutasi</label>
+              <input id="alokasi-jumlah" {...INTEGER_INPUT} maxLength={9} value={jumlah} onChange={(e) => setJumlah(digitsOnly(e.target.value))} placeholder="0" className={`${INPUT} text-right`} />
+            </div>
+          </div>
 
-          <Field id="alokasi-barang" label="SKU & Nama Barang">
-            <input id="alokasi-barang" type="text" readOnly value={`${spk.sku} - ${spk.namaBarang}`} className={readOnlyFieldClass} />
-            <p className={`mt-1 text-xs text-right font-medium ${stockBebas === 0 ? 'text-red-600' : 'text-gray-700'}`}>
-              Stock bebas : {stockBebas} pcs
+          <div className="mt-4 max-w-4xl">
+            <label htmlFor="alokasi-catatan" className={LABEL}>Catatan</label>
+            <textarea id="alokasi-catatan" rows={4} maxLength={500} value={catatan} onChange={(e) => setCatatan(e.target.value)} placeholder="Tulis catatan (opsional)" className={`${TEXTAREA} resize-y`} />
+          </div>
+
+          {(formError || dokubahError) && <p role="alert" className={`mt-4 ${FORM_ERROR}`}>{formError || dokubahError}</p>}
+          {stockBebas === 0 && (
+            <p className="mt-4 p-3 bg-amber-50 text-amber-700 text-sm rounded-lg">
+              Stock bebas barang ini sudah habis, jadi tidak ada yang bisa dikaitkan ke SPK Klien.
             </p>
-          </Field>
-          <Field id="alokasi-jumlah" label="Jumlah Mutasi">
-            <input
-              id="alokasi-jumlah"
-              {...INTEGER_INPUT}
-              maxLength={9}
-              value={jumlah}
-              onChange={(e) => setJumlah(digitsOnly(e.target.value))}
-              placeholder="0"
-              className={fieldClass}
-            />
-          </Field>
-        </div>
+          )}
 
-        <label htmlFor="alokasi-catatan" className="block text-sm font-medium text-gray-800 mb-2">Catatan :</label>
-        <textarea
-          id="alokasi-catatan"
-          rows={6}
-          maxLength={500}
-          value={catatan}
-          onChange={(e) => setCatatan(e.target.value)}
-          placeholder="Tulis catatan (opsional)"
-          className={`${fieldClass} resize-y`}
-        />
-
-        {(formError || dokubahError) && (
-          <p className="mt-4 p-3 bg-red-50 text-red-600 text-sm rounded-lg">{formError || dokubahError}</p>
-        )}
-        {stockBebas === 0 && (
-          <p className="mt-4 p-3 bg-amber-50 text-amber-700 text-sm rounded-lg">
-            Stock bebas barang ini sudah habis, jadi tidak ada yang bisa dikaitkan ke SPK Klien.
-          </p>
-        )}
-
-        <div className="flex justify-end gap-4 mt-10">
-          <Link href={spk_internal_path} replace className={orangeButtonClass}>Batal</Link>
-          <Button type="submit" disabled={stockBebas === 0 || saving} className="min-w-24 px-8">Kaitkan</Button>
-        </div>
+          <div className={`mt-6 ${FORM_FOOTER}`}>
+            <Link href={spk_internal_path} replace className={buttonVariants({ variant: 'outline' })}>Batal</Link>
+            <Button type="submit" disabled={stockBebas === 0}>Kaitkan</Button>
+          </div>
+        </fieldset>
       </form>
     </div>
   );

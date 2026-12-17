@@ -2,6 +2,7 @@
 
 import { TABLE, THEAD, TH, TD, TD_EMPTY, CELL_NUMBER } from "@/shared/components/table-styles";
 import { Button } from "@/components/ui/button";
+import { FORM_ERROR, INPUT, LABEL } from "@/shared/components/form-styles";
 import React, { useState } from "react";
 import { Plus, Search, Trash, Trash2 } from "lucide-react";
 import type { ItemLookup } from "@/domains/inventory/api";
@@ -222,14 +223,17 @@ export default function MasterLookup({ config }: { config: LookupConfig }) {
           onClose={close}
           footer={
             <>
-              <Button variant="outline" type="button" onClick={close} className="font-medium">Batal</Button>
-              <Button type="button" onClick={save} disabled={saving} className="font-semibold">
+              <Button variant="outline" type="button" onClick={close}>Batal</Button>
+              <Button type="submit" form="lookup-form" disabled={saving}>
                 {saving ? "Menyimpan..." : "Simpan"}
               </Button>
             </>
           }
         >
-            <label htmlFor="lookup-name" className="block text-sm font-semibold text-gray-700 mb-2">Nama {singular}</label>
+          <form id="lookup-form" noValidate onSubmit={(e) => { e.preventDefault(); save(); }}>
+           <fieldset disabled={saving} className="min-w-0 border-0 p-0 m-0 space-y-4">
+            <div>
+            <label htmlFor="lookup-name" className={LABEL}>Nama {singular}</label>
             <input
               id="lookup-name"
               type="text"
@@ -237,14 +241,14 @@ export default function MasterLookup({ config }: { config: LookupConfig }) {
               maxLength={maxLength}
               autoFocus
               onChange={(e) => setName(e.target.value)}
-              onKeyDown={(e) => e.key === "Enter" && save()}
               placeholder={`Contoh: ${example}`}
-              className="w-full border border-gray-200 rounded-xl py-2.5 px-4 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+              className={INPUT}
             />
+            </div>
             {withPrefix && (
-              <>
-                <label htmlFor="lookup-prefix" className="block text-sm font-semibold text-gray-700 mb-2 mt-5">
-                  Prefix <span className="font-normal text-gray-400">(opsional, 3 huruf)</span>
+              <div>
+                <label htmlFor="lookup-prefix" className={LABEL}>
+                  Prefix <span className="text-gray-400">(opsional, 3 huruf)</span>
                 </label>
                 <input
                   id="lookup-prefix"
@@ -253,11 +257,13 @@ export default function MasterLookup({ config }: { config: LookupConfig }) {
                   maxLength={3}
                   onChange={(e) => setPrefix(toPrefix(e.target.value))}
                   placeholder={toPrefix(name)}
-                  className="w-full border border-gray-200 rounded-xl py-2.5 px-4 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                  className={`${INPUT} font-mono`}
                 />
-              </>
+              </div>
             )}
-            {formError && <div className="mt-4 p-3 bg-red-50 text-red-600 text-sm rounded-lg">{formError}</div>}
+            {formError && <div role="alert" className={FORM_ERROR}>{formError}</div>}
+           </fieldset>
+          </form>
         </Modal>
       )}
     </div>

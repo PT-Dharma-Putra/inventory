@@ -17,6 +17,8 @@ import { PHYSICAL_QTY_INPUT, decimalOnlyMax, physicalQtyValid } from '@/shared/l
 import ScrollableTable, { STICKY_HEAD_CLASS } from '@/shared/components/ScrollableTable';
 import { KategoriBadge } from '@/domains/inventory/components/data-barang/DataBarangTable';
 import { Button } from '@/components/ui/button';
+import SelectField from '@/shared/components/SelectField';
+import { FIELD_GRID, FORM_ERROR, FORM_FOOTER, INPUT, LABEL } from '@/shared/components/form-styles';
 import { cn } from '@/lib/utils';
 import { TABLE, TD, TD_EMPTY, THEAD, TR } from '@/shared/components/table-styles';
 
@@ -106,23 +108,28 @@ function FormBody({ detail }: { detail: StockReconciliationDetail | null }) {
         <div className="p-6">
           <h1 className="text-xl font-bold text-gray-900">{editing ? 'Edit draft pemutihan' : 'Buat pemutihan stok'}</h1>
           <p className="mt-2 text-sm text-gray-500">Angka sistem hanya untuk review PPIC. Sesuaikan jumlah fisik sebelum posting.</p>
-          <div className="mt-4 flex flex-wrap items-end gap-3">
-            <label className="flex flex-col gap-1 text-sm text-gray-600">Bulan
-              <select value={month} disabled={editing} onChange={(e) => { setMonth(e.target.value); if (!editing) void loadSuggestions(e.target.value, year); }} className="rounded-lg border border-gray-300 px-3 py-2 disabled:bg-gray-50">
-                {BULAN.map((name, i) => <option key={name} value={i + 1}>{name}</option>)}
-              </select>
-            </label>
-            <label className="flex flex-col gap-1 text-sm text-gray-600">Tahun
-              <select value={year} disabled={editing} onChange={(e) => { setYear(e.target.value); if (!editing) void loadSuggestions(month, e.target.value); }} className="rounded-lg border border-gray-300 px-3 py-2 disabled:bg-gray-50">
-                {[new Date().getFullYear() - 1, new Date().getFullYear(), new Date().getFullYear() + 1].map((value) => <option key={value} value={value}>{value}</option>)}
-              </select>
-            </label>
-            {!editing && <Button type="button" onClick={() => void loadSuggestions()} disabled={loadingRows} variant="outline">{loadingRows ? 'Memuat...' : 'Muat Saran'}</Button>}
-            <label className="flex min-w-64 flex-1 flex-col gap-1 text-sm text-gray-600">Catatan
-              <input value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={500} className="rounded-lg border border-gray-300 px-3 py-2" />
-            </label>
+          <div className={`${FIELD_GRID} mt-4`}>
+            <div>
+              <span className={LABEL}>Bulan</span>
+              <SelectField aria-label="Bulan" value={month} disabled={editing || saving} className="h-10 w-full"
+                options={BULAN.map((name, i) => ({ value: String(i + 1), label: name }))}
+                onValueChange={(value) => { setMonth(value); if (!editing) void loadSuggestions(value, year); }} />
+            </div>
+            <div>
+              <span className={LABEL}>Tahun</span>
+              <SelectField aria-label="Tahun" value={year} disabled={editing || saving} className="h-10 w-full"
+                options={[new Date().getFullYear() - 1, new Date().getFullYear(), new Date().getFullYear() + 1].map((value) => ({ value: String(value), label: String(value) }))}
+                onValueChange={(value) => { setYear(value); if (!editing) void loadSuggestions(month, value); }} />
+            </div>
+            <div className="flex items-end">
+              {!editing && <Button type="button" onClick={() => void loadSuggestions()} disabled={loadingRows || saving} variant="outline">{loadingRows ? 'Memuat...' : 'Muat Saran'}</Button>}
+            </div>
+            <div className="sm:col-span-2 lg:col-span-4">
+              <label htmlFor="pemutihan-catatan" className={LABEL}>Catatan</label>
+              <input id="pemutihan-catatan" value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={500} disabled={saving} className={INPUT} />
+            </div>
           </div>
-          {loadError && <p role="alert" className="mt-3 text-sm text-red-600">{loadError}</p>}
+          {loadError && <p role="alert" className={`${FORM_ERROR} mt-3`}>{loadError}</p>}
         </div>
 
         <ScrollableTable ariaLabel="Tabel pemutihan stok">
@@ -145,12 +152,12 @@ function FormBody({ detail }: { detail: StockReconciliationDetail | null }) {
                     <td className={cn(TD, 'text-gray-700')}>{row.unit}</td>
                     <td className={cn(TD, 'text-right text-gray-700')}>{fmt(system)}</td>
                     <td className="px-4 py-2 w-32">
-                      <input {...PHYSICAL_QTY_INPUT} aria-label={`Jumlah fisik ${row.itemName}`} value={row.jumlah} onChange={(e) => patchRow(row.itemId, { jumlah: decimalOnlyMax(e.target.value, 3) })} className="w-full rounded-lg border border-gray-300 px-3 py-2 text-right" />
+                      <input {...PHYSICAL_QTY_INPUT} aria-label={`Jumlah fisik ${row.itemName}`} value={row.jumlah} onChange={(e) => patchRow(row.itemId, { jumlah: decimalOnlyMax(e.target.value, 3) })} disabled={saving} className={`${INPUT} text-right`} />
                     </td>
                     <td className={`px-6 py-3 text-right font-bold ${diff != null && diff < 0 ? 'text-red-600' : 'text-gray-700'}`}>{diff == null ? '-' : diff.toLocaleString('id-ID')}</td>
                     <td className={cn(TD, 'text-right text-gray-700')}>{fmt(row.unitPrice)}</td>
                     <td className="px-4 py-2 min-w-44">
-                      <input aria-label={`Keterangan ${row.itemName}`} value={row.keterangan} maxLength={255} onChange={(e) => patchRow(row.itemId, { keterangan: e.target.value })} className="w-full rounded-lg border border-gray-300 px-3 py-2" />
+                      <input aria-label={`Keterangan ${row.itemName}`} value={row.keterangan} maxLength={255} onChange={(e) => patchRow(row.itemId, { keterangan: e.target.value })} disabled={saving} className={INPUT} />
                     </td>
                   </tr>
                 );
@@ -161,8 +168,8 @@ function FormBody({ detail }: { detail: StockReconciliationDetail | null }) {
         </ScrollableTable>
       </div>
 
-      {error && <p role="alert" className="mt-4 text-sm text-red-600">{error}</p>}
-      <div className="mt-6 flex justify-end">
+      {error && <p role="alert" className={`${FORM_ERROR} mt-4`}>{error}</p>}
+      <div className={`${FORM_FOOTER} mt-6`}>
         <Button type="button" onClick={() => void handleSave()} disabled={saving || rows.length === 0} className="inline-flex items-center gap-2"><Save className="w-4 h-4" />{saving ? 'Menyimpan...' : editing ? 'Simpan Perubahan' : 'Simpan Draft'}</Button>
       </div>
     </div>

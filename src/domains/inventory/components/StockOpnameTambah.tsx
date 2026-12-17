@@ -19,6 +19,7 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { TABLE, TD, TD_EMPTY, THEAD, TR } from '@/shared/components/table-styles';
 import Notice from '@/shared/components/Notice';
+import { FORM_ERROR, FORM_FOOTER, INPUT, LABEL } from '@/shared/components/form-styles';
 
 const BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 const STATUS_LABEL: Record<StockOpnameStatus, string> = { OPEN: 'Open', SUBMITTED: 'Disubmit', POSTED: 'Diposting' };
@@ -187,19 +188,19 @@ function FormIsi({ detail, base }: { detail: StockOpnameDetail; base: string }) 
 
       {editable && (
         <div className="mb-6">
-          <button type="button" onClick={toggleCamera} aria-pressed={cameraOn} className={`flex items-center justify-center gap-2 px-4 py-2.5 border rounded-xl text-sm font-medium ${cameraOn ? 'bg-primary-tint border-primary/30 text-primary' : 'border-gray-300 text-gray-700 hover:bg-gray-50'}`}>
+          <Button type="button" variant="outline" onClick={toggleCamera} aria-pressed={cameraOn} disabled={saving || submitting}>
             <Camera className="w-4 h-4" />{cameraOn ? 'Matikan kamera' : 'Scan QR'}
-          </button>
+          </Button>
           {cameraOn && (
             <div className="mt-4">
               <QrCameraScanner onScan={(code) => void handleScan(code)} lockedLabel={lockedName} rejected={scanError !== ''} onFail={(message) => { setScanError(message); setCameraOn(false); }} />
-              {scanError && <p role="alert" className="mb-4 p-3 bg-red-50 text-red-600 text-sm rounded-lg">{scanError}</p>}
+              {scanError && <p role="alert" className={FORM_ERROR}>{scanError}</p>}
               {scanned && (
                 <div className="mb-4 p-4 max-w-sm bg-white border border-gray-200 rounded-xl shadow-sm text-sm">
                   <p className="font-bold text-gray-900">{scanned.line.itemName}</p>
                   <p className="text-xs font-mono text-gray-500">{scanned.line.itemCode ?? '-'}</p>
-                  <label className="mt-3 flex flex-col gap-1 text-gray-500">Jumlah fisik
-                    <input {...PHYSICAL_QTY_INPUT} aria-label="Jumlah fisik scan" value={scanned.jumlah} placeholder="0" onChange={(e) => setScanned((value) => value && { ...value, jumlah: decimalOnlyMax(e.target.value, 3) })} className="border border-gray-200 rounded-lg px-3 py-2 text-center text-gray-900" />
+                  <label className={`${LABEL} mt-3`}>Jumlah fisik
+                    <input {...PHYSICAL_QTY_INPUT} aria-label="Jumlah fisik scan" value={scanned.jumlah} placeholder="0" onChange={(e) => setScanned((value) => value && { ...value, jumlah: decimalOnlyMax(e.target.value, 3) })} className={`${INPUT} mt-1.5 text-center`} />
                   </label>
                   <Button type="button" onClick={masukkanScan} disabled={scanned.jumlah === ''} className="mt-3 w-full">Masukkan ke opname</Button>
                 </div>
@@ -210,6 +211,7 @@ function FormIsi({ detail, base }: { detail: StockOpnameDetail; base: string }) 
       )}
 
       <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+        <fieldset disabled={saving || submitting} className="min-w-0 border-0 p-0 m-0">
         <ScrollableTable ariaLabel="Tabel isi stok opname">
           <table className={cn(TABLE, 'whitespace-nowrap')}>
             <thead className={`${STICKY_HEAD_CLASS} ${THEAD}`}>
@@ -226,10 +228,10 @@ function FormIsi({ detail, base }: { detail: StockOpnameDetail; base: string }) 
                   <td className={TD}><KategoriBadge category={row.category} /></td>
                   <td className={cn(TD, 'text-gray-700')}>{row.unit}</td>
                   <td className="px-4 py-2 w-24">
-                    {readOnly ? <p className="px-2 text-right">{row.jumlah || '-'}</p> : <input {...PHYSICAL_QTY_INPUT} aria-label={`Jumlah fisik ${row.itemName}`} value={row.jumlah} placeholder="0" onChange={(e) => patchRow(row.itemId, { jumlah: decimalOnlyMax(e.target.value, 3) })} className="w-full rounded-lg border border-gray-300 px-3 py-2 text-right" />}
+                    {readOnly ? <p className="px-2 text-right">{row.jumlah || '-'}</p> : <input {...PHYSICAL_QTY_INPUT} aria-label={`Jumlah fisik ${row.itemName}`} value={row.jumlah} placeholder="0" onChange={(e) => patchRow(row.itemId, { jumlah: decimalOnlyMax(e.target.value, 3) })} className={`${INPUT} text-right`} />}
                   </td>
                   <td className="px-4 py-2 min-w-44">
-                    {readOnly ? <p className="px-2">{row.keterangan || '-'}</p> : <input type="text" aria-label={`Keterangan ${row.itemName}`} maxLength={255} value={row.keterangan} onChange={(e) => patchRow(row.itemId, { keterangan: e.target.value })} className="w-full rounded-lg border border-gray-300 px-3 py-2" />}
+                    {readOnly ? <p className="px-2">{row.keterangan || '-'}</p> : <input type="text" aria-label={`Keterangan ${row.itemName}`} maxLength={255} value={row.keterangan} onChange={(e) => patchRow(row.itemId, { keterangan: e.target.value })} className={INPUT} />}
                   </td>
                   <td className={cn(TD, 'text-center')}>
                     {!readOnly && <button type="button" aria-label={`Hapus isian ${row.itemName}`} onClick={() => patchRow(row.itemId, { jumlah: '', keterangan: '' })} className="inline-flex items-center gap-1 text-xs text-red-600 hover:underline"><Trash2 className="w-3.5 h-3.5" />Hapus</button>}
@@ -240,12 +242,13 @@ function FormIsi({ detail, base }: { detail: StockOpnameDetail; base: string }) 
             </tbody>
           </table>
         </ScrollableTable>
+        </fieldset>
       </div>
 
-      {error && <p role="alert" className="mt-4 text-sm text-red-600">{error}</p>}
+      {error && <p role="alert" className={`${FORM_ERROR} mt-4`}>{error}</p>}
       {notice && <p role="status" className="mt-4 text-sm text-green-700">{notice}</p>}
 
-      <div className="flex justify-end gap-3 mt-6">
+      <div className={`${FORM_FOOTER} mt-6`}>
         {editable && <Button type="button" onClick={() => void handleSave()} disabled={saving || submitting || !dirty} variant="outline">{saving ? 'Menyimpan...' : 'Draft'}</Button>}
         {editable && <Button type="button" onClick={() => void handleSubmit()} disabled={saving || submitting}>{submitting ? 'Mengirim...' : 'Submit'}</Button>}
       </div>
@@ -257,7 +260,7 @@ function FormIsi({ detail, base }: { detail: StockOpnameDetail; base: string }) 
         </>}>
           <p className="text-sm text-gray-700">Stok sistem belum berubah. Selisih akan diproses setelah PPIC memposting pemutihan.</p>
           <p className="mt-2 text-sm text-gray-500">{filled} dari {total} barang sudah diisi. Pastikan seluruh barang aktif sudah dihitung; barang yang tidak ditemukan harus diisi 0.</p>
-          {error && <p role="alert" className="mt-3 text-sm text-red-600">{error}</p>}
+          {error && <p role="alert" className={`${FORM_ERROR} mt-3`}>{error}</p>}
         </Modal>
       )}
     </div>

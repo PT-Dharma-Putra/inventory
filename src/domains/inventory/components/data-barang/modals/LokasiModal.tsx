@@ -1,6 +1,9 @@
+import type { FormEvent } from 'react';
 import Modal from '@/shared/components/Modal';
+import SearchableSelect from '@/shared/components/SearchableSelect';
 import type { Location } from '@/domains/inventory/types';
 import { Button } from '@/components/ui/button';
+import { FORM_ERROR, FORM_FOOTER, INPUT, LABEL } from '@/shared/components/form-styles';
 
 type Common = {
   locations: Location[];
@@ -12,75 +15,54 @@ type Common = {
   error: string;
 };
 
+function LokasiForm({ locations, value, onChange, onSave, onClose, saving, error, submitLabel, children }: Common & { submitLabel: string; children?: React.ReactNode }) {
+  const submit = (e: FormEvent) => { e.preventDefault(); onSave(); };
+  return (
+    <form onSubmit={submit} noValidate>
+      <fieldset disabled={saving} className="min-w-0 border-0 p-0 m-0">
+        <span className={LABEL}>Lokasi</span>
+        <SearchableSelect
+          value={value}
+          onChange={onChange}
+          options={locations.map((loc) => ({ value: String(loc.id), label: loc.code }))}
+          placeholder="Pilih Lokasi"
+          aria-label="Lokasi"
+          emptyText="Lokasi tidak ditemukan"
+          autoFocus
+          className={INPUT}
+        />
+        {children}
+        {error && <div role="alert" className={`${FORM_ERROR} mt-4 mb-0`}>{error}</div>}
+        <div className={`${FORM_FOOTER} mt-6`}>
+          <Button type="button" variant="outline" onClick={onClose}>Batal</Button>
+          <Button type="submit" disabled={saving}>{saving ? 'Menyimpan...' : submitLabel}</Button>
+        </div>
+      </fieldset>
+    </form>
+  );
+}
+
 // Tambah/edit lokasi satu barang.
 export function LokasiModal({ itemName, ...common }: Common & { itemName: string }) {
-  const { locations, value, onChange, onSave, onClose, saving, error } = common;
   return (
-    <Modal
-      title={`Tambah lokasi · ${itemName}`}
-      onClose={onClose}
-      footer={
-        <Button onClick={onSave} disabled={saving}>
-          {saving ? "Menyimpan..." : "Simpan"}
-        </Button>
-      }
-    >
-        <div className="flex flex-col sm:flex-row gap-6 mb-6">
-          <div className="flex-1">
-            <label className="block text-sm font-semibold text-gray-700 mb-2">Lokasi</label>
-            <select
-              className="w-full border border-gray-200 bg-gray-50/50 rounded-xl py-2.5 pl-4 pr-10 text-gray-700 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary focus:bg-white appearance-none text-sm transition-all duration-200"
-              value={value}
-              onChange={(e) => onChange(e.target.value)}
-            >
-              <option value="" disabled>Pilih Lokasi</option>
-              {locations.map((loc) => (
-                <option key={loc.id} value={loc.id}>{loc.code}</option>
-              ))}
-            </select>
-          </div>
-        </div>
-
-        {error && (
-          <div className="mb-4 p-3 bg-red-50 text-red-600 text-sm rounded-lg">{error}</div>
-        )}
-
+    <Modal title={`Tambah lokasi · ${itemName}`} onClose={() => { if (!common.saving) common.onClose(); }}>
+      <LokasiForm {...common} submitLabel="Simpan" />
     </Modal>
   );
 }
 
 // Atur lokasi sekaligus untuk barang yang dipilih.
 export function LokasiBulkModal({ count, withLocation, ...common }: Common & { count: number; withLocation: number }) {
-  const { locations, value, onChange, onSave, onClose, saving, error } = common;
   return (
-    <Modal
-      title={`Atur lokasi · ${count} barang`}
-      onClose={onClose}
-      footer={
-        <Button onClick={onSave} disabled={saving}>
-          {saving ? "Menyimpan..." : `Simpan ${count} barang`}
-        </Button>
-      }
-    >
-        <label htmlFor="bulk-lokasi" className="block text-sm font-semibold text-gray-700 mb-2">Lokasi</label>
-        <select
-          id="bulk-lokasi"
-          className="w-full border border-gray-200 bg-gray-50/50 rounded-xl py-2.5 pl-4 pr-10 text-gray-700 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary focus:bg-white text-sm mb-3"
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-        >
-          <option value="" disabled>Pilih Lokasi</option>
-          {locations.map((loc) => (
-            <option key={loc.id} value={loc.id}>{loc.code}</option>
-          ))}
-        </select>
-        <p className="text-xs text-gray-500 mb-4">Kode tiap barang dibuat otomatis dari lokasi ini.</p>
+    <Modal title={`Atur lokasi · ${count} barang`} onClose={() => { if (!common.saving) common.onClose(); }}>
+      <LokasiForm {...common} submitLabel={`Simpan ${count} barang`}>
+        <p className="mt-2 text-xs text-gray-500">Kode tiap barang dibuat otomatis dari lokasi ini.</p>
         {withLocation > 0 && (
-          <div className="mb-4 p-3 bg-amber-50 text-amber-700 text-sm rounded-lg">
+          <div className="mt-4 p-3 bg-amber-50 text-amber-700 text-sm rounded-lg">
             {withLocation} barang sudah punya lokasi. Kodenya akan diganti, label QR lama perlu dicetak ulang.
           </div>
         )}
-        {error && <div className="mb-4 p-3 bg-red-50 text-red-600 text-sm rounded-lg">{error}</div>}
+      </LokasiForm>
     </Modal>
   );
 }
