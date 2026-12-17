@@ -1,12 +1,12 @@
 "use client";
 
 import React from 'react';
-import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react';
+import { ArrowDown, ArrowUp, ArrowUpDown, ChevronRight } from 'lucide-react';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 import type { Sort } from './SortableTh';
-import { CELL_CLAMP, CELL_NUMBER, pin, ROW_IGNORE, syncScrollEdges, TD, TD_EMPTY, TH, THEAD, TR } from './table-styles';
+import { CELL_CLAMP, CELL_NUMBER, PIN_ZEBRA, pin, ROW_IGNORE, syncScrollEdges, TD, TD_EMPTY, TH, THEAD, TR } from './table-styles';
 
 export type Column<T> = {
   key: string;
@@ -44,17 +44,33 @@ type Props<T> = {
   /** Bekukan N kolom terakhir di kanan. */
   pinRight?: number;
   className?: string;
+  /**
+   * Baris yang bisa dibuka (daftar dokumen dengan baris isi): kolom chevron sempit ditambahkan di kiri,
+   * klik baris membuka/menutup `render(row)` di bawahnya, dan baris yang tidak bisa dibuka tetap memanggil onRowClick.
+   * Baris diberi zebra supaya satu dokumen (baris + isinya) terbaca satu warna.
+   */
+  expand?: { canExpand?: (row: T) => boolean; render: (row: T) => React.ReactNode; label?: (row: T) => string };
 };
 
+const CHEVRON_W = 32;
 const ALIGN = { left: 'text-left', right: 'text-right', center: 'text-center' };
 const JUSTIFY = { left: 'justify-start', right: 'justify-end', center: 'justify-center' };
 
 // Tabel daftar standar: sortir di server (asc, desc, bawaan), klik baris dengan keyboard,
 // skeleton saat memuat, pesan kosong. Pagination dan pencarian tetap di halaman pemanggil.
 export default function DataTable<T>({
-  columns, rows, rowKey, onRowClick, sort = null, onSort, loading = false,
-  empty = 'Belum ada data.', stickyHeader = false, rowClassName, pinLeft = 0, pinRight = 0, className,
+  columns: baseColumns, rows, rowKey, onRowClick, sort = null, onSort, loading = false,
+  empty = 'Belum ada data.', stickyHeader = false, rowClassName, pinLeft: basePinLeft = 0, pinRight = 0, className, expand,
 }: Props<T>) {
+  const [open, setOpen] = React.useState<Set<React.Key>>(() => new Set());
+  const can = (row: T) => !!expand && (expand.canExpand?.(row) ?? true);
+  const toggle = (key: React.Key, to?: boolean) => setOpen((prev) => {
+    const next = new Set(prev);
+    if (to ?? !next.has(key)) next.add(key); else next.delete(key);
+    return next;
+  });
+  const columns: Column<T>[] = expand ? [{ key: '__expand', label: '', width: `${CHEVRON_W}px`, className: 'px-1 text-center', render: () => null }, ...baseColumns] : baseColumns;
+  const pinLeft = expand && basePinLeft > 0 ? basePinLeft + 1 : basePinLeft;
   const wrapRef = React.useRef<HTMLDivElement>(null);
   const pinned = pinLeft + pinRight > 0;
   // Lebar tetap kolom pin (px); tanpa width px dipakai 120.
@@ -124,33 +140,57 @@ export default function DataTable<T>({
             <TableCell colSpan={columns.length} className={TD_EMPTY}>{empty}</TableCell>
           </TableRow>
         ) : (
-          rows.map((row) => (
-            <TableRow
-              key={rowKey(row)}
-              tabIndex={onRowClick ? 0 : undefined}
-              className={cn(TR, onRowClick && 'cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary', rowClassName?.(row))}
-              onClick={onRowClick ? (event) => {
-                // Klik dari portal (modal) atau kontrol di dalam baris tidak membuka detail.
-                if (!event.currentTarget.contains(event.target as Node)) return;
-                if ((event.target as Element).closest(ROW_IGNORE)) return;
-                onRowClick(row);
-              } : undefined}
-              onKeyDown={onRowClick ? (event) => {
-                if (event.target !== event.currentTarget || (event.key !== 'Enter' && event.key !== ' ')) return;
-                event.preventDefault();
-                onRowClick(row);
-              } : undefined}
-            >
-              {columns.map((col, ci) => {
-                const p = pin(widths, ci, pinLeft, pinRight);
-                return (
-                  <TableCell key={col.key} style={p.style} className={cn(TD, 'whitespace-nowrap', ALIGN[col.align ?? 'left'], col.align === 'right' && CELL_NUMBER, !p.className && !col.width && ci !== growIdx && 'w-px', col.className, p.className)}>
-                    {cell(row, col)}
-                  </TableCell>
-                );
-              })}
-            </TableRow>
-          ))
+          rows.flatMap((row, ri) => {
+            const key = rowKey(row);
+            const expandable = can(row);
+            const opened = expandable && open.has(key);
+            const click = expandable ? () => toggle(key) : onRowClick ? () => onRowClick(row) : undefined;
+            const interactive = !!click;
+            const zebra = expand && ri % 2 === 1 ? PIN_ZEBRA : undefined;
+            const main = (
+              <TableRow
+                key={key}
+                tabIndex={interactive ? 0 : undefined}
+                aria-expanded={expandable ? opened : undefined}
+                className={cn(TR, zebra, interactive && 'cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary', opened && 'bg-primary-tint [--pin-bg:var(--primary-tint)]', rowClassName?.(row))}
+                onClick={click ? (event) => {
+                  // Klik dari portal (modal) atau kontrol di dalam baris tidak membuka detail.
+                  if (!event.currentTarget.contains(event.target as Node)) return;
+                  if ((event.target as Element).closest(ROW_IGNORE)) return;
+                  click();
+                } : undefined}
+                onKeyDown={click ? (event) => {
+                  if (event.target !== event.currentTarget) return;
+                  if (expandable && event.key === 'ArrowRight') toggle(key, true);
+                  else if (expandable && event.key === 'ArrowLeft') toggle(key, false);
+                  else if (event.key === 'Enter' || event.key === ' ') click();
+                  else return;
+                  event.preventDefault();
+                } : undefined}
+              >
+                {columns.map((col, ci) => {
+                  const p = pin(widths, ci, pinLeft, pinRight);
+                  return (
+                    <TableCell key={col.key} style={p.style} className={cn(TD, 'whitespace-nowrap', ALIGN[col.align ?? 'left'], col.align === 'right' && CELL_NUMBER, !p.className && !col.width && ci !== growIdx && 'w-px', col.className, p.className)}>
+                      {col.key === '__expand' ? (expandable && (
+                        <button type="button" onClick={() => toggle(key)} aria-expanded={opened} aria-label={`${opened ? 'Tutup' : 'Buka'} rincian ${expand?.label?.(row) ?? ''}`.trim()} className="p-0.5 rounded text-gray-500 hover:text-gray-900 hover:bg-gray-200/60">
+                          <ChevronRight className={cn('size-4 transition-transform', opened && 'rotate-90')} />
+                        </button>
+                      )) : cell(row, col)}
+                    </TableCell>
+                  );
+                })}
+              </TableRow>
+            );
+            if (!opened) return [main];
+            return [main, (
+              <TableRow key={`${String(key)}-sub`} className={cn('border-b border-gray-100 hover:bg-transparent', zebra)}>
+                <TableCell colSpan={columns.length} className="p-0">
+                  <div className="py-2 pl-14 pr-6">{expand!.render(row)}</div>
+                </TableCell>
+              </TableRow>
+            )];
+          })
         )}
       </TableBody>
     </Table>

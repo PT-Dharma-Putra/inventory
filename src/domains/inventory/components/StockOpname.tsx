@@ -1,7 +1,9 @@
 "use client";
 
 import React, { useState } from 'react';
-import { Plus } from 'lucide-react';
+import { ChevronRight, Plus } from 'lucide-react';
+import Link from 'next/link';
+import { LazyLineTable } from '@/shared/components/LineTable';
 import { usePathname, useRouter } from 'next/navigation';
 import { gudangBasePath } from '../base-path';
 import { getStockOpname, listStockOpname, openStockOpname, submitStockOpname } from '@/domains/inventory/api';
@@ -24,14 +26,14 @@ import { ExportExcellButton } from '@/shared/components/Tombol';
 import { useCan } from '@/domains/auth/user-context';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { pin, TABLE, TD, TD_EMPTY, TH, THEAD, TR } from '@/shared/components/table-styles';
+import { pin, PIN_TINT, PIN_ZEBRA, ROW_IGNORE, TABLE, TD, TD_EMPTY, TH, THEAD, TR } from '@/shared/components/table-styles';
 import SelectField from '@/shared/components/SelectField';
 import { LABEL } from '@/shared/components/form-styles';
 import DataBarangToolbar, { FilterToggle } from './data-barang/DataBarangToolbar';
 
 // Centang baris tersembunyi sampai baris di-hover/fokus; semua tampil begitu ada yang terpilih.
 const REVEAL = 'opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100';
-const W = { check: 40, periode: 240, status: 140, progress: 140, aksi: 72 };
+const W = { check: 40, chevron: 32, periode: 240, status: 140, progress: 140, aksi: 72 };
 import PageTitle from '@/shared/components/PageTitle';
 
 const BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
@@ -152,8 +154,15 @@ export function StockOpnameList({ basePath, mode }: Props) {
   const actionHref = (id: number, status: StockOpnameStatus | undefined) =>
     mode === 'gudang' && status === 'OPEN' ? `${basePath}/transaksi/stock-opname/isi/${id}` : `${basePath}/transaksi/stock-opname/${id}`;
 
-  const widths = [W.check, W.periode, W.status, W.progress, W.aksi];
-  const P = (i: number, head = false) => pin(widths, i, 2, 1, head);
+  const widths = [W.check, W.chevron, W.periode, W.status, W.progress, W.aksi];
+  const P = (i: number, head = false) => pin(widths, i, 3, 1, head);
+  // Opname yang barisnya dibuka di tabel; baris dimuat dari detail saat dibuka.
+  const [expanded, setExpanded] = useState<Set<number>>(() => new Set());
+  const toggleOpen = (id: number, to?: boolean) => setExpanded((prev) => {
+    const next = new Set(prev);
+    if (to ?? !next.has(id)) next.add(id); else next.delete(id);
+    return next;
+  });
   const at = (i: number, cls = '', head = false) => ({ className: cn(cls, P(i, head).className), style: P(i, head).style });
 
   return (
@@ -188,24 +197,49 @@ export function StockOpnameList({ basePath, mode }: Props) {
                 <th scope="col" {...at(0, cn(TH, 'print:hidden'), true)}>
                   <SelectAllCheckbox ariaLabel="Pilih semua stok opname" checked={allSelected} indeterminate={rows.some((row) => selection.isSelected(row.id))} onChange={() => selection.toggleMany(rows)} className="w-4 h-4 accent-primary cursor-pointer" />
                 </th>
-                <SortableTh label='Periode Stock Opname' sortKey='period' sort={sort} onSort={toggle} {...at(1, TH, true)} />
-                <th scope="col" {...at(2, TH, true)}>Status</th>
-                <th scope="col" {...at(3, TH, true)}>Progress</th>
-                <th scope="col" {...at(4, cn(TH, 'text-center'), true)}>Aksi</th>
+                <th scope="col" {...at(1, cn(TH, 'px-1'), true)} />
+                <SortableTh label='Periode Stock Opname' sortKey='period' sort={sort} onSort={toggle} {...at(2, TH, true)} />
+                <th scope="col" {...at(3, TH, true)}>Status</th>
+                <th scope="col" {...at(4, TH, true)}>Progress</th>
+                <th scope="col" {...at(5, cn(TH, 'text-center'), true)}>Aksi</th>
               </tr>
             </thead>
             <tbody>
-              {loading && <tr><td colSpan={5} className={TD_EMPTY}>Memuat data...</td></tr>}
-              {!loading && error && <tr><td colSpan={5} className="px-6 py-10 text-center text-red-500">{error}</td></tr>}
-              {!loading && !error && rows.map((item) => (
-                <tr key={item.id} className={cn(TR, 'group')}>
+              {loading && <tr><td colSpan={6} className={TD_EMPTY}>Memuat data...</td></tr>}
+              {!loading && error && <tr><td colSpan={6} className="px-6 py-10 text-center text-red-500">{error}</td></tr>}
+              {!loading && !error && rows.map((item, rowIndex) => {
+                const terbuka = expanded.has(item.id);
+                const warna = terbuka || selection.isSelected(item.id) ? PIN_TINT : rowIndex % 2 === 1 ? PIN_ZEBRA : undefined;
+                return (
+                <React.Fragment key={item.id}>
+                <tr
+                  tabIndex={0}
+                  aria-expanded={terbuka}
+                  className={cn(TR, 'group cursor-pointer', warna)}
+                  onClick={(event) => { if (!(event.target as Element).closest(ROW_IGNORE)) toggleOpen(item.id); }}
+                  onKeyDown={(event) => {
+                    if (event.target !== event.currentTarget) return;
+                    if (event.key === 'ArrowRight') toggleOpen(item.id, true);
+                    else if (event.key === 'ArrowLeft') toggleOpen(item.id, false);
+                    else if (event.key === 'Enter' || event.key === ' ') toggleOpen(item.id);
+                    else return;
+                    event.preventDefault();
+                  }}
+                >
                   <td {...at(0, cn(TD, 'print:hidden'))}>
                     <input type="checkbox" aria-label={`Pilih ${periodeLabel(item.month, item.year)} #${item.id}`} checked={selection.isSelected(item.id)} onChange={() => selection.toggle(item)} className={cn('w-4 h-4 accent-primary cursor-pointer', selection.size === 0 && REVEAL)} />
                   </td>
-                  <td {...at(1, cn(TD, 'font-medium text-gray-800'))}>{periodeLabel(item.month, item.year)}</td>
-                  <td {...at(2, TD)}>{item.status ? STATUS_LABEL[item.status] : '-'}</td>
-                  <td {...at(3, TD)}>{item.progress ? `${item.progress.filled} / ${item.progress.total}` : '-'}</td>
-                  <td {...at(4, cn(TD, 'text-center'))}>
+                  <td {...at(1, cn(TD, 'px-1 text-center'))}>
+                    <button type="button" onClick={() => toggleOpen(item.id)} aria-expanded={terbuka} aria-label={`${terbuka ? 'Tutup' : 'Buka'} barang ${periodeLabel(item.month, item.year)}`} className="p-0.5 rounded text-gray-500 hover:text-gray-900 hover:bg-gray-200/60">
+                      <ChevronRight className={cn('w-4 h-4 transition-transform', terbuka && 'rotate-90')} />
+                    </button>
+                  </td>
+                  <td {...at(2, TD)}>
+                    <Link href={actionHref(item.id, item.status)} className="font-semibold text-primary hover:underline">{periodeLabel(item.month, item.year)}</Link>
+                  </td>
+                  <td {...at(3, TD)}>{item.status ? STATUS_LABEL[item.status] : '-'}</td>
+                  <td {...at(4, TD)}>{item.progress ? `${item.progress.filled} / ${item.progress.total}` : '-'}</td>
+                  <td {...at(5, cn(TD, 'text-center'))}>
                     <div className="flex items-center justify-center">
                       <RowActions label={`Aksi stok opname ${item.id}`} items={[
                         { key: 'detail', label: mode === 'gudang' && item.status === 'OPEN' ? 'Isi Opname' : 'Detail', href: actionHref(item.id, item.status), icon: <ActionIcon action={mode === 'gudang' && item.status === 'OPEN' ? 'edit' : 'detail'} /> },
@@ -214,8 +248,29 @@ export function StockOpnameList({ basePath, mode }: Props) {
                     </div>
                   </td>
                 </tr>
-              ))}
-              {!loading && !error && rows.length === 0 && <tr><td colSpan={5} className="px-6 py-10 text-center text-gray-400 italic">Data tidak ditemukan untuk filter tersebut.</td></tr>}
+                {terbuka && (
+                  <tr className={cn('border-b border-gray-100', warna)}>
+                    <td colSpan={6} className="p-0">
+                      <div className="py-2 pl-14 pr-6">
+                        <LazyLineTable
+                          cacheKey={`stock-opname|${item.id}`}
+                          load={async () => (await getStockOpname(item.id)).lines}
+                          columns={[
+                            { label: 'Kode', render: (l) => <span className="font-mono text-xs text-gray-500">{l.itemCode ?? '-'}</span> },
+                            { label: 'Barang', render: (l) => l.itemName },
+                            { label: 'Sistem', align: 'right', render: (l) => l.systemQty ?? '-' },
+                            { label: 'Fisik', align: 'right', render: (l) => l.physicalQty ?? '-' },
+                            { label: 'Selisih', align: 'right', render: (l) => l.difference ?? '-' },
+                          ]}
+                        />
+                      </div>
+                    </td>
+                  </tr>
+                )}
+                </React.Fragment>
+                );
+              })}
+              {!loading && !error && rows.length === 0 && <tr><td colSpan={6} className="px-6 py-10 text-center text-gray-400 italic">Data tidak ditemukan untuk filter tersebut.</td></tr>}
             </tbody>
           </table>
         </ScrollableTable>

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useMemo, useRef, useState } from 'react';
+import { useDisableGlobalScan } from "@/domains/auth/global-scan";
 import { ArrowLeft, Camera, Trash2 } from 'lucide-react';
 import Link from 'next/link';
 import { useParams, usePathname, useRouter } from 'next/navigation';
@@ -34,6 +35,7 @@ const fromLine = (line: StockOpnameLine): FillRow => ({
 });
 
 export function StockOpnameIsiGudang() {
+  useDisableGlobalScan(); // halaman ini menangani scan sendiri
   const { id } = useParams<{ id: string }>();
   const pathname = usePathname();
   const base = gudangBasePath(pathname);

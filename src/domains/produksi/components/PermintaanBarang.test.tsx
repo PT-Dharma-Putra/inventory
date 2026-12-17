@@ -56,7 +56,7 @@ describe('Permintaan Barang Produksi', () => {
     mount(['material-request.view', 'material-request.update']);
     await screen.findByText('SPK-1');
     expect(screen.queryByRole('button', { name: 'Buat Permintaan' })).toBeNull();
-    fireEvent.click((await screen.findByText('SPK-1')).closest('tr')!);
+    fireEvent.click(await screen.findByRole('button', { name: 'Lihat rincian SPK-1' }));
     const dialog = screen.getByRole('dialog');
     expect(await within(dialog).findByText('Triplex')).toBeTruthy();
     expect(within(dialog).getByText('Untuk rangka')).toBeTruthy();

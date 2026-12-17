@@ -177,7 +177,7 @@ export default function RekapPermintaan(){
         'Gagal memuat detail permintaan.',
     );
     const widths = [W.check, W.spk, W.tanggal, W.klien, W.item, W.group, W.status];
-    const P = (i: number, head = false) => pin(widths, i, 2, 0, head);
+    const P = (i: number, head = false) => pin(widths, i, 2, 1, head);
     const at = (i: number, cls = '', head = false) => ({ className: cn(cls, P(i, head).className), style: P(i, head).style });
 
     return (

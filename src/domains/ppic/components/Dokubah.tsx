@@ -1,7 +1,8 @@
 "use client";
 
 import DatePicker from '@/shared/components/DatePicker';
-import { PIN_TINT, pin, TABLE, TD, TD_EMPTY, TH, THEAD, TR } from '@/shared/components/table-styles';
+import { LazyLineTable } from '@/shared/components/LineTable';
+import { PIN_TINT, PIN_ZEBRA, pin, ROW_IGNORE, TABLE, TD, TD_EMPTY, TH, THEAD, TR } from '@/shared/components/table-styles';
 import ListToolbar from '@/shared/components/ListToolbar';
 import ScrollableTable, { STICKY_HEAD_CLASS } from '@/shared/components/ScrollableTable';
 import SelectAllCheckbox from '@/shared/components/SelectAllCheckbox';
@@ -15,15 +16,16 @@ import { escapeHtml } from '@/shared/lib/escape-html';
 import React, { useState } from 'react';
 import { useCan } from '@/domains/auth/user-context';
 import Link from 'next/link';
-import { Plus, CircleCheck, CircleX, Clock, FilePen } from 'lucide-react';
+import { ChevronRight, Plus, CircleCheck, CircleX, Clock, FilePen } from 'lucide-react';
 import { buat_dokubah_path, editMaterialPath, type StatusDokubah, viewDokubahPath } from '@/domains/ppic/data/dokubah';
-import { listDokubah, statusToApi } from '@/domains/ppic/api';
+import { getDokubah, listDokubah, statusToApi } from '@/domains/ppic/api';
 import Pagination from '@/shared/components/Pagination';
 import RowActions from '@/shared/components/RowActions';
 import ActionIcon from '@/shared/components/ActionIcon';
 import { useApiData } from '@/shared/lib/use-api-data';
 import { ExportExcellButton } from '@/shared/components/Tombol';
 import { cetakHtml } from '@/shared/lib/print-html';
+import { formatAngka, formatRupiah } from '@/domains/ppic/data/dokubah';
 import { formatDate } from '@/shared/lib/format-date';
 import SelectField from '@/shared/components/SelectField';
 import PageTitle from '@/shared/components/PageTitle';
@@ -55,6 +57,13 @@ export default function DokubahPPIC() {
   const [filterDari, setFilterDari] = useState('');
   const [filterSampai, setFilterSampai] = useState('');
   const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
+  // Dokubah yang bahannya dibuka di tabel; bahan dimuat dari detail saat dibuka.
+  const [expanded, setExpanded] = useState<Set<number>>(() => new Set());
+  const toggleOpen = (id: number, to?: boolean) => setExpanded((prev) => {
+    const next = new Set(prev);
+    if (to ?? !next.has(id)) next.add(id); else next.delete(id);
+    return next;
+  });
 
   const isFilterActive = filterStatus !== '' || filterDari !== '' || filterSampai !== '';
 
@@ -162,9 +171,9 @@ export default function DokubahPPIC() {
     }
   };
 
-  const WIDTHS = [44, 200, 220, 130, 130, 130, 72];
+  const WIDTHS = [44, 32, 200, 220, 130, 130, 130, 72];
   const at = (n: number, cls = '', head = false) => {
-    const p = pin(WIDTHS, n, 2, 1, head);
+    const p = pin(WIDTHS, n, 3, 1, head);
     return { className: cn(cls, p.className), style: p.style };
   };
   const reveal = checkedRows.length === 0 && 'opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100';
@@ -241,19 +250,38 @@ export default function DokubahPPIC() {
                   className={checkboxClass}
                 />
               </th>
-              <th scope="col" {...at(1, TH, true)}>No. SPK / Proyek</th>
-              <th scope="col" {...at(2, TH, true)}>Nama Client</th>
-              <th scope="col" {...at(3, TH, true)}>Tanggal Mulai</th>
-              <th scope="col" {...at(4, TH, true)}>Tanggal Selesai</th>
-              <th scope="col" {...at(5, TH, true)}>Status</th>
-              <th scope="col" {...at(6, cn(TH, 'text-center'), true)}>Aksi</th>
+              <th scope="col" {...at(1, cn(TH, 'px-1'), true)} />
+              <th scope="col" {...at(2, TH, true)}>No. SPK / Proyek</th>
+              <th scope="col" {...at(3, TH, true)}>Nama Client</th>
+              <th scope="col" {...at(4, TH, true)}>Tanggal Mulai</th>
+              <th scope="col" {...at(5, TH, true)}>Tanggal Selesai</th>
+              <th scope="col" {...at(6, TH, true)}>Status</th>
+              <th scope="col" {...at(7, cn(TH, 'text-center'), true)}>Aksi</th>
             </tr>
           </thead>
           <tbody className="text-gray-600">
-            {filteredData.map((item) => (
+            {filteredData.map((item, rowIndex) => {
+              const terbuka = expanded.has(item.id);
+              const warna = terbuka || selectedIds.has(item.id) ? PIN_TINT : rowIndex % 2 === 1 ? PIN_ZEBRA : undefined;
+              return (
+              <React.Fragment key={item.id}>
               <tr
-                key={item.id}
-                className={cn(TR, 'group transition-colors', selectedIds.has(item.id) && PIN_TINT)}
+                tabIndex={0}
+                aria-expanded={terbuka}
+                className={cn(TR, 'group transition-colors cursor-pointer', warna)}
+                onClick={(event) => {
+                  if (!event.currentTarget.contains(event.target as Node)) return;
+                  if ((event.target as Element).closest(ROW_IGNORE)) return;
+                  toggleOpen(item.id);
+                }}
+                onKeyDown={(event) => {
+                  if (event.target !== event.currentTarget) return;
+                  if (event.key === 'ArrowRight') toggleOpen(item.id, true);
+                  else if (event.key === 'ArrowLeft') toggleOpen(item.id, false);
+                  else if (event.key === 'Enter' || event.key === ' ') toggleOpen(item.id);
+                  else return;
+                  event.preventDefault();
+                }}
               >
                 <td {...at(0, cn(TD, 'text-center'))}>
                   <input
@@ -264,22 +292,50 @@ export default function DokubahPPIC() {
                     className={cn(checkboxClass, reveal)}
                   />
                 </td>
-                <td {...at(1, cn(TD, 'font-medium text-gray-800 truncate'))}>{item.noSpk}</td>
-                <td {...at(2, cn(TD, 'truncate'))}>{item.client}</td>
-                <td {...at(3, TD)}>{formatDate(item.tanggalMulai)}</td>
-                <td {...at(4, TD)}>{formatDate(item.tanggalSelesai)}</td>
-                <td {...at(5, TD)}>{getStatusBadge(item.status)}</td>
-                <td {...at(6, cn(TD, 'text-center'))}>
+                <td {...at(1, cn(TD, 'px-1 text-center'))}>
+                  <button type="button" onClick={() => toggleOpen(item.id)} aria-expanded={terbuka} aria-label={`${terbuka ? 'Tutup' : 'Buka'} bahan ${item.noSpk}`} className="p-0.5 rounded text-gray-500 hover:text-gray-900 hover:bg-gray-200/60">
+                    <ChevronRight className={cn('w-4 h-4 transition-transform', terbuka && 'rotate-90')} />
+                  </button>
+                </td>
+                <td {...at(2, cn(TD, 'truncate'))}>
+                  <Link href={viewDokubahPath(item.id)} className="font-semibold text-primary hover:underline">{item.noSpk}</Link>
+                </td>
+                <td {...at(3, cn(TD, 'truncate'))}>{item.client}</td>
+                <td {...at(4, TD)}>{formatDate(item.tanggalMulai)}</td>
+                <td {...at(5, TD)}>{formatDate(item.tanggalSelesai)}</td>
+                <td {...at(6, TD)}>{getStatusBadge(item.status)}</td>
+                <td {...at(7, cn(TD, 'text-center'))}>
                   <RowActions label={`Aksi dokumen ${item.id}`} items={[
                     { key: 'edit', label: 'Edit', href: `${editMaterialPath(item.id)}?from=dokubah`, icon: <ActionIcon action="edit" />, hidden: item.status === 'Approved' || !canUpdate },
                     { key: 'view', label: 'View', href: viewDokubahPath(item.id), icon: <ActionIcon action="detail" /> },
                   ]} />
                 </td>
               </tr>
-            ))}
+              {terbuka && (
+                <tr className={cn('border-b border-gray-100', warna)}>
+                  <td colSpan={8} className="p-0">
+                    <div className="py-2 pl-14 pr-6">
+                      <LazyLineTable
+                        cacheKey={`dokubah|${item.id}`}
+                        load={async () => (await getDokubah(item.id)).bahan}
+                        columns={[
+                          { label: 'Kode', render: (b) => <span className="font-mono text-xs text-gray-500">{b.kodeBarang}</span> },
+                          { label: 'Bahan', render: (b) => b.namaBahan },
+                          { label: 'Kuota', align: 'right', render: (b) => `${formatAngka(b.kuota)} ${b.satuan}` },
+                          { label: 'Realisasi', align: 'right', render: (b) => formatAngka(b.realisasi) },
+                          { label: 'Harga/Sat', align: 'right', render: (b) => formatRupiah(b.hargaSatuan) },
+                        ]}
+                      />
+                    </div>
+                  </td>
+                </tr>
+              )}
+              </React.Fragment>
+              );
+            })}
             {filteredData.length === 0 && (
               <tr>
-                <td colSpan={7} className={TD_EMPTY}>
+                <td colSpan={8} className={TD_EMPTY}>
                   {loading ? 'Memuat data...' : error || 'Data tidak ditemukan.'}
                 </td>
               </tr>

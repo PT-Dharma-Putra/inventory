@@ -1,8 +1,8 @@
 "use client";
 
-import { useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 import Link from 'next/link';
-import { Printer } from 'lucide-react';
+import { ChevronRight, Printer } from 'lucide-react';
 import { Button, buttonVariants } from '@/components/ui/button';
 import Pagination from '@/shared/components/Pagination';
 import RowActions from '@/shared/components/RowActions';
@@ -21,7 +21,8 @@ import { usePage } from '@/shared/lib/use-page';
 import { getPurchaseOrder, listPurchaseOrders } from '@/domains/purchasing/api';
 import { toDateRange } from '@/domains/inventory/date';
 import { detailPoPath, editPoPath, lihatPermintaanPoPath } from '@/domains/purchasing/data/pembelian';
-import { pin, PIN_HOVER, ROW_IGNORE, TABLE, THEAD, TH, TD, TD_EMPTY } from '@/shared/components/table-styles';
+import { LazyLineTable } from '@/shared/components/LineTable';
+import { pin, PIN_HOVER, PIN_ZEBRA, ROW_IGNORE, TABLE, THEAD, TH, TD, TD_EMPTY } from '@/shared/components/table-styles';
 import SortableTh, { useSort } from '@/shared/components/SortableTh';
 import { ExportExcellButton } from '@/shared/components/Tombol';
 import DateFilter from '@/shared/components/DateFilter';
@@ -51,9 +52,9 @@ export const PO_STATUS_LABEL: Record<PurchaseOrderStatus, string> = {
   CANCELLED: 'Dibatalkan',
 };
 
-// Lebar kolom (px). Kolom beku (centang, No, Nomor PO di kiri; Aksi di kanan) wajib tetap.
-const WIDTHS = [44, 180, 130, 240, 170, 72];
-const PIN_LEFT = 2;
+// Lebar kolom (px). Kolom beku (centang, chevron, Nomor PO di kiri; Aksi di kanan) wajib tetap.
+const WIDTHS = [44, 32, 180, 130, 240, 170, 72];
+const PIN_LEFT = 3;
 const PIN_RIGHT = 1;
 
 // Isi panel detail PO: ringkasan dari baris daftar, barang dan total dimuat dari detail PO.
@@ -170,6 +171,13 @@ export default function POBarang() {
     return { className: cn(cls, p.className), style: p.style };
   };
   const hasSelection = selection.size > 0;
+  // PO yang barisnya dibuka di tabel; barangnya dimuat dari detail PO saat dibuka.
+  const [expanded, setExpanded] = useState<Set<number>>(() => new Set());
+  const toggleOpen = (id: number, to?: boolean) => setExpanded((prev) => {
+    const next = new Set(prev);
+    if (to ?? !next.has(id)) next.add(id); else next.delete(id);
+    return next;
+  });
 
   return (
     <div className="-m-4 md:-m-6 flex flex-col animate-in fade-in duration-500">
@@ -228,48 +236,61 @@ export default function POBarang() {
                 <th scope="col" {...at(0, TH, true)}>
                   {canView && <SelectAllCheckbox ariaLabel="Centang semua PO di halaman ini" checked={selection.allSelected(filteredData)} indeterminate={filteredData.some((r) => selection.isSelected(r.id))} disabled={loading || printing || filteredData.length === 0} onChange={() => { selection.toggleMany(filteredData); setPrintNotice(null); }} className="h-4 w-4 accent-primary" />}
                 </th>
-                <th scope="col" {...at(1, TH, true)}>Nomor PO</th>
-                <SortableTh label="Tanggal" sortKey="date" sort={sort} onSort={toggle} {...at(2, TH, true)} />
-                <th scope="col" {...at(3, TH, true)}>Supplier</th>
-                <SortableTh label="Status" sortKey="status" sort={sort} onSort={toggle} {...at(4, TH, true)} />
-                <th scope="col" {...at(5, cn(TH, 'text-center'), true)}>Aksi</th>
+                <th scope="col" {...at(1, cn(TH, 'px-1'), true)} />
+                <th scope="col" {...at(2, TH, true)}>Nomor PO</th>
+                <SortableTh label="Tanggal" sortKey="date" sort={sort} onSort={toggle} {...at(3, TH, true)} />
+                <th scope="col" {...at(4, TH, true)}>Supplier</th>
+                <SortableTh label="Status" sortKey="status" sort={sort} onSort={toggle} {...at(5, TH, true)} />
+                <th scope="col" {...at(6, cn(TH, 'text-center'), true)}>Aksi</th>
               </tr>
             </thead>
             <tbody>
               {loading && (
-                <tr><td colSpan={6} className={TD_EMPTY}>Memuat data...</td></tr>
+                <tr><td colSpan={7} className={TD_EMPTY}>Memuat data...</td></tr>
               )}
               {!loading && filteredData.length === 0 && (
-                <tr><td colSpan={6} className={TD_EMPTY}>Belum ada PO Barang.</td></tr>
+                <tr><td colSpan={7} className={TD_EMPTY}>Belum ada PO Barang.</td></tr>
               )}
-              {!loading && filteredData.map((item) => (
+              {!loading && filteredData.map((item, rowIndex) => {
+                const terbuka = expanded.has(item.id);
+                const warna = item.id === detailId || terbuka || selection.isSelected(item.id) ? 'bg-primary-tint [--pin-bg:var(--primary-tint)]' : rowIndex % 2 === 1 ? PIN_ZEBRA : undefined;
+                return (
+                <React.Fragment key={item.id}>
                 <tr
-                  key={item.id}
-                  tabIndex={canView ? 0 : undefined}
-                  className={cn('border-b border-gray-100 group', PIN_HOVER, canView && 'cursor-pointer', item.id === detailId && 'bg-primary-tint [--pin-bg:var(--primary-tint)] shadow-[inset_3px_0_0_var(--primary)]', selection.isSelected(item.id) && item.id !== detailId && 'bg-primary-tint [--pin-bg:var(--primary-tint)]')}
-                  onClick={canView ? (event) => {
+                  tabIndex={0}
+                  aria-expanded={terbuka}
+                  className={cn('border-b border-gray-100 group cursor-pointer', PIN_HOVER, warna, item.id === detailId && 'shadow-[inset_3px_0_0_var(--primary)]')}
+                  onClick={(event) => {
                     if (!event.currentTarget.contains(event.target as Node)) return;
                     if ((event.target as Element).closest(ROW_IGNORE)) return;
-                    setDetailId(item.id);
-                  } : undefined}
-                  onKeyDown={canView ? (event) => {
-                    if (event.target !== event.currentTarget || (event.key !== 'Enter' && event.key !== ' ')) return;
+                    toggleOpen(item.id);
+                  }}
+                  onKeyDown={(event) => {
+                    if (event.target !== event.currentTarget) return;
+                    if (event.key === 'ArrowRight') toggleOpen(item.id, true);
+                    else if (event.key === 'ArrowLeft') toggleOpen(item.id, false);
+                    else if (event.key === 'Enter' || event.key === ' ') toggleOpen(item.id);
+                    else return;
                     event.preventDefault();
-                    setDetailId(item.id);
-                  } : undefined}
+                  }}
                 >
                   <td {...at(0, TD)}>
                     {canView && <input type="checkbox" aria-label={`Centang ${item.nomorPo}`} checked={selection.isSelected(item.id)} disabled={printing} onChange={() => { selection.toggle(item); setPrintNotice(null); }} className={cn('h-4 w-4 accent-primary', !hasSelection && 'opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100')} />}
                   </td>
-                  <td {...at(1, cn(TD, 'font-medium text-gray-800'))}>
+                  <td {...at(1, cn(TD, 'px-1 text-center'))}>
+                    <button type="button" onClick={() => toggleOpen(item.id)} aria-expanded={terbuka} aria-label={`${terbuka ? 'Tutup' : 'Buka'} barang ${item.nomorPo}`} className="p-0.5 rounded text-gray-500 hover:text-gray-900 hover:bg-gray-200/60">
+                      <ChevronRight className={cn('w-4 h-4 transition-transform', terbuka && 'rotate-90')} />
+                    </button>
+                  </td>
+                  <td {...at(2, cn(TD, 'font-medium text-gray-800'))}>
                     {canView ? <button type="button" onClick={() => setDetailId(item.id)} aria-label={`Lihat rincian ${item.nomorPo}`} className="text-left font-semibold text-primary hover:underline">{item.nomorPo}</button> : item.nomorPo}
                   </td>
-                  <td {...at(2, TD)}>{formatDate(item.tanggalPo)}</td>
-                  <td {...at(3, TD)}>{item.supplierName}</td>
-                  <td {...at(4, TD)}>
+                  <td {...at(3, TD)}>{formatDate(item.tanggalPo)}</td>
+                  <td {...at(4, TD)}>{item.supplierName}</td>
+                  <td {...at(5, TD)}>
                     <StatusBadge tone={STATUS_TONE[item.status] ?? 'gray'}>{PO_STATUS_LABEL[item.status] ?? item.status}</StatusBadge>
                   </td>
-                  <td {...at(5, cn(TD, 'text-center'))}>
+                  <td {...at(6, cn(TD, 'text-center'))}>
                     <div className="flex items-center justify-center">
                       <RowActions label={`Aksi PO ${item.nomorPo}`} items={[
                         { key: 'detail', label: 'Lihat Detail PO', href: detailPoPath(item.id), icon: <ActionIcon action="detail" />, hidden: !canView },
@@ -279,7 +300,29 @@ export default function POBarang() {
                     </div>
                   </td>
                 </tr>
-              ))}
+                {terbuka && (
+                  <tr className={cn('border-b border-gray-100', warna)}>
+                    <td colSpan={7} className="p-0">
+                      <div className="py-2 pl-14 pr-6">
+                        <LazyLineTable
+                          cacheKey={`po|${item.id}`}
+                          load={async () => (await getPurchaseOrder(item.id)).barang}
+                          columns={[
+                            { label: 'Kode', render: (b) => <span className="font-mono text-xs text-gray-500">{b.kodeBarang}</span> },
+                            { label: 'Barang', render: (b) => b.namaBarang },
+                            { label: 'Jumlah', align: 'right', render: (b) => `${formatAngka(b.jumlah)} ${b.satuan}` },
+                            { label: 'Diterima', align: 'right', render: (b) => formatAngka(b.qtyReceived ?? 0) },
+                            { label: 'Harga/Sat', align: 'right', render: (b) => formatRupiah(b.hargaSatuan) },
+                            { label: 'Total', align: 'right', render: (b) => formatRupiah(b.jumlah * b.hargaSatuan - b.diskon) },
+                          ]}
+                        />
+                      </div>
+                    </td>
+                  </tr>
+                )}
+                </React.Fragment>
+                );
+              })}
             </tbody>
           </table>
         </ScrollableTable>

@@ -104,6 +104,7 @@ export default function RealisasiSPK() {
         <DataTable<{ po: PurchaseOrder; line: PurchaseOrderLine }>
           className="min-w-300"
           pinLeft={2}
+          pinRight={1}
           columns={[
             { key: "no", label: "No", width: "56px", className: "text-gray-500", render: (r) => (page - 1) * PAGE_SIZE + rows.indexOf(r) + 1 },
             { key: "nomorPo", label: "Nomor PO", width: "150px", className: "font-medium text-gray-800", render: ({ po }) => po.nomorPo },
@@ -116,7 +117,7 @@ export default function RealisasiSPK() {
             { key: "diterima", label: "Diterima", align: "right", render: ({ line }) => formatAngka(line.qtyReceived ?? 0) },
             { key: "sisa", label: "Sisa", align: "right", render: ({ line }) => formatAngka(line.sisa ?? line.jumlah) },
             { key: "supplier", label: "Supplier", render: ({ po }) => po.supplierName },
-            { key: "status", label: "Status", sortKey: "status", render: ({ po }) => <StatusBadge tone={STATUS_TONE[po.status] ?? "gray"}>{PO_STATUS_LABEL[po.status] ?? po.status}</StatusBadge> },
+            { key: "status", label: "Status", width: "150px", sortKey: "status", render: ({ po }) => <StatusBadge tone={STATUS_TONE[po.status] ?? "gray"}>{PO_STATUS_LABEL[po.status] ?? po.status}</StatusBadge> },
           ]}
           rows={rows}
           rowKey={lineId}

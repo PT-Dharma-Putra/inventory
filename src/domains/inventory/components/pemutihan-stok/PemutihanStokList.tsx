@@ -4,7 +4,8 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { Eye, Plus } from 'lucide-react';
 import DataBarangToolbar, { FilterToggle } from '../data-barang/DataBarangToolbar';
-import { listStockReconciliations } from '@/domains/inventory/api';
+import { LazyLineTable } from '@/shared/components/LineTable';
+import { getStockReconciliation, listStockReconciliations } from '@/domains/inventory/api';
 import type { StockReconciliationStatus } from '@/domains/inventory/types';
 import { useApiData } from '@/shared/lib/use-api-data';
 import { useCan } from '@/domains/auth/user-context';
@@ -64,8 +65,23 @@ export function PemutihanStokList({ basePath, mode }: { basePath: string; mode: 
             rowKey={(row) => row.id}
             pinLeft={1}
             pinRight={1}
+            expand={{
+              canExpand: (row) => (row.lineCount ?? 1) > 0,
+              label: (row) => periodeLabel(row.month, row.year),
+              render: (row) => <LazyLineTable
+                cacheKey={`pemutihan|${row.id}`}
+                load={async () => (await getStockReconciliation(row.id)).lines}
+                columns={[
+                  { label: 'Kode', render: (l) => <span className="font-mono text-xs text-gray-500">{l.itemCode ?? '-'}</span> },
+                  { label: 'Barang', render: (l) => l.itemName },
+                  { label: 'Sistem', align: 'right', render: (l) => l.systemQty ?? '-' },
+                  { label: 'Fisik', align: 'right', render: (l) => l.physicalQty ?? '-' },
+                  { label: 'Selisih', align: 'right', render: (l) => l.difference ?? '-' },
+                ]}
+              />,
+            }}
             columns={[
-              { key: 'periode', label: 'Periode', width: '240px', render: (row) => <span className="font-medium text-gray-800">{periodeLabel(row.month, row.year)}</span> },
+              { key: 'periode', label: 'Periode', width: '240px', render: (row) => <Link href={`${basePath}/transaksi/pemutihan-stok/${row.id}`} className="font-semibold text-primary hover:underline">{periodeLabel(row.month, row.year)}</Link> },
               { key: 'status', label: 'Status', render: (row) => <StatusBadge tone={row.status === 'POSTED' ? 'green' : 'amber'}>{STATUS_LABEL[row.status]}</StatusBadge> },
               { key: 'lineCount', label: 'Jumlah Barang', align: 'right', render: (row) => row.lineCount ?? '-' },
               { key: 'aksi', label: 'Aksi', align: 'center', width: '112px', render: (row) => <Link href={`${basePath}/transaksi/pemutihan-stok/${row.id}`} className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-primary-tint text-primary font-bold rounded-lg text-xs hover:bg-primary/10"><Eye className="h-3.5 w-3.5" />Detail</Link> },

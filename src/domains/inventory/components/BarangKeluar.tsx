@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useDisableGlobalScan } from "@/domains/auth/global-scan";
 import { X } from "lucide-react";
 import { useAuthUser, useCan } from "@/domains/auth/user-context";
 import type { OutboundRow } from "@/domains/inventory/types";
@@ -24,6 +25,7 @@ import Notice from "@/shared/components/Notice";
 import PageTitle from '@/shared/components/PageTitle';
 
 export default function BarangKeluarGudang() {
+  useDisableGlobalScan(); // halaman ini menangani scan sendiri
   const canCreate = useCan("outbound.create");
   const canUpdate = useCan("outbound.update");
   const canExport = useCan("report.view");

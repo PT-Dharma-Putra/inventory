@@ -121,7 +121,7 @@ describe('kolom pengajuan dan barang Purchasing', () => {
 
 describe.each([
   ['Purchasing', RekapPembelianPurchasing, 6],
-  ['PPIC', RekapPembelianPpic, 4],
+  ['PPIC', RekapPembelianPpic, 5],
 ] as const)('jumlah kolom rekap %s', (_division, Component, columnCount) => {
   it('menyesuaikan rentang kolom saat memuat dan saat data kosong', async () => {
     installFakeApi({ 'GET /api/v1/approvals': paged([]) });

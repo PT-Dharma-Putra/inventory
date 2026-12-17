@@ -255,11 +255,20 @@ describe('tombol edit per baris PO', () => {
 });
 
 describe('panel detail PO', () => {
-  it('klik baris membuka panel dengan barang PO dan tautan ke halaman detail', async () => {
+  it('klik baris membuka barang PO di bawahnya', async () => {
     installFakeApi({ 'GET /api/v1/purchase-orders': paged([order(1)]), 'GET /api/v1/purchase-orders/1': savedOrder(1) });
     render(<POBarang />);
     await screen.findByText('PO-1');
     fireEvent.click(screen.getByText('Supplier 1'));
+    expect(await screen.findByText('Triplex')).toBeTruthy();
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('nomor PO membuka panel dengan barang PO dan tautan ke halaman detail', async () => {
+    installFakeApi({ 'GET /api/v1/purchase-orders': paged([order(1)]), 'GET /api/v1/purchase-orders/1': savedOrder(1) });
+    render(<POBarang />);
+    await screen.findByText('PO-1');
+    fireEvent.click(screen.getByRole('button', { name: 'Lihat rincian PO-1' }));
     const dialog = within(await screen.findByRole('dialog'));
     expect(await dialog.findByText('Triplex')).toBeTruthy();
     expect(dialog.getByRole('link', { name: 'Buka halaman detail' }).getAttribute('href')).toBe('/dashboard/purchasing/transaksi/buat-po-barang/detail-po/1');

@@ -80,6 +80,22 @@ Entri `hidden: true` di `nav.ts` tidak tampil di menu, tetapi routenya tetap ada
 ### Baris yang bisa dibuka dan DetailSheet
 
 - Daftar transaksi dengan banyak baris isi (mis. Barang Keluar): klik baris membuka atau menutup rincian barangnya; panel `DetailSheet` dibuka dari nomor transaksi. Transaksi satu baris tidak punya yang dibuka, jadi klik barisnya langsung membuka `DetailSheet`.
+- `DataTable` mendukung pola ini lewat prop `expand` ({ canExpand, render }): kolom chevron sempit (32 px) ditambahkan paling kiri dan ikut beku, klik atau Enter membuka/menutup (panah kanan/kiri juga), baris yang tidak bisa dibuka tetap memanggil `onRowClick`, dan baris diberi zebra. Isi rincian memakai `LineTable` (sub tabel ringkas). Bila daftar tidak membawa baris isi, `LazyLineTable` memuatnya saat dibuka lewat fungsi detail yang sudah ada dan menyimpannya per id (cache 5 menit). Tabel manual memakai pola yang sama (chevron di kolom ke-2, baris rincian `colSpan`).
+- Pola per daftar:
+
+| Daftar | Pola |
+|---|---|
+| Barang Keluar | Baris dibuka (barang dari daftar); nomor transaksi membuka `DetailSheet`; transaksi satu barang membuka sheet langsung |
+| PO Barang (Purchasing) | Baris dibuka (barang dimuat dari detail PO, tampil juga Diterima); nomor PO membuka sheet |
+| Dokubah (PPIC) | Baris dibuka (bahan dimuat dari detail Dokubah); No. SPK menautkan ke halaman detail (belum ada sheet) |
+| Stock Opname, Pemutihan Stok | Baris dibuka (baris barang dimuat dari detail); periode menautkan ke halaman detail |
+| Permintaan Barang (Produksi) | Baris dibuka (barang dimuat dari detail); SPK membuka sheet |
+| Rekap Pembelian (PPIC) | Baris dibuka (barang dari daftar); aksi Lihat Permintaan ke halaman detail. Tampilan Purchasing memuat daftar barang di kolomnya, jadi tetap datar |
+| Daftar Permintaan Pembelian | Antrean persetujuan: klik baris membuka sheet berisi aksi setujui/tolak; ringkasan barang sudah ada di kolom |
+| Barang Masuk | Satu baris satu barang: klik baris membuka sheet |
+| PO Barang (Produksi), Rekap Permintaan, Laporan Barang Masuk/Keluar | Laporan datar: klik baris membuka sheet; kolom pengenal beku di kiri, status di kanan bila ada |
+| SPK Internal | Satu barang per SPK: datar, tombol Detail ke halaman alokasi |
+
 - Data master (mis. Data Barang): klik baris membuka `DetailSheet`. Semua aksi per baris ada di footer sheet, jadi tabel tidak memakai menu ⋯. Foto barang tampil di sheet, bukan sebagai kolom.
 - `DetailSheet` memuat prev/next antar baris (juga lewat panah atas/bawah), tombol tutup, dan footer aksi.
 - Record yang terbuka disimpan di URL (`?detail=<id>`) lewat `useDetailParam` (`src/shared/hooks/useDetailParam.ts`), bukan state lokal: membuka baris menambah riwayat (tombol Back menutup panel), pindah prev/next mengganti (`setDetail`/`show`), dan tautan bisa dibagikan. `detailNav` menghitung baris terbuka dan tetangganya dari halaman yang tampil. Dua daftar dalam satu halaman memakai kunci berbeda: `useDetailParam('detail2')`. Test yang membuka panel memakai mock bersama `navMock` dari `src/test/next-navigation.ts`.
@@ -107,6 +123,13 @@ Semua berkas ada di `src/shared/components` kecuali disebut lain.
 | `ListToolbar` | Baris toolbar halaman daftar: cari, filter inline, aksi di kanan, dan bar pilihan (`selection`) yang menggantikan toolbar saat ada baris terpilih. |
 | `PrintPdfButton`, `ExportExcellButton` (`Tombol.tsx`) | Tombol `outline` bertulisan: Cetak dan "Ekspor" (`aria-label` "Ekspor Excel"). Prop `iconOnly` tidak lagi menyembunyikan teks. |
 | `Notice` | Pemberitahuan dengan `tone` `info`, `warning`, atau `error`. Bentuknya `rounded-lg border`, ikon, judul `font-semibold`, isi `text-sm`. `dismissKey` membuatnya bisa ditutup dan ditutupnya diingat di `localStorage` (`notice:<key>`); `error` tidak bisa ditutup. `NoticeInfoButton` (lewat `notice` pada `PageTitle`) menampilkannya lagi. |
+
+### Pencarian cepat dan scan di mana saja
+
+- Ctrl+K (Cmd+K) atau tombol "Cari…" di top bar membuka `CommandPalette` dari halaman mana pun di `/dashboard`. Hasilnya: "Halaman" (menu yang terlihat oleh pengguna) dan "Barang" (cari kode atau nama, jeda 250 ms, 8 teratas, hanya bila punya `item.view`). Panah naik/turun memilih, Enter membuka, Esc menutup. Saat kosong, palet menampilkan 5 halaman terakhir (localStorage per pengguna).
+- Barang dibuka di Data barang dengan `?detail=<id>`: superadmin ke Data barang superadmin, pengguna lain ke Data barang pertama yang terlihat (`itemTargetPath`).
+- `GlobalScan` mendengar pemindai barcode/QR di seluruh `/dashboard`: minimal 4 karakter, jeda antar tombol kurang dari 40 ms, diakhiri Enter, dan fokus tidak di kolom isian. Isi QR berupa kode barang, atau URL yang memuat kode. Barang ditemukan membuka detailnya dengan toast; jika tidak, toast galat.
+- Halaman yang menangani scan sendiri (Barang masuk, Barang keluar, Stock opname) memanggil `useDisableGlobalScan()` agar pendengar global diam.
 
 ### Skala teks
 

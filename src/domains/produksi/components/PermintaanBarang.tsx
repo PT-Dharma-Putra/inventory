@@ -1,7 +1,9 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
+import { ChevronRight } from 'lucide-react';
+import { LazyLineTable } from '@/shared/components/LineTable';
 import { redirect } from 'next/navigation';
 import { useCan } from '@/domains/auth/user-context';
 import { getMaterialRequest, listMaterialRequests } from '@/domains/inventory/api';
@@ -22,7 +24,7 @@ import { useSelection } from '@/shared/lib/use-selection';
 import { fetchAllPages } from '@/shared/lib/fetch-all';
 import { cetakPermintaanBarang } from '../print-permintaan-barang';
 import { PERMINTAAN_BARANG_ENABLED, PERMINTAAN_BARANG_PRINT_ENABLED } from '../features';
-import { PIN_TINT, pin, ROW_IGNORE, TABLE, THEAD, TH, TD, TR, TD_EMPTY } from '@/shared/components/table-styles';
+import { PIN_TINT, PIN_ZEBRA, pin, ROW_IGNORE, TABLE, THEAD, TH, TD, TR, TD_EMPTY } from '@/shared/components/table-styles';
 import PermintaanBarangForm from './PermintaanBarangForm';
 import { formatDate } from '@/shared/lib/format-date';
 import PageTitle from '@/shared/components/PageTitle';
@@ -101,10 +103,17 @@ function PermintaanBarangScreen() {
   };
 
   const detailIndex = detailId === null ? -1 : rows.findIndex((r) => r.id === detailId);
-  const W = canPrint ? [44, 56, 120, 160, 200, 200, 160, 140] : [56, 120, 160, 200, 200, 160, 140];
+  // Beku: centang (bila ada), chevron, SPK di kiri; Status di kanan.
+  const W = canPrint ? [44, 32, 160, 120, 200, 200, 160, 140] : [32, 160, 120, 200, 200, 160, 140];
   const PL = canPrint ? 3 : 2;
+  const [expanded, setExpanded] = useState<Set<number>>(() => new Set());
+  const toggleOpen = (id: number, to?: boolean) => setExpanded((prev) => {
+    const next = new Set(prev);
+    if (to ?? !next.has(id)) next.add(id); else next.delete(id);
+    return next;
+  });
   const at = (n: number, cls = '', head = false) => {
-    const p = pin(W, n, PL, 0, head);
+    const p = pin(W, n, PL, 1, head);
     return { className: cn(cls, p.className), style: p.style };
   };
   const o = canPrint ? 1 : 0;
@@ -133,27 +142,63 @@ function PermintaanBarangScreen() {
             <table className={`${TABLE} whitespace-nowrap`}>
               <thead className={`${STICKY_HEAD_CLASS} ${THEAD}`}><tr>
                 {canPrint && <th scope="col" {...at(0, TH, true)}><input type="checkbox" aria-label="Centang semua permintaan di halaman ini" checked={selection.allSelected(rows)} disabled={printing || loading || searchPending || !!error || rows.length === 0} onChange={() => { selection.toggleMany(rows); setPrintNotice(null); }} className="w-4 h-4 accent-primary" /></th>}
-                {['No', 'Tanggal', 'SPK', 'Klien', 'Item Produksi', 'Group Tukang', 'Status'].map((label, k) => <th key={label} scope="col" {...at(o + k, TH, true)}>{label}</th>)}
+                <th scope="col" {...at(o, cn(TH, 'px-1'), true)} />
+                {['SPK', 'Tanggal', 'Klien', 'Item Produksi', 'Group Tukang', 'Status'].map((label, k) => <th key={label} scope="col" {...at(o + 1 + k, TH, true)}>{label}</th>)}
               </tr></thead>
               <tbody>
-                {loading ? <tr><td colSpan={canPrint ? 8 : 7} className={TD_EMPTY}>Memuat permintaan barang...</td></tr> : error ? null : !data?.rows.length ? <tr><td colSpan={canPrint ? 8 : 7} className={TD_EMPTY}>Belum ada permintaan barang.</td></tr> : data.rows.map((request, index) => (
+                {loading ? <tr><td colSpan={canPrint ? 8 : 7} className={TD_EMPTY}>Memuat permintaan barang...</td></tr> : error ? null : !data?.rows.length ? <tr><td colSpan={canPrint ? 8 : 7} className={TD_EMPTY}>Belum ada permintaan barang.</td></tr> : data.rows.map((request, index) => {
+                  const terbuka = expanded.has(request.id);
+                  const warna = request.id === detailId || terbuka || selection.isSelected(request.id) ? PIN_TINT : index % 2 === 1 ? PIN_ZEBRA : undefined;
+                  return (
+                  <React.Fragment key={request.id}>
                   <tr
-                    key={request.id}
                     tabIndex={0}
-                    onClick={(e) => { if (!(e.target as Element).closest(ROW_IGNORE)) setDetailId(request.id); }}
-                    onKeyDown={(e) => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); setDetailId(request.id); } }}
-                    className={cn(TR, 'group cursor-pointer', request.id === detailId && PIN_TINT)}
+                    aria-expanded={terbuka}
+                    onClick={(e) => { if (!(e.target as Element).closest(ROW_IGNORE)) toggleOpen(request.id); }}
+                    onKeyDown={(e) => {
+                      if (e.target !== e.currentTarget) return;
+                      if (e.key === 'ArrowRight') toggleOpen(request.id, true);
+                      else if (e.key === 'ArrowLeft') toggleOpen(request.id, false);
+                      else if (e.key === 'Enter' || e.key === ' ') toggleOpen(request.id);
+                      else return;
+                      e.preventDefault();
+                    }}
+                    className={cn(TR, 'group cursor-pointer', warna)}
                   >
                     {canPrint && <td {...at(0, TD)}><input type="checkbox" aria-label={`Centang permintaan ${request.id} (${request.spk})`} checked={selection.isSelected(request.id)} disabled={printing || searchPending} onChange={() => { selection.toggle(request); setPrintNotice(null); }} className={cn('w-4 h-4 accent-primary', reveal)} /></td>}
-                    <td {...at(o, cn(TD, 'text-gray-500'))}>{(page - 1) * PAGE_SIZE + index + 1}</td>
-                    <td {...at(o + 1, TD)}>{formatDate(request.requestDate)}</td>
-                    <td {...at(o + 2, cn(TD, 'font-medium text-gray-800'))}>{request.spk}</td>
+                    <td {...at(o, cn(TD, 'px-1 text-center'))}>
+                      <button type="button" onClick={() => toggleOpen(request.id)} aria-expanded={terbuka} aria-label={`${terbuka ? 'Tutup' : 'Buka'} barang ${request.spk}`} className="p-0.5 rounded text-gray-500 hover:text-gray-900 hover:bg-gray-200/60">
+                        <ChevronRight className={cn('w-4 h-4 transition-transform', terbuka && 'rotate-90')} />
+                      </button>
+                    </td>
+                    <td {...at(o + 1, TD)}><button type="button" onClick={() => setDetailId(request.id)} aria-label={`Lihat rincian ${request.spk}`} className="text-left font-semibold text-primary hover:underline">{request.spk}</button></td>
+                    <td {...at(o + 2, TD)}>{formatDate(request.requestDate)}</td>
                     <td {...at(o + 3, cn(TD, 'truncate'))}>{request.clientName}</td>
                     <td {...at(o + 4, cn(TD, 'truncate'))}>{request.productionItem}</td>
                     <td {...at(o + 5, cn(TD, 'truncate'))}>{request.toolGroup}</td>
                     <td {...at(o + 6, TD)}><StatusBadge tone={REQUEST_STATUS[request.status].tone}>{REQUEST_STATUS[request.status].label}</StatusBadge></td>
                   </tr>
-                ))}
+                  {terbuka && (
+                    <tr className={cn('border-b border-gray-100', warna)}>
+                      <td colSpan={canPrint ? 8 : 7} className="p-0">
+                        <div className="py-2 pl-14 pr-6">
+                          <LazyLineTable
+                            cacheKey={`material-request|${request.id}`}
+                            load={async () => (await getMaterialRequest(request.id)).lines}
+                            columns={[
+                              { label: 'Kode', render: (l) => <span className="font-mono text-xs text-gray-500">{l.itemCode ?? '-'}</span> },
+                              { label: 'Barang', render: (l) => l.itemName },
+                              { label: 'Lokasi', render: (l) => l.locationCode ?? '-' },
+                              { label: 'Jumlah', align: 'right', render: (l) => `${l.qty} ${l.unit}` },
+                            ]}
+                          />
+                        </div>
+                      </td>
+                    </tr>
+                  )}
+                  </React.Fragment>
+                  );
+                })}
               </tbody>
             </table>
           </ScrollableTable>

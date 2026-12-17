@@ -15,6 +15,8 @@ import { PageMetaSetterContext, PageHeader, type PageMeta } from '@/shared/compo
 import { AuthUserProvider } from '@/domains/auth/user-context';
 import NotificationBell from '@/domains/notification/components/NotificationBell';
 import TextSizeControl, { applyStoredTextSize, resetTextSize } from '@/shared/components/TextSizeControl';
+import CommandPalette, { CommandPaletteButton } from '@/shared/components/CommandPalette';
+import GlobalScan from '@/domains/auth/global-scan';
 import DensityControl, { applyStoredDensity, resetDensity } from '@/shared/components/DensityControl';
 
 export default function DashboardLayout({
@@ -27,6 +29,7 @@ export default function DashboardLayout({
   const [user, setUser] = useState<AuthUser | null>(null);
   const [isMounted, setIsMounted] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [paletteOpen, setPaletteOpen] = useState(false);
   // Judul dan deskripsi yang didaftarkan halaman lewat <PageTitle>; tanpa itu judul = nama menu di sidebar.
   const [meta, setMeta] = useState<PageMeta | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState(() => {
@@ -184,6 +187,7 @@ export default function DashboardLayout({
           </div>
 
           <div className="flex items-center gap-4">
+             <CommandPaletteButton onClick={() => setPaletteOpen(true)} />
              <NotificationBell />
              <DropdownMenu>
                <DropdownMenuTrigger className="flex items-center gap-3 rounded-lg p-1 hover:bg-gray-100" aria-label="Menu profil">
@@ -216,12 +220,14 @@ export default function DashboardLayout({
         {/* Page Content: satu-satunya area gulir. */}
         <div className="flex-1 min-h-0 p-4 md:p-6 scroll-pt-4 md:scroll-pt-6 overflow-y-auto">
           <AuthUserProvider user={user}>
+            <GlobalScan />
             <PageMetaSetterContext.Provider value={setMeta}>
               {canAccess(user, pathname) ? children : <AccessDenied user={user} />}
             </PageMetaSetterContext.Provider>
           </AuthUserProvider>
         </div>
       </main>
+      <CommandPalette user={user} open={paletteOpen} onOpenChange={setPaletteOpen} />
     </div>
   );
 }

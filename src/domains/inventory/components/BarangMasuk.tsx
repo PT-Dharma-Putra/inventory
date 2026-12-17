@@ -1,6 +1,7 @@
 "use client";
 
 import { useCan } from '@/domains/auth/user-context';
+import { useDisableGlobalScan } from "@/domains/auth/global-scan";
 import { useState } from 'react';
 import { Plus, Printer, X } from 'lucide-react';
 import { createInboundScanBatch, type InboundScanBatchInput, getItem, listInbound } from '@/domains/inventory/api';
@@ -101,6 +102,7 @@ async function cetakBarangMasuk(rows: InboundRow[]): Promise<void> {
 }
 
 export default function BarangMasukGudang() {
+  useDisableGlobalScan(); // halaman ini menangani scan sendiri
   const canCreate = useCan('inbound.create');
   const { sort, toggle, params: sortParams } = useSort();
   const [showFilter, setShowFilter] = useState(false);

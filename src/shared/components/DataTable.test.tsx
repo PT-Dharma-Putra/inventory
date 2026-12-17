@@ -24,4 +24,15 @@ describe('DataTable', () => {
     rerender(<DataTable columns={columns} rows={[]} rowKey={(r) => r.id} empty="Belum ada barang" />);
     expect(screen.getByText('Belum ada barang')).toBeTruthy();
   });
+
+  it('expands a row to show its lines; rows that cannot expand still use onRowClick', () => {
+    const onRowClick = vi.fn();
+    const two: Row[] = [{ id: 1, name: 'Baut M10', stock: 12 }, { id: 2, name: 'Mur M10', stock: 3 }];
+    render(<DataTable columns={columns} rows={two} rowKey={(r) => r.id} onRowClick={onRowClick} expand={{ canExpand: (r) => r.id === 1, render: (r) => <p>Isi {r.name}</p> }} />);
+    fireEvent.click(screen.getByText('Baut M10').closest('tr')!);
+    expect(screen.getByText('Isi Baut M10')).toBeTruthy();
+    expect(onRowClick).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByText('Mur M10').closest('tr')!);
+    expect(onRowClick).toHaveBeenCalledWith(two[1]);
+  });
 });

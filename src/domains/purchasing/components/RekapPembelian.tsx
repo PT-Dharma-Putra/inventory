@@ -10,6 +10,7 @@ import TableFooter from '@/shared/components/TableFooter';
 import DateFilter from '@/shared/components/DateFilter';
 import { toDateRange } from '@/domains/inventory/date';
 import Pagination from '@/shared/components/Pagination';
+import { LineTable } from '@/shared/components/LineTable';
 import ListRingkas from '@/shared/components/ListRingkas';
 import { useApiData } from '@/shared/lib/use-api-data';
 import { usePage } from '@/shared/lib/use-page';
@@ -146,6 +147,15 @@ export function RekapPembelianReport({
             className={`table-fixed whitespace-nowrap ${splitRequestColumns ? 'min-w-[80rem]' : showKedatangan ? 'min-w-[60rem]' : 'min-w-[52rem]'}`}
             pinLeft={1}
             pinRight={1}
+            // Tampilan ringkas (PPIC): barang dibuka di bawah baris. Tampilan terpisah sudah memuat daftar barang di kolomnya.
+            expand={splitRequestColumns ? undefined : {
+              canExpand: (item) => item.barang.length > 0,
+              label: (item) => String(item.id),
+              render: (item) => <LineTable lines={item.barang} columns={[
+                { label: 'Barang', render: (b) => b.namaBarang || '-' },
+                { label: 'Jumlah', align: 'right', render: (b) => `${b.qty ?? '-'} ${b.satuan || ''}`.trim() },
+              ]} />,
+            }}
             rows={error ? [] : filteredData}
             rowKey={(item) => item.id}
             loading={loading}
