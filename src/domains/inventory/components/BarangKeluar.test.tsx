@@ -7,11 +7,24 @@ import BarangKeluar from './BarangKeluar';
 
 vi.mock('@/shared/lib/export-excel', () => ({ exportToExcel: vi.fn() }));
 
-vi.mock('next/navigation', () => ({
-  useRouter: () => ({ push: vi.fn(), replace: vi.fn(), back: vi.fn() }),
-  useParams: () => ({}),
-  usePathname: () => '/gudang/barang-keluar',
-}));
+// Query string that really changes, so the ?detail= panel opens and closes.
+const nav = vi.hoisted(() => {
+  const state = { search: '', listeners: new Set<() => void>() };
+  const set = (url: string) => { state.search = url.split('?')[1] ?? ''; state.listeners.forEach((l) => l()); };
+  return { state, set };
+});
+vi.mock('next/navigation', async () => {
+  const { useSyncExternalStore } = await import('react');
+  return {
+    useRouter: () => ({ push: nav.set, replace: nav.set, back: vi.fn() }),
+    useParams: () => ({}),
+    usePathname: () => '/gudang/barang-keluar',
+    useSearchParams: () => {
+      const search = useSyncExternalStore((l) => { nav.state.listeners.add(l); return () => nav.state.listeners.delete(l); }, () => nav.state.search);
+      return new URLSearchParams(search);
+    },
+  };
+});
 
 const qr = vi.hoisted(() => ({
   cb: null as null | ((r: { data: string }) => void),
@@ -116,6 +129,7 @@ const rowOf = (name: string) => screen.getByText(name, { selector: 'td' }).close
 const cellsOf = (name: string) => Array.from(rowOf(name).querySelectorAll('td')).map((td) => td.textContent);
 
 beforeEach(() => {
+  nav.state.search = "";
   vi.mocked(exportToExcel).mockReset();
 });
 
@@ -1526,7 +1540,12 @@ describe('cancel transaction', () => {
   };
 
   it('lets a superadmin cancel with a reason and refreshes the list', async () => {
-    const { api, dialog } = await openDetail(who([], true), trx(1), { 'POST /api/v1/outbound/1/cancel': { ...trx(1), ...batal } });
+    // Like the server, the list returns the cancelled transaction after the cancel.
+    let cancelled = false;
+    const { api, dialog } = await openDetail(who([], true), trx(1), {
+      'GET /api/v1/outbound': () => paged([cancelled ? { ...trx(1), ...batal } : trx(1)]),
+      'POST /api/v1/outbound/1/cancel': () => { cancelled = true; return { ...trx(1), ...batal }; },
+    });
     fireEvent.click(within(dialog).getByRole('button', { name: 'Batalkan' }));
     fireEvent.change(screen.getByLabelText('Alasan pembatalan'), { target: { value: '  Salah input  ' } });
     fireEvent.click(screen.getByRole('button', { name: 'Batalkan Transaksi' }));

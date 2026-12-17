@@ -14,7 +14,8 @@ import BarangKeluarToolbar from "./barang-keluar/BarangKeluarToolbar";
 import BarangKeluarFormModal from "./barang-keluar/modals/BarangKeluarFormModal";
 import PeringatanEditModal from "./barang-keluar/modals/PeringatanEditModal";
 import PreviewBarangKeluarModal from "./barang-keluar/modals/PreviewBarangKeluarModal";
-import RincianTrxModal from "./barang-keluar/modals/RincianTrxModal";
+import RincianTrxSheet from "./barang-keluar/modals/RincianTrxSheet";
+import { detailNav, useDetailParam } from "@/shared/hooks/useDetailParam";
 import { useAjukanEdit } from "./barang-keluar/useAjukanEdit";
 import { useBarangKeluarList } from "./barang-keluar/useBarangKeluarList";
 import { useEditBarangKeluar } from "./barang-keluar/useEditBarangKeluar";
@@ -30,10 +31,15 @@ export default function BarangKeluarGudang() {
   const [actionError, setActionError] = useState("");
   const [pilihJenis, setPilihJenis] = useState(false);
   const [historyId, setHistoryId] = useState<number | null>(null);
-  // Transaksi yang rinciannya tampil di pop-up
-  const [detailTrx, setDetailTrx] = useState<OutboundRow | null>(null);
+  // Transaksi yang rinciannya tampil di panel kanan; id-nya ada di URL (?detail=)
+  const detail = useDetailParam();
 
   const list = useBarangKeluarList({ setActionError });
+  const nav = detailNav(list.rows, (r) => r.id, detail.detailId);
+  // Saat daftar dimuat ulang (mis. setelah batal/ajukan), panel tetap menampilkan transaksi terakhir.
+  const [lastTrx, setLastTrx] = useState<OutboundRow | null>(null);
+  if (nav.row && nav.row !== lastTrx) setLastTrx(nav.row);
+  const detailTrx = detail.detailId !== null && String(lastTrx?.id) === detail.detailId ? lastTrx : null;
   // Satu pencarian barang dipakai bersama form tambah dan form edit.
   const itemSearch = useItemSearch();
   const form = useFormBarangKeluar({ itemSearch, reload: list.reload, setActionError });
@@ -41,7 +47,7 @@ export default function BarangKeluarGudang() {
   const { requesting, ajukanEdit } = useAjukanEdit({
     reload: list.reload,
     setActionError,
-    onUpdated: (updated) => setDetailTrx((current) => (current?.id === updated.id ? updated : current)),
+    onUpdated: (updated) => setLastTrx((current) => (current?.id === updated.id ? updated : current)),
   });
 
   return (
@@ -118,7 +124,8 @@ export default function BarangKeluarGudang() {
           canUpdate={canUpdate}
           userId={userId}
           requesting={requesting}
-          onRincian={setDetailTrx}
+          openedId={detailTrx?.id}
+          onRincian={(trx) => detail.openDetail(trx.id)}
           onEdit={edit.open}
           onAjukan={ajukanEdit}
           onRiwayat={setHistoryId}
@@ -148,14 +155,17 @@ export default function BarangKeluarGudang() {
       {form.isOpen && <BarangKeluarFormModal mode="create" f={form} itemSearch={itemSearch} onBack={() => { if (form.saving) return; form.close(); setPilihJenis(true); }} />}
       <BarangKeluarFormModal mode="edit" edit={edit} itemSearch={itemSearch} />
       {detailTrx && (
-        <RincianTrxModal
+        <RincianTrxSheet
           trx={detailTrx}
+          position={nav.index >= 0 ? { index: nav.index, total: list.rows.length } : undefined}
+          onPrev={nav.prev ? () => detail.setDetail(nav.prev!.id) : undefined}
+          onNext={nav.next ? () => detail.setDetail(nav.next!.id) : undefined}
           canUpdate={canUpdate}
           userId={userId}
           requesting={requesting}
-          onClose={() => setDetailTrx(null)}
+          onClose={detail.closeDetail}
           onCancelled={(updated) => {
-            setDetailTrx(updated);
+            setLastTrx(updated);
             list.reload();
           }}
           onEdit={edit.open}

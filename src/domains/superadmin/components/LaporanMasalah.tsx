@@ -1,12 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronLeft, ChevronRight, MessageSquare, X } from "lucide-react";
+import { MessageSquare } from "lucide-react";
 import { fileUrl } from "@/shared/lib/api-client";
 import { useApiData } from "@/shared/lib/use-api-data";
 import DataTable from "@/shared/components/DataTable";
 import { Button } from "@/components/ui/button";
-import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
+import DetailSheet from "@/shared/components/DetailSheet";
 import Pagination from "@/shared/components/Pagination";
 import { listBugReports, updateBugReport } from "@/domains/superadmin/api";
 import type { BugReport, BugReportStatus } from "@/domains/superadmin/types";
@@ -153,6 +153,8 @@ export default function LaporanMasalah() {
           report={selected}
           busy={busy}
           error={saveError}
+          index={index}
+          total={rows.length}
           canPrev={index > 0}
           canNext={index >= 0 && index < rows.length - 1}
           onPrev={() => setSelected(rows[index - 1])}
@@ -170,6 +172,8 @@ function DetailDrawer({
   report,
   busy,
   error,
+  index,
+  total,
   canPrev,
   canNext,
   onPrev,
@@ -181,6 +185,8 @@ function DetailDrawer({
   report: BugReport;
   busy: boolean;
   error: string;
+  index: number;
+  total: number;
   canPrev: boolean;
   canNext: boolean;
   onPrev: () => void;
@@ -196,41 +202,35 @@ function DetailDrawer({
   return (
     <>
       {/* Escape and outside clicks belong to the screenshot preview while it is open. */}
-      <Sheet open onOpenChange={(open) => { if (!open && !preview) onClose(); }}>
-      <SheetContent side="right" showCloseButton={false} className="w-full gap-0 bg-white sm:max-w-xl">
-        <header className="flex items-center justify-between gap-3 border-b border-gray-100 px-6 py-4">
-          <SheetTitle className="text-lg font-bold text-gray-900">Detail Laporan</SheetTitle>
-          <div className="flex items-center gap-1">
-            <button
-              type="button"
-              onClick={onPrev}
-              disabled={!canPrev}
-              aria-label="Laporan sebelumnya"
-              className="flex h-8 w-8 items-center justify-center rounded-full text-gray-500 hover:bg-gray-100 disabled:opacity-30"
-            >
-              <ChevronLeft className="h-4 w-4" aria-hidden />
-            </button>
-            <button
-              type="button"
-              onClick={onNext}
-              disabled={!canNext}
-              aria-label="Laporan berikutnya"
-              className="flex h-8 w-8 items-center justify-center rounded-full text-gray-500 hover:bg-gray-100 disabled:opacity-30"
-            >
-              <ChevronRight className="h-4 w-4" aria-hidden />
-            </button>
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label="Tutup"
-              className="ml-2 flex h-8 w-8 items-center justify-center rounded-full bg-gray-50 text-gray-400 hover:bg-gray-100 hover:text-gray-700"
-            >
-              <X className="h-4 w-4" strokeWidth={2.5} aria-hidden />
-            </button>
-          </div>
-        </header>
-
-        <div className="flex-1 space-y-6 overflow-y-auto px-6 py-5 text-sm">
+      <DetailSheet
+        open
+        onOpenChange={(open) => { if (!open && !preview) onClose(); }}
+        title="Detail Laporan"
+        position={index >= 0 ? { index, total } : undefined}
+        onPrev={canPrev ? onPrev : undefined}
+        onNext={canNext ? onNext : undefined}
+        width="w-full sm:max-w-xl"
+        footer={
+          <>
+            {error && (
+              <p role="alert" className="mb-3 text-sm text-red-600">
+                {error}
+              </p>
+            )}
+            <div className="flex flex-wrap justify-end gap-3">
+              <Button type="button" variant="outline" disabled={busy} onClick={() => onSaveNote(note)} className="font-semibold">
+                Simpan catatan
+              </Button>
+              {next && (
+                <Button type="button" disabled={busy} onClick={() => onSaveNext(next.status, note)} className="font-semibold">
+                  {next.label}
+                </Button>
+              )}
+            </div>
+          </>
+        }
+      >
+        <div className="space-y-6">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <p className="font-semibold text-gray-900">{report.reporterName}</p>
@@ -270,26 +270,7 @@ function DetailDrawer({
             <p className="mt-1.5 text-xs text-gray-500">Pelapor akan menerima notifikasi.</p>
           </div>
         </div>
-
-        <footer className="border-t border-gray-100 px-6 py-4">
-          {error && (
-            <p role="alert" className="mb-3 text-sm text-red-600">
-              {error}
-            </p>
-          )}
-          <div className="flex flex-wrap justify-end gap-3">
-            <Button type="button" variant="outline" disabled={busy} onClick={() => onSaveNote(note)} className="font-semibold">
-              Simpan catatan
-            </Button>
-            {next && (
-              <Button type="button" disabled={busy} onClick={() => onSaveNext(next.status, note)} className="font-semibold">
-                {next.label}
-              </Button>
-            )}
-          </div>
-        </footer>
-      </SheetContent>
-      </Sheet>
+      </DetailSheet>
       {preview && report.screenshot && <ScreenshotPreview id={report.id} display={report.screenshot.display} onClose={() => setPreview(false)} />}
     </>
   );

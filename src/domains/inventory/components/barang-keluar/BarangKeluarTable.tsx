@@ -26,6 +26,8 @@ type Props = {
   canUpdate: boolean;
   userId?: number;
   requesting: number | null;
+  // Transaksi yang rinciannya sedang terbuka di panel kanan.
+  openedId?: number;
   onRincian: (trx: OutboundRow) => void;
   onEdit: (trx: OutboundRow, lineIndex: number) => void;
   onAjukan: (trx: OutboundRow) => void;
@@ -34,7 +36,7 @@ type Props = {
 
 export default function BarangKeluarTable({
   rows, noOffset, loading, error, sort, onSort, isSelected, allChecked, onToggle, onToggleAll,
-  canUpdate, userId, requesting, onRincian, onEdit, onAjukan, onRiwayat,
+  canUpdate, userId, requesting, openedId, onRincian, onEdit, onAjukan, onRiwayat,
 }: Props) {
   // Transaksi yang sedang disorot kursor; semua barisnya ikut disorot
   const [hoverTrx, setHoverTrx] = useState<number | null>(null);
@@ -132,7 +134,7 @@ export default function BarangKeluarTable({
               const garisKiri = `border-l-[3px] ${aktif ? "border-primary" : "border-transparent"}`;
               const terpilih = isSelected(trx.id);
               const terbuka = expanded.has(trx.id);
-              const warna = terbuka ? "bg-primary-tint shadow-[inset_3px_0_0_var(--primary)]" : terpilih ? "bg-primary-tint" : aktif ? "bg-primary/5" : zebra;
+              const warna = terbuka || openedId === trx.id ? "bg-primary-tint shadow-[inset_3px_0_0_var(--primary)]" : terpilih ? "bg-primary-tint" : aktif ? "bg-primary/5" : zebra;
               const barisClass = `transition-colors group ${warna}`;
               const hoverProps = {
                 "data-hover": aktif ? "true" : undefined,

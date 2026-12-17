@@ -1,4 +1,8 @@
-import Modal from "@/shared/components/Modal";
+import { useState } from "react";
+import { Printer } from "lucide-react";
+import DetailSheet from "@/shared/components/DetailSheet";
+import { Button } from "@/components/ui/button";
+import { cetakTransaksi } from "../cetak";
 import type { OutboundRow } from "@/domains/inventory/types";
 import { cancelOutbound } from "@/domains/inventory/api";
 import BatalkanTransaksi, { InfoPembatalan } from "../../BatalkanTransaksi";
@@ -9,9 +13,12 @@ import { formatDate, formatDateTime } from "@/shared/lib/format-date";
 import { cn } from '@/lib/utils';
 import { TABLE, TD, TH, THEAD } from '@/shared/components/table-styles';
 
-// Pop-up rincian transaksi: header, semua barang, dan status edit
-export default function RincianTrxModal({
+// Panel rincian transaksi: header, semua barang, dan status edit; aksi transaksi ada di footer.
+export default function RincianTrxSheet({
   trx,
+  position,
+  onPrev,
+  onNext,
   canUpdate,
   userId,
   requesting,
@@ -22,6 +29,9 @@ export default function RincianTrxModal({
   onCancelled,
 }: {
   trx: OutboundRow;
+  position?: { index: number; total: number };
+  onPrev?: () => void;
+  onNext?: () => void;
   canUpdate: boolean;
   userId?: number;
   requesting: number | null;
@@ -31,8 +41,40 @@ export default function RincianTrxModal({
   onRiwayat: (id: number) => void;
   onCancelled: (updated: OutboundRow) => void;
 }) {
+  const [printing, setPrinting] = useState(false);
+  const [printError, setPrintError] = useState("");
+  const cetak = async () => {
+    setPrinting(true);
+    setPrintError("");
+    try {
+      await cetakTransaksi([trx]);
+    } catch (err) {
+      setPrintError(err instanceof Error ? err.message : "Gagal menyiapkan dokumen cetak.");
+    } finally {
+      setPrinting(false);
+    }
+  };
   return (
-    <Modal title="Rincian Barang Keluar" size="lg" onClose={onClose}>
+    <DetailSheet
+      open
+      onOpenChange={(open) => { if (!open) onClose(); }}
+      title="Rincian Barang Keluar"
+      subtitle={trx.noTransaksi ?? trx.id}
+      position={position}
+      onPrev={onPrev}
+      onNext={onNext}
+      footer={
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          {printError && <p role="alert" className="mr-auto text-xs text-red-600">{printError}</p>}
+          <Button type="button" variant="outline" size="sm" onClick={cetak} disabled={printing} className="inline-flex items-center gap-1.5">
+            <Printer className="h-3.5 w-3.5" />
+            {printing ? "Menyiapkan cetak..." : "Cetak"}
+          </Button>
+          <AksiPengajuan trx={trx} canUpdate={canUpdate} userId={userId} requesting={requesting} onAjukan={onAjukan} onRiwayat={onRiwayat} />
+          <BatalkanTransaksi row={trx} cancel={cancelOutbound} label="barang keluar" onDone={onCancelled} />
+        </div>
+      }
+    >
       <div>
         <InfoPembatalan row={trx} />
         <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-3 mb-6 text-sm">
@@ -88,16 +130,12 @@ export default function RincianTrxModal({
           </table>
         </div>
 
-        <div className="mt-4">
-          <BatalkanTransaksi row={trx} cancel={cancelOutbound} label="barang keluar" onDone={onCancelled} />
-        </div>
         {!trx.cancelledAt && (
           <p className="mt-4 text-sm text-gray-600">
             {bisaEdit(trx, userId) ? "Disetujui superadmin. Transaksi dapat diedit satu kali." : PESAN_TIDAK_BISA_EDIT}
           </p>
         )}
-        <AksiPengajuan trx={trx} canUpdate={canUpdate} userId={userId} requesting={requesting} onAjukan={onAjukan} onRiwayat={onRiwayat} />
       </div>
-    </Modal>
+    </DetailSheet>
   );
 }
