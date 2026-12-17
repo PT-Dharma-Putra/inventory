@@ -19,6 +19,7 @@ import SearchableSelect from '@/shared/components/SearchableSelect';
 import SelectField from '@/shared/components/SelectField';
 import DatePicker from '@/shared/components/DatePicker';
 import Modal from '@/shared/components/Modal';
+import { PreviewFields, PreviewSection } from '@/shared/components/PreviewSummary';
 import { formatDate } from '@/shared/lib/format-date';
 import { FIELD_GRID, FORM_ERROR, FORM_FOOTER, INPUT, LABEL, LINE_CELL, LINE_INPUT, LINE_TABLE, LINE_TD, LINE_TD_READONLY, LINE_TH, LINE_THEAD, LINE_WRAP, TEXTAREA } from '@/shared/components/form-styles';
 
@@ -286,33 +287,52 @@ export default function BuatSpkInternalPPIC() {
             </>
           }
         >
-          <p className="mb-4 text-sm text-gray-500">SPK internal langsung terbit setelah disimpan. Periksa data di bawah sebelum dikonfirmasi.</p>
-          <dl className="mb-4 grid grid-cols-2 gap-x-6 gap-y-2 text-sm sm:grid-cols-3">
-            {[['Penanggung jawab', form.penanggungJawab], ['Tanggal terbit', formatDate(form.tanggalTerbit)], ['Target selesai', formatDate(form.targetSelesai)], ['Tujuan produksi', form.tujuanProduksi], ['SPK klien induk', form.spkKlienInduk], ['Catatan', form.catatan.trim() || '-']].map(([k, v]) => (
-              <div key={k}><dt className="text-xs text-gray-500">{k}</dt><dd className="font-medium text-gray-900">{v}</dd></div>
-            ))}
-          </dl>
-          <div className={LINE_WRAP}>
-            <table className={LINE_TABLE}>
-              <thead className={LINE_THEAD}>
-                <tr>{['No', 'Kode SKU', 'Nama Barang', 'Total Qty', 'Alokasi SPK Klien', 'Alokasi Stok Bebas'].map((h) => <th key={h} scope="col" className={LINE_TH}>{h}</th>)}</tr>
-              </thead>
-              <tbody>
-                {lines.map((l, i) => {
-                  const it = dipilih[l.itemId];
-                  return (
-                    <tr key={l.itemId}>
-                      <td className={LINE_TD}>{i + 1}</td>
-                      <td className={LINE_TD}>{it?.code ?? '-'}</td>
-                      <td className={LINE_TD}>{it?.name}</td>
-                      <td className={`${LINE_TD} text-right`}>{l.totalQty}</td>
-                      <td className={`${LINE_TD} text-right`}>{l.alokasiSpkKlien}</td>
-                      <td className={`${LINE_TD} text-right`}>{l.alokasiStokBebas}</td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+          <div className="flex flex-col gap-5 lg:h-[60vh] lg:flex-row lg:gap-6">
+            <aside className="w-full shrink-0 self-start rounded-lg border border-gray-200 bg-gray-50/60 p-4 lg:max-h-full lg:w-80 lg:self-stretch lg:overflow-y-auto">
+              <p className="mb-3 text-sm text-gray-500">SPK internal langsung terbit setelah disimpan. Periksa data di bawah sebelum dikonfirmasi.</p>
+              <PreviewFields columns={1} items={[
+                { label: 'Penanggung jawab', value: form.penanggungJawab || '-' },
+                { label: 'Tanggal terbit', value: formatDate(form.tanggalTerbit) || '-' },
+                { label: 'Target selesai', value: formatDate(form.targetSelesai) || '-' },
+                { label: 'Tujuan produksi', value: form.tujuanProduksi || '-' },
+                { label: 'SPK klien induk', value: form.spkKlienInduk || '-' },
+                { label: 'Catatan', value: form.catatan.trim() || '-', full: true },
+              ]} />
+            </aside>
+            <div className="flex min-w-0 flex-1 flex-col">
+              <PreviewSection title="Barang" count={lines.length}>
+                <div className="max-h-[50vh] overflow-auto rounded-lg border border-gray-200 lg:max-h-[calc(60vh-2.5rem)]">
+                  <table className={LINE_TABLE}>
+                    <thead className={LINE_THEAD}>
+                      <tr>{['No', 'Kode SKU', 'Nama Barang', 'Total Qty', 'Alokasi SPK Klien', 'Alokasi Stok Bebas'].map((h) => <th key={h} scope="col" className={LINE_TH}>{h}</th>)}</tr>
+                    </thead>
+                    <tbody>
+                      {lines.map((l, i) => {
+                        const it = dipilih[l.itemId];
+                        return (
+                          <tr key={l.itemId}>
+                            <td className={LINE_TD}>{i + 1}</td>
+                            <td className={LINE_TD}>{it?.code ?? '-'}</td>
+                            <td className={LINE_TD}>{it?.name}</td>
+                            <td className={`${LINE_TD} text-right`}>{l.totalQty}</td>
+                            <td className={`${LINE_TD} text-right`}>{l.alokasiSpkKlien}</td>
+                            <td className={`${LINE_TD} text-right`}>{l.alokasiStokBebas}</td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                    <tfoot className="sticky bottom-0 z-10 bg-gray-100 font-semibold text-gray-900">
+                      <tr>
+                        <td colSpan={3} className={LINE_TD}>Total</td>
+                        <td className={`${LINE_TD} text-right`}>{lines.reduce((n, l) => n + l.totalQty, 0)}</td>
+                        <td className={`${LINE_TD} text-right`}>{lines.reduce((n, l) => n + l.alokasiSpkKlien, 0)}</td>
+                        <td className={`${LINE_TD} text-right`}>{lines.reduce((n, l) => n + l.alokasiStokBebas, 0)}</td>
+                      </tr>
+                    </tfoot>
+                  </table>
+                </div>
+              </PreviewSection>
+            </div>
           </div>
         </Modal>
       )}
