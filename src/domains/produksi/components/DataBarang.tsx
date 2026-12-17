@@ -70,7 +70,7 @@ function DataBarangList() {
         onSort={d.toggle}
         rowClassName={(item) => `${PIN_HOVER} transition-colors group cursor-pointer ${String(item.id) === detail.detailId ? "bg-primary-tint [--pin-bg:var(--primary-tint)]" : ""}`}
         onRowClick={(item) => detail.openDetail(item.id)}
-        pinLeft={2}
+        pinLeft={1}
         bottomReserve={40}
         tbodyClassName="divide-y divide-gray-50"
       />

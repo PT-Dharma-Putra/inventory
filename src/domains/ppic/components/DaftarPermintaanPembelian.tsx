@@ -187,12 +187,11 @@ export function DaftarPermintaanPembelian({ basePath = permintaan_pembelian_path
       <div className="overflow-x-auto">
         <DataTable
           className="min-w-250"
-          pinLeft={2}
+          pinLeft={1}
           pinRight={1}
           onRowClick={(item) => setDetailId(item.id)}
           rowClassName={(item) => item.id === detailId ? 'bg-primary-tint [--pin-bg:var(--primary-tint)] shadow-[inset_3px_0_0_var(--primary)]' : undefined}
           columns={[
-            { key: 'no', label: 'No', width: '56px', render: (item) => `${(page - 1) * 20 + filteredData.indexOf(item) + 1}.` },
             { key: 'tanggal', label: 'Tanggal', width: '120px', className: 'whitespace-nowrap font-medium text-gray-800', render: (item) => formatDate(item.payload?.tanggalPengajuan ?? item.createdAt) },
             { key: 'bagian', label: 'Bagian / Sub Bagian', width: '160px', className: 'whitespace-normal wrap-break-word', render: (item) => item.payload?.bagian?.trim() || '-' },
             { key: 'pemohon', label: 'Nama Pengaju', width: '150px', className: 'whitespace-normal wrap-break-word', render: (item) => item.payload?.namaPemohon?.trim() || '-' },

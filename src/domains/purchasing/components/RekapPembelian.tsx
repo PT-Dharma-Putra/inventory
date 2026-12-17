@@ -144,14 +144,13 @@ export function RekapPembelianReport({
         <div className="overflow-x-auto">
           <DataTable<PermintaanRow>
             className={`table-fixed whitespace-nowrap ${splitRequestColumns ? 'min-w-[80rem]' : showKedatangan ? 'min-w-[60rem]' : 'min-w-[52rem]'}`}
-            pinLeft={2}
+            pinLeft={1}
             pinRight={1}
             rows={error ? [] : filteredData}
             rowKey={(item) => item.id}
             loading={loading}
             empty={error ? <span className="text-red-500">{error}</span> : 'Data tidak ditemukan.'}
             columns={[
-              { key: 'no', label: 'No', width: '56px', align: 'center', className: 'text-gray-500 font-medium', render: (item) => `${(page - 1) * 20 + filteredData.indexOf(item) + 1}.` },
               { key: 'tanggal', label: 'Tanggal', width: '130px', className: 'font-medium text-gray-800', render: (item) => formatDate(item.tanggal) },
               ...(splitRequestColumns ? [{ key: 'bagian', label: 'Divisi Pengajuan', width: '12%', className: 'whitespace-normal break-words', render: (item: PermintaanRow) => item.bagian.trim() || '-' }] : []),
               { key: 'detail', label: splitRequestColumns ? 'Detail Barang' : 'Permintaan', width: splitRequestColumns ? '24%' : '26%', className: 'whitespace-normal break-words', render: (item) => splitRequestColumns ? <>

@@ -15,7 +15,7 @@ import { cn } from '@/lib/utils';
 import { pin, TABLE, TD, TH, THEAD, TR } from '@/shared/components/table-styles';
 import ScrollableTable, { STICKY_HEAD_CLASS } from '@/shared/components/ScrollableTable';
 
-const W = { no: 56, periode: 240, tanggal: 180, auditor: 160, aksi: 112 };
+const W = { periode: 240, tanggal: 180, auditor: 160, aksi: 112 };
 import PageTitle from '@/shared/components/PageTitle';
 import ListToolbar from '@/shared/components/ListToolbar';
 
@@ -50,8 +50,8 @@ export default function RekapStokOpname() {
     );
     const filteredData = report?.rows ?? [];
 
-    const widths = [W.no, W.periode, W.tanggal, W.auditor, W.aksi];
-    const P = (i: number, head = false) => pin(widths, i, 2, 1, head);
+    const widths = [W.periode, W.tanggal, W.auditor, W.aksi];
+    const P = (i: number, head = false) => pin(widths, i, 1, 1, head);
     const at = (i: number, cls = '', head = false) => ({ className: cn(cls, P(i, head).className), style: P(i, head).style });
 
     return (
@@ -82,17 +82,16 @@ export default function RekapStokOpname() {
                     <table className={cn(TABLE, 'whitespace-nowrap')}>
                         <thead className={`${STICKY_HEAD_CLASS} ${THEAD}`}>
                             <tr>
-                                <th scope="col" {...at(0, TH, true)}>No</th>
-                                <SortableTh label="Stock Opname" sortKey="period" sort={sort} onSort={toggle} align="left" {...at(1, TH, true)} />
-                                <SortableTh label="Tanggal" sortKey="createdAt" sort={sort} onSort={toggle} align="left" {...at(2, TH, true)} />
-                                <SortableTh label="Auditor" sortKey="createdBy" sort={sort} onSort={toggle} align="left" {...at(3, TH, true)} />
-                                <th scope="col" {...at(4, cn(TH, 'text-center'), true)}>Aksi</th>
+                                <SortableTh label="Stock Opname" sortKey="period" sort={sort} onSort={toggle} align="left" {...at(0, TH, true)} />
+                                <SortableTh label="Tanggal" sortKey="createdAt" sort={sort} onSort={toggle} align="left" {...at(1, TH, true)} />
+                                <SortableTh label="Auditor" sortKey="createdBy" sort={sort} onSort={toggle} align="left" {...at(2, TH, true)} />
+                                <th scope="col" {...at(3, cn(TH, 'text-center'), true)}>Aksi</th>
                             </tr>
                         </thead>
                         <tbody>
                             {isLoading ? (
                             <tr>
-                                <td colSpan={5} className="px-4 py-12 text-center text-gray-500">
+                                <td colSpan={4} className="px-4 py-12 text-center text-gray-500">
                                 <div className="flex items-center justify-center gap-2.5">
                                     <Loader2 className="w-5 h-5 animate-spin text-primary" />
                                     <span>Memuat data rekap stok opname...</span>
@@ -101,7 +100,7 @@ export default function RekapStokOpname() {
                             </tr>
                             ) : errorMessage ? (
                             <tr>
-                                <td colSpan={5} className="px-4 py-12 text-center text-red-500">
+                                <td colSpan={4} className="px-4 py-12 text-center text-red-500">
                                 <div className="flex flex-col items-center justify-center gap-2">
                                     <AlertCircle className="w-6 h-6 text-red-500" />
                                     <span className="font-semibold">{errorMessage}</span>
@@ -110,7 +109,7 @@ export default function RekapStokOpname() {
                             </tr>
                             ) : filteredData.length === 0 ? (
                             <tr>
-                                <td colSpan={5} className="px-4 py-14 text-center">
+                                <td colSpan={4} className="px-4 py-14 text-center">
                                     <div className="flex flex-col items-center justify-center gap-2">
                                         <div className="w-12 h-12 rounded-full bg-gray-100 text-gray-400 flex items-center justify-center">
                                             <ClipboardList className="w-6 h-6" />
@@ -121,15 +120,14 @@ export default function RekapStokOpname() {
                                 </td>
                             </tr>
                         ) : (
-                            filteredData.map((item, index) => (
+                            filteredData.map((item) => (
                             <tr key={item.id} className={TR}>
-                            <td {...at(0, cn(TD, 'text-gray-500'))}>{(page - 1) * PAGE_SIZE + index + 1}</td>
-                            <td {...at(1, cn(TD, 'font-medium text-gray-800'))}>Stok Opname {BULAN[item.month - 1]} {item.year}</td>
-                            <td {...at(2, cn(TD, 'text-gray-600'))}>{formatDateTime(item.createdAt)}</td>
-                            <td {...at(3, TD)}>
+                            <td {...at(0, cn(TD, 'font-medium text-gray-800'))}>Stok Opname {BULAN[item.month - 1]} {item.year}</td>
+                            <td {...at(1, cn(TD, 'text-gray-600'))}>{formatDateTime(item.createdAt)}</td>
+                            <td {...at(2, TD)}>
                                 <StatusBadge tone="gray">User #{item.createdBy}</StatusBadge>
                             </td>
-                            <td {...at(4, cn(TD, 'text-center'))}>
+                            <td {...at(3, cn(TD, 'text-center'))}>
                                 <Link
                                 href={`${pathname}/${item.id}`}
                                 className="inline-flex items-center justify-center gap-1.5 text-primary hover:text-primary font-medium text-xs bg-primary-tint hover:bg-primary/10 px-3 py-1.5 rounded-lg transition-colors"

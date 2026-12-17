@@ -19,7 +19,7 @@ import DataBarangToolbar from './data-barang/DataBarangToolbar';
 
 // Centang baris tersembunyi sampai baris di-hover/fokus; semua tampil begitu ada yang terpilih.
 const REVEAL = 'opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100';
-const W = { check: 40, no: 56, kode: 150, bawaan: 140, material: 260, stok: 130, masuk: 100, keluar: 100, aksi: 150 };
+const W = { check: 40, kode: 150, bawaan: 140, material: 260, stok: 130, masuk: 100, keluar: 100, aksi: 150 };
 import PageTitle from '@/shared/components/PageTitle';
 
 const PAGE_SIZE = 20;
@@ -98,8 +98,8 @@ export default function KartuStok() {
     printDaftarPdf(rowsToExport).catch((err) => setPrintError(err instanceof Error ? err.message : "Gagal mencetak PDF."));
   };
 
-  const widths = [W.check, W.no, W.kode, W.bawaan, W.material, W.stok, W.masuk, W.keluar, W.aksi];
-  const P = (i: number, head = false) => pin(widths, i, 3, 1, head);
+  const widths = [W.check, W.kode, W.bawaan, W.material, W.stok, W.masuk, W.keluar, W.aksi];
+  const P = (i: number, head = false) => pin(widths, i, 2, 1, head);
   const at = (i: number, cls = '', head = false) => ({ className: cn(cls, P(i, head).className), style: P(i, head).style });
 
   return (
@@ -133,33 +133,31 @@ export default function KartuStok() {
                 <th scope="col" {...at(0, TH, true)}>
                   <input type="checkbox" checked={allChecked} onChange={toggleAll} disabled={rows.length === 0} aria-label="Centang semua" className={checkboxClass} />
                 </th>
-                <th scope="col" {...at(1, TH, true)}>No</th>
-                <th scope="col" {...at(2, TH, true)}>Kode Barang</th>
-                <th scope="col" {...at(3, TH, true)}>Kode Bawaan</th>
-                <th scope="col" {...at(4, TH, true)}>Material</th>
-                <th scope="col" {...at(5, cn(TH, 'text-right'), true)}>Stok Saat Ini</th>
-                <th scope="col" {...at(6, cn(TH, 'text-right'), true)}>Masuk</th>
-                <th scope="col" {...at(7, cn(TH, 'text-right'), true)}>Keluar</th>
-                <th scope="col" {...at(8, cn(TH, 'text-center'), true)}>Aksi</th>
+                <th scope="col" {...at(1, TH, true)}>Kode Barang</th>
+                <th scope="col" {...at(2, TH, true)}>Kode Bawaan</th>
+                <th scope="col" {...at(3, TH, true)}>Material</th>
+                <th scope="col" {...at(4, cn(TH, 'text-right'), true)}>Stok Saat Ini</th>
+                <th scope="col" {...at(5, cn(TH, 'text-right'), true)}>Masuk</th>
+                <th scope="col" {...at(6, cn(TH, 'text-right'), true)}>Keluar</th>
+                <th scope="col" {...at(7, cn(TH, 'text-center'), true)}>Aksi</th>
               </tr>
             </thead>
             <tbody>
-              {loading && <tr><td colSpan={9} className={TD_EMPTY}>Memuat data...</td></tr>}
-              {!loading && error && <tr><td colSpan={9} className="px-6 py-10 text-center text-red-500">{error}</td></tr>}
-              {!loading && !error && rows.map((item, index) => (
+              {loading && <tr><td colSpan={8} className={TD_EMPTY}>Memuat data...</td></tr>}
+              {!loading && error && <tr><td colSpan={8} className="px-6 py-10 text-center text-red-500">{error}</td></tr>}
+              {!loading && !error && rows.map((item) => (
                 <tr key={item.id} className={cn(TR, 'group', selected.has(item.id) && PIN_TINT)}>
                   <td {...at(0, TD)}>
                     <input type="checkbox" checked={selected.has(item.id)} onChange={() => toggleOne(item)} aria-label={`Centang ${item.name}`} className={cn(checkboxClass, selected.size === 0 && REVEAL)} />
                   </td>
-                  <td {...at(1, cn(TD, 'text-gray-500'))}>{(page - 1) * PAGE_SIZE + index + 1}</td>
-                  <td {...at(2, cn(TD, 'font-mono text-xs text-gray-700'))}>{item.code ?? '-'}</td>
-                  <td {...at(3, cn(TD, 'font-mono text-xs text-gray-500'))}>{item.externalCode ?? '-'}</td>
-                  <td {...at(4, cn(TD, 'font-medium text-gray-800 truncate'))}>{item.name}</td>
-                  <td {...at(5, cn(TD, 'text-right text-gray-800'))}>
+                  <td {...at(1, cn(TD, 'font-mono text-xs text-gray-700'))}>{item.code ?? '-'}</td>
+                  <td {...at(2, cn(TD, 'font-mono text-xs text-gray-500'))}>{item.externalCode ?? '-'}</td>
+                  <td {...at(3, cn(TD, 'font-medium text-gray-800 truncate'))}>{item.name}</td>
+                  <td {...at(4, cn(TD, 'text-right text-gray-800'))}>
                     {item.stock.toLocaleString('id-ID')} <span className="text-xs font-normal text-gray-500">{item.unit}</span>
                   </td>
-                  <StockMovementCells itemId={item.id} pinMasuk={at(6)} pinKeluar={at(7)} />
-                  <td {...at(8, cn(TD, 'text-center'))}>
+                  <StockMovementCells itemId={item.id} pinMasuk={at(5)} pinKeluar={at(6)} />
+                  <td {...at(7, cn(TD, 'text-center'))}>
                     <Link
                       href={kartuStokPath(item.id)}
                       className="inline-flex items-center gap-1.5 text-primary font-medium text-xs bg-primary-tint hover:bg-primary/10 px-2.5 py-1.5 rounded border border-primary/20 transition-colors"
@@ -170,7 +168,7 @@ export default function KartuStok() {
                 </tr>
               ))}
               {!loading && !error && rows.length === 0 && (
-                <tr><td colSpan={9} className="px-6 py-10 text-center text-gray-400 italic">Barang tidak ditemukan.</td></tr>
+                <tr><td colSpan={8} className="px-6 py-10 text-center text-gray-400 italic">Barang tidak ditemukan.</td></tr>
               )}
             </tbody>
           </table>

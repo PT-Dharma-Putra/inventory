@@ -26,7 +26,7 @@ import { formatDate } from '@/shared/lib/format-date';
 import { cn } from '@/lib/utils';
 import { pin, PIN_TINT, ROW_IGNORE, TABLE, TD, TH, THEAD, TR } from '@/shared/components/table-styles';
 
-const W = { no: 56, ref: 180, tanggal: 200, sumber: 240, qty: 180, qc: 130, lokasi: 120 };
+const W = { ref: 180, tanggal: 200, sumber: 240, qty: 180, qc: 130, lokasi: 120 };
 import PageTitle from '@/shared/components/PageTitle';
 import ListToolbar from '@/shared/components/ListToolbar';
 
@@ -205,8 +205,8 @@ export default function LaporanBarangMasuk() {
   if (nav.row && nav.row !== lastRow) setLastRow(nav.row);
   const selectedDetail = detail.detailId !== null && String(lastRow?.id) === detail.detailId ? lastRow : null;
 
-  const widths = [W.no, W.ref, W.tanggal, W.sumber, W.qty, W.qc, W.lokasi];
-  const P = (i: number, head = false) => pin(widths, i, 2, 0, head);
+  const widths = [W.ref, W.tanggal, W.sumber, W.qty, W.qc, W.lokasi];
+  const P = (i: number, head = false) => pin(widths, i, 1, 0, head);
   const at = (i: number, cls = '', head = false) => ({ className: cn(cls, P(i, head).className), style: P(i, head).style });
 
   return (
@@ -302,19 +302,18 @@ export default function LaporanBarangMasuk() {
         <table className={cn(TABLE, 'whitespace-nowrap')}>
           <thead className={`${STICKY_HEAD_CLASS} ${THEAD}`}>
             <tr>
-              <th scope="col" {...at(0, TH, true)}>No</th>
-              <SortableTh label="No. Referensi" sortKey="referenceNo" sort={sort} onSort={toggle} {...at(1, TH, true)} />
-              <SortableTh label="Tanggal & Jam Penerimaan" sortKey="date" sort={sort} onSort={toggle} {...at(2, TH, true)} />
-              <SortableTh label="Sumber / Pemasok" sortKey="supplierName" sort={sort} onSort={toggle} {...at(3, TH, true)} />
-              <th scope="col" {...at(4, cn(TH, 'text-right'), true)}>Total Volume Item (Qty)</th>
-              <th scope="col" {...at(5, cn(TH, 'text-center'), true)}>Status QC</th>
-              <th scope="col" {...at(6, cn(TH, 'text-center'), true)}>Lokasi</th>
+              <SortableTh label="No. Referensi" sortKey="referenceNo" sort={sort} onSort={toggle} {...at(0, TH, true)} />
+              <SortableTh label="Tanggal & Jam Penerimaan" sortKey="date" sort={sort} onSort={toggle} {...at(1, TH, true)} />
+              <SortableTh label="Sumber / Pemasok" sortKey="supplierName" sort={sort} onSort={toggle} {...at(2, TH, true)} />
+              <th scope="col" {...at(3, cn(TH, 'text-right'), true)}>Total Volume Item (Qty)</th>
+              <th scope="col" {...at(4, cn(TH, 'text-center'), true)}>Status QC</th>
+              <th scope="col" {...at(5, cn(TH, 'text-center'), true)}>Lokasi</th>
             </tr>
           </thead>
           <tbody>
             {loading ? (
               <tr>
-                <td colSpan={7} className="px-4 py-12 text-center text-gray-500">
+                <td colSpan={6} className="px-4 py-12 text-center text-gray-500">
                   <div className="flex items-center justify-center gap-2.5">
                     <Loader2 className="w-5 h-5 animate-spin text-primary" />
                     <span>Memuat data laporan barang masuk...</span>
@@ -323,7 +322,7 @@ export default function LaporanBarangMasuk() {
               </tr>
             ) : error ? (
               <tr>
-                <td colSpan={7} className="px-4 py-12 text-center text-red-500">
+                <td colSpan={6} className="px-4 py-12 text-center text-red-500">
                   <div className="flex flex-col items-center justify-center gap-2">
                     <AlertCircle className="w-6 h-6 text-red-500" />
                     <span className="font-semibold">{error}</span>
@@ -332,7 +331,7 @@ export default function LaporanBarangMasuk() {
               </tr>
             ) : rows.length === 0 ? (
               <tr>
-                <td colSpan={7} className="px-4 py-14 text-center">
+                <td colSpan={6} className="px-4 py-14 text-center">
                   <div className="flex flex-col items-center justify-center gap-2">
                     <div className="w-12 h-12 rounded-full bg-gray-100 text-gray-400 flex items-center justify-center">
                       <Inbox className="w-6 h-6" />
@@ -347,7 +346,7 @@ export default function LaporanBarangMasuk() {
                 </td>
               </tr>
             ) : (
-              rows.map((item, index) => (
+              rows.map((item) => (
                 <tr
                   key={item.id}
                   className={cn(TR, 'cursor-pointer', String(item.id) === detail.detailId && `${PIN_TINT} shadow-[inset_3px_0_0_var(--primary)]`)}
@@ -362,30 +361,29 @@ export default function LaporanBarangMasuk() {
                     detail.openDetail(item.id);
                   }}
                 >
-                  <td {...at(0, cn(TD, 'text-gray-500'))}>{index + 1}</td>
-                  <td {...at(1, TD)}>
+                  <td {...at(0, TD)}>
                     <span className="font-mono font-semibold text-primary">{item.referenceNo ?? '-'}</span>
                     {item.supplierDeliveryNo && (
                       <span className="block text-xs text-gray-400 mt-0.5">SJ: {item.supplierDeliveryNo}</span>
                     )}
                   </td>
-                  <td {...at(2, cn(TD, 'text-gray-700 font-medium'))}>{displayDateTime(item.date, item.createdAt)}</td>
-                  <td {...at(3, TD)}>
+                  <td {...at(1, cn(TD, 'text-gray-700 font-medium'))}>{displayDateTime(item.date, item.createdAt)}</td>
+                  <td {...at(2, TD)}>
                     <span className="font-medium text-gray-800">{sumberName(item)}</span>
                     <span className="block text-xs text-gray-400 mt-0.5">{SUMBER_LABEL[item.source]}</span>
                     <BadgeDibatalkan row={item} />
                   </td>
-                  <td {...at(4, cn(TD, 'text-right text-gray-800 tabular-nums'))}>
+                  <td {...at(3, cn(TD, 'text-right text-gray-800 tabular-nums'))}>
                     {item.qtyArrived.toLocaleString('id-ID')}
                   </td>
-                  <td {...at(5, cn(TD, 'text-center'))}>
+                  <td {...at(4, cn(TD, 'text-center'))}>
                     {item.statusQc ? (
                       <StatusBadge tone={QC_STATUS[item.statusQc].tone}>{QC_STATUS[item.statusQc].label}</StatusBadge>
                     ) : (
                       <span className="text-gray-400">-</span>
                     )}
                   </td>
-                  <td {...at(6, cn(TD, 'text-center'))}>
+                  <td {...at(5, cn(TD, 'text-center'))}>
                     {item.locationCode ? (
                       <span className="inline-flex px-2 py-0.5 rounded-md bg-gray-100 text-gray-700 font-mono text-xs font-medium">
                         {item.locationCode}

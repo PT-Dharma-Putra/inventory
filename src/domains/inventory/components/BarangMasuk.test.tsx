@@ -113,7 +113,7 @@ const simpan = (button = 'Simpan') => {
 describe('BarangMasuk list', () => {
   it('shows rows incl. return rows and loads every page with pageSize 100', async () => {
     const { api } = setup();
-    expect(screen.getByText('Memuat data...').closest('td')?.colSpan).toBe(9);
+    expect(screen.getByText('Memuat data...').closest('td')?.colSpan).toBe(8);
     expect(await screen.findByText('Triplex 1')).not.toBeNull();
     expect(screen.getAllByText('05/03/2026').length).toBe(2);
     const q = lastList(api);
@@ -138,23 +138,23 @@ describe('BarangMasuk list', () => {
     const first = (await screen.findByText('Triplex 1')).closest('tr')!;
     const second = screen.getByText('Triplex 2').closest('tr')!;
     expect(screen.getAllByRole('columnheader').slice(1).map((cell) => cell.textContent))
-      .toEqual(['No', 'Informasi Barang', 'Tanggal', 'Nomor PO', 'No. SPK', 'Supplier', 'Jumlah Kedatangan', 'Jumlah Rekap']);
-    expect(within(first).getAllByRole('cell').slice(6).map((cell) => cell.textContent)).toEqual(['PT Kayu', '10', '12']);
-    expect(within(first).getAllByRole('cell')[4].textContent).toBe('PO-1');
-    expect(within(second).getAllByRole('cell')[6].textContent).toBe('-');
+      .toEqual(['Informasi Barang', 'Tanggal', 'Nomor PO', 'No. SPK', 'Supplier', 'Jumlah Kedatangan', 'Jumlah Rekap']);
+    expect(within(first).getAllByRole('cell').slice(5).map((cell) => cell.textContent)).toEqual(['PT Kayu', '10', '12']);
+    expect(within(first).getAllByRole('cell')[3].textContent).toBe('PO-1');
+    expect(within(second).getAllByRole('cell')[5].textContent).toBe('-');
     expect(within(second).queryByText('Budi')).toBeNull();
   });
 
   it('shows empty state and API error', async () => {
     setup({}, paged([]));
     const message = await screen.findByText('Data tidak ditemukan untuk filter tersebut.');
-    expect(message.closest('td')?.colSpan).toBe(9);
+    expect(message.closest('td')?.colSpan).toBe(8);
   });
 
   it('shows API error message', async () => {
     setup({ 'GET /api/v1/inbound': fail(500, 'Server rusak') });
     const message = await screen.findByText(/Server rusak|Gagal memuat/);
-    expect(message.closest('td')?.colSpan).toBe(9);
+    expect(message.closest('td')?.colSpan).toBe(8);
   });
 
   it('sends search + date filters', async () => {

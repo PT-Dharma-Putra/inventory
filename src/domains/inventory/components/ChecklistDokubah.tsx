@@ -43,7 +43,7 @@ export default function CeklistDokubahPage() {
         <ScrollableTable ariaLabel="Tabel checklist dokubah" reserve={96}>
           <DataTable
             stickyHeader
-            pinLeft={2}
+            pinLeft={1}
             pinRight={1}
             rows={pageRows}
             rowKey={(row) => row.dokubahId}

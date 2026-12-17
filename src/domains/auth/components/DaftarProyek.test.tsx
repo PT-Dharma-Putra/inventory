@@ -23,8 +23,8 @@ describe('DaftarProyek', () => {
     render(<DaftarProyekPage />);
     await screen.findByText('SPK-1');
     const cells = (no: string) => screen.getByText(no).closest('tr')!.querySelectorAll('td');
-    expect(cells('SPK-1')[4].textContent).toBe('05/01/2026');
-    expect(cells('SPK-2')[4].textContent).toBe('-');
+    expect(cells('SPK-1')[3].textContent).toBe('05/01/2026');
+    expect(cells('SPK-2')[3].textContent).toBe('-');
   });
 
   it('tidak menampilkan tombol refresh dan memberi info refresh 30 menit', async () => {

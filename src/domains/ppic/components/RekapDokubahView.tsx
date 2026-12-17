@@ -155,8 +155,8 @@ export default function RekapDokubahView({ detailPath, showAnggaran = false, sor
     ['Peringatan SPK Overbudget', `${totalSpkOverbudget} Proyek`, totalSpkOverbudget > 0],
   ];
   // Kolom: centang, No, No. SPK (beku di kiri), Klien, [Anggaran, Realisasi, Sisa], Status.
-  const WIDTHS = [44, 56, 180, 260, ...(showAnggaran ? [150, 150, 150] : []), 140];
-  const PIN_LEFT = 3;
+  const WIDTHS = [44, 180, 260, ...(showAnggaran ? [150, 150, 150] : []), 140];
+  const PIN_LEFT = 2;
   const at = (n: number, cls = '', head = false) => {
     const p = pin(WIDTHS, n, PIN_LEFT, 0, head);
     return { className: cn(cls, p.className), style: p.style };
@@ -235,21 +235,20 @@ export default function RekapDokubahView({ detailPath, showAnggaran = false, sor
                   className={checkboxClass}
                 />
               </th>
-              <th scope="col" {...at(1, TH, true)}>No</th>
               {sortHead(2, 'No. SPK', 'noSpk')}
               {sortHead(3, 'Klien & Proyek', 'client')}
               {showAnggaran && (
                 <>
-                  <th scope="col" {...at(4, TH, true)}>Anggaran</th>
-                  <th scope="col" {...at(5, TH, true)}>Realisasi</th>
-                  <th scope="col" {...at(6, TH, true)}>Sisa Anggaran</th>
+                  <th scope="col" {...at(3, TH, true)}>Anggaran</th>
+                  <th scope="col" {...at(4, TH, true)}>Realisasi</th>
+                  <th scope="col" {...at(5, TH, true)}>Sisa Anggaran</th>
                 </>
               )}
               {sortHead(WIDTHS.length - 1, 'Status', 'status')}
             </tr>
           </thead>
           <tbody className="text-gray-600">
-            {filteredData.map((item, index) => (
+            {filteredData.map((item) => (
               <tr
                 key={item.id}
                 onClick={(e) => { if (!(e.target as Element).closest(ROW_IGNORE)) router.push(detailPath(item.id)); }}
@@ -265,19 +264,18 @@ export default function RekapDokubahView({ detailPath, showAnggaran = false, sor
                     className={cn(checkboxClass, reveal)}
                   />
                 </td>
-                <td {...at(1, cn(TD, 'text-gray-500'))}>{(page - 1) * 20 + index + 1}</td>
-                <td {...at(2, cn(TD, 'font-medium text-gray-800 truncate'))}>
+                <td {...at(1, cn(TD, 'font-medium text-gray-800 truncate'))}>
                   {/* Link supaya baris tetap bisa dibuka lewat keyboard; klik di sel lain ditangani onClick baris */}
                   <Link href={detailPath(item.id)} className="hover:underline">
                     {item.noSpk}
                   </Link>
                 </td>
-                <td {...at(3, cn(TD, 'truncate'))}>{item.client}</td>
+                <td {...at(2, cn(TD, 'truncate'))}>{item.client}</td>
                 {showAnggaran && (
                   <>
-                    <td {...at(4, TD)}>{formatRupiah(item.totalAnggaran)}</td>
-                    <td {...at(5, TD)}>{formatRupiah(item.realisasi)}</td>
-                    <td {...at(6, cn(TD, item.sisa < 0 && 'text-red-600 font-medium'))}>{formatRupiah(item.sisa)}</td>
+                    <td {...at(3, TD)}>{formatRupiah(item.totalAnggaran)}</td>
+                    <td {...at(4, TD)}>{formatRupiah(item.realisasi)}</td>
+                    <td {...at(5, cn(TD, item.sisa < 0 && 'text-red-600 font-medium'))}>{formatRupiah(item.sisa)}</td>
                   </>
                 )}
                 <td {...at(WIDTHS.length - 1, TD)}>{getStatusBadge(item.status)}</td>

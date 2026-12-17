@@ -66,7 +66,8 @@ Entri `hidden: true` di `nav.ts` tidak tampil di menu, tetapi routenya tetap ada
 ### Kolom beku
 
 - Kolom beku wajib berlebar tetap. `pin()` di `table-styles.ts` menghitung offset; kiri tidak dibekukan di bawah `sm`.
-- Yang dibekukan hanya kolom pengenal: centang, No, dan nama (atau nomor transaksi). Kolom Aksi di kanan hanya dipakai bila ada aksi per baris yang tidak ada di panel detail.
+- Daftar di layar tidak punya kolom No (nomor urut). Cetakan/PDF/Excel dan tabel baris isi di dalam form serta pratinjau tetap memakai No.
+- Yang dibekukan hanya kolom pengenal: centang dan nama (atau nomor transaksi). Kolom Aksi di kanan hanya dipakai bila ada aksi per baris yang tidak ada di panel detail.
 - Bayangan tepi beku muncul hanya bila tabel benar-benar bisa digeser (lebih lebar dari areanya) dan belum mentok di tepi itu (`syncScrollEdges`).
 
 ### Baris yang bisa dibuka dan DetailSheet

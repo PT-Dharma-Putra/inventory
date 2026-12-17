@@ -86,10 +86,9 @@ export default function SpkInternalMutasiStokPPIC() {
       <div className="overflow-x-auto">
         <DataTable
           className="min-w-240"
-          pinLeft={2}
+          pinLeft={1}
           pinRight={1}
           columns={[
-            { key: 'no', label: 'No', width: '56px', render: (item) => (page - 1) * 20 + rows.indexOf(item) + 1 },
             { key: 'noSpk', label: 'No. SPK Internal', width: '180px', className: 'font-medium text-gray-800' },
             { key: 'barang', label: 'SKU & Nama Barang', width: '260px', render: (item) => `${item.sku} - ${item.namaBarang}` },
             { key: 'periode', label: 'Periode Pembuatan', width: '160px' },

@@ -32,7 +32,7 @@ import DataBarangToolbar, { FilterToggle } from './data-barang/DataBarangToolbar
 
 // Centang baris tersembunyi sampai baris di-hover/fokus; semua tampil begitu ada yang terpilih.
 const REVEAL = 'opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100';
-const W = { check: 40, no: 56, info: 240, tanggal: 120, po: 140, spk: 140, supplier: 180, qty: 140 };
+const W = { check: 40, info: 240, tanggal: 120, po: 140, spk: 140, supplier: 180, qty: 140 };
 import PageTitle from '@/shared/components/PageTitle';
 
 // Nama supplier, atau nama klien bila barang masuk dari klien.
@@ -178,8 +178,8 @@ export default function BarangMasukGudang() {
 
   const detailIndex = detailId === null ? -1 : rows.findIndex((r) => r.id === detailId);
   const detailRow = detailIndex >= 0 ? rows[detailIndex] : null;
-  const widths = [W.check, W.no, W.info, W.tanggal, W.po, W.spk, W.supplier, W.qty, W.qty];
-  const P = (i: number, head = false) => pin(widths, i, 3, 0, head);
+  const widths = [W.check, W.info, W.tanggal, W.po, W.spk, W.supplier, W.qty, W.qty];
+  const P = (i: number, head = false) => pin(widths, i, 2, 0, head);
   const at = (i: number, cls = '', head = false) => ({ className: cn(cls, P(i, head).className), style: P(i, head).style });
   const baris = (item: InboundRow) => (event: React.MouseEvent) => {
     if (!event.currentTarget.contains(event.target as Node) || (event.target as Element).closest(ROW_IGNORE)) return;
@@ -251,24 +251,23 @@ export default function BarangMasukGudang() {
                     className="w-4 h-4 accent-primary"
                   />
                 </th>
-                <th scope="col" {...at(1, TH, true)}>No</th>
-                <SortableTh label="Informasi Barang" sortKey="itemName" sort={sort} onSort={toggle} {...at(2, TH, true)} />
-                <SortableTh label="Tanggal" sortKey="date" sort={sort} onSort={toggle} {...at(3, TH, true)} />
-                <SortableTh label="Nomor PO" sortKey="referenceNo" sort={sort} onSort={toggle} {...at(4, TH, true)} />
-                <th scope="col" {...at(5, TH, true)}>No. SPK</th>
-                <th scope="col" {...at(6, TH, true)}>Supplier</th>
-                <th scope="col" {...at(7, cn(TH, 'text-center'), true)}>Jumlah Kedatangan</th>
-                <th scope="col" {...at(8, cn(TH, 'text-center'), true)}>Jumlah Rekap</th>
+                <SortableTh label="Informasi Barang" sortKey="itemName" sort={sort} onSort={toggle} {...at(1, TH, true)} />
+                <SortableTh label="Tanggal" sortKey="date" sort={sort} onSort={toggle} {...at(2, TH, true)} />
+                <SortableTh label="Nomor PO" sortKey="referenceNo" sort={sort} onSort={toggle} {...at(3, TH, true)} />
+                <th scope="col" {...at(4, TH, true)}>No. SPK</th>
+                <th scope="col" {...at(5, TH, true)}>Supplier</th>
+                <th scope="col" {...at(6, cn(TH, 'text-center'), true)}>Jumlah Kedatangan</th>
+                <th scope="col" {...at(7, cn(TH, 'text-center'), true)}>Jumlah Rekap</th>
               </tr>
             </thead>
             <tbody>
               {loading && (
-                <tr><td colSpan={9} className={TD_EMPTY}>Memuat data...</td></tr>
+                <tr><td colSpan={8} className={TD_EMPTY}>Memuat data...</td></tr>
               )}
               {!loading && error && (
-                <tr><td colSpan={9} className="px-6 py-10 text-center text-red-500">{error}</td></tr>
+                <tr><td colSpan={8} className="px-6 py-10 text-center text-red-500">{error}</td></tr>
               )}
-              {!loading && !error && rows.map((item, index) => (
+              {!loading && !error && rows.map((item) => (
                 <tr
                   key={item.id}
                   className={cn(TR, 'group cursor-pointer', item.id === detailId && 'bg-primary-tint [--pin-bg:var(--primary-tint)] shadow-[inset_3px_0_0_var(--primary)]')}
@@ -283,25 +282,24 @@ export default function BarangMasukGudang() {
                   <td {...at(0, TD)}>
                     <input type="checkbox" aria-label={`Centang ${item.itemName}`} checked={selection.isSelected(item.id)} onChange={() => selection.toggle(item)} className={cn('w-4 h-4 accent-primary', selection.size === 0 && REVEAL)} />
                   </td>
-                  <td {...at(1, cn(TD, 'text-gray-500'))}>{index + 1}</td>
-                  <td {...at(2, TD)}>
+                  <td {...at(1, TD)}>
                     <div className="flex flex-col">
                       <span className="font-medium text-gray-800 truncate">{item.itemName}</span>
                       <span className="text-xs font-mono text-gray-500 mt-0.5">{item.itemCode ?? '-'}</span>
                       <BadgeDibatalkan row={item} />
                     </div>
                   </td>
-                  <td {...at(3, cn(TD, 'text-gray-500'))}>{formatDate(item.date)}</td>
-                  <td {...at(4, cn(TD, 'text-gray-500'))}>{item.referenceNo ?? '-'}</td>
-                  <td {...at(5, cn(TD, 'text-gray-500'))}>{item.spk || '-'}</td>
-                  <td {...at(6, cn(TD, 'text-gray-600'))}>{item.supplierName ?? '-'}</td>
-                  <td {...at(7, cn(TD, 'text-center text-gray-800'))}>{item.qtyArrived}</td>
-                  <td {...at(8, cn(TD, 'text-center font-bold text-primary'))}>{item.qtyPurchased ?? '-'}</td>
+                  <td {...at(2, cn(TD, 'text-gray-500'))}>{formatDate(item.date)}</td>
+                  <td {...at(3, cn(TD, 'text-gray-500'))}>{item.referenceNo ?? '-'}</td>
+                  <td {...at(4, cn(TD, 'text-gray-500'))}>{item.spk || '-'}</td>
+                  <td {...at(5, cn(TD, 'text-gray-600'))}>{item.supplierName ?? '-'}</td>
+                  <td {...at(6, cn(TD, 'text-center text-gray-800'))}>{item.qtyArrived}</td>
+                  <td {...at(7, cn(TD, 'text-center font-bold text-primary'))}>{item.qtyPurchased ?? '-'}</td>
                 </tr>
               ))}
               {!loading && !error && rows.length === 0 && (
                 <tr>
-                  <td colSpan={9} className="px-6 py-10 text-center text-gray-400 italic">
+                  <td colSpan={8} className="px-6 py-10 text-center text-gray-400 italic">
                     Data tidak ditemukan untuk filter tersebut.
                   </td>
                 </tr>

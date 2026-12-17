@@ -292,14 +292,14 @@ describe('DaftarPermintaanPembelian', () => {
     installFakeApi({ 'GET /api/v1/approvals': paged([]) });
     render(<DaftarPermintaanPembelianPPIC />);
     expect(await screen.findByText('Data tidak ditemukan untuk filter tersebut.')).toBeTruthy();
-    expect(screen.getByText('Data tidak ditemukan untuk filter tersebut.').closest('td')?.colSpan).toBe(8);
+    expect(screen.getByText('Data tidak ditemukan untuk filter tersebut.').closest('td')?.colSpan).toBe(7);
   });
 
   it('shows the error state', async () => {
     installFakeApi({ 'GET /api/v1/approvals': fail(500, 'Server mati') });
     render(<DaftarPermintaanPembelianPPIC />);
     expect(await screen.findByText('Server mati')).toBeTruthy();
-    expect(screen.getByText('Server mati').closest('td')?.colSpan).toBe(8);
+    expect(screen.getByText('Server mati').closest('td')?.colSpan).toBe(7);
   });
 
   it('requests page=2 from the pagination', async () => {
@@ -540,24 +540,24 @@ describe.each([
     render(withUser(<Component />, ['purchase-request.create']));
     await screen.findByText('Triplex 2mm — 10 Lbr');
     expect(screen.getAllByRole('columnheader').map((header) => header.textContent)).toEqual([
-      'No', 'Tanggal', 'Bagian / Sub Bagian', 'Nama Pengaju', 'Proyek / Client', 'Rincian Permintaan', 'Status Permintaan', 'Aksi',
+      'Tanggal', 'Bagian / Sub Bagian', 'Nama Pengaju', 'Proyek / Client', 'Rincian Permintaan', 'Status Permintaan', 'Aksi',
     ]);
     const cells = within(screen.getAllByRole('row')[1]).getAllByRole('cell');
-    expect(cells[2].textContent).toBe('Gudang Bahan Baku');
-    expect(cells[3].textContent).toBe('imel');
-    expect(within(cells[4]).getAllByRole('listitem').map((item) => item.textContent)).toEqual(['PT MAJU JAYA', 'CV SINAR ABADI']);
-    expect(within(cells[5]).getByText('3 barang')).not.toBeNull();
-    const daftarAwal = cells[5].querySelector('ul')!;
+    expect(cells[1].textContent).toBe('Gudang Bahan Baku');
+    expect(cells[2].textContent).toBe('imel');
+    expect(within(cells[3]).getAllByRole('listitem').map((item) => item.textContent)).toEqual(['PT MAJU JAYA', 'CV SINAR ABADI']);
+    expect(within(cells[4]).getByText('3 barang')).not.toBeNull();
+    const daftarAwal = cells[4].querySelector('ul')!;
     expect(within(daftarAwal).getByText('Triplex 2mm — 10 Lbr')).not.toBeNull();
     expect(within(daftarAwal).getByText('Paku — 2 Kg')).not.toBeNull();
     expect(within(daftarAwal).getAllByRole('listitem')).toHaveLength(2);
     expect(within(daftarAwal).queryByText('Lem — 3 Kaleng')).toBeNull();
-    const toggle = within(cells[5]).getByText('Lihat 1 barang lainnya');
+    const toggle = within(cells[4]).getByText('Lihat 1 barang lainnya');
     const dropdown = toggle.closest('details')!;
     expect(dropdown.open).toBe(false);
-    expect(cells[5].className).not.toContain('truncate');
-    expect(cells).toHaveLength(8);
-    expect(cells[6].textContent).toBe('Diajukan');
+    expect(cells[4].className).not.toContain('truncate');
+    expect(cells).toHaveLength(7);
+    expect(cells[5].textContent).toBe('Diajukan');
 
     // Klik dropdown untuk membuka rincian barang lainnya
     fireEvent.click(toggle);
@@ -594,7 +594,7 @@ describe.each([
     const api = installFakeApi({ 'GET /api/v1/approvals': paged([row(1, 'pending', { payload: { bagian: 'G', namaPemohon: 'x', jabatan: 'y', tanggalPengajuan: '2026-03-06', items } })]) });
     render(withUser(<Component />, ['purchase-request.create']));
     await screen.findByText('A — 1 Pcs');
-    const cell = within(screen.getAllByRole('row')[1]).getAllByRole('cell')[5];
+    const cell = within(screen.getAllByRole('row')[1]).getAllByRole('cell')[4];
     const details = cell.querySelector('details')!;
     expect(within(cell).getByText('Lihat 2 barang lainnya')).not.toBeNull();
     expect(within(details).queryByText('A — 1 Pcs')).toBeNull();
@@ -609,10 +609,10 @@ describe.each([
     await openActions();
     expect(screen.getByRole('menuitem', { name: 'Detail' })).not.toBeNull();
     const cells = within(screen.getAllByRole('row')[1]).getAllByRole('cell');
+    expect(cells[1].textContent).toBe('-');
     expect(cells[2].textContent).toBe('-');
     expect(cells[3].textContent).toBe('-');
-    expect(cells[4].textContent).toBe('-');
-    if (payload && 'items' in payload) expect(cells[5].textContent).toContain('Paku — 0 Kg');
+    if (payload && 'items' in payload) expect(cells[4].textContent).toContain('Paku — 0 Kg');
     expect(screen.queryByRole('menuitem', { name: 'Edit' })).toBeNull();
     expect(screen.queryByRole('link', { name: 'Ajukan Permintaan Pembelian' })).toBeNull();
   });

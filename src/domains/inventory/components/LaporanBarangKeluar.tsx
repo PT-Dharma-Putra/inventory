@@ -22,7 +22,7 @@ import { formatDate } from '@/shared/lib/format-date';
 import { cn } from '@/lib/utils';
 import { pin, PIN_TINT, ROW_IGNORE, TABLE, TD, TH, THEAD, TR } from '@/shared/components/table-styles';
 
-const W = { no: 56, spk: 170, barang: 260, penerima: 260, tanggal: 140, jumlah: 110 };
+const W = { spk: 170, barang: 260, penerima: 260, tanggal: 140, jumlah: 110 };
 import SelectField from '@/shared/components/SelectField';
 import PageTitle from '@/shared/components/PageTitle';
 import ListToolbar from '@/shared/components/ListToolbar';
@@ -179,8 +179,8 @@ export default function LaporanBarangKeluar() {
     if (nav.row && nav.row !== lastRow) setLastRow(nav.row);
     const selectedDetail = detail.detailId !== null && String(lastRow?.id) === detail.detailId ? lastRow : null;
 
-    const widths = [W.no, W.spk, W.barang, W.penerima, W.tanggal, W.jumlah];
-    const P = (i: number, head = false) => pin(widths, i, 2, 0, head);
+    const widths = [W.spk, W.barang, W.penerima, W.tanggal, W.jumlah];
+    const P = (i: number, head = false) => pin(widths, i, 1, 0, head);
     const at = (i: number, cls = '', head = false) => ({ className: cn(cls, P(i, head).className), style: P(i, head).style });
 
     return (
@@ -263,18 +263,17 @@ export default function LaporanBarangKeluar() {
                 <table className={cn(TABLE, 'whitespace-nowrap')}>
                     <thead className={`${STICKY_HEAD_CLASS} ${THEAD}`}>
                         <tr>
-                            <th scope="col" {...at(0, TH, true)}>No</th>
-                            <SortableTh label="SPK" sortKey="spk" sort={sort} onSort={toggle} align="left" {...at(1, TH, true)} />
-                            <th scope="col" {...at(2, cn(TH, 'text-left'), true)}>Informasi Barang</th>
-                            <SortableTh label="Tujuan / Penerima" sortKey="clientName" sort={sort} onSort={toggle} align="left" {...at(3, TH, true)} />
-                            <SortableTh label="Tanggal" sortKey="date" sort={sort} onSort={toggle} align="left" {...at(4, TH, true)} />
-                            <th scope="col" {...at(5, cn(TH, 'text-right'), true)}>Jumlah</th>
+                            <SortableTh label="SPK" sortKey="spk" sort={sort} onSort={toggle} align="left" {...at(0, TH, true)} />
+                            <th scope="col" {...at(1, cn(TH, 'text-left'), true)}>Informasi Barang</th>
+                            <SortableTh label="Tujuan / Penerima" sortKey="clientName" sort={sort} onSort={toggle} align="left" {...at(2, TH, true)} />
+                            <SortableTh label="Tanggal" sortKey="date" sort={sort} onSort={toggle} align="left" {...at(3, TH, true)} />
+                            <th scope="col" {...at(4, cn(TH, 'text-right'), true)}>Jumlah</th>
                         </tr>
                     </thead>
                     <tbody>
                         {loading ? (
                             <tr>
-                                <td colSpan={6} className="px-4 py-12 text-center text-gray-500">
+                                <td colSpan={5} className="px-4 py-12 text-center text-gray-500">
                                     <div className="flex items-center justify-center gap-2.5">
                                         <Loader2 className="w-5 h-5 animate-spin text-primary" />
                                         <span>Memuat data laporan barang keluar...</span>
@@ -283,7 +282,7 @@ export default function LaporanBarangKeluar() {
                             </tr>
                         ) : error ? (
                             <tr>
-                                <td colSpan={6} className="px-4 py-12 text-center text-red-500">
+                                <td colSpan={5} className="px-4 py-12 text-center text-red-500">
                                     <div className="flex flex-col items-center justify-center gap-2">
                                         <AlertCircle className="w-6 h-6 text-red-500" />
                                         <span className="font-semibold">{error}</span>
@@ -292,7 +291,7 @@ export default function LaporanBarangKeluar() {
                             </tr>
                         ) : tableRows.length === 0 ? (
                             <tr>
-                                <td colSpan={6} className="px-4 py-14 text-center">
+                                <td colSpan={5} className="px-4 py-14 text-center">
                                     <div className="flex flex-col items-center justify-center gap-2">
                                         <div className="w-12 h-12 rounded-full bg-gray-100 text-gray-400 flex items-center justify-center">
                                             <Inbox className="w-6 h-6" />
@@ -304,7 +303,7 @@ export default function LaporanBarangKeluar() {
                             </tr>
                         ) : (
                             // Baris barang sudah tampil semua, jadi klik baris mana pun membuka panel transaksinya.
-                            tableRows.map(({ trx, line, no, firstLine }, index) => (
+                            tableRows.map(({ trx, line, firstLine }, index) => (
                                 <tr
                                     key={`${trx.id}-${index}`}
                                     className={cn(TR, 'cursor-pointer', String(trx.id) === detail.detailId && `${PIN_TINT} shadow-[inset_3px_0_0_var(--primary)]`)}
@@ -319,22 +318,19 @@ export default function LaporanBarangKeluar() {
                                         detail.openDetail(trx.id);
                                     }}
                                 >
-                                    {firstLine && (
-                                        <td rowSpan={trx.lines.length} {...at(0, cn(TD, 'text-gray-500 align-top'))}>{no}</td>
-                                    )}
-                                    <td {...at(1, cn(TD, 'font-mono font-medium text-primary'))}>{trx.spk}{firstLine && <span className="block"><BadgeDibatalkan row={trx} /></span>}</td>
-                                    <td {...at(2, TD)}>
+                                    <td {...at(0, cn(TD, 'font-mono font-medium text-primary'))}>{trx.spk}{firstLine && <span className="block"><BadgeDibatalkan row={trx} /></span>}</td>
+                                    <td {...at(1, TD)}>
                                         <span className="font-medium text-gray-800">{line.itemName}</span>
                                         <span className="block text-xs font-mono text-gray-400 mt-0.5">
                                             {line.itemCode ?? '-'}{line.locationCode ? ` (${line.locationCode})` : ''}
                                         </span>
                                     </td>
-                                    <td {...at(3, TD)}>
+                                    <td {...at(2, TD)}>
                                         <span className="font-medium text-gray-800">{RECIPIENT_LABEL[trx.recipientType]}</span>
                                         <span className="block text-xs text-gray-400 mt-0.5">{trx.clientName}{line.pic ? ` - PIC ${line.pic}` : ''}</span>
                                     </td>
-                                    <td {...at(4, cn(TD, 'text-gray-700'))}>{formatDate(trx.date)}</td>
-                                    <td {...at(5, cn(TD, 'text-right text-gray-800 tabular-nums'))}>{line.qty.toLocaleString('id-ID')}</td>
+                                    <td {...at(3, cn(TD, 'text-gray-700'))}>{formatDate(trx.date)}</td>
+                                    <td {...at(4, cn(TD, 'text-right text-gray-800 tabular-nums'))}>{line.qty.toLocaleString('id-ID')}</td>
                                 </tr>
                             ))
                         )}

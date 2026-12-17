@@ -24,7 +24,7 @@ import { FORM_ERROR, FORM_FOOTER, INPUT, LABEL } from '@/shared/components/form-
 import { cn } from '@/lib/utils';
 import { pin, PIN_TINT, ROW_IGNORE, TABLE, TD, TD_EMPTY, TH, THEAD, TR } from '@/shared/components/table-styles';
 
-const W = { no: 64, kode: 150, nama: 130, nomor: 130, ket: 180, info: 300, aksi: 150 };
+const W = { kode: 150, nama: 130, nomor: 130, ket: 180, info: 300, aksi: 150 };
 import PageTitle from '@/shared/components/PageTitle';
 
 // ---------- Import Excel ----------
@@ -212,8 +212,8 @@ export function DataLokasi() {
   const detailLokasi = detailIndex >= 0 ? dataLokasi[detailIndex] : null;
   // Kolom Aksi hanya muncul saat ada baris dalam mode edit inline (Simpan/Batal).
   const showAksi = editingId !== null;
-  const widths = [W.no, W.kode, W.nama, W.nomor, W.ket, W.info, ...(showAksi ? [W.aksi] : [])];
-  const P = (i: number, head = false) => pin(widths, i, 2, showAksi ? 1 : 0, head);
+  const widths = [W.kode, W.nama, W.nomor, W.ket, W.info, ...(showAksi ? [W.aksi] : [])];
+  const P = (i: number, head = false) => pin(widths, i, 1, showAksi ? 1 : 0, head);
   const at = (i: number, cls = '', head = false) => ({ className: cn(cls, P(i, head).className), style: P(i, head).style });
   const sel = "w-full border border-gray-200 rounded-lg py-1.5 px-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary";
 
@@ -279,17 +279,16 @@ export function DataLokasi() {
         <ScrollableTable ariaLabel="Tabel data lokasi" reserve={96}>
           <table className={cn(TABLE, 'table-fixed')} style={{ minWidth: widths.reduce((x, y) => x + y, 0) }}>
             <colgroup>
-              {widths.map((w, i) => <col key={i} style={i === 5 ? undefined : { width: w }} />)}
+              {widths.map((w, i) => <col key={i} style={i === 4 ? undefined : { width: w }} />)}
             </colgroup>
             <thead className={`${STICKY_HEAD_CLASS} ${THEAD}`}>
               <tr>
-                <th scope="col" {...at(0, cn(TH, 'text-center'), true)}>No</th>
-                <SortableTh label="Kode Lokasi" sortKey="code" sort={sort} onSort={sortBy} {...at(1, cn(TH, 'whitespace-nowrap'), true)} />
-                <SortableTh label="Nama Rak" sortKey="rackName" sort={sort} onSort={sortBy} {...at(2, cn(TH, 'whitespace-nowrap'), true)} />
-                <SortableTh label="Nomer Rak" sortKey="rackNumber" sort={sort} onSort={sortBy} {...at(3, cn(TH, 'whitespace-nowrap'), true)} />
-                <SortableTh label="Keterangan" sortKey="description" sort={sort} onSort={sortBy} {...at(4, cn(TH, 'whitespace-nowrap'), true)} />
-                <th scope="col" {...at(5, cn(TH, 'text-left whitespace-nowrap'), true)}>Informasi Barang</th>
-                {showAksi && <th scope="col" {...at(6, cn(TH, 'text-center whitespace-nowrap'), true)}>Aksi</th>}
+                <SortableTh label="Kode Lokasi" sortKey="code" sort={sort} onSort={sortBy} {...at(0, cn(TH, 'whitespace-nowrap'), true)} />
+                <SortableTh label="Nama Rak" sortKey="rackName" sort={sort} onSort={sortBy} {...at(1, cn(TH, 'whitespace-nowrap'), true)} />
+                <SortableTh label="Nomer Rak" sortKey="rackNumber" sort={sort} onSort={sortBy} {...at(2, cn(TH, 'whitespace-nowrap'), true)} />
+                <SortableTh label="Keterangan" sortKey="description" sort={sort} onSort={sortBy} {...at(3, cn(TH, 'whitespace-nowrap'), true)} />
+                <th scope="col" {...at(4, cn(TH, 'text-left whitespace-nowrap'), true)}>Informasi Barang</th>
+                {showAksi && <th scope="col" {...at(5, cn(TH, 'text-center whitespace-nowrap'), true)}>Aksi</th>}
               </tr>
             </thead>
             <tbody>
@@ -299,7 +298,7 @@ export function DataLokasi() {
               {!loading && dataLokasi.length === 0 && (
                 <tr><td colSpan={widths.length} className={TD_EMPTY}>Belum ada data lokasi.</td></tr>
               )}
-              {!loading && dataLokasi.map((item, i) => {
+              {!loading && dataLokasi.map((item) => {
                 const isEditing = canUpdate && editingId === item.id;
                 const nama = edit.value(item.id, "rackName", item.rackName);
                 const nomor = edit.value(item.id, "rackNumber", item.rackNumber);
@@ -318,22 +317,21 @@ export function DataLokasi() {
                       setDetailId(item.id);
                     }}
                   >
-                    <td {...at(0, cn(TD, 'text-center text-gray-500'))}>{(page - 1) * pageSize + i + 1}</td>
-                    <td {...at(1, cn(TD, 'font-medium text-gray-800 whitespace-normal wrap-break-word'))}>
+                    <td {...at(0, cn(TD, 'font-medium text-gray-800 whitespace-normal wrap-break-word'))}>
                       {isEditing ? `${nama}.${nomor}` : item.code}
                       {edit.errors[item.id] && <p className="text-xs font-normal text-red-600">{edit.errors[item.id]}</p>}
                     </td>
-                    <td {...at(2, cn(TD, 'text-gray-600 whitespace-normal wrap-break-word'))}>
+                    <td {...at(1, cn(TD, 'text-gray-600 whitespace-normal wrap-break-word'))}>
                       {isEditing ? (
                         <input disabled={edit.saving} aria-label={`Nama rak ${item.code}`} className={sel} maxLength={10} value={nama} onChange={(e) => edit.set(item.id, "rackName", e.target.value.toUpperCase(), item.rackName)} />
                       ) : item.rackName}
                     </td>
-                    <td {...at(3, cn(TD, 'text-gray-600 whitespace-normal wrap-break-word'))}>
+                    <td {...at(2, cn(TD, 'text-gray-600 whitespace-normal wrap-break-word'))}>
                       {isEditing ? (
                         <input disabled={edit.saving} aria-label={`Nomer rak ${item.code}`} className={sel} maxLength={10} placeholder="Kolom.Baris" value={nomor} onChange={(e) => edit.set(item.id, "rackNumber", e.target.value, item.rackNumber)} />
                       ) : item.rackNumber}
                     </td>
-                    <td {...at(4, cn(TD, 'text-gray-600'))}>
+                    <td {...at(3, cn(TD, 'text-gray-600'))}>
                       {isEditing ? (
                         <input disabled={edit.saving} aria-label={`Keterangan ${item.code}`} className={sel} maxLength={255} placeholder="Opsional" value={edit.value(item.id, "description", item.description ?? "")} onChange={(e) => edit.set(item.id, "description", e.target.value, item.description ?? "")} />
                       ) : (
@@ -342,8 +340,8 @@ export function DataLokasi() {
                         </span>
                       )}
                     </td>
-                    <td {...at(5, cn(TD, 'text-gray-600 overflow-hidden'))}><BarangLokasi location={item} /></td>
-                    {showAksi && <td {...at(6, cn(TD, 'text-center text-gray-600 whitespace-nowrap'))}>
+                    <td {...at(4, cn(TD, 'text-gray-600 overflow-hidden'))}><BarangLokasi location={item} /></td>
+                    {showAksi && <td {...at(5, cn(TD, 'text-center text-gray-600 whitespace-nowrap'))}>
                       {isEditing && (
                         <div className="flex flex-wrap items-center justify-center gap-2">
                           <button

@@ -98,7 +98,6 @@ export default function DaftarProyekPage() {
       <div className="overflow-x-auto">
         <DataTable<Proyek>
           columns={[
-            { key: "no", label: "No", width: "48px", align: "center", render: (item) => paginatedData.indexOf(item) + startIndex + 1 },
             { key: "client", label: "Client" },
             { key: "namaProyek", label: "Nama proyek", grow: true },
             { key: "noSpk", label: "No. SPK", className: "font-medium text-gray-800" },

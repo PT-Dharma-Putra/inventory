@@ -62,10 +62,9 @@ export function PemutihanStokList({ basePath, mode }: { basePath: string; mode: 
             empty="Belum ada data pemutihan."
             rows={rows}
             rowKey={(row) => row.id}
-            pinLeft={2}
+            pinLeft={1}
             pinRight={1}
             columns={[
-              { key: 'no', label: 'No', width: '56px', render: (_row) => rows.indexOf(_row) + 1 },
               { key: 'periode', label: 'Periode', width: '240px', render: (row) => <span className="font-medium text-gray-800">{periodeLabel(row.month, row.year)}</span> },
               { key: 'status', label: 'Status', render: (row) => <StatusBadge tone={row.status === 'POSTED' ? 'green' : 'amber'}>{STATUS_LABEL[row.status]}</StatusBadge> },
               { key: 'lineCount', label: 'Jumlah Barang', align: 'right', render: (row) => row.lineCount ?? '-' },

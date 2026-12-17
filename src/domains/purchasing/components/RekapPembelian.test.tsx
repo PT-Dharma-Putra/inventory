@@ -75,20 +75,20 @@ describe('kolom pengajuan dan barang Purchasing', () => {
     });
     render(<RekapPembelianPurchasing />);
     await screen.findByText('PPIC');
-    expect(screen.getAllByRole('columnheader').map((header) => header.textContent)).toEqual(['No', 'Tanggal', 'Divisi Pengajuan', 'Detail Barang', 'Status', 'Kedatangan', 'Aksi']);
+    expect(screen.getAllByRole('columnheader').map((header) => header.textContent)).toEqual(['Tanggal', 'Divisi Pengajuan', 'Detail Barang', 'Status', 'Kedatangan', 'Aksi']);
     expect(screen.queryByRole('columnheader', { name: 'Permintaan' })).toBeNull();
     const rows = screen.getAllByRole('row').slice(1);
     const ppic = within(rows[0]).getAllByRole('cell');
-    expect(ppic).toHaveLength(7);
-    expect(ppic[2].textContent).toBe('PPIC');
-    expect(within(ppic[3]).getByText('2 barang')).not.toBeNull();
-    expect(within(ppic[3]).getAllByRole('listitem').map((item) => item.textContent)).toEqual(['Triplex 2mm — 123 Lembar', 'Paku — 5 Kg']);
-    expect(within(ppic[3]).getByText('Kebutuhan segera')).not.toBeNull();
-    expect(within(ppic[6]).getByRole('link', { name: 'Lihat Permintaan' }).getAttribute('href')).toBe('/dashboard/purchasing/laporan/rekap-pembelian/permintaan-pembelian/7');
+    expect(ppic).toHaveLength(6);
+    expect(ppic[1].textContent).toBe('PPIC');
+    expect(within(ppic[2]).getByText('2 barang')).not.toBeNull();
+    expect(within(ppic[2]).getAllByRole('listitem').map((item) => item.textContent)).toEqual(['Triplex 2mm — 123 Lembar', 'Paku — 5 Kg']);
+    expect(within(ppic[2]).getByText('Kebutuhan segera')).not.toBeNull();
+    expect(within(ppic[5]).getByRole('link', { name: 'Lihat Permintaan' }).getAttribute('href')).toBe('/dashboard/purchasing/laporan/rekap-pembelian/permintaan-pembelian/7');
     const gudang = within(rows[1]).getAllByRole('cell');
-    expect(gudang[2].textContent).toBe('Gudang');
-    expect(within(gudang[3]).getByText('1 barang')).not.toBeNull();
-    expect(within(gudang[3]).getByText('Triplex 2mm — 20 Lembar')).not.toBeNull();
+    expect(gudang[1].textContent).toBe('Gudang');
+    expect(within(gudang[2]).getByText('1 barang')).not.toBeNull();
+    expect(within(gudang[2]).getByText('Triplex 2mm — 20 Lembar')).not.toBeNull();
     expect(api.calls('GET /api/v1/approvals')).toHaveLength(1);
   });
 
@@ -100,7 +100,7 @@ describe('kolom pengajuan dan barang Purchasing', () => {
     });
     render(<RekapPembelianPurchasing />);
     await screen.findByText('A — 1 Pcs');
-    const cell = within(screen.getAllByRole('row')[1]).getAllByRole('cell')[3];
+    const cell = within(screen.getAllByRole('row')[1]).getAllByRole('cell')[2];
     const details = cell.querySelector('details')!;
     expect(within(cell).getByText('Lihat 2 barang lainnya')).not.toBeNull();
     expect(within(details).queryByText('A — 1 Pcs')).toBeNull();
@@ -113,15 +113,15 @@ describe('kolom pengajuan dan barang Purchasing', () => {
     render(<RekapPembelianPurchasing />);
     const detail = await screen.findByText('0 barang');
     const cells = within(detail.closest('tr')!).getAllByRole('cell');
-    expect(cells).toHaveLength(7);
-    expect(cells[2].textContent).toBe('-');
-    expect(within(cells[3]).queryByRole('listitem')).toBeNull();
+    expect(cells).toHaveLength(6);
+    expect(cells[1].textContent).toBe('-');
+    expect(within(cells[2]).queryByRole('listitem')).toBeNull();
   });
 });
 
 describe.each([
-  ['Purchasing', RekapPembelianPurchasing, 7],
-  ['PPIC', RekapPembelianPpic, 5],
+  ['Purchasing', RekapPembelianPurchasing, 6],
+  ['PPIC', RekapPembelianPpic, 4],
 ] as const)('jumlah kolom rekap %s', (_division, Component, columnCount) => {
   it('menyesuaikan rentang kolom saat memuat dan saat data kosong', async () => {
     installFakeApi({ 'GET /api/v1/approvals': paged([]) });

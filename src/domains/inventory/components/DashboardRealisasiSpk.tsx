@@ -23,7 +23,7 @@ import DataBarangToolbar, { FilterToggle } from './data-barang/DataBarangToolbar
 
 // Centang baris tersembunyi sampai baris di-hover/fokus; semua tampil begitu ada yang terpilih.
 const REVEAL = 'opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100';
-const W = { check: 40, no: 56, spk: 170, client: 280, angka: 150, status: 130 };
+const W = { check: 40, spk: 170, client: 280, angka: 150, status: 130 };
 import Notice from "@/shared/components/Notice";
 import PageTitle from '@/shared/components/PageTitle';
 
@@ -110,8 +110,8 @@ export function RealisasiSpkReport({ rowHref }: { rowHref?: (id: string) => stri
   const handleExcel = () => jalankan((data) => exportRealisasiExcel(data, periode));
   const handlePdf = () => void jalankan((data) => printRealisasiPdf(data, periode), 'Gagal mencetak PDF.');
 
-  const widths = [W.check, W.no, W.spk, W.client, W.angka, W.angka, W.angka, W.status];
-  const P = (i: number, head = false) => pin(widths, i, 3, 0, head);
+  const widths = [W.check, W.spk, W.client, W.angka, W.angka, W.angka, W.status];
+  const P = (i: number, head = false) => pin(widths, i, 2, 0, head);
   const at = (i: number, cls = '', head = false) => ({ className: cn(cls, P(i, head).className), style: P(i, head).style });
   const stat = (icon: React.ReactNode, tint: string, title: string, value: React.ReactNode, sub: string) => (
     <div className="flex items-center gap-3">
@@ -181,17 +181,16 @@ export function RealisasiSpkReport({ rowHref }: { rowHref?: (id: string) => stri
                 <th scope="col" {...at(0, TH, true)}>
                   <input type="checkbox" checked={allChecked} onChange={toggleAll} disabled={rows.length === 0} aria-label="Centang semua" className={checkboxClass} />
                 </th>
-                <th scope="col" {...at(1, TH, true)}>No</th>
-                <SortableTh label="No. SPK" sortKey="noSpk" sort={sort} onSort={toggle} {...at(2, TH, true)} />
-                <SortableTh label="Klien & Proyek" sortKey="client" sort={sort} onSort={toggle} {...at(3, TH, true)} />
-                <th scope="col" {...at(4, cn(TH, 'text-right'), true)}>Anggaran</th>
-                <SortableTh label="Realisasi" sortKey="realisasi" sort={sort} onSort={toggle} align="right" {...at(5, TH, true)} />
-                <th scope="col" {...at(6, cn(TH, 'text-right'), true)}>Sisa Anggaran</th>
-                <th scope="col" {...at(7, cn(TH, 'text-center'), true)}>Status</th>
+                <SortableTh label="No. SPK" sortKey="noSpk" sort={sort} onSort={toggle} {...at(1, TH, true)} />
+                <SortableTh label="Klien & Proyek" sortKey="client" sort={sort} onSort={toggle} {...at(2, TH, true)} />
+                <th scope="col" {...at(3, cn(TH, 'text-right'), true)}>Anggaran</th>
+                <SortableTh label="Realisasi" sortKey="realisasi" sort={sort} onSort={toggle} align="right" {...at(4, TH, true)} />
+                <th scope="col" {...at(5, cn(TH, 'text-right'), true)}>Sisa Anggaran</th>
+                <th scope="col" {...at(6, cn(TH, 'text-center'), true)}>Status</th>
               </tr>
             </thead>
             <tbody className="text-gray-600">
-              {rows.map((r, i) => (
+              {rows.map((r) => (
                 <tr
                   key={r.id}
                   tabIndex={rowHref ? 0 : undefined}
@@ -209,18 +208,17 @@ export function RealisasiSpkReport({ rowHref }: { rowHref?: (id: string) => stri
                   <td {...at(0, TD)}>
                     <input type="checkbox" checked={selected.has(r.id)} onChange={() => toggleOne(r)} aria-label={`Centang ${r.noSpk}`} className={cn(checkboxClass, 'align-middle', selected.size === 0 && REVEAL)} />
                   </td>
-                  <td {...at(1, cn(TD, 'text-gray-500'))}>{(page - 1) * PAGE_SIZE + i + 1}</td>
-                  <td {...at(2, cn(TD, 'font-mono font-medium text-primary'))}>{r.noSpk}</td>
-                  <td {...at(3, cn(TD, 'font-medium text-gray-800 truncate'))}>{r.client}</td>
-                  <td {...at(4, cn(TD, 'text-right tabular-nums'))}>{r.anggaran === null ? '-' : formatRupiah(r.anggaran)}</td>
-                  <td {...at(5, cn(TD, 'text-right text-gray-800 tabular-nums'))}>{formatRupiah(r.realisasi)}</td>
-                  <td {...at(6, cn(TD, 'text-right tabular-nums', (r.sisa ?? 0) < 0 && 'text-red-600 font-semibold'))}>{r.sisa === null ? '-' : formatRupiah(r.sisa)}</td>
-                  <td {...at(7, cn(TD, 'text-center'))}>{statusBadge(r.status)}</td>
+                  <td {...at(1, cn(TD, 'font-mono font-medium text-primary'))}>{r.noSpk}</td>
+                  <td {...at(2, cn(TD, 'font-medium text-gray-800 truncate'))}>{r.client}</td>
+                  <td {...at(3, cn(TD, 'text-right tabular-nums'))}>{r.anggaran === null ? '-' : formatRupiah(r.anggaran)}</td>
+                  <td {...at(4, cn(TD, 'text-right text-gray-800 tabular-nums'))}>{formatRupiah(r.realisasi)}</td>
+                  <td {...at(5, cn(TD, 'text-right tabular-nums', (r.sisa ?? 0) < 0 && 'text-red-600 font-semibold'))}>{r.sisa === null ? '-' : formatRupiah(r.sisa)}</td>
+                  <td {...at(6, cn(TD, 'text-center'))}>{statusBadge(r.status)}</td>
                 </tr>
               ))}
               {rows.length === 0 && (
                 <tr>
-                  <td colSpan={8} className="px-6 py-12 text-center">
+                  <td colSpan={7} className="px-6 py-12 text-center">
                     {loading ? (
                       <div className="flex items-center justify-center gap-2.5 text-gray-500">
                         <Loader2 className="w-5 h-5 animate-spin text-primary" />

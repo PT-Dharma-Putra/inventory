@@ -211,7 +211,7 @@ export default function DataBarangPPIC() {
           } : undefined}
           rowClassName={(item) => `${PIN_HOVER} transition-colors group cursor-pointer ${item.id === detailId ? 'bg-primary-tint [--pin-bg:var(--primary-tint)]' : ''}`}
           onRowClick={(item) => setDetailId(item.id)}
-          pinLeft={showSelection ? 3 : 2}
+          pinLeft={showSelection ? 2 : 1}
           bottomReserve={40}
           tbodyClassName="divide-y divide-gray-50"
         />

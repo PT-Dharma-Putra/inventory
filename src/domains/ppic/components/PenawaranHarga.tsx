@@ -92,12 +92,11 @@ export default function PenawaranHargaPPIC() {
       <div className="overflow-x-auto">
         <DataTable
           className="min-w-200"
-          pinLeft={2}
+          pinLeft={1}
           pinRight={1}
           // Ketiga aksi membuka halaman Estimasi Penawaran Biaya yang sama, jadi klik baris cukup.
           onRowClick={(item) => router.push(estimasiPenawaranPath(item.id, base))}
           columns={[
-            { key: 'no', label: 'No', width: '56px', render: (item) => (page - 1) * 20 + data.indexOf(item) + 1 },
             { key: 'noOrder', label: 'No Order', width: '140px', className: 'font-medium text-gray-800' },
             { key: 'namaClient', label: 'Nama Client', width: '220px' },
             { key: 'namaProyek', label: 'Nama Projek', width: '240px' },

@@ -170,9 +170,9 @@ export default function RekapStokOpnameMutasiStok() {
     ['Total Item Selisih', `${formatAngka(ringkasan.totalItemSelisih)} item`],
     ['Total Adjusment Nilai (Rp)', `${adjustment < 0 ? '−' : '+'} ${formatAngka(Math.abs(adjustment))} (${adjustment < 0 ? 'Kerugian' : 'Keuntungan'})`],
   ];
-  const WIDTHS = [44, 56, 170, 200, 130, 260, 90, 120];
+  const WIDTHS = [44, 170, 200, 130, 260, 90, 120];
   const at = (n: number, cls = '', head = false) => {
-    const p = pin(WIDTHS, n, 3, 0, head);
+    const p = pin(WIDTHS, n, 2, 0, head);
     return { className: cn(cls, p.className), style: p.style };
   };
   const reveal = checkedRows.length === 0 && 'opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100';
@@ -219,17 +219,16 @@ export default function RekapStokOpnameMutasiStok() {
                   className={checkboxClass}
                 />
               </th>
-              <th scope="col" {...at(1, TH, true)}>No</th>
-              <th scope="col" {...at(2, TH, true)}>Tanggal &amp; Jam</th>
-              <th scope="col" {...at(3, TH, true)}>No. Referensi SPK</th>
-              <th scope="col" {...at(4, TH, true)}>Kode Barang</th>
-              <th scope="col" {...at(5, TH, true)}>Nama Item</th>
-              <th scope="col" {...at(6, TH, true)}>Tipe</th>
-              <th scope="col" {...at(7, cn(TH, 'text-right'), true)}>Qty Mutasi</th>
+              <th scope="col" {...at(1, TH, true)}>Tanggal &amp; Jam</th>
+              <th scope="col" {...at(2, TH, true)}>No. Referensi SPK</th>
+              <th scope="col" {...at(3, TH, true)}>Kode Barang</th>
+              <th scope="col" {...at(4, TH, true)}>Nama Item</th>
+              <th scope="col" {...at(5, TH, true)}>Tipe</th>
+              <th scope="col" {...at(6, cn(TH, 'text-right'), true)}>Qty Mutasi</th>
             </tr>
           </thead>
           <tbody className="text-gray-600">
-            {filteredData.map((item, index) => (
+            {filteredData.map((item) => (
               <tr
                 key={item.id}
                 className={cn(TR, 'group transition-colors', selectedIds.has(item.id) && PIN_TINT)}
@@ -243,20 +242,19 @@ export default function RekapStokOpnameMutasiStok() {
                     className={cn(checkboxClass, reveal)}
                   />
                 </td>
-                <td {...at(1, cn(TD, 'text-gray-500'))}>{(page - 1) * 20 + index + 1}</td>
-                <td {...at(2, TD)}>{formatTanggalJam(item.tanggal)}</td>
-                <td {...at(3, cn(TD, 'truncate'))}>{item.noReferensiSpk}</td>
-                <td {...at(4, TD)}>{item.kodeBarang}</td>
-                <td {...at(5, cn(TD, 'truncate'))}>{item.namaItem}</td>
-                <td {...at(6, TD)}>{item.tipe}</td>
-                <td {...at(7, cn(TD, 'text-right tabular-nums'))}>
+                <td {...at(1, TD)}>{formatTanggalJam(item.tanggal)}</td>
+                <td {...at(2, cn(TD, 'truncate'))}>{item.noReferensiSpk}</td>
+                <td {...at(3, TD)}>{item.kodeBarang}</td>
+                <td {...at(4, cn(TD, 'truncate'))}>{item.namaItem}</td>
+                <td {...at(5, TD)}>{item.tipe}</td>
+                <td {...at(6, cn(TD, 'text-right tabular-nums'))}>
                   {item.tipe === 'Masuk' ? '+' : '−'} {formatAngka(item.qty)}
                 </td>
               </tr>
             ))}
             {filteredData.length === 0 && (
               <tr>
-                <td colSpan={8} className={TD_EMPTY}>
+                <td colSpan={7} className={TD_EMPTY}>
                   {loading ? 'Memuat data...' : error || 'Data tidak ditemukan.'}
                 </td>
               </tr>

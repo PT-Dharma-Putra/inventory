@@ -90,7 +90,7 @@ export function DataBarangReport({ showPrice = true, rowActions }: { showPrice?:
           }}
           rowClassName={(item) => `${PIN_HOVER} transition-colors group cursor-pointer ${item.id === detailId ? 'bg-primary-tint [--pin-bg:var(--primary-tint)]' : ''}`}
           onRowClick={(item) => setDetailId(item.id)}
-          pinLeft={3}
+          pinLeft={2}
           bottomReserve={40}
           tbodyClassName="divide-y divide-gray-50"
         />

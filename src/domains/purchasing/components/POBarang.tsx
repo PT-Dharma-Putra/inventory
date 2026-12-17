@@ -52,8 +52,8 @@ export const PO_STATUS_LABEL: Record<PurchaseOrderStatus, string> = {
 };
 
 // Lebar kolom (px). Kolom beku (centang, No, Nomor PO di kiri; Aksi di kanan) wajib tetap.
-const WIDTHS = [44, 56, 180, 130, 240, 170, 72];
-const PIN_LEFT = 3;
+const WIDTHS = [44, 180, 130, 240, 170, 72];
+const PIN_LEFT = 2;
 const PIN_RIGHT = 1;
 
 // Isi panel detail PO: ringkasan dari baris daftar, barang dan total dimuat dari detail PO.
@@ -228,22 +228,21 @@ export default function POBarang() {
                 <th scope="col" {...at(0, TH, true)}>
                   {canView && <SelectAllCheckbox ariaLabel="Centang semua PO di halaman ini" checked={selection.allSelected(filteredData)} indeterminate={filteredData.some((r) => selection.isSelected(r.id))} disabled={loading || printing || filteredData.length === 0} onChange={() => { selection.toggleMany(filteredData); setPrintNotice(null); }} className="h-4 w-4 accent-primary" />}
                 </th>
-                <th scope="col" {...at(1, TH, true)}>No</th>
-                <th scope="col" {...at(2, TH, true)}>Nomor PO</th>
-                <SortableTh label="Tanggal" sortKey="date" sort={sort} onSort={toggle} {...at(3, TH, true)} />
-                <th scope="col" {...at(4, TH, true)}>Supplier</th>
-                <SortableTh label="Status" sortKey="status" sort={sort} onSort={toggle} {...at(5, TH, true)} />
-                <th scope="col" {...at(6, cn(TH, 'text-center'), true)}>Aksi</th>
+                <th scope="col" {...at(1, TH, true)}>Nomor PO</th>
+                <SortableTh label="Tanggal" sortKey="date" sort={sort} onSort={toggle} {...at(2, TH, true)} />
+                <th scope="col" {...at(3, TH, true)}>Supplier</th>
+                <SortableTh label="Status" sortKey="status" sort={sort} onSort={toggle} {...at(4, TH, true)} />
+                <th scope="col" {...at(5, cn(TH, 'text-center'), true)}>Aksi</th>
               </tr>
             </thead>
             <tbody>
               {loading && (
-                <tr><td colSpan={7} className={TD_EMPTY}>Memuat data...</td></tr>
+                <tr><td colSpan={6} className={TD_EMPTY}>Memuat data...</td></tr>
               )}
               {!loading && filteredData.length === 0 && (
-                <tr><td colSpan={7} className={TD_EMPTY}>Belum ada PO Barang.</td></tr>
+                <tr><td colSpan={6} className={TD_EMPTY}>Belum ada PO Barang.</td></tr>
               )}
-              {!loading && filteredData.map((item, index) => (
+              {!loading && filteredData.map((item) => (
                 <tr
                   key={item.id}
                   tabIndex={canView ? 0 : undefined}
@@ -262,16 +261,15 @@ export default function POBarang() {
                   <td {...at(0, TD)}>
                     {canView && <input type="checkbox" aria-label={`Centang ${item.nomorPo}`} checked={selection.isSelected(item.id)} disabled={printing} onChange={() => { selection.toggle(item); setPrintNotice(null); }} className={cn('h-4 w-4 accent-primary', !hasSelection && 'opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100')} />}
                   </td>
-                  <td {...at(1, cn(TD, 'text-gray-500'))}>{(page - 1) * 20 + index + 1}</td>
-                  <td {...at(2, cn(TD, 'font-medium text-gray-800'))}>
+                  <td {...at(1, cn(TD, 'font-medium text-gray-800'))}>
                     {canView ? <button type="button" onClick={() => setDetailId(item.id)} aria-label={`Lihat rincian ${item.nomorPo}`} className="text-left font-semibold text-primary hover:underline">{item.nomorPo}</button> : item.nomorPo}
                   </td>
-                  <td {...at(3, TD)}>{formatDate(item.tanggalPo)}</td>
-                  <td {...at(4, TD)}>{item.supplierName}</td>
-                  <td {...at(5, TD)}>
+                  <td {...at(2, TD)}>{formatDate(item.tanggalPo)}</td>
+                  <td {...at(3, TD)}>{item.supplierName}</td>
+                  <td {...at(4, TD)}>
                     <StatusBadge tone={STATUS_TONE[item.status] ?? 'gray'}>{PO_STATUS_LABEL[item.status] ?? item.status}</StatusBadge>
                   </td>
-                  <td {...at(6, cn(TD, 'text-center'))}>
+                  <td {...at(5, cn(TD, 'text-center'))}>
                     <div className="flex items-center justify-center">
                       <RowActions label={`Aksi PO ${item.nomorPo}`} items={[
                         { key: 'detail', label: 'Lihat Detail PO', href: detailPoPath(item.id), icon: <ActionIcon action="detail" />, hidden: !canView },

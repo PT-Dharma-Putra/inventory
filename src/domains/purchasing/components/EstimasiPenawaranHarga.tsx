@@ -96,14 +96,13 @@ export default function EstimasiPenawaranHarga() {
                 <div className="overflow-x-auto">
                     <DataTable
                         className="min-w-160"
-                        pinLeft={2}
+                        pinLeft={1}
                         pinRight={1}
                         rows={filteredData}
                         rowKey={(item) => item.id}
                         loading={loading}
                         empty="Belum ada data Penawaran."
                         columns={[
-                            { key: 'no', label: 'No', width: '56px', className: 'text-gray-500', render: (item) => (page - 1) * 20 + filteredData.indexOf(item) + 1 },
                             { key: 'noOrder', label: 'No. Order', width: '180px', className: 'font-medium text-gray-800', render: (item) => item.noOrder },
                             { key: 'namaClient', label: 'Nama Client', className: 'font-medium text-gray-800', render: (item) => item.namaClient },
                             { key: 'status', label: 'Status', className: 'font-medium text-gray-800', render: (item) => STATUS_UI[item.status] },

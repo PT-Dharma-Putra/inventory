@@ -25,7 +25,7 @@ import { pin, PIN_TINT, ROW_IGNORE, TABLE, TD, TH, THEAD, TR } from '@/shared/co
 
 // Centang baris tersembunyi sampai baris di-hover/fokus; semua tampil begitu ada yang terpilih.
 const REVEAL = 'opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100';
-const W = { check: 40, no: 56, spk: 170, tanggal: 140, klien: 200, item: 200, group: 140, status: 160 };
+const W = { check: 40, spk: 170, tanggal: 140, klien: 200, item: 200, group: 140, status: 160 };
 import SelectField from '@/shared/components/SelectField';
 import PageTitle from '@/shared/components/PageTitle';
 import ListToolbar from '@/shared/components/ListToolbar';
@@ -173,8 +173,8 @@ export default function RekapPermintaan(){
         `rekap-permintaan-detail:${detail.detailId}`,
         'Gagal memuat detail permintaan.',
     );
-    const widths = [W.check, W.no, W.spk, W.tanggal, W.klien, W.item, W.group, W.status];
-    const P = (i: number, head = false) => pin(widths, i, 3, 0, head);
+    const widths = [W.check, W.spk, W.tanggal, W.klien, W.item, W.group, W.status];
+    const P = (i: number, head = false) => pin(widths, i, 2, 0, head);
     const at = (i: number, cls = '', head = false) => ({ className: cn(cls, P(i, head).className), style: P(i, head).style });
 
     return (
@@ -237,19 +237,18 @@ export default function RekapPermintaan(){
                                 <th scope="col" {...at(0, cn(TH, 'print:hidden'), true)}>
                                     <input type="checkbox" aria-label="Pilih semua permintaan" checked={allSelected} onChange={toggleAll} className="w-4 h-4 accent-primary rounded cursor-pointer" />
                                 </th>
-                                <th scope="col" {...at(1, TH, true)}>No</th>
-                                <SortableTh label="SPK" sortKey="spk" sort={sort} onSort={toggle} align="left" {...at(2, TH, true)} />
-                                <SortableTh label="Tgl Permintaan" sortKey="requestDate" sort={sort} onSort={toggle} align="left" {...at(3, TH, true)} />
-                                <SortableTh label="Nama Klien" sortKey="clientName" sort={sort} onSort={toggle} align="left" {...at(4, TH, true)} />
-                                <SortableTh label="Item Produksi" sortKey="productionItem" sort={sort} onSort={toggle} align="left" {...at(5, TH, true)} />
-                                <SortableTh label="Group Tukang" sortKey="toolGroup" sort={sort} onSort={toggle} align="left" {...at(6, TH, true)} />
-                                <SortableTh label="Status" sortKey="status" sort={sort} onSort={toggle} align="left" {...at(7, TH, true)} />
+                                <SortableTh label="SPK" sortKey="spk" sort={sort} onSort={toggle} align="left" {...at(1, TH, true)} />
+                                <SortableTh label="Tgl Permintaan" sortKey="requestDate" sort={sort} onSort={toggle} align="left" {...at(2, TH, true)} />
+                                <SortableTh label="Nama Klien" sortKey="clientName" sort={sort} onSort={toggle} align="left" {...at(3, TH, true)} />
+                                <SortableTh label="Item Produksi" sortKey="productionItem" sort={sort} onSort={toggle} align="left" {...at(4, TH, true)} />
+                                <SortableTh label="Group Tukang" sortKey="toolGroup" sort={sort} onSort={toggle} align="left" {...at(5, TH, true)} />
+                                <SortableTh label="Status" sortKey="status" sort={sort} onSort={toggle} align="left" {...at(6, TH, true)} />
                             </tr>
                         </thead>
                         <tbody>
                             {loading ? (
                             <tr>
-                                <td colSpan={8} className="px-4 py-12 text-center text-gray-500">
+                                <td colSpan={7} className="px-4 py-12 text-center text-gray-500">
                                 <div className="flex items-center justify-center gap-2.5">
                                     <Loader2 className="w-5 h-5 animate-spin text-primary" />
                                     <span>Memuat data rekap permintaan...</span>
@@ -258,7 +257,7 @@ export default function RekapPermintaan(){
                             </tr>
                             ) : error ? (
                             <tr>
-                                <td colSpan={8} className="px-4 py-12 text-center text-red-500">
+                                <td colSpan={7} className="px-4 py-12 text-center text-red-500">
                                 <div className="flex flex-col items-center justify-center gap-2">
                                     <AlertCircle className="w-6 h-6 text-red-500" />
                                     <span className="font-semibold">{error}</span>
@@ -267,7 +266,7 @@ export default function RekapPermintaan(){
                             </tr>
                             ) : rows.length === 0 ? (
                             <tr>
-                                <td colSpan={8} className="px-4 py-14 text-center">
+                                <td colSpan={7} className="px-4 py-14 text-center">
                                     <div className="flex flex-col items-center justify-center gap-2">
                                         <div className="w-12 h-12 rounded-full bg-gray-100 text-gray-400 flex items-center justify-center">
                                             <Inbox className="w-6 h-6" />
@@ -278,7 +277,7 @@ export default function RekapPermintaan(){
                                 </td>
                             </tr>
                             ) : (
-                            rows.map((item, index) => (
+                            rows.map((item) => (
                                 <tr
                                     key={item.id}
                                     className={cn(TR, 'group cursor-pointer', selected.has(item.id) && PIN_TINT, String(item.id) === detail.detailId && `${PIN_TINT} shadow-[inset_3px_0_0_var(--primary)]`, anySelected && !selected.has(item.id) && 'print:hidden')}
@@ -302,16 +301,15 @@ export default function RekapPermintaan(){
                                         className={cn('w-4 h-4 accent-primary rounded cursor-pointer', !anySelected && REVEAL)}
                                     />
                                 </td>
-                                <td {...at(1, cn(TD, 'text-gray-500'))}>{(page - 1) * PAGE_SIZE + index + 1}</td>
-                                <td {...at(2, cn(TD, 'font-mono font-medium text-primary'))}>{item.spk}</td>
-                                <td {...at(3, cn(TD, 'text-gray-700 font-medium'))}>{formatDate(item.requestDate)}</td>
-                                <td {...at(4, cn(TD, 'font-medium text-gray-800'))}>{item.clientName}</td>
-                                <td {...at(5, cn(TD, 'text-gray-700'))}>
+                                <td {...at(1, cn(TD, 'font-mono font-medium text-primary'))}>{item.spk}</td>
+                                <td {...at(2, cn(TD, 'text-gray-700 font-medium'))}>{formatDate(item.requestDate)}</td>
+                                <td {...at(3, cn(TD, 'font-medium text-gray-800'))}>{item.clientName}</td>
+                                <td {...at(4, cn(TD, 'text-gray-700'))}>
                                     {item.productionItem}
                                     <span className="block text-xs text-gray-400 mt-0.5">{item.lineCount} barang</span>
                                 </td>
-                                <td {...at(6, cn(TD, 'text-gray-700'))}>{item.toolGroup}</td>
-                                <td {...at(7, TD)}>
+                                <td {...at(5, cn(TD, 'text-gray-700'))}>{item.toolGroup}</td>
+                                <td {...at(6, TD)}>
                                     <StatusBadge tone={STATUS_LABEL[item.status].tone}>{STATUS_LABEL[item.status].label}</StatusBadge>
                                 </td>
                                 </tr>

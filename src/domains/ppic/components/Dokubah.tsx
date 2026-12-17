@@ -162,9 +162,9 @@ export default function DokubahPPIC() {
     }
   };
 
-  const WIDTHS = [44, 56, 200, 220, 130, 130, 130, 72];
+  const WIDTHS = [44, 200, 220, 130, 130, 130, 72];
   const at = (n: number, cls = '', head = false) => {
-    const p = pin(WIDTHS, n, 3, 1, head);
+    const p = pin(WIDTHS, n, 2, 1, head);
     return { className: cn(cls, p.className), style: p.style };
   };
   const reveal = checkedRows.length === 0 && 'opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100';
@@ -241,17 +241,16 @@ export default function DokubahPPIC() {
                   className={checkboxClass}
                 />
               </th>
-              <th scope="col" {...at(1, TH, true)}>No</th>
-              <th scope="col" {...at(2, TH, true)}>No. SPK / Proyek</th>
-              <th scope="col" {...at(3, TH, true)}>Nama Client</th>
-              <th scope="col" {...at(4, TH, true)}>Tanggal Mulai</th>
-              <th scope="col" {...at(5, TH, true)}>Tanggal Selesai</th>
-              <th scope="col" {...at(6, TH, true)}>Status</th>
-              <th scope="col" {...at(7, cn(TH, 'text-center'), true)}>Aksi</th>
+              <th scope="col" {...at(1, TH, true)}>No. SPK / Proyek</th>
+              <th scope="col" {...at(2, TH, true)}>Nama Client</th>
+              <th scope="col" {...at(3, TH, true)}>Tanggal Mulai</th>
+              <th scope="col" {...at(4, TH, true)}>Tanggal Selesai</th>
+              <th scope="col" {...at(5, TH, true)}>Status</th>
+              <th scope="col" {...at(6, cn(TH, 'text-center'), true)}>Aksi</th>
             </tr>
           </thead>
           <tbody className="text-gray-600">
-            {filteredData.map((item, index) => (
+            {filteredData.map((item) => (
               <tr
                 key={item.id}
                 className={cn(TR, 'group transition-colors', selectedIds.has(item.id) && PIN_TINT)}
@@ -265,13 +264,12 @@ export default function DokubahPPIC() {
                     className={cn(checkboxClass, reveal)}
                   />
                 </td>
-                <td {...at(1, cn(TD, 'text-gray-500'))}>{(page - 1) * 20 + index + 1}</td>
-                <td {...at(2, cn(TD, 'font-medium text-gray-800 truncate'))}>{item.noSpk}</td>
-                <td {...at(3, cn(TD, 'truncate'))}>{item.client}</td>
-                <td {...at(4, TD)}>{formatDate(item.tanggalMulai)}</td>
-                <td {...at(5, TD)}>{formatDate(item.tanggalSelesai)}</td>
-                <td {...at(6, TD)}>{getStatusBadge(item.status)}</td>
-                <td {...at(7, cn(TD, 'text-center'))}>
+                <td {...at(1, cn(TD, 'font-medium text-gray-800 truncate'))}>{item.noSpk}</td>
+                <td {...at(2, cn(TD, 'truncate'))}>{item.client}</td>
+                <td {...at(3, TD)}>{formatDate(item.tanggalMulai)}</td>
+                <td {...at(4, TD)}>{formatDate(item.tanggalSelesai)}</td>
+                <td {...at(5, TD)}>{getStatusBadge(item.status)}</td>
+                <td {...at(6, cn(TD, 'text-center'))}>
                   <RowActions label={`Aksi dokumen ${item.id}`} items={[
                     { key: 'edit', label: 'Edit', href: `${editMaterialPath(item.id)}?from=dokubah`, icon: <ActionIcon action="edit" />, hidden: item.status === 'Approved' || !canUpdate },
                     { key: 'view', label: 'View', href: viewDokubahPath(item.id), icon: <ActionIcon action="detail" /> },
@@ -281,7 +279,7 @@ export default function DokubahPPIC() {
             ))}
             {filteredData.length === 0 && (
               <tr>
-                <td colSpan={8} className={TD_EMPTY}>
+                <td colSpan={7} className={TD_EMPTY}>
                   {loading ? 'Memuat data...' : error || 'Data tidak ditemukan.'}
                 </td>
               </tr>

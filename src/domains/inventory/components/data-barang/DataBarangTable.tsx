@@ -53,26 +53,26 @@ type Props = {
   bottomReserve?: number;
 };
 
-const W = { check: 40, no: 56, foto: 72, aksi: 72, kolom: 160 };
+const W = { check: 40, foto: 72, aksi: 72, kolom: 160 };
 
-// Tabel Data Barang: kolom No, Foto, kolom per peran, dan Aksi. Kolom centang hanya bila `selection` diisi.
+// Tabel Data Barang: kolom Foto, kolom per peran, dan Aksi. Kolom centang hanya bila `selection` diisi.
 export default function DataBarangTable({ rows, loading, columns, sort, onSort, photo, selection, rowActions, onRowClick, rowClassName, tbodyClassName, pinLeft = 0, pinRight = false, bottomReserve }: Props) {
   const f = photo ? 1 : 0;
   const widths = [
-    ...(selection ? [W.check] : []), W.no, ...(photo ? [W.foto] : []), ...columns.map((c) => c.width ?? W.kolom), ...(rowActions ? [W.aksi] : []),
+    ...(selection ? [W.check] : []), ...(photo ? [W.foto] : []), ...columns.map((c) => c.width ?? W.kolom), ...(rowActions ? [W.aksi] : []),
   ];
   const pr = rowActions && pinRight ? 1 : 0;
   const b = selection ? 1 : 0;
   const P = (i: number, head = false) => pin(widths, i, pinLeft, pr, head);
   // Props sel: className + style pin; `cls` digabung ke className yang ada.
   const at = (i: number, cls = '', head = false) => ({ className: cn(cls, P(i, head).className), style: P(i, head).style });
-  const lead = b + 1 + f;
+  const lead = b + f;
   const marked = columns.findIndex((c) => c.grow);
   const growIdx = marked >= 0 ? marked : columns.findIndex((c, j) => lead + j >= pinLeft && c.align !== 'right' && c.align !== 'center');
   // Kolom bebas (tidak dibekukan, bukan grow) menyusut sebesar isinya.
   const fit = (j: number) => lead + j >= pinLeft && j !== growIdx && 'w-px';
   const ALIGN = { left: '', right: 'text-right tabular-nums', center: 'text-center' };
-  const colSpan = columns.length + 1 + f + Number(!!selection) + Number(!!rowActions);
+  const colSpan = columns.length + f + Number(!!selection) + Number(!!rowActions);
   return (
     <ScrollableTable ariaLabel="Tabel Data Barang" reserve={bottomReserve}>
       <table className={cn(TABLE, 'whitespace-nowrap')}>
@@ -90,8 +90,7 @@ export default function DataBarangTable({ rows, loading, columns, sort, onSort, 
                 />
               </th>
             )}
-            <th scope="col" {...at(b, TH, true)}>No</th>
-            {photo && <th scope="col" {...at(b + 1, TH, true)}>Foto</th>}
+            {photo && <th scope="col" {...at(b, TH, true)}>Foto</th>}
             {columns.map((col, j) => col.sortKey ? (
               <SortableTh key={col.label} label={col.label} sortKey={col.sortKey} sort={sort} onSort={onSort} align={col.align} {...at(lead + j, cn('px-(--cell-x) h-10 whitespace-nowrap', fit(j)), true)} />
             ) : (
@@ -129,9 +128,8 @@ export default function DataBarangTable({ rows, loading, columns, sort, onSort, 
                   <input type="checkbox" aria-label={`Pilih ${item.name}`} checked={selection.selected.has(item.id)} onChange={() => selection.onToggleRow(item)} className={cn(selection.checkboxClassName, selection.revealOnHover && selection.selected.size === 0 && 'opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100')} />
                 </td>
               )}
-              <td {...at(b, cn(TD, 'text-gray-500'))}>{index + 1}</td>
               {photo && (
-                <td {...at(b + 1, TD)}>
+                <td {...at(b, TD)}>
                   <ItemPhoto item={item} canUpload={photo.canUpload} onUploaded={photo.onUploaded} />
                 </td>
               )}

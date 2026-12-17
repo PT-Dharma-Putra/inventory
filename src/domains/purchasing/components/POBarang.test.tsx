@@ -53,16 +53,15 @@ describe('purchasing POBarang', () => {
     expect(lastQ(api).get('page')).toBe('1');
   });
 
-  it('menaruh kolom centang di depan kolom No pada tabel', async () => {
+  it('menaruh kolom centang di depan tabel, tanpa kolom No', async () => {
     installFakeApi({ 'GET /api/v1/purchase-orders': paged([order(1)]) });
     render(<POBarang />);
     await screen.findByText('PO-1');
     const headers = screen.getAllByRole('columnheader');
     expect(within(headers[0]).getByRole('checkbox', { name: 'Centang semua PO di halaman ini' })).toBeTruthy();
-    expect(headers[1].textContent).toBe('No');
+    expect(headers.map((h) => h.textContent)).not.toContain('No');
     const cells = screen.getByRole('checkbox', { name: 'Centang PO-1' }).closest('tr')!.children;
     expect(cells[0].querySelector('input[type="checkbox"]')).not.toBeNull();
-    expect(cells[1].textContent).toBe('1');
   });
 
   it('exports a CSV with matching headers, escaped fields, and can export twice', async () => {

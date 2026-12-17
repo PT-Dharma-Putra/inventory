@@ -412,7 +412,7 @@ export default function DataBarangGudang() {
           // Mode edit memakai kolom isian; klik baris membuka panel hanya di luar mode edit.
           onRowClick={edit.editing ? undefined : (item) => setDetailId(item.id)}
           rowClassName={(item) => `${edit.isDirty(item.id) ? 'bg-amber-50 [--pin-bg:#fffbeb]' : item.id === detailId ? PIN_TINT : PIN_HOVER} transition-colors group${edit.editing ? '' : ' cursor-pointer'}`}
-          pinLeft={(canSelect ? 1 : 0) + 3}
+          pinLeft={(canSelect ? 1 : 0) + 2}
           bottomReserve={40}
           tbodyClassName="divide-y divide-gray-50"
         />

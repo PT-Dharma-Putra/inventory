@@ -31,7 +31,7 @@ import DataBarangToolbar, { FilterToggle } from './data-barang/DataBarangToolbar
 
 // Centang baris tersembunyi sampai baris di-hover/fokus; semua tampil begitu ada yang terpilih.
 const REVEAL = 'opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100';
-const W = { check: 40, no: 56, periode: 240, status: 140, progress: 140, aksi: 72 };
+const W = { check: 40, periode: 240, status: 140, progress: 140, aksi: 72 };
 import PageTitle from '@/shared/components/PageTitle';
 
 const BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
@@ -152,8 +152,8 @@ export function StockOpnameList({ basePath, mode }: Props) {
   const actionHref = (id: number, status: StockOpnameStatus | undefined) =>
     mode === 'gudang' && status === 'OPEN' ? `${basePath}/transaksi/stock-opname/isi/${id}` : `${basePath}/transaksi/stock-opname/${id}`;
 
-  const widths = [W.check, W.no, W.periode, W.status, W.progress, W.aksi];
-  const P = (i: number, head = false) => pin(widths, i, 3, 1, head);
+  const widths = [W.check, W.periode, W.status, W.progress, W.aksi];
+  const P = (i: number, head = false) => pin(widths, i, 2, 1, head);
   const at = (i: number, cls = '', head = false) => ({ className: cn(cls, P(i, head).className), style: P(i, head).style });
 
   return (
@@ -188,26 +188,24 @@ export function StockOpnameList({ basePath, mode }: Props) {
                 <th scope="col" {...at(0, cn(TH, 'print:hidden'), true)}>
                   <SelectAllCheckbox ariaLabel="Pilih semua stok opname" checked={allSelected} indeterminate={rows.some((row) => selection.isSelected(row.id))} onChange={() => selection.toggleMany(rows)} className="w-4 h-4 accent-primary cursor-pointer" />
                 </th>
-                <th scope="col" {...at(1, TH, true)}>No</th>
-                <SortableTh label='Periode Stock Opname' sortKey='period' sort={sort} onSort={toggle} {...at(2, TH, true)} />
-                <th scope="col" {...at(3, TH, true)}>Status</th>
-                <th scope="col" {...at(4, TH, true)}>Progress</th>
-                <th scope="col" {...at(5, cn(TH, 'text-center'), true)}>Aksi</th>
+                <SortableTh label='Periode Stock Opname' sortKey='period' sort={sort} onSort={toggle} {...at(1, TH, true)} />
+                <th scope="col" {...at(2, TH, true)}>Status</th>
+                <th scope="col" {...at(3, TH, true)}>Progress</th>
+                <th scope="col" {...at(4, cn(TH, 'text-center'), true)}>Aksi</th>
               </tr>
             </thead>
             <tbody>
-              {loading && <tr><td colSpan={6} className={TD_EMPTY}>Memuat data...</td></tr>}
-              {!loading && error && <tr><td colSpan={6} className="px-6 py-10 text-center text-red-500">{error}</td></tr>}
-              {!loading && !error && rows.map((item, index) => (
+              {loading && <tr><td colSpan={5} className={TD_EMPTY}>Memuat data...</td></tr>}
+              {!loading && error && <tr><td colSpan={5} className="px-6 py-10 text-center text-red-500">{error}</td></tr>}
+              {!loading && !error && rows.map((item) => (
                 <tr key={item.id} className={cn(TR, 'group')}>
                   <td {...at(0, cn(TD, 'print:hidden'))}>
                     <input type="checkbox" aria-label={`Pilih ${periodeLabel(item.month, item.year)} #${item.id}`} checked={selection.isSelected(item.id)} onChange={() => selection.toggle(item)} className={cn('w-4 h-4 accent-primary cursor-pointer', selection.size === 0 && REVEAL)} />
                   </td>
-                  <td {...at(1, cn(TD, 'text-gray-500'))}>{index + 1}</td>
-                  <td {...at(2, cn(TD, 'font-medium text-gray-800'))}>{periodeLabel(item.month, item.year)}</td>
-                  <td {...at(3, TD)}>{item.status ? STATUS_LABEL[item.status] : '-'}</td>
-                  <td {...at(4, TD)}>{item.progress ? `${item.progress.filled} / ${item.progress.total}` : '-'}</td>
-                  <td {...at(5, cn(TD, 'text-center'))}>
+                  <td {...at(1, cn(TD, 'font-medium text-gray-800'))}>{periodeLabel(item.month, item.year)}</td>
+                  <td {...at(2, TD)}>{item.status ? STATUS_LABEL[item.status] : '-'}</td>
+                  <td {...at(3, TD)}>{item.progress ? `${item.progress.filled} / ${item.progress.total}` : '-'}</td>
+                  <td {...at(4, cn(TD, 'text-center'))}>
                     <div className="flex items-center justify-center">
                       <RowActions label={`Aksi stok opname ${item.id}`} items={[
                         { key: 'detail', label: mode === 'gudang' && item.status === 'OPEN' ? 'Isi Opname' : 'Detail', href: actionHref(item.id, item.status), icon: <ActionIcon action={mode === 'gudang' && item.status === 'OPEN' ? 'edit' : 'detail'} /> },
@@ -217,7 +215,7 @@ export function StockOpnameList({ basePath, mode }: Props) {
                   </td>
                 </tr>
               ))}
-              {!loading && !error && rows.length === 0 && <tr><td colSpan={6} className="px-6 py-10 text-center text-gray-400 italic">Data tidak ditemukan untuk filter tersebut.</td></tr>}
+              {!loading && !error && rows.length === 0 && <tr><td colSpan={5} className="px-6 py-10 text-center text-gray-400 italic">Data tidak ditemukan untuk filter tersebut.</td></tr>}
             </tbody>
           </table>
         </ScrollableTable>
