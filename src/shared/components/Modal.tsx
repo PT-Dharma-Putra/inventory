@@ -26,7 +26,7 @@ export default function Modal({ title, onClose, children, footer, size = 'md' }:
         <DialogPrimitive.Popup
           data-slot="dialog-content"
           className={cn(
-            'fixed top-1/2 left-1/2 z-50 w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 max-h-[90vh] overflow-y-auto rounded-xl bg-white p-6 text-sm text-gray-700 shadow-xl outline-none duration-150 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95',
+            'fixed inset-0 m-auto h-fit z-50 w-[calc(100%-2rem)] max-h-[90vh] overflow-y-auto rounded-xl bg-white p-6 text-sm text-gray-700 shadow-xl outline-none duration-150 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0',
             SIZE[size],
           )}
         >
