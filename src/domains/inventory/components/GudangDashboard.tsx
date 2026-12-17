@@ -6,8 +6,8 @@ import { usePathname, useRouter } from "next/navigation";
 import StatCard from "@/shared/components/StatCard";
 import { useApiData } from "@/shared/lib/use-api-data";
 import { useCan } from "@/domains/auth/user-context";
-import { listItems } from "@/domains/inventory/api";
-import { getInboundReport, getOutboundReport, getRequestsReport } from "../api";
+import { countInboundOn, countItems, countOutboundOn, countRequestsPending } from "@/shared/lib/dashboard-loaders";
+import { getInboundReport, getOutboundReport } from "../api";
 import { gudangBasePath } from "../base-path";
 import { todayIso } from "../date";
 import { formatDate } from "@/shared/lib/format-date";
@@ -18,25 +18,25 @@ import PageTitle from '@/shared/components/PageTitle';
 const fmt = (n: number) => n.toLocaleString("id-ID");
 
 function TotalBarang({ base }: { base: string }) {
-  const { data, error } = useApiData(() => listItems({ page: 1, pageSize: 1 }), "dash-items");
-  return <StatCard label="Total barang" value={data && fmt(data.summary?.totalJenis ?? data.total)} error={error} href={`${base}/master/data-barang`} />;
+  const { data, error } = useApiData(countItems, "dash-items");
+  return <StatCard label="Total barang" value={data && fmt(data)} error={error} href={`${base}/master/data-barang`} />;
 }
 
 function BarangMasukHariIni({ base }: { base: string }) {
   const today = todayIso();
-  const { data, error } = useApiData(() => getInboundReport({ startDate: today, endDate: today, page: 1, pageSize: 1 }), `dash-in-${today}`);
-  return <StatCard label="Barang masuk hari ini" value={data && fmt(data.total)} error={error} href={`${base}/laporan/barang-masuk`} />;
+  const { data, error } = useApiData(() => countInboundOn(today), `dash-in-${today}`);
+  return <StatCard label="Barang masuk hari ini" value={data && fmt(data)} error={error} href={`${base}/laporan/barang-masuk`} />;
 }
 
 function BarangKeluarHariIni({ base }: { base: string }) {
   const today = todayIso();
-  const { data, error } = useApiData(() => getOutboundReport({ startDate: today, endDate: today, page: 1, pageSize: 1 }), `dash-out-${today}`);
-  return <StatCard label="Barang keluar hari ini" value={data && fmt(data.total)} error={error} href={`${base}/laporan/barang-keluar`} />;
+  const { data, error } = useApiData(() => countOutboundOn(today), `dash-out-${today}`);
+  return <StatCard label="Barang keluar hari ini" value={data && fmt(data)} error={error} href={`${base}/laporan/barang-keluar`} />;
 }
 
 function PermintaanMenunggu({ base }: { base: string }) {
-  const { data, error } = useApiData(() => getRequestsReport({ status: "PENDING", page: 1, pageSize: 1 }), "dash-req");
-  return <StatCard label="Permintaan material menunggu" value={data && fmt(data.total)} error={error} href={`${base}/laporan/rekap-permintaan?status=PENDING`} />;
+  const { data, error } = useApiData(countRequestsPending, "dash-req");
+  return <StatCard label="Permintaan material menunggu" value={data && fmt(data)} error={error} href={`${base}/laporan/rekap-permintaan?status=PENDING`} />;
 }
 
 interface Movement {

@@ -10,7 +10,7 @@ import StatusBadge from "@/shared/components/StatusBadge";
 import { useApiData } from "@/shared/lib/use-api-data";
 import { formatDate } from "@/shared/lib/format-date";
 import { useCan } from "@/domains/auth/user-context";
-import { listItems } from "@/domains/inventory/api";
+import { countItems, countPo } from "@/shared/lib/dashboard-loaders";
 import { listPurchaseOrders } from "@/domains/purchasing/api";
 import { PO_STATUS_LABEL, STATUS_TONE } from "@/domains/purchasing/components/POBarang";
 import type { PurchaseOrderStatus } from "@/domains/purchasing/types";
@@ -19,8 +19,8 @@ const PO_PATH = "/dashboard/produksi/laporan/PO-barang";
 const STATUSES: PurchaseOrderStatus[] = ["ISSUED", "PARTIALLY_RECEIVED", "RECEIVED"];
 
 function PoCount({ status }: { status: PurchaseOrderStatus }) {
-  const { data, error } = useApiData(() => listPurchaseOrders({ status, page: 1, pageSize: 1 }), `prod-po-${status}`);
-  return <StatCard label={`PO ${PO_STATUS_LABEL[status].toLowerCase()}`} value={data?.total} error={error} href={PO_PATH} />;
+  const { data, error } = useApiData(() => countPo(status), `prod-po-${status}`);
+  return <StatCard label={`PO ${PO_STATUS_LABEL[status].toLowerCase()}`} value={data} error={error} href={PO_PATH} />;
 }
 
 function PoTerbaru() {
@@ -45,8 +45,8 @@ function PoTerbaru() {
 }
 
 function TotalBarang() {
-  const { data, error } = useApiData(() => listItems({ page: 1, pageSize: 1 }), "prod-items");
-  return <StatCard label="Total barang" value={data && (data.summary?.totalJenis ?? data.total)} error={error} href="/dashboard/produksi/master/data-barang" />;
+  const { data, error } = useApiData(countItems, "prod-items");
+  return <StatCard label="Total barang" value={data} error={error} href="/dashboard/produksi/master/data-barang" />;
 }
 
 // Permintaan barang belum ada di sini: menunya disembunyikan (PERMINTAAN_BARANG_ENABLED mati).

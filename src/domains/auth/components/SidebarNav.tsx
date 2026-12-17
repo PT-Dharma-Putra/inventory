@@ -36,7 +36,7 @@ interface Props {
 
 type Entry = { href: string; label: string; icon: LucideIcon; exact?: boolean };
 
-const ICON_TONE: Record<NavTheme, string> = {
+export const ICON_TONE: Record<NavTheme, string> = {
   orange: "text-orange-600", rose: "text-rose-600", purple: "text-purple-600", teal: "text-teal-600",
   indigo: "text-indigo-600", emerald: "text-emerald-600", blue: "text-blue-600", fuchsia: "text-fuchsia-600",
 };

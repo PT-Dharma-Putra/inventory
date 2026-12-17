@@ -8,6 +8,7 @@ import { useRouter } from 'next/navigation';
 import StatCard from '@/shared/components/StatCard';
 import { useApiData } from '@/shared/lib/use-api-data';
 import { useCan } from '@/domains/auth/user-context';
+import { countPurchaseRequests } from '@/shared/lib/dashboard-loaders';
 import { listApprovals, listDokubah, listPenawaran, listSpkInternal } from '@/domains/ppic/api';
 import { STATUS_LABEL } from '@/domains/ppic/data/pembelian';
 import type { ApprovalStatus } from '@/domains/ppic/types';
@@ -23,7 +24,7 @@ function Count({ label, fetcher, href, hint }: Omit<React.ComponentProps<typeof 
   return <StatCard label={label} href={href} hint={hint} value={data?.total} error={error} />;
 }
 
-const approvals = (status: ApprovalStatus) => () => listApprovals({ type: 'purchase-request', status, pageSize: 1 });
+const approvals = (status: ApprovalStatus) => () => countPurchaseRequests(status).then((total) => ({ total }));
 
 function PermintaanTerbaru() {
   const router = useRouter();

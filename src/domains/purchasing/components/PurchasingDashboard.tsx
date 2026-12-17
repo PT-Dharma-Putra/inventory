@@ -5,10 +5,8 @@ import { useRouter } from "next/navigation";
 import DataTable from "@/shared/components/DataTable";
 import StatCard from "@/shared/components/StatCard";
 import { useApiData } from "@/shared/lib/use-api-data";
-import { fetchAllPages } from "@/shared/lib/fetch-all";
 import { useCan } from "@/domains/auth/user-context";
-import { listApprovals } from "@/domains/ppic/api";
-import { PURCHASING_STEP } from "@/domains/ppic/data/pembelian";
+import { countApprovedWithoutPo, countPoBulanIni, listSiapPurchasing } from "@/shared/lib/dashboard-loaders";
 import { formatRupiah } from "@/domains/ppic/data/dokubah";
 import { listPurchaseOrders, listSuppliers } from "@/domains/purchasing/api";
 import { formatDate } from "@/shared/lib/format-date";
@@ -17,31 +15,19 @@ import PageTitle from '@/shared/components/PageTitle';
 const PO = "/dashboard/purchasing/transaksi/buat-po-barang";
 const REKAP = "/dashboard/purchasing/laporan/rekap-pembelian";
 
-const isoDate = (d: Date) =>
-  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-
-const listSiapPurchasing = () => fetchAllPages((page, pageSize) => listApprovals({ type: "purchase-request", status: "pending", page, pageSize }))
-  .then((rows) => rows.filter((a) => a.status === "pending" && a.currentStepOrder === PURCHASING_STEP));
-
 function PendingCard() {
   const { data, error } = useApiData(listSiapPurchasing, "purchasing-siap-po", "Gagal memuat permintaan pembelian yang siap diproses.", 1000);
   return <StatCard label="Siap diproses" value={data?.length} error={error} href={REKAP} hint="Sudah disetujui PPIC" />;
 }
 
 function BelumPoCard() {
-  const { data, error } = useApiData(
-    () => listApprovals({ type: "purchase-request", status: "approved", hasPurchaseOrder: false, pageSize: 1 }).then((r) => r.total),
-    "belum-po",
-  );
+  const { data, error } = useApiData(countApprovedWithoutPo, "belum-po");
   return <StatCard label="Disetujui, belum dibuat PO" value={data} error={error} href={REKAP} hint="Siap dibuatkan PO" />;
 }
 
 function PoBulanIniCard() {
-  const { data, error } = useApiData(() => {
-    const now = new Date();
-    return listPurchaseOrders({ pageSize: 1, startDate: isoDate(new Date(now.getFullYear(), now.getMonth(), 1)), endDate: isoDate(now) });
-  }, "po-bulan-ini");
-  return <StatCard label="PO bulan ini" value={data?.total} error={error} hint="Purchase order dibuat bulan ini" href={PO} />;
+  const { data, error } = useApiData(countPoBulanIni, "po-bulan-ini");
+  return <StatCard label="PO bulan ini" value={data} error={error} hint="Purchase order dibuat bulan ini" href={PO} />;
 }
 
 function SupplierCard() {
