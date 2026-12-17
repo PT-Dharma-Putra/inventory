@@ -4,13 +4,14 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
 import { useCan } from '@/domains/auth/user-context';
-import { formatAngka, formatRupiah, formatTanggal } from '@/domains/ppic/data/dokubah';
+import { formatAngka, formatRupiah } from '@/domains/ppic/data/dokubah';
 import { getPurchaseOrder } from '@/domains/purchasing/api';
 import { editPoPath, lihatPermintaanPoPath, PEMESAN, picPemesanText, po_barang_path, purchaseOrderSpk } from '@/domains/purchasing/data/pembelian';
 import { useCompanyProfile } from '@/domains/purchasing/use-company-profile';
 import StatusBadge, { type BadgeTone } from '@/shared/components/StatusBadge';
 import type { PurchaseOrderStatus } from '@/domains/purchasing/types';
 import { useApiData } from '@/shared/lib/use-api-data';
+import { formatDate } from '@/shared/lib/format-date';
 
 const cellClass = 'px-3 py-2 border-b border-r border-gray-300';
 const infoLabelClass = `${cellClass} w-40 text-xs text-gray-800 align-top`;
@@ -55,9 +56,9 @@ export default function DetailPOBarang() {
           <h2 className="text-base font-bold text-gray-900 text-center mb-6">Detail Pemesanan Pembelian</h2>
           <dl className="flex flex-wrap items-center gap-x-10 gap-y-4 text-sm text-gray-800">
             <div className="flex items-center gap-3"><dt className="font-medium">Nomor PO</dt><dd className="font-bold">{po.nomorPo}</dd></div>
-            <div className="flex items-center gap-3"><dt className="font-medium">Tanggal PO</dt><dd className="border border-gray-300 rounded-lg px-3 py-2">{formatTanggal(po.tanggalPo)}</dd></div>
+            <div className="flex items-center gap-3"><dt className="font-medium">Tanggal PO</dt><dd className="border border-gray-300 rounded-lg px-3 py-2">{formatDate(po.tanggalPo)}</dd></div>
             <div className="flex items-center gap-3"><dt className="font-medium">Status</dt><dd><StatusBadge tone={STATUS_TONE[po.status] ?? 'gray'}>{po.status}</StatusBadge></dd></div>
-            {po.submittedAt && <div className="flex items-center gap-3"><dt className="font-medium">Disubmit</dt><dd className="border border-gray-300 rounded-lg px-3 py-2">{formatTanggal(po.submittedAt.slice(0, 10))}</dd></div>}
+            {po.submittedAt && <div className="flex items-center gap-3"><dt className="font-medium">Disubmit</dt><dd className="border border-gray-300 rounded-lg px-3 py-2">{formatDate(po.submittedAt.slice(0, 10))}</dd></div>}
           </dl>
           {po.status === 'DRAFT' && <p className="mt-4 text-sm text-amber-700">PO masih berupa draf. Submit PO untuk membekukan harga dan mengizinkan penerimaan barang.</p>}
           {po.cancelReason && <p className="mt-4 text-sm text-red-600">Alasan Pembatalan: {po.cancelReason}</p>}

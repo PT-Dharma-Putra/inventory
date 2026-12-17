@@ -1,9 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { buat_dokubah_path, detailRekapDokubahPath, dokubah_path, editMaterialPath, formatAngka, formatRupiah, formatTanggal, viewDokubahPath } from './dokubah';
+import { buat_dokubah_path, detailRekapDokubahPath, dokubah_path, editMaterialPath, formatAngka, formatRupiah, viewDokubahPath } from './dokubah';
 import { alokasiBarangPath, buat_spk_internal_path, spk_internal_path } from './spk-internal';
 
 describe('dokubah formatters', () => {
-  it('formatTanggal swaps to DD/MM/YYYY without Date', () => expect(formatTanggal('2026-01-31')).toBe('31/01/2026'));
   it('formatAngka uses id-ID separators', () => {
     expect(formatAngka(1234567)).toBe('1.234.567');
     expect(formatAngka(0)).toBe('0');

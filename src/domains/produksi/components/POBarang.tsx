@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Filter, Search } from "lucide-react";
 import { useCan } from "@/domains/auth/user-context";
 import { toDateRange } from "@/domains/inventory/date";
-import { formatAngka, formatTanggal } from "@/domains/ppic/data/dokubah";
+import { formatAngka } from "@/domains/ppic/data/dokubah";
 import { getPurchaseOrder, listPurchaseOrders } from "@/domains/purchasing/api";
 import { PO_STATUS_LABEL, STATUS_TONE } from "@/domains/purchasing/components/POBarang";
 import DateFilter from "@/shared/components/DateFilter";
@@ -21,6 +21,7 @@ import { mapConcurrent } from "@/shared/lib/map-concurrent";
 import { useApiData } from "@/shared/lib/use-api-data";
 import { useDebouncedValue } from "@/shared/lib/use-debounced-value";
 import { usePage } from "@/shared/lib/use-page";
+import { formatDate } from "@/shared/lib/format-date";
 
 const PAGE_SIZE = 20;
 const HEADERS = ["No", "Tanggal", "Nomor PO", "No SPK", "Kode Barang", "Nama Barang", "Satuan", "Qty PO", "Diterima", "Sisa", "Supplier", "Status"];
@@ -133,7 +134,7 @@ export default function RealisasiSPK() {
               {rows.map(({ po, line }, i) => (
                 <tr key={line.id} className="hover:bg-purple-50/30 transition-colors">
                   <td className="px-6 py-4 text-gray-500">{i + 1}</td>
-                  <td className="px-6 py-4 font-bold text-gray-900">{formatTanggal(po.tanggalPo)}</td>
+                  <td className="px-6 py-4 font-bold text-gray-900">{formatDate(po.tanggalPo)}</td>
                   <td className="px-6 py-4 font-bold text-gray-900">{po.nomorPo}</td>
                   <td className="px-6 py-4">{line.noSpk || "-"}</td>
                   <td className="px-6 py-4">{line.kodeBarang}</td>

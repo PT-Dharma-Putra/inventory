@@ -1,13 +1,13 @@
 import React, { useState } from "react";
 import { ChevronRight } from "lucide-react";
 import type { OutboundRow } from "@/domains/inventory/types";
-import { displayDate } from "@/domains/inventory/date";
 import { roundQty } from "@/shared/lib/input";
 import SortableTh, { type Sort } from "@/shared/components/SortableTh";
 import ScrollableTable, { STICKY_HEAD_CLASS } from "@/shared/components/ScrollableTable";
 import SelectAllCheckbox from "@/shared/components/SelectAllCheckbox";
 import { BadgeDibatalkan } from "../BatalkanTransaksi";
 import { AksiPengajuan, TombolEdit } from "./AksiEdit";
+import { formatDate } from "@/shared/lib/format-date";
 
 type Props = {
   rows: OutboundRow[];
@@ -189,7 +189,7 @@ export default function BarangKeluarTable({
                           "font-semibold text-gray-900",
                         )}
                         <span className="text-xs text-gray-500">
-                          {displayDate(trx.date)}
+                          {formatDate(trx.date)}
                         </span>
                         <BadgeDibatalkan row={trx} />
                       </div>

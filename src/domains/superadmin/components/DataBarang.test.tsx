@@ -88,14 +88,14 @@ describe('DataBarang superadmin: kolom harga', () => {
   });
 
   it('menampilkan tanggal harga dan menyembunyikannya saat mode edit', async () => {
-    setup({}, {}, { rows: [{ ...item, priceUpdatedAt: '2026-11-23' }] });
+    setup({}, {}, { rows: [{ ...item, priceUpdatedAt: '2026-11-23T03:00:00.000Z' }] });
     const row = (await screen.findByText('Barang 1')).closest('tr');
-    expect(within(row!).getByText('per 23-11-2026')).toBeTruthy();
+    expect(within(row!).getByText('per 23/11/2026 10:00 WIB')).toBeTruthy();
     fireEvent.click(screen.getByText('Mode Edit'));
     await waitFor(() => expect(screen.getByLabelText('Harga Barang 1')).toBeTruthy());
     expect(screen.getByLabelText('Harga Barang 1').classList.contains('text-right')).toBe(true);
     expect(screen.queryByLabelText('Supplier Barang 1')).toBeNull();
-    expect(screen.queryByText('per 23-11-2026')).toBeNull();
+    expect(screen.queryByText('per 23/11/2026 10:00 WIB')).toBeNull();
   });
 });
 

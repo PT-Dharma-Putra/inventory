@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { Pencil } from "lucide-react";
 import type { OutboundRow } from "@/domains/inventory/types";
-import { batasEdit, bisaEdit, tampilWaktu } from "./edit-rules";
+import { batasEdit, bisaEdit } from "./edit-rules";
+import { formatDateTime } from "@/shared/lib/format-date";
 
 // Jadwalkan persis pada akhir 24 jam agar tombol hilang tanpa memuat ulang halaman.
 function WithNow({ deadline, children }: { deadline: number; children: (now: number) => ReactNode }) {
@@ -74,7 +75,7 @@ export function AksiPengajuan({
                 type="button"
                 disabled={requesting !== null}
                 onClick={() => onAjukan(trx)}
-                title={`Ajukan edit sebelum ${tampilWaktu(batasEdit(trx))}`}
+                title={`Ajukan edit sebelum ${formatDateTime(new Date(batasEdit(trx)))}`}
                 aria-label={`Ajukan edit barang keluar ${trx.id}`}
                 className="rounded-lg border border-orange-400 px-3 py-1.5 text-xs font-semibold text-orange-600 disabled:opacity-50"
               >

@@ -7,8 +7,8 @@ import Pagination from "@/shared/components/Pagination";
 import { listMyBugReports } from "@/domains/superadmin/api";
 import type { BugReport } from "@/domains/superadmin/types";
 import { BugStatusBadge, ScreenshotThumb } from "@/domains/superadmin/components/BugReportParts";
-import { waktuEdit } from "@/domains/inventory/components/RiwayatEditBarangKeluar";
 import LaporMasalahModal from "./LaporMasalahModal";
+import { formatDateTime } from "@/shared/lib/format-date";
 
 const PAGE_SIZE = 20;
 const COLUMNS = ["Waktu", "Deskripsi", "Screenshot", "Status", "Catatan IT"];
@@ -92,7 +92,7 @@ export default function LaporanMasalahSaya() {
                 !error &&
                 data?.rows.map((r: BugReport) => (
                   <tr key={r.id}>
-                    <td className="px-5 py-4 whitespace-nowrap">{waktuEdit(r.createdAt)} WIB</td>
+                    <td className="px-5 py-4 whitespace-nowrap">{formatDateTime(r.createdAt)}</td>
                     <td className="px-5 py-4 max-w-sm whitespace-pre-wrap">{r.description}</td>
                     <td className="px-5 py-4">
                       <ScreenshotThumb report={r} />

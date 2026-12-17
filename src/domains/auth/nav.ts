@@ -67,10 +67,6 @@ export const NAV_DIVISIONS: NavDivision[] = [
         title: "Laporan",
         items: [{ href: "/dashboard/superadmin/laporan/riwayat-edit-barang-keluar", label: "Riwayat Edit Barang Keluar" }],
       },
-      {
-        title: "Pengaturan",
-        items: [{ href: "/dashboard/superadmin/pengaturan/profil-perusahaan", label: "Profil Perusahaan" }],
-      },
     ],
   },
   {

@@ -1,5 +1,5 @@
-import { displayDate } from "./date";
 import type { OutboundLine, OutboundRow } from "./types";
+import { formatDate } from "@/shared/lib/format-date";
 
 export interface OutboundEditChange {
   field: string;
@@ -27,7 +27,7 @@ export function outboundEditChanges(before: OutboundRow, after: OutboundRow): Ou
   };
 
   if (before.date.slice(0, 10) !== after.date.slice(0, 10)) {
-    add("Tanggal", displayDate(before.date), displayDate(after.date));
+    add("Tanggal", formatDate(before.date), formatDate(after.date));
   }
   add("Client", before.clientName, after.clientName);
   add(before.recipientType === "INTERNAL" ? "ID Stok/Internal" : "SPK", before.spk, after.spk);

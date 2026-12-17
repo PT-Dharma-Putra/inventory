@@ -8,6 +8,7 @@ import Pagination from "@/shared/components/Pagination";
 import StatusBadge, { type BadgeTone } from "@/shared/components/StatusBadge";
 import { listAuditLogs, listAuditTables } from "@/domains/superadmin/api";
 import type { AuditAction, AuditLog } from "@/domains/superadmin/types";
+import { formatDateTime } from "@/shared/lib/format-date";
 
 const PAGE_SIZE = 20;
 
@@ -60,8 +61,6 @@ const tableLabel = (t: string) => TABLES[t] ?? t;
 const fieldLabel = (k: string) =>
   FIELDS[k] ?? k.replace(/_/g, " ").replace(/([a-z])([A-Z])/g, "$1 $2").replace(/^./, (c) => c.toUpperCase());
 
-const tanggal = new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Jakarta" });
-const jam = new Intl.DateTimeFormat("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit", timeZone: "Asia/Jakarta" });
 
 function formatValue(v: unknown): string {
   if (v === null || v === undefined || v === "") return "—";
@@ -254,13 +253,11 @@ export default function LogAktivitas() {
                   const isOpen = open === r.id;
                   const a = ACTIONS[r.action] ?? { label: r.action, tone: "gray" as const };
                   const toggle = () => setOpen(isOpen ? null : r.id);
-                  const at = new Date(r.createdAt);
                   return (
                     <Fragment key={r.id}>
                       <tr onClick={toggle} className={`cursor-pointer transition-colors hover:bg-gray-50 ${isOpen ? "bg-indigo-50/40" : ""}`}>
                         <td className="px-5 py-3.5 whitespace-nowrap">
-                          <div className="font-medium text-gray-900">{tanggal.format(at)}</div>
-                          <div className="text-xs text-gray-500">{jam.format(at)} WIB</div>
+                          <div className="font-medium text-gray-900">{formatDateTime(r.createdAt)}</div>
                         </td>
                         <td className="px-5 py-3.5">
                           <div className="flex items-center gap-2.5">

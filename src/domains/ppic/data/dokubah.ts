@@ -42,12 +42,6 @@ export const gudang_rekap_dokubah_path = '/dashboard/gudang/laporan/dokubah';
 
 export const detailGudangRekapDokubahPath = (id: number | string) => `${gudang_rekap_dokubah_path}/detail-dokubah/${id}`;
 
-// YYYY-MM-DD -> DD/MM/YYYY tanpa lewat Date, supaya tidak bergeser karena timezone
-export const formatTanggal = (iso: string) => {
-  const [y, m, d] = iso.split('-');
-  return `${d}/${m}/${y}`;
-};
-
 const angkaFormatter = new Intl.NumberFormat('id-ID');
 
 export const formatAngka = (value: number) => angkaFormatter.format(value);

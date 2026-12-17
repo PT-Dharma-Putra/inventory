@@ -8,11 +8,10 @@ import {
   rejectOutboundEdit,
 } from "@/domains/inventory/api";
 import type { OutboundEditRequest } from "@/domains/inventory/types";
-import RiwayatEditBarangKeluar, {
-  waktuEdit,
-} from "@/domains/inventory/components/RiwayatEditBarangKeluar";
+import RiwayatEditBarangKeluar from "@/domains/inventory/components/RiwayatEditBarangKeluar";
 import { useApiData } from "@/shared/lib/use-api-data";
 import Pagination from "@/shared/components/Pagination";
+import { formatDateTime } from "@/shared/lib/format-date";
 
 const statuses = {
   PENDING: "Menunggu persetujuan",
@@ -172,7 +171,7 @@ export function DaftarPengajuanEdit({ riwayatHref }: { riwayatHref?: string }) {
                     <td className="px-5 py-4">{outbound.itemName}</td>
                     <td className="px-5 py-4">{requestedByName}</td>
                     <td className="px-5 py-4 whitespace-nowrap">
-                      {waktuEdit(request.requestedAt)} WIB
+                      {formatDateTime(request.requestedAt)}
                     </td>
                     <td className="px-5 py-4">{statuses[request.status]}</td>
                     <td className="px-5 py-4">

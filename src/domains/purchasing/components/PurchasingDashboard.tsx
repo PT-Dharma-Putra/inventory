@@ -11,16 +11,12 @@ import { listApprovals } from "@/domains/ppic/api";
 import { PURCHASING_STEP } from "@/domains/ppic/data/pembelian";
 import { formatRupiah } from "@/domains/ppic/data/dokubah";
 import { listPurchaseOrders, listSuppliers } from "@/domains/purchasing/api";
+import { formatDate } from "@/shared/lib/format-date";
 
 const REKAP = "/dashboard/purchasing/laporan/rekap-pembelian";
 
 const isoDate = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-
-const tanggal = (iso?: string) => {
-  const d = iso ? new Date(iso) : null;
-  return d && !isNaN(d.getTime()) ? d.toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" }) : iso || "-";
-};
 
 const listSiapPurchasing = () => fetchAllPages((page, pageSize) => listApprovals({ type: "purchase-request", status: "pending", page, pageSize }))
   .then((rows) => rows.filter((a) => a.status === "pending" && a.currentStepOrder === PURCHASING_STEP));
@@ -83,7 +79,7 @@ function PoTerbaru() {
             {rows.map((p) => (
               <tr key={p.id} className="border-b border-gray-50">
                 <td className="px-4 py-3 font-semibold text-gray-900">{p.nomorPo}</td>
-                <td className="px-4 py-3">{tanggal(p.tanggalPo)}</td>
+                <td className="px-4 py-3">{formatDate(p.tanggalPo)}</td>
                 <td className="px-4 py-3 text-gray-800">{p.supplierName}</td>
                 <td className="px-4 py-3 text-right">{formatRupiah(p.grandTotal)}</td>
               </tr>
@@ -109,7 +105,7 @@ function PerluTindakan() {
           <tbody>
             {rows.map((a) => (
               <tr key={a.id} className="border-b border-gray-50">
-                <td className="px-4 py-3">{tanggal(a.payload?.tanggalPengajuan ?? a.createdAt)}</td>
+                <td className="px-4 py-3">{formatDate(a.payload?.tanggalPengajuan ?? a.createdAt)}</td>
                 <td className="px-4 py-3 text-gray-800">{a.payload?.bagian ?? "-"}</td>
                 <td className="px-4 py-3 text-right">
                   <Link href={`${REKAP}/permintaan-pembelian/${a.id}`} className="text-teal-600 font-medium hover:underline">Tinjau</Link>

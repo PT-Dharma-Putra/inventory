@@ -120,7 +120,7 @@ describe('BarangMasuk list', () => {
     const { api } = setup();
     expect(screen.getByText('Memuat data...').closest('td')?.colSpan).toBe(9);
     expect(await screen.findByText('Triplex 1')).not.toBeNull();
-    expect(screen.getAllByText('05-03-2026').length).toBe(2);
+    expect(screen.getAllByText('05/03/2026').length).toBe(2);
     const q = lastList(api);
     expect(q.get('page')).toBe('1');
     expect(q.get('pageSize')).toBe('100');
@@ -379,7 +379,7 @@ describe('BarangMasuk create inbound', () => {
     simpan();
     const preview = previewDialog();
     expect(within(preview).getByText(/PT Kayu/)).not.toBeNull();
-    expect(within(preview).getByText('01-04-2026')).not.toBeNull();
+    expect(within(preview).getByText('01/04/2026')).not.toBeNull();
     for (const value of ['Triplex 1', 'BRG-1', 'lbr', '15', '20']) expect(within(tableRow('BRG-1')).getByText(value)).not.toBeNull();
     expect(api.calls(BATCH)).toHaveLength(0);
     confirm();
@@ -432,7 +432,7 @@ describe('BarangMasuk preview', () => {
     await fillBaru();
     fireEvent.change(screen.getByLabelText('Tanggal'), { target: { value: '2026-11-12' } });
     simpan();
-    expect(within(previewDialog()).getByText('12-11-2026')).not.toBeNull();
+    expect(within(previewDialog()).getByText('12/11/2026')).not.toBeNull();
     expect(api.calls(BATCH)).toHaveLength(0);
     fireEvent.click(screen.getByRole('button', { name: 'Kembali Edit' }));
     expect((within(formDialog()).getByRole('combobox', { name: 'Nomor PO' }) as HTMLInputElement).value).toContain('PO-101');
@@ -444,7 +444,7 @@ describe('BarangMasuk preview', () => {
     fireEvent.change(arrived('Paku'), { target: { value: '7' } });
     fireEvent.change(screen.getByLabelText('Tanggal'), { target: { value: '2026-11-13' } });
     simpan();
-    expect(within(previewDialog()).getByText('13-11-2026')).not.toBeNull();
+    expect(within(previewDialog()).getByText('13/11/2026')).not.toBeNull();
     for (const value of ['BRG-3', 'Paku', '7', '12']) expect(within(tableRow('BRG-3')).getByText(value)).not.toBeNull();
     confirm();
     await waitFor(() => expect(api.calls(BATCH)).toHaveLength(1));

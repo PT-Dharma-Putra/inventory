@@ -7,8 +7,8 @@ import { useApiData } from "@/shared/lib/use-api-data";
 import Pagination from "@/shared/components/Pagination";
 import { listBugReports, updateBugReport } from "@/domains/superadmin/api";
 import type { BugReport, BugReportStatus } from "@/domains/superadmin/types";
-import { waktuEdit } from "@/domains/inventory/components/RiwayatEditBarangKeluar";
 import { BugStatusBadge, ScreenshotPreview } from "./BugReportParts";
+import { formatDateTime } from "@/shared/lib/format-date";
 
 // "" = Semua. The backend filters by one status per request, so each tab is one request.
 const TABS: { value: BugReportStatus | ""; label: string }[] = [
@@ -132,7 +132,7 @@ export default function LaporanMasalah() {
                     <td className="px-5 py-4 whitespace-nowrap">
                       <span className="flex items-center gap-2">
                         {isNew && <span aria-hidden className="h-2 w-2 shrink-0 rounded-full bg-amber-500" />}
-                        {waktuEdit(r.createdAt)} WIB
+                        {formatDateTime(r.createdAt)}
                       </span>
                     </td>
                     <td className="px-5 py-4">
@@ -292,7 +292,7 @@ function DetailDrawer({
             <div>
               <p className="font-semibold text-gray-900">{report.reporterName}</p>
               <p className="text-xs text-gray-500">{report.reporterRole}</p>
-              <p className="mt-1 text-xs text-gray-500">{waktuEdit(report.createdAt)} WIB</p>
+              <p className="mt-1 text-xs text-gray-500">{formatDateTime(report.createdAt)}</p>
             </div>
             <BugStatusBadge status={report.status} />
           </div>

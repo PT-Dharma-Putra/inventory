@@ -64,7 +64,7 @@ it('tidak memakai harga dan tanggal master saat harga supplier belum tersedia', 
   });
   render(<DataBarang />);
   const row = (await screen.findByText('Barang 1')).closest('tr');
-  expect(within(row!).queryByText('per 23-11-2026')).toBeNull();
+  expect(within(row!).queryByText('per 23/11/2026 10:00 WIB')).toBeNull();
   expect(within(row!).queryByText('1.000')).toBeNull();
   const headers = screen.getAllByRole('columnheader').map((header) => header.textContent);
   expect(row!.children[headers.indexOf('Harga Rata-rata')].textContent).toBe('-');
