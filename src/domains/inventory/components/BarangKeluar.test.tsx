@@ -661,7 +661,7 @@ describe('BarangKeluar create', () => {
     fireEvent.click(screen.getByText('Simpan'));
     await waitFor(() => expect(api.calls('PUT /api/v1/outbound/1')).toHaveLength(1));
     expect(api.calls('PUT /api/v1/outbound/1')[0].body).toMatchObject({
-      notes: 'Pengambil: Budi Santoso',
+      notes: 'Pengambil: Budi Santoso\nDetail Item: Warna biru',
       lines: [{ itemId: 1, qty: 4, pic: 'Budi Santoso' }],
     });
   });
