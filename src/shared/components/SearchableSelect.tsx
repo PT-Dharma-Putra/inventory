@@ -3,7 +3,8 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 
-export type SelectOption = { value: string; label: string; group?: string };
+// description: optional second line under the label in the list (not on the closed control); also searched.
+export type SelectOption = { value: string; label: string; group?: string; description?: string };
 
 type Props = {
   value: string;
@@ -19,130 +20,220 @@ type Props = {
   onSearch?: (q: string) => void;
   // True while the search result is stale (typing/debounce/request): Enter does nothing and the list shows a loading text.
   pending?: boolean;
+  // Focus the input as soon as this select mounts (a row just added by the user): the list opens and typing filters it.
+  autoFocus?: boolean;
+  // Typing hint shown in the empty input while focused. Default: "Ketik <aria-label> untuk mencari…".
+  searchHint?: string;
+  // Called after a pick by Enter or mouse click (not by Tab), once the value is set.
+  onPicked?: () => void;
 };
 
-// Dropdown like a native <select>, with a search box on top of the list.
+const escapeRegex = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+const SINGKATAN = new Set(['SPK', 'PIC', 'ID']);
+
+// "Nama Item" -> "nama item", "SPK" -> "SPK", "Satuan baris 3" -> "satuan".
+function namaField(label: string) {
+  return label
+    .replace(/\s+baris\s+\d+$/i, '')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((kata) => (SINGKATAN.has(kata.toUpperCase()) ? kata.toUpperCase() : kata.toLowerCase()))
+    .join(' ');
+}
+
+// Searchable dropdown: the input itself is the search box, the list sits below it.
 // The list is position: fixed so the scrolling table it sits in cannot clip it.
-export default function SearchableSelect({ value, onChange, options, groups, placeholder, 'aria-label': ariaLabel, className = '', emptyText = 'Tidak ada data', disabled = false, onSearch, pending = false }: Props) {
+export default function SearchableSelect({ value, onChange, options, groups, placeholder, 'aria-label': ariaLabel, className = '', emptyText = 'Tidak ada data', disabled = false, onSearch, pending = false, autoFocus = false, searchHint, onPicked }: Props) {
   const [open, setOpen] = useState(false);
-  const [query, setQuery] = useState('');
+  const [focused, setFocused] = useState(false);
+  // Text typed while open; `typing` is false right after opening so the full list shows.
+  const [text, setText] = useState('');
+  const [typing, setTyping] = useState(false);
   const [active, setActive] = useState(0);
-  const [pos, setPos] = useState({ top: 0, left: 0, width: 0 });
-  const buttonRef = useRef<HTMLButtonElement>(null);
+  const [pos, setPos] = useState<{ top?: number; bottom?: number; left: number; width: number }>({ top: 0, left: 0, width: 0 });
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
+  // The focusing mouse click must not move the caret, or the select() on focus is lost.
+  const fokusBaru = useRef(false);
   const listId = useId();
 
   const selected = options.find((o) => o.value === value);
-  const q = query.trim().toLowerCase();
+  const shown = open ? text : (selected?.label ?? '');
+  const hint = searchHint ?? (namaField(ariaLabel) ? `Ketik ${namaField(ariaLabel)} untuk mencari…` : 'Ketik untuk mencari…');
+  // Every whitespace-separated token must occur in label + description, in any order.
+  const tokens = typing ? text.trim().toLowerCase().split(/\s+/).filter(Boolean) : [];
   const ordered = groups ? [
     ...groups.flatMap((group) => options.filter((o) => o.group === group.label)),
     ...options.filter((o) => !groups.some((group) => o.group === group.label)),
   ] : options;
-  const filtered = q && !onSearch ? ordered.filter((o) => o.label.toLowerCase().includes(q)) : ordered;
+  // With onSearch the server already filtered the options: only highlight, never filter here.
+  const filtered = tokens.length && !onSearch ? ordered.filter((o) => { const hay = `${o.label} ${o.description ?? ''}`.toLowerCase(); return tokens.every((t) => hay.includes(t)); }) : ordered;
   const indices = new Map(filtered.map((o, i) => [o.value, i]));
+  const optionId = (i: number) => `${listId}-opt-${i}`;
+
+  const posisi = () => {
+    const rect = wrapRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    const width = Math.max(rect.width, 220);
+    // Not enough room below for the list (~300px): open it upwards when there is more room above.
+    const flip = window.innerHeight - rect.bottom < 300 && rect.top > window.innerHeight - rect.bottom;
+    setPos(flip ? { bottom: window.innerHeight - rect.top + 2, left: rect.left, width } : { top: rect.bottom + 2, left: rect.left, width });
+  };
 
   const buka = () => {
-    const rect = buttonRef.current?.getBoundingClientRect();
-    if (rect) setPos({ top: rect.bottom + 2, left: rect.left, width: Math.max(rect.width, 220) });
-    setQuery('');
+    posisi();
+    setText(selected?.label ?? '');
+    setTyping(false);
     onSearch?.('');
     setActive(Math.max(0, ordered.findIndex((o) => o.value === value)));
     setOpen(true);
   };
 
-  const tutup = () => {
-    setOpen(false);
-    buttonRef.current?.focus();
-  };
-
   const pilih = (option: SelectOption) => {
     onChange(option.value);
-    tutup();
+    setOpen(false);
   };
 
-  // Close on a click outside, and when the page or table scrolls (the fixed list would drift away).
+  // Wraps every token occurrence in bold; no yellow highlight.
+  const sorot = (teks: string) => {
+    if (!tokens.length) return teks;
+    const bagian = teks.split(new RegExp(`(${tokens.map(escapeRegex).join('|')})`, 'gi'));
+    return bagian.map((b, i) => (i % 2 ? <mark key={i} className="bg-transparent font-semibold text-inherit">{b}</mark> : b));
+  };
+
+  const onInputChange = (v: string) => {
+    if (!open) posisi();
+    setOpen(true);
+    setText(v);
+    setTyping(true);
+    setActive(0);
+    onSearch?.(v);
+  };
+
+  useEffect(() => {
+    if (!autoFocus) return;
+    inputRef.current?.focus();
+    wrapRef.current?.scrollIntoView?.({ block: 'nearest' });
+  }, [autoFocus]);
+
+  // Keep the highlighted option visible while arrowing through the list.
+  useEffect(() => {
+    if (open) document.getElementById(`${listId}-opt-${active}`)?.scrollIntoView?.({ block: 'nearest' });
+  }, [active, open, listId]);
+
+  // Close when the page or table scrolls (the fixed list would drift away) or the window resizes.
   useEffect(() => {
     if (!open) return;
-    const luar = (e: Event) => {
-      const t = e.target as Node;
-      if (!panelRef.current?.contains(t) && !buttonRef.current?.contains(t)) setOpen(false);
+    const scroll = (e: Event) => {
+      if (!panelRef.current?.contains(e.target as Node)) setOpen(false);
     };
-    document.addEventListener('mousedown', luar);
-    document.addEventListener('scroll', luar, true);
-    window.addEventListener('resize', luar);
+    const resize = () => setOpen(false);
+    document.addEventListener('scroll', scroll, true);
+    window.addEventListener('resize', resize);
     return () => {
-      document.removeEventListener('mousedown', luar);
-      document.removeEventListener('scroll', luar, true);
-      window.removeEventListener('resize', luar);
+      document.removeEventListener('scroll', scroll, true);
+      window.removeEventListener('resize', resize);
     };
   }, [open]);
 
-  const onKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'ArrowDown') {
+  const onKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       e.preventDefault();
-      setActive((i) => Math.min(i + 1, filtered.length - 1));
-    } else if (e.key === 'ArrowUp') {
-      e.preventDefault();
-      setActive((i) => Math.max(i - 1, 0));
+      if (!open) return buka();
+      setActive((i) => (e.key === 'ArrowDown' ? Math.min(i + 1, filtered.length - 1) : Math.max(i - 1, 0)));
     } else if (e.key === 'Enter') {
+      // Never submit the surrounding form: Enter on a closed list only opens it.
       e.preventDefault();
-      if (!pending && filtered[active]) pilih(filtered[active]);
+      if (!open) return buka();
+      if (!pending && filtered[active]) {
+        pilih(filtered[active]);
+        onPicked?.();
+      }
     } else if (e.key === 'Escape') {
+      if (!open) return;
       e.preventDefault();
       e.stopPropagation();
-      tutup();
+      setOpen(false);
+    } else if (e.key === 'Tab') {
+      // Exactly one match while typing: take it. Otherwise leave the value alone; focus moves on naturally.
+      if (open && typing && !pending && filtered.length === 1) pilih(filtered[0]);
+      else setOpen(false);
     }
   };
 
-  const renderOption = (o: SelectOption) => (
-    <li
-      key={o.value}
-      role="option"
-      aria-selected={o.value === value}
-      onMouseEnter={() => setActive(indices.get(o.value) ?? 0)}
-      onMouseDown={(e) => e.preventDefault()}
-      onClick={() => pilih(o)}
-      className={`px-3 py-2 text-sm cursor-pointer ${indices.get(o.value) === active ? 'bg-gray-200' : ''} ${o.value === value ? 'font-semibold text-gray-900' : 'text-gray-800'}`}
-    >
-      {o.label}
-    </li>
-  );
+  const renderOption = (o: SelectOption) => {
+    const i = indices.get(o.value) ?? 0;
+    return (
+      <li
+        key={o.value}
+        id={optionId(i)}
+        role="option"
+        aria-selected={o.value === value}
+        onMouseEnter={() => setActive(i)}
+        onClick={() => { pilih(o); onPicked?.(); }}
+        className={`px-3 py-2 text-sm cursor-pointer ${i === active ? 'bg-gray-200' : ''} ${o.value === value ? 'font-semibold text-gray-900' : 'text-gray-800'}`}
+      >
+        <span className="block">{sorot(o.label)}</span>
+        {o.description && <span className="block text-xs text-gray-500">{sorot(o.description)}</span>}
+      </li>
+    );
+  };
 
   return (
     <>
-      <button
-        ref={buttonRef}
-        type="button"
-        disabled={disabled}
-        onClick={() => (open ? setOpen(false) : buka())}
-        aria-label={ariaLabel}
-        aria-haspopup="listbox"
-        aria-expanded={open}
-        className={`flex items-center justify-between gap-2 text-left cursor-pointer disabled:cursor-not-allowed disabled:bg-gray-50 disabled:text-gray-400 ${className}`}
-      >
-        <span className={`truncate ${selected ? '' : 'text-gray-800'}`}>{selected?.label ?? placeholder}</span>
-        <ChevronDown className="w-4 h-4 shrink-0 text-gray-800" strokeWidth={2.5} />
-      </button>
+      <div ref={wrapRef} className="relative">
+        <input
+          ref={inputRef}
+          type="text"
+          role="combobox"
+          disabled={disabled}
+          value={shown}
+          placeholder={focused && !shown ? hint : placeholder}
+          onChange={(e) => onInputChange(e.target.value)}
+          onFocus={(e) => {
+            setFocused(true);
+            fokusBaru.current = true;
+            buka();
+            e.currentTarget.select();
+          }}
+          onBlur={() => {
+            setFocused(false);
+            fokusBaru.current = false;
+            setOpen(false);
+          }}
+          onMouseUp={(e) => {
+            if (!fokusBaru.current) return;
+            fokusBaru.current = false;
+            e.preventDefault();
+          }}
+          onClick={(e) => {
+            if (!open && !disabled) {
+              buka();
+              e.currentTarget.select();
+            }
+          }}
+          onKeyDown={onKeyDown}
+          aria-label={ariaLabel}
+          aria-expanded={open}
+          aria-controls={listId}
+          aria-activedescendant={open && filtered[active] ? optionId(active) : undefined}
+          aria-autocomplete="list"
+          className={`w-full truncate pr-8 text-left cursor-pointer disabled:cursor-not-allowed disabled:bg-gray-50 disabled:text-gray-400 ${className}`}
+        />
+        <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-800" strokeWidth={2.5} />
+      </div>
 
       {open && !disabled && (
         <div
           ref={panelRef}
-          style={{ top: pos.top, left: pos.left, width: pos.width }}
+          // Keep focus in the input when the list or its scrollbar is pressed.
+          onMouseDown={(e) => e.preventDefault()}
+          style={{ top: pos.top, bottom: pos.bottom, left: pos.left, width: pos.width }}
           className="fixed z-[60] bg-white border border-gray-300 rounded-lg shadow-lg overflow-hidden"
         >
-          <div className="border-b border-gray-200">
-            <input
-              type="text"
-              autoFocus
-              value={query}
-              onChange={(e) => { setQuery(e.target.value); setActive(0); onSearch?.(e.target.value); }}
-              onKeyDown={onKeyDown}
-              placeholder="Cari..."
-              aria-label={`Cari ${ariaLabel}`}
-              aria-controls={listId}
-              className="w-full px-3 py-2 text-sm text-gray-800 focus:outline-none"
-            />
-          </div>
           <ul id={listId} role="listbox" aria-label={`Pilihan ${ariaLabel}`} className="max-h-56 overflow-y-auto py-1">
             {(pending || filtered.length === 0) && <li className="px-3 py-2 text-sm text-gray-400 italic">{pending ? 'Memuat...' : emptyText}</li>}
             {!pending && (groups ? <>
@@ -152,7 +243,7 @@ export default function SearchableSelect({ value, onChange, options, groups, pla
                   <ul role="group" aria-label={group.label}>
                     <li role="presentation" className="px-3 py-2 text-xs font-semibold text-gray-500">{group.label}</li>
                     {members.map(renderOption)}
-                    {!members.length && !q && group.emptyText && <li role="presentation" className="px-3 pb-2 text-xs text-gray-400 italic">{group.emptyText}</li>}
+                    {!members.length && !tokens.length && group.emptyText && <li role="presentation" className="px-3 pb-2 text-xs text-gray-400 italic">{group.emptyText}</li>}
                   </ul>
                 </li>;
               })}

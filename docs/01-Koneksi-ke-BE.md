@@ -28,6 +28,22 @@ Kode ada di `src/shared/lib/api-client.ts`. Komponen dan `api.ts` per domain mem
 - `retryAfter` dibaca dari header `Retry-After` atau `RateLimit-Reset`, jadi pesan rate limit bisa menyebut waktu tunggu.
 - Pesan `ApiError.message` langsung ditampilkan ke pengguna. Karena itu pesan error di backend harus bisa dibaca orang awam.
 
+### Pencarian tabel barang keluar
+
+Layar Data Barang Keluar memuat satu halaman (20 transaksi) dari API outbound per permintaan, dengan filter tanggal dan urutan yang aktif. Kata di kotak pencarian dikirim sebagai parameter `search` setelah jeda mengetik (debounce), dan pencocokannya dilakukan backend pada nomor transaksi, client, SPK, nama item/proyek, detail item, catatan, serta nama, kode, dan PIC setiap material. Tiap transaksi hanya muncul sekali, dan `total` dari response dipakai untuk komponen Pagination.
+
+Mengubah kata pencarian, filter tanggal, atau urutan mengembalikan halaman ke 1. Nomor baris dihitung `(halaman - 1) × 20 + urutan baris + 1`. Pilihan transaksi tetap bertahan saat pindah halaman, pencarian, atau filter berubah.
+
+Cetak tanpa pilihan mengambil semua transaksi yang cocok dengan pencarian dan filter aktif, lintas halaman, bukan hanya halaman yang tampak. Export Excel dengan kata pencarian juga mengambil semua transaksi yang cocok dan membuat satu baris per material memakai `exportToExcel`. Tanpa kata pencarian, export memakai endpoint laporan outbound dengan filter tanggal yang aktif.
+
+### Detail item barang keluar
+
+Pada form Barang Keluar SPK, Nama Item adalah pilihan produk dari tracking SPK tersebut. Frontend mengirim `trackingItemId` (id produk), dan server mengisi `itemName` serta `itemDetail` dari produk itu. `itemDetail` berisi keterangan dan dimensi produk dalam meter, misalnya `Finishing HPL · 1,8 × 0,58 m`. Teks yang sama tersedia sebagai field `detail` pada setiap produk di `GET /api/v1/tracking/spk/{noSpk}`; frontend menampilkannya apa adanya tanpa memformat ulang. Di bawah Nama Item, form menampilkan `detail` produk sebagai teks abu-abu (`-` bila kosong); tidak ada isian bebas. Produk dengan nama kembar dalam satu SPK dibedakan dengan ruangnya. Preview dan cetak tidak menampilkan baris Detail Item bila `detail` kosong.
+
+Edit transaksi SPK memakai pilihan produk yang sama. Saat SPK diganti, Nama Item dikosongkan dan harus dipilih ulang. Transaksi lama tanpa produk tracking tidak punya pilihan terpilih, dan nama lamanya ditampilkan sebagai petunjuk. Bila detail SPK gagal dimuat, Nama Item kembali menjadi isian bebas tanpa `trackingItemId`.
+
+Field `notes` pada API outbound hanya berisi nama pengambil: `Pengambil: <nama>`. Form Barang Keluar Stok/Internal tidak mengirim `trackingItemId`; Nama Item-nya isian bebas dan Detail Item tidak ditampilkan. Preview, rincian, dan cetak menampilkan `itemDetail`. Transaksi lama yang belum punya `itemDetail` menampilkan detail yang masih tersimpan di `notes` (`Detail Item: ...`). Saat edit, baris `Detail Item: ...` lama dibuang dari `notes` hanya bila `trackingItemId` dikirim (server mengisi ulang `itemDetail`); tanpa `trackingItemId`, `notes` dibiarkan utuh. Form Permintaan Barang Produksi tidak memakai bagian ini.
+
 ### Refresh sesi
 
 Refresh dijalankan di `api-client.ts`, sedangkan fungsi `login`, `refreshSession`, dan `logout` ada di `src/domains/auth/api.ts`.

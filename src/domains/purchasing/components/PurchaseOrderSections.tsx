@@ -3,7 +3,8 @@
 import { useId, type ReactNode } from 'react';
 import { formatAngka } from '@/domains/ppic/data/dokubah';
 import { INTEGER_INPUT } from '@/shared/lib/input';
-import { PEMESAN } from '../data/pembelian';
+import { PEMESAN, picPemesanText } from '../data/pembelian';
+import { useCompanyProfile } from '../use-company-profile';
 import type { purchaseOrderTotals } from '../po-totals';
 import type { Supplier } from '../types';
 
@@ -28,6 +29,7 @@ export function PurchaseOrderParties({ supplier, supplierControl, supplierError,
   project: ReactNode;
 }) {
   const id = useId();
+  const { data: profile } = useCompanyProfile();
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-x-16 gap-y-6">
       <section aria-label="Tujuan Pemesanan (Supplier)">
@@ -66,7 +68,7 @@ export function PurchaseOrderParties({ supplier, supplierControl, supplierError,
               <tr><th scope="row" className={`${infoLabelClass} font-normal`}>NPWP</th><td className={infoValueClass}>{PEMESAN.npwp}</td></tr>
               <tr><th scope="row" className={`${infoLabelClass} font-normal`}>Alamat Pengiriman</th><td className={infoValueClass}>{PEMESAN.alamatPengiriman}</td></tr>
               <tr><th scope="row" className={`${infoLabelClass} font-normal`}>{projectLabel}</th><td className={infoValueClass}>{project}</td></tr>
-              <tr><th scope="row" className={`${infoLabelClass} font-normal`}>PIC / Telp</th><td className={infoValueClass}>{PEMESAN.pic}</td></tr>
+              <tr><th scope="row" className={`${infoLabelClass} font-normal`}>PIC / Telp</th><td className={infoValueClass}>{picPemesanText(profile?.poPic ?? null) || '-'}</td></tr>
             </tbody>
           </table>
         </div>

@@ -24,7 +24,7 @@ import BulkStokMinimumModal from '@/domains/inventory/components/data-barang/Bul
 import SelectionBanner from '@/shared/components/SelectionBanner';
 const BulkPhotoModal = dynamic(() => import('@/domains/inventory/components/BulkPhotoModal'), { ssr: false });
 
-const emptyForm: ItemForm = { name: '', unit: '', category: '', price: '', supplierId: '' };
+const emptyForm: ItemForm = { name: '', unit: '', category: '' };
 
 export default function DataBarangPPIC() {
   const canCreate = useCan("item.create");
@@ -51,7 +51,7 @@ export default function DataBarangPPIC() {
   const error = actionError || d.error;
 
   const handleSimpan = async () => {
-    if (!formData.name || !formData.unit || !formData.category || !formData.price || !formData.supplierId) {
+    if (!formData.name || !formData.unit || !formData.category) {
       setModalError('Mohon lengkapi semua data!');
       return;
     }
@@ -65,8 +65,6 @@ export default function DataBarangPPIC() {
           name: formData.name,
           unit: formData.unit,
           category: formData.category,
-          price: Number(formData.price),
-          supplierId: Number(formData.supplierId),
         });
         if (before && before.category !== formData.category) {
           setNotice(kodeKategoriNotice([{ from: before.code, to: updated.code }]));
@@ -76,8 +74,6 @@ export default function DataBarangPPIC() {
           name: formData.name,
           unit: formData.unit,
           category: formData.category,
-          price: Number(formData.price),
-          supplierId: Number(formData.supplierId),
         });
       }
       reload();
@@ -104,8 +100,6 @@ export default function DataBarangPPIC() {
       name: item.name,
       unit: item.unit,
       category: item.category,
-      price: String(item.price),
-      supplierId: item.supplierId === null ? '' : String(item.supplierId),
     });
     setModalError("");
     setIsModalOpen(true);
@@ -260,7 +254,6 @@ export default function DataBarangPPIC() {
           setForm={setFormData}
           units={d.units}
           categories={d.categories}
-          suppliers={d.suppliers}
           error={modalError}
           saving={saving}
           onSave={handleSimpan}

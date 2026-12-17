@@ -1,11 +1,12 @@
 import { createPortal } from "react-dom";
-import { displayDate } from "@/domains/inventory/date";
 import { roundQty } from "@/shared/lib/input";
 import { orangeButtonClass } from "../styles";
 import type { FormBarangKeluar, ModeKeluar } from "../types";
+import { formatDate } from "@/shared/lib/format-date";
 
 export default function PreviewBarangKeluarModal({
   form,
+  detailItem = "",
   mode,
   saving,
   disabled,
@@ -16,6 +17,8 @@ export default function PreviewBarangKeluarModal({
   requestMode = false,
 }: {
   form: FormBarangKeluar;
+  // Detail produk dari tracking; tidak ada di form karena diambil dari produk yang dipilih.
+  detailItem?: string;
   mode: ModeKeluar;
   saving: boolean;
   disabled: boolean;
@@ -37,7 +40,7 @@ export default function PreviewBarangKeluarModal({
 
         <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-3 mb-6 text-sm">
           {([
-            ["Tanggal", displayDate(form.tanggal)],
+            ["Tanggal", formatDate(form.tanggal)],
             ["Nama Pengambil", form.namaPengambil],
             ["Client", stok ? "Internal" : form.client],
             [stok ? "ID Stok / Internal" : "No. SPK", stok ? form.stockId : form.spk],
@@ -51,9 +54,16 @@ export default function PreviewBarangKeluarModal({
           ))}
         </dl>
 
-        <div className="overflow-x-auto border border-gray-200 rounded-lg">
+        {!requestMode && !stok && detailItem && (
+          <dl className="mb-6 text-sm">
+            <dt className="text-gray-500">Detail Item</dt>
+            <dd className="font-semibold text-gray-900 whitespace-pre-wrap break-words">{detailItem}</dd>
+          </dl>
+        )}
+
+        <div className="max-h-[50vh] overflow-auto border border-gray-200 rounded-lg">
           <table className="w-full text-left text-sm">
-            <thead className="bg-gray-50 text-gray-600 font-semibold">
+            <thead className="sticky top-0 z-10 bg-gray-50 text-gray-600 font-semibold">
               <tr>
                 <th className="px-4 py-2.5">No</th>
                 <th className="px-4 py-2.5">Nama Material</th>

@@ -1,9 +1,10 @@
 import { getItem } from "@/domains/inventory/api";
-import { displayDate } from "@/domains/inventory/date";
 import { cetakFormulir, dokumenFormulir, lembarFormulir, lembarPerHalaman, tabelMaterial, type KopFormulir } from "@/domains/inventory/print-formulir";
 import type { OutboundRow, RecipientType } from "@/domains/inventory/types";
 import { escapeHtml } from "@/shared/lib/escape-html";
 import type { DataCetak } from "./types";
+import { detailItemTampil } from "./form-utils";
+import { formatDate } from "@/shared/lib/format-date";
 
 // Identitas formulir mengikuti referensi kantor.
 export const FORMAT_DOKUMEN: KopFormulir = {
@@ -20,8 +21,8 @@ function buatDokumenBarangKeluar(data: DataCetak): string {
     ...new Set(data.baris.map((b) => b.pic?.trim()).filter(Boolean)),
   ].join(", ");
   const tanggalJam = data.jam
-    ? `${displayDate(data.tanggal)} / ${data.jam}`
-    : displayDate(data.tanggal);
+    ? `${formatDate(data.tanggal)} / ${data.jam}`
+    : formatDate(data.tanggal);
   // Formulir seperempat A4; identitas dan tanda tangan diulang jika material berlanjut.
   const halaman = lembarPerHalaman(data.baris, (isi, h) =>
     lembarFormulir(FORMAT_DOKUMEN, {
@@ -29,7 +30,7 @@ function buatDokumenBarangKeluar(data: DataCetak): string {
       informasi: `<table class="informasi">
         <colgroup><col style="width:18%" /><col style="width:2%" /><col style="width:32%" /><col style="width:15%" /><col style="width:2%" /><col style="width:12%" /><col style="width:8%" /><col style="width:11%" /></colgroup>
         <tbody>
-          <tr><td class="label">ITEM PRODUKSI</td><td>:</td><td colspan="6">${escapeHtml(data.namaItem)}</td></tr>
+          <tr><td class="label">ITEM PRODUKSI</td><td>:</td><td colspan="6">${escapeHtml(data.namaItem)}${data.detailItem ? `<br />${escapeHtml(data.detailItem)}` : ""}</td></tr>
           <tr><td class="label">PROYEK</td><td>:</td><td colspan="6">${escapeHtml(data.client)}</td></tr>
           <tr><td class="label">TGL / JAM</td><td>:</td><td>${escapeHtml(tanggalJam)}</td><td class="label">JML PROD</td><td>:</td><td>${escapeHtml(data.jumlahProduksi)}</td><td class="label">UNIT</td><td>${escapeHtml(data.unitProduksi)}</td></tr>
           <tr><td class="label">GRUP / TUKANG</td><td>:</td><td>${escapeHtml(pengambil)}</td><td class="label">${escapeHtml(data.referenceLabel ?? "NO. SPK")}</td><td>:</td><td colspan="3">${escapeHtml(data.spk)}</td></tr>
@@ -70,6 +71,7 @@ export function dataCetakDariTrx(trx: {
   client: string;
   spk: string;
   namaItem: string;
+  detailItem?: string;
   baris: DataCetak["baris"];
 }): DataCetak {
   return {
@@ -78,6 +80,7 @@ export function dataCetakDariTrx(trx: {
     spk: trx.spk,
     referenceLabel: trx.recipientType === "INTERNAL" ? "ID STOK/INTERNAL" : undefined,
     namaItem: trx.namaItem.trim(),
+    detailItem: trx.detailItem?.trim() || undefined,
     baris: trx.baris,
   };
 }
@@ -97,6 +100,7 @@ export async function cetakTransaksi(transactions: OutboundRow[]): Promise<void>
     client: trx.clientName,
     spk: trx.spk,
     namaItem: trx.itemName,
+    detailItem: detailItemTampil(trx),
     baris: trx.lines.map((line) => ({
       name: line.itemName,
       code: line.itemCode,

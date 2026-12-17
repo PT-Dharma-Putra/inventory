@@ -38,7 +38,8 @@ describe.each([
     request.payload.items[0] = { ...request.payload.items[0], namaBarang: '<b>Triplex</b>' };
     let finishPrint!: () => void;
     cetak.cetakLaporan.mockImplementationOnce(() => new Promise<void>((resolve) => { finishPrint = resolve; }));
-    const api = installFakeApi({ 'GET /api/v1/approvals': paged([request]) });
+    const approval = { id: 7, approvalRequestId: 1, stepOrder: 2, cycle: 1, domainId: 1, actorId: 2, actorName: 'Siti', actor: { name: 'Siti', position: 'Kepala Bagian', department: 'Purchasing' }, action: 'approved', note: null, createdAt: '2026-03-02T00:00:00Z' };
+    const api = installFakeApi({ 'GET /api/v1/approvals': paged([request]), 'GET /api/v1/approvals/1': { request, actions: [approval] } });
     render(withUser(<Component />, ['purchase-request.create']));
     await openActions();
     const button = screen.getByRole('menuitem', { name: 'Cetak' });
@@ -51,7 +52,9 @@ describe.each([
     expect(html).toContain('&lt;b&gt;Triplex&lt;/b&gt;');
     expect(html).not.toContain('<b>Triplex</b>');
     expect(html).toContain('Kantor');
-    expect(html).toContain('Kepala Gudang');
+    // Permintaan masih pending: belum ada penyetuju di tanda tangan, walau ada approval langkah lain.
+    expect(html).not.toContain('Siti');
+    expect(html).not.toContain('Kepala Bagian');
     expect(options.meta.join(' ')).toContain('Budi');
     expect(options.meta.join(' ')).toContain('2026-03-05');
     expect(api.calls('POST /api/v1/purchase-requests')).toHaveLength(0);
@@ -63,7 +66,7 @@ describe.each([
 
   it('menampilkan kegagalan cetak dan mengaktifkan kembali tombol', async () => {
     cetak.cetakLaporan.mockRejectedValueOnce(new Error('Gagal membuka cetak'));
-    installFakeApi({ 'GET /api/v1/approvals': paged([row(1, 'approved')]) });
+    installFakeApi({ 'GET /api/v1/approvals': paged([row(1, 'approved')]), 'GET /api/v1/approvals/1': { request: row(1, 'approved'), actions: [] } });
     render(withUser(<Component />, ['approval.view']));
     await openActions();
     fireEvent.click(screen.getByRole('menuitem', { name: 'Cetak' }));
@@ -231,7 +234,7 @@ describe('DaftarPermintaanPembelian', () => {
     const api = installFakeApi({ 'GET /api/v1/approvals': paged([row(1, 'pending')]) });
     render(<DaftarPermintaanPembelianPPIC />);
     expect(await screen.findByText('Triplex — 5 Lbr')).toBeTruthy();
-    expect(screen.getByText('05-03-2026')).toBeTruthy();
+    expect(screen.getByText('05/03/2026')).toBeTruthy();
     const q = api.calls('GET /api/v1/approvals')[0].query;
     expect(q.get('type')).toBe('purchase-request');
     expect(q.get('page')).toBe('1');
@@ -264,7 +267,7 @@ describe('DaftarPermintaanPembelian', () => {
     await openActions(2);
     fireEvent.click(screen.getByText('Detail'));
     // Without tanggalPengajuan the date falls back to createdAt, like the list row
-    expect(screen.getByText('Tanggal Pengajuan').parentElement!.textContent).toContain('01-03-2026');
+    expect(screen.getByText('Tanggal Pengajuan').parentElement!.textContent).toContain('01/03/2026');
     expect(screen.getByText('Nama').parentElement!.textContent).toContain('-');
   });
 
@@ -522,13 +525,13 @@ describe.each([
     expect(screen.queryByRole('columnheader', { name: 'Status Pembelian' })).toBeNull();
   });
 
-  it('menampilkan bagian, pengaju, seluruh client unik dan rincian setiap barang tanpa memotong isinya', async () => {
+  it('menampilkan dua barang awal dan membuka seluruh rincian barang melalui dropdown', async () => {
     const request = row(1, 'pending', { payload: {
       bagian: 'Gudang Bahan Baku', namaPemohon: 'imel', jabatan: 'Koordinator', tanggalPengajuan: '2026-11-23',
       items: [
         { namaBarang: 'Triplex 2mm', qty: 10, satuan: 'Lbr', proyek: 'PT MAJU JAYA', keterangan: 'Untuk lemari ruang rapat' },
         { namaBarang: 'Paku', qty: 2, satuan: 'Kg', proyek: ' CV SINAR ABADI ' },
-        { namaBarang: 'Lem', qty: 3, satuan: 'Kaleng', proyek: 'PT MAJU JAYA' },
+        { namaBarang: 'Lem', qty: 3, satuan: 'Kaleng', proyek: 'PT MAJU JAYA', noSpk: 'SPK-3', keterangan: 'Untuk perakitan lemari' },
       ],
     } });
     const api = installFakeApi({ 'GET /api/v1/approvals': paged([request]) });
@@ -542,13 +545,37 @@ describe.each([
     expect(cells[3].textContent).toBe('imel');
     expect(within(cells[4]).getAllByRole('listitem').map((item) => item.textContent)).toEqual(['PT MAJU JAYA', 'CV SINAR ABADI']);
     expect(within(cells[5]).getByText('3 barang')).not.toBeNull();
-    expect(within(cells[5]).getByText('Paku — 2 Kg')).not.toBeNull();
-    expect(within(cells[5]).getByText('Lem — 3 Kaleng')).not.toBeNull();
-    expect(within(cells[5]).getByText('Untuk lemari ruang rapat')).not.toBeNull();
-    expect(within(cells[5]).getByText('Proyek / Client: CV SINAR ABADI')).not.toBeNull();
+    const daftarAwal = cells[5].querySelector('ul')!;
+    expect(within(daftarAwal).getByText('Triplex 2mm — 10 Lbr')).not.toBeNull();
+    expect(within(daftarAwal).getByText('Paku — 2 Kg')).not.toBeNull();
+    expect(within(daftarAwal).getAllByRole('listitem')).toHaveLength(2);
+    expect(within(daftarAwal).queryByText('Lem — 3 Kaleng')).toBeNull();
+    const toggle = within(cells[5]).getByText('Lihat 1 barang lainnya');
+    const dropdown = toggle.closest('details')!;
+    expect(dropdown.open).toBe(false);
     expect(cells[5].className).not.toContain('truncate');
     expect(cells).toHaveLength(8);
     expect(cells[6].textContent).toBe('Diajukan');
+
+    // Klik dropdown untuk membuka rincian barang lainnya
+    fireEvent.click(toggle);
+    expect(dropdown.open).toBe(true);
+    expect(screen.getAllByRole('row')).toHaveLength(2);
+    expect(screen.getByText('Paku — 2 Kg')).not.toBeNull();
+    expect(within(dropdown).getByText('Lem — 3 Kaleng')).not.toBeNull();
+    expect(within(dropdown).getAllByRole('listitem')).toHaveLength(1);
+    expect(within(dropdown).getByText('Proyek / Client: PT MAJU JAYA')).not.toBeNull();
+    expect(within(dropdown).getByText('No. SPK: SPK-3')).not.toBeNull();
+    expect(within(dropdown).getByText('Untuk perakitan lemari')).not.toBeNull();
+    expect(screen.getByText('Untuk lemari ruang rapat')).not.toBeNull();
+    expect(screen.getByText('Proyek / Client: CV SINAR ABADI')).not.toBeNull();
+
+    // Klik lagi untuk menutup rincian
+    fireEvent.click(toggle);
+    expect(dropdown.open).toBe(false);
+    expect(screen.getAllByRole('row')).toHaveLength(2);
+    expect(within(daftarAwal).getByText('Paku — 2 Kg')).not.toBeNull();
+
     expect(screen.queryByRole('menu')).toBeNull();
     expect(screen.getByRole('button', { name: 'Aksi permintaan 1' }).textContent).toBe('');
     await openActions();
@@ -557,6 +584,20 @@ describe.each([
     expect(screen.getByRole('menuitem', { name: 'Edit' }).querySelector('.lucide-pencil.text-amber-600')).not.toBeNull();
     expect(screen.getByRole('menuitem', { name: 'Edit' }).getAttribute('href')).toBe(`${basePath}/1/edit`);
     expect(screen.getByRole('link', { name: 'Ajukan Permintaan Pembelian' }).getAttribute('href')).toBe(`${basePath}/tambah`);
+    expect(api.calls('GET /api/v1/approvals')).toHaveLength(1);
+  });
+
+  it('menampilkan 2 barang pertama dan sisanya di dropdown', async () => {
+    const items = ['A', 'B', 'C', 'D'].map((n) => ({ namaBarang: n, qty: 1, satuan: 'Pcs', proyek: 'P' }));
+    const api = installFakeApi({ 'GET /api/v1/approvals': paged([row(1, 'pending', { payload: { bagian: 'G', namaPemohon: 'x', jabatan: 'y', tanggalPengajuan: '2026-03-06', items } })]) });
+    render(withUser(<Component />, ['purchase-request.create']));
+    await screen.findByText('A — 1 Pcs');
+    const cell = within(screen.getAllByRole('row')[1]).getAllByRole('cell')[5];
+    const details = cell.querySelector('details')!;
+    expect(within(cell).getByText('Lihat 2 barang lainnya')).not.toBeNull();
+    expect(within(details).queryByText('A — 1 Pcs')).toBeNull();
+    expect(within(details).getByText('C — 1 Pcs')).not.toBeNull();
+    expect(within(details).getByText('D — 1 Pcs')).not.toBeNull();
     expect(api.calls('GET /api/v1/approvals')).toHaveLength(1);
   });
 

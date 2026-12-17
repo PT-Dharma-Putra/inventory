@@ -1,18 +1,18 @@
 "use client";
 
 import { QC_STATUS } from "@/domains/inventory/status";
-import { displayDate } from "@/domains/inventory/date";
 import type { StatusQc } from "@/domains/inventory/types";
-import { formatAngka, formatTanggal } from "@/domains/ppic/data/dokubah";
+import { formatAngka } from "@/domains/ppic/data/dokubah";
 import { PO_STATUS_LABEL } from "@/domains/purchasing/components/POBarang";
 import type { PurchaseOrder, PurchaseOrderLine } from "@/domains/purchasing/types";
 import Modal from "@/shared/components/Modal";
+import { formatDate } from "@/shared/lib/format-date";
 
 // Detail satu baris PO beserta riwayat penerimaannya. Hanya lihat, tanpa harga.
 export default function DetailPoModal({ po, line, onClose }: { po: PurchaseOrder; line: PurchaseOrderLine; onClose: () => void }) {
   const info: [string, string][] = [
     ["Nomor PO", po.nomorPo],
-    ["Tanggal PO", formatTanggal(po.tanggalPo)],
+    ["Tanggal PO", formatDate(po.tanggalPo)],
     ["Supplier", po.supplierName],
     ["Status", PO_STATUS_LABEL[po.status] ?? po.status],
     ["Kode Barang", line.kodeBarang],
@@ -42,7 +42,7 @@ export default function DetailPoModal({ po, line, onClose }: { po: PurchaseOrder
             <tbody className="divide-y divide-gray-50">
               {receipts.map((receipt) => (
                 <tr key={receipt.inboundId}>
-                  <td className="px-4 py-2">{displayDate(receipt.date)}</td>
+                  <td className="px-4 py-2">{formatDate(receipt.date)}</td>
                   <td className="px-4 py-2">{formatAngka(receipt.qtyArrived)}</td>
                   <td className="px-4 py-2">{QC_STATUS[receipt.statusQc as StatusQc]?.label ?? receipt.statusQc ?? "-"}</td>
                   <td className="px-4 py-2">{receipt.referenceNo || "-"}</td>

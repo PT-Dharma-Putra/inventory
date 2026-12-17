@@ -42,8 +42,8 @@ export interface CreateItemInput {
   name: string;
   category: string;
   unit: string;
-  price: number;
-  supplierId: number;
+  price?: number;
+  supplierId?: number;
 }
 
 export interface Location {
@@ -217,6 +217,10 @@ export interface OutboundRow {
   warehouseType: WarehouseType;
   recipientType: RecipientType;
   notes: string | null;
+  // Produk dari tracking yang dipilih (SPK saja); null untuk INTERNAL atau transaksi lama.
+  trackingItemId: number | null;
+  // Dibangun server dari keterangan dan dimensi produk. Null untuk transaksi lama.
+  itemDetail: string | null;
   createdBy: number;
   createdAt: string;
   lines: OutboundLine[];
@@ -244,6 +248,8 @@ export interface CreateOutboundInput {
   warehouseType?: WarehouseType;
   recipientType: RecipientType;
   notes?: string;
+  // Hanya untuk SPK; server mengisi itemName dan itemDetail dari produk tracking ini.
+  trackingItemId?: number;
   lines: { itemId: number; qty: number; pic: string }[];
 }
 

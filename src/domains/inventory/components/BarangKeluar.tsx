@@ -5,13 +5,13 @@ import { X } from "lucide-react";
 import { useAuthUser, useCan } from "@/domains/auth/user-context";
 import type { OutboundRow } from "@/domains/inventory/types";
 import { useItemSearch } from "@/domains/inventory/use-item-search";
+import Pagination from "@/shared/components/Pagination";
 import TableFooter from "@/shared/components/TableFooter";
 import SelectionBanner from "@/shared/components/SelectionBanner";
 import RiwayatEditBarangKeluar from "./RiwayatEditBarangKeluar";
 import BarangKeluarTable from "./barang-keluar/BarangKeluarTable";
 import BarangKeluarToolbar from "./barang-keluar/BarangKeluarToolbar";
-import EditBarangKeluarModal from "./barang-keluar/modals/EditBarangKeluarModal";
-import FormBarangKeluarModal from "./barang-keluar/modals/FormBarangKeluarModal";
+import BarangKeluarFormModal from "./barang-keluar/modals/BarangKeluarFormModal";
 import PeringatanEditModal from "./barang-keluar/modals/PeringatanEditModal";
 import PreviewBarangKeluarModal from "./barang-keluar/modals/PreviewBarangKeluarModal";
 import RincianTrxModal from "./barang-keluar/modals/RincianTrxModal";
@@ -88,7 +88,7 @@ export default function BarangKeluarGudang() {
           onOpenForm={form.open}
           canExport={canExport}
           downloading={list.downloading}
-          exportDisabled={list.downloading || list.total === 0}
+          exportDisabled={list.downloading || list.loading || !!list.error || list.total === 0}
           onExport={list.handleDownload}
           showFilter={list.showFilter}
           onToggleFilter={() => list.setShowFilter((v) => !v)}
@@ -105,6 +105,7 @@ export default function BarangKeluarGudang() {
 
         <BarangKeluarTable
           rows={list.rows}
+          noOffset={(list.page - 1) * list.pageSize}
           loading={list.loading}
           error={list.error}
           sort={list.sort}
@@ -125,6 +126,7 @@ export default function BarangKeluarGudang() {
         {form.previewOpen && (
           <PreviewBarangKeluarModal
             form={form.form}
+            detailItem={form.detailItem}
             mode={form.modeKeluar}
             saving={form.saving}
             disabled={form.scan.pendingScans > 0}
@@ -135,13 +137,15 @@ export default function BarangKeluarGudang() {
           />
         )}
 
+        <Pagination page={list.page} pageSize={list.pageSize} total={list.total} onPageChange={list.setPage} />
+
         <div className="px-5 pb-4">
           <TableFooter total={list.total} unit="transaksi" />
         </div>
       </div>
 
-      {form.isOpen && <FormBarangKeluarModal f={form} itemSearch={itemSearch} onBack={() => { if (form.saving) return; form.close(); setPilihJenis(true); }} />}
-      <EditBarangKeluarModal edit={edit} itemSearch={itemSearch} />
+      {form.isOpen && <BarangKeluarFormModal mode="create" f={form} itemSearch={itemSearch} onBack={() => { if (form.saving) return; form.close(); setPilihJenis(true); }} />}
+      <BarangKeluarFormModal mode="edit" edit={edit} itemSearch={itemSearch} />
       {detailTrx && (
         <RincianTrxModal
           trx={detailTrx}

@@ -78,7 +78,7 @@ const arrived = (name = 'Triplex 1') => screen.getByLabelText(`Jumlah Sesuai Ked
 const tableRow = (code: string) => within(screen.getByRole('dialog')).getByText(code).closest('tr')!;
 
 async function pickPo(name = 'PO-101 — PT Kayu') {
-  fireEvent.click(within(formDialog()).getByRole('button', { name: 'Nomor PO' }));
+  fireEvent.click(within(formDialog()).getByRole('combobox', { name: 'Nomor PO' }));
   fireEvent.click(await screen.findByRole('option', { name }));
 }
 async function openBaru({ pilihPo = true, manual = true } = {}) {
@@ -89,7 +89,7 @@ async function openBaru({ pilihPo = true, manual = true } = {}) {
   if (manual) fireEvent.click(screen.getByRole('button', { name: 'Input Manual' }));
 }
 async function pickItem(name = 'Triplex 1 (BRG-1) · SPK-1', index = 0) {
-  fireEvent.click(within(formDialog()).getAllByRole('button', { name: /^Nama material/ })[index]);
+  fireEvent.click(within(formDialog()).getAllByRole('combobox', { name: /^Nama material/ })[index]);
   fireEvent.click(await screen.findByRole('option', { name }));
 }
 async function fillBaru() {
@@ -120,7 +120,7 @@ describe('BarangMasuk list', () => {
     const { api } = setup();
     expect(screen.getByText('Memuat data...').closest('td')?.colSpan).toBe(9);
     expect(await screen.findByText('Triplex 1')).not.toBeNull();
-    expect(screen.getAllByText('05-03-2026').length).toBe(2);
+    expect(screen.getAllByText('05/03/2026').length).toBe(2);
     const q = lastList(api);
     expect(q.get('page')).toBe('1');
     expect(q.get('pageSize')).toBe('100');
@@ -212,15 +212,15 @@ describe('BarangMasuk create inbound', () => {
     setup();
     await openBaru({ pilihPo: false, manual: false });
     const dialog = formDialog();
-    expect(within(dialog).getByRole('button', { name: 'Nomor PO' })).not.toBeNull();
+    expect(within(dialog).getByRole('combobox', { name: 'Nomor PO' })).not.toBeNull();
     expect(within(dialog).getByLabelText('Tanggal')).not.toBeNull();
     expect((within(dialog).getByRole('button', { name: 'Scan Barang' }) as HTMLButtonElement).disabled).toBe(true);
     expect((within(dialog).getByRole('button', { name: 'Input Manual' }) as HTMLButtonElement).disabled).toBe(true);
     expect(within(dialog).getByText('Pilih PO dulu')).not.toBeNull();
     expect(within(dialog).queryByText('Status QC')).toBeNull();
     expect(within(dialog).getByText(/Hanya barang lolos QC yang menambah stok/)).not.toBeNull();
-    expect(within(dialog).getAllByRole('columnheader').map((cell) => cell.textContent)).toEqual(['No', 'Nama Material', 'Satuan/Vol', 'Kode', 'Rekap Pembelian', 'Kedatangan']);
-    expect(within(dialog).getByText(/Belum ada barang/).closest('td')?.colSpan).toBe(6);
+    expect(within(dialog).getAllByRole('columnheader').map((cell) => cell.textContent)).toEqual(['No', 'Nama Material', 'Satuan/Vol', 'Kode', 'Rekap Pembelian', 'Kedatangan', 'Kekurangan']);
+    expect(within(dialog).getByText(/Belum ada barang/).closest('td')?.colSpan).toBe(7);
     expect(within(dialog).getByText(/Waktu Sekarang/)).not.toBeNull();
   });
 
@@ -242,7 +242,7 @@ describe('BarangMasuk create inbound', () => {
     expect(api.calls(PO_LIST).some((call) => call.query.get('status') === 'ISSUED')).toBe(true);
     expect(api.calls(PO_LIST).some((call) => call.query.get('status') === 'PARTIALLY_RECEIVED')).toBe(true);
     expect(api.calls('GET /api/v1/purchase-orders/101')).toHaveLength(1);
-    fireEvent.click(within(formDialog()).getByRole('button', { name: 'Nomor PO' }));
+    fireEvent.click(within(formDialog()).getByRole('combobox', { name: 'Nomor PO' }));
     expect(await screen.findByRole('option', { name: 'PO-102 — PT Besi' })).not.toBeNull();
   });
 
@@ -259,7 +259,7 @@ describe('BarangMasuk create inbound', () => {
     await screen.findByText('Triplex 1');
     fireEvent.click(screen.getByText('Barang Baru'));
     await screen.findByText('FORM BARANG MASUK');
-    fireEvent.click(within(formDialog()).getByRole('button', { name: 'Nomor PO' }));
+    fireEvent.click(within(formDialog()).getByRole('combobox', { name: 'Nomor PO' }));
     expect(await screen.findByRole('option', { name: 'PO-101 — PT Kayu' })).not.toBeNull();
     expect(screen.queryByRole('option', { name: 'PO-104 — PT Kayu' })).toBeNull();
     expect(screen.queryByRole('option', { name: 'PO-105 — PT Besi' })).toBeNull();
@@ -379,7 +379,7 @@ describe('BarangMasuk create inbound', () => {
     simpan();
     const preview = previewDialog();
     expect(within(preview).getByText(/PT Kayu/)).not.toBeNull();
-    expect(within(preview).getByText('01-04-2026')).not.toBeNull();
+    expect(within(preview).getByText('01/04/2026')).not.toBeNull();
     for (const value of ['Triplex 1', 'BRG-1', 'lbr', '15', '20']) expect(within(tableRow('BRG-1')).getByText(value)).not.toBeNull();
     expect(api.calls(BATCH)).toHaveLength(0);
     confirm();
@@ -432,10 +432,10 @@ describe('BarangMasuk preview', () => {
     await fillBaru();
     fireEvent.change(screen.getByLabelText('Tanggal'), { target: { value: '2026-11-12' } });
     simpan();
-    expect(within(previewDialog()).getByText('12-11-2026')).not.toBeNull();
+    expect(within(previewDialog()).getByText('12/11/2026')).not.toBeNull();
     expect(api.calls(BATCH)).toHaveLength(0);
     fireEvent.click(screen.getByRole('button', { name: 'Kembali Edit' }));
-    expect(within(formDialog()).getByRole('button', { name: 'Nomor PO' }).textContent).toContain('PO-101');
+    expect((within(formDialog()).getByRole('combobox', { name: 'Nomor PO' }) as HTMLInputElement).value).toContain('PO-101');
     expect(arrived().value).toBe('15');
     expect(screen.getByLabelText('Tanggal')).toBeTruthy();
     expect((screen.getByLabelText('Tanggal') as HTMLInputElement).value).toBe('2026-11-12');
@@ -444,7 +444,7 @@ describe('BarangMasuk preview', () => {
     fireEvent.change(arrived('Paku'), { target: { value: '7' } });
     fireEvent.change(screen.getByLabelText('Tanggal'), { target: { value: '2026-11-13' } });
     simpan();
-    expect(within(previewDialog()).getByText('13-11-2026')).not.toBeNull();
+    expect(within(previewDialog()).getByText('13/11/2026')).not.toBeNull();
     for (const value of ['BRG-3', 'Paku', '7', '12']) expect(within(tableRow('BRG-3')).getByText(value)).not.toBeNull();
     confirm();
     await waitFor(() => expect(api.calls(BATCH)).toHaveLength(1));
@@ -620,7 +620,7 @@ describe('BarangMasuk scan inside Barang Baru', () => {
     expect(screen.getByRole('button', { name: 'Kamera' }).getAttribute('aria-pressed')).toBe('false');
     fireEvent.click(screen.getByRole('button', { name: 'Input Manual' }));
     await pickItem();
-    expect(within(formDialog()).getByRole('button', { name: 'Nama material Triplex 1' })).not.toBeNull();
+    expect(within(formDialog()).getByRole('combobox', { name: 'Nama material Triplex 1' })).not.toBeNull();
   });
 });
 
@@ -637,7 +637,7 @@ describe('BarangMasuk multiple PO lines in one batch', () => {
     await screen.findByText('FORM BARANG MASUK');
     await pickPo('PO-103 — PT Kayu');
     fireEvent.click(screen.getByRole('button', { name: 'Input Manual' }));
-    fireEvent.click(within(formDialog()).getAllByRole('button', { name: /^Nama material/ })[0]);
+    fireEvent.click(within(formDialog()).getAllByRole('combobox', { name: /^Nama material/ })[0]);
     fireEvent.click(await screen.findByRole('option', { name: 'Triplex 1 (BRG-3) · SPK-3' }));
     simpan();
     confirm();
@@ -659,7 +659,7 @@ describe('BarangMasuk multiple PO lines in one batch', () => {
     await screen.findByText('FORM BARANG MASUK');
     await pickPo('PO-103 — PT Kayu');
     fireEvent.click(screen.getByRole('button', { name: 'Input Manual' }));
-    fireEvent.click(within(formDialog()).getAllByRole('button', { name: /^Nama material/ })[0]);
+    fireEvent.click(within(formDialog()).getAllByRole('combobox', { name: /^Nama material/ })[0]);
     expect(await screen.findByRole('option', { name: 'Triplex 1 (BRG-1) · SPK-1' })).not.toBeNull();
     expect(screen.getByRole('option', { name: 'Triplex 1 (BRG-1) · SPK-9' })).not.toBeNull();
     fireEvent.click(screen.getByRole('option', { name: 'Triplex 1 (BRG-1) · SPK-9' }));
@@ -722,7 +722,7 @@ describe('BarangMasuk multiple PO lines in one batch', () => {
     await fillBaru();
     fireEvent.click(screen.getByRole('button', { name: 'Input Manual' }));
     await pickItem('Triplex 1 (BRG-1) · SPK-1', 1);
-    expect(within(formDialog()).getAllByRole('columnheader').map((cell) => cell.textContent)).toEqual(['No', 'Nama Material', 'Satuan/Vol', 'Kode', 'Rekap Pembelian', 'Kedatangan', 'Hapus']);
+    expect(within(formDialog()).getAllByRole('columnheader').map((cell) => cell.textContent)).toEqual(['No', 'Nama Material', 'Satuan/Vol', 'Kode', 'Rekap Pembelian', 'Kedatangan', 'Kekurangan', 'Hapus']);
     expect(screen.getByText('Barang "Triplex 1" sudah ada di baris 1. Ubah jumlah di baris tersebut.').getAttribute('role')).toBe('alert');
     fireEvent.click(within(within(formDialog()).getAllByRole('row')[2]).getByRole('button', { name: /^Hapus/ }));
     fireEvent.change(arrived(), { target: { value: '1' } });

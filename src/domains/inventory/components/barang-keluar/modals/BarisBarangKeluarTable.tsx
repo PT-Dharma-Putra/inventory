@@ -1,8 +1,9 @@
+import { useEffect, useRef } from "react";
 import JumlahPengambilanInput from "./JumlahPengambilanInput";
 import { Minus, Plus, Trash2 } from "lucide-react";
 import type { useItemSearch } from "@/domains/inventory/use-item-search";
 import SearchableSelect from "@/shared/components/SearchableSelect";
-import { peringatanJumlah, MAX_JUMLAH, tambahSatu } from "../form-utils";
+import { peringatanJumlah, MAX_JUMLAH, barisManual, tambahSatu } from "../form-utils";
 import { formCellClass, formHeadClass } from "../styles";
 import type { BarisForm } from "../types";
 
@@ -27,10 +28,20 @@ export default function BarisBarangKeluarTable({
   manualOnly?: boolean;
 }) {
   const adaBaris = baris.length > 0;
+  // Baris baru (scan atau Input Manual) selalu ditambahkan di bawah; gulir sampai terlihat.
+  const tbodyRef = useRef<HTMLTableSectionElement>(null);
+  const jumlahSebelumnya = useRef(baris.length);
+  useEffect(() => {
+    if (baris.length > jumlahSebelumnya.current) tbodyRef.current?.lastElementChild?.scrollIntoView?.({ block: "nearest" });
+    jumlahSebelumnya.current = baris.length;
+  }, [baris.length]);
+  // Pilih material dengan Enter: fokus pindah ke Pengambilan baris itu.
+  const fokusPengambilan = (i: number) =>
+    tbodyRef.current?.querySelectorAll("tr")[i]?.querySelector<HTMLInputElement>("input[aria-label^='Pengambilan']")?.focus();
   return (
-    <div className="mt-4 overflow-x-auto border-t border-l border-gray-300 rounded-sm">
+    <div className="mt-4 border-t border-l border-gray-300 rounded-sm">
       <table className="w-full text-sm border-collapse">
-        <thead className="bg-gray-100 text-gray-900 font-medium text-base">
+        <thead className="sticky top-0 z-10 bg-gray-100 text-gray-900 font-medium text-base">
           <tr>
             <th scope="col" className={`${formHeadClass} w-10`}>
               No
@@ -60,7 +71,7 @@ export default function BarisBarangKeluarTable({
             )}
           </tr>
         </thead>
-        <tbody>
+        <tbody ref={tbodyRef}>
           {baris.length === 0 && (
             <tr>
               <td
@@ -110,7 +121,9 @@ export default function BarisBarangKeluarTable({
                       pending={itemSearch.pending}
                       options={pilihanMaterial(b)}
                       placeholder="Pilih material"
+                      autoFocus={b.itemId === null}
                       emptyText="Material tidak ditemukan"
+                      onPicked={() => fokusPengambilan(i)}
                       aria-label={`Nama material ${nama}`}
                       className="w-full px-2 py-1.5 border border-gray-300 rounded-md text-sm font-medium text-gray-900 bg-white focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500"
                     />
@@ -145,7 +158,16 @@ export default function BarisBarangKeluarTable({
                   />
                 </td> */}
                 <td className={`${formCellClass} px-2 py-1.5`}>
-                  <div className="flex items-center justify-center">
+                  <div
+                    className="flex items-center justify-center"
+                    // Enter di Pengambilan baris manual menambah baris manual baru; SearchableSelect baris itu lalu ikut fokus (autoFocus).
+                    onKeyDown={(e) => {
+                      if (b.manual && e.key === "Enter" && e.target instanceof HTMLInputElement) {
+                        e.preventDefault();
+                        setBaris((bs) => [...bs, barisManual()]);
+                      }
+                    }}
+                  >
                     <button
                       type="button"
                       aria-label={`Kurangi ${nama}`}

@@ -1,9 +1,9 @@
 // Cetak kartu stok: kop laporan bersama, lalu tabel lewat cetakHtml (iframe, tanpa popup).
 import { escapeHtml } from '@/shared/lib/escape-html';
 import { cetakLaporan } from '@/shared/lib/print-laporan';
-import { displayDate } from '@/domains/inventory/date';
 import type { ItemListRow } from '@/domains/inventory/types';
 import { buildKartu, type KartuStokData } from '@/domains/inventory/components/KartuStok';
+import { formatDate } from '@/shared/lib/format-date';
 
 // ---------- Daftar barang (halaman utama) ----------
 export async function exportDaftarExcel(rows: ItemListRow[]) {
@@ -43,7 +43,7 @@ export async function exportKartuExcel(data: KartuStokData, kartu = buildKartu(d
     ['Saldo mengikuti seluruh mutasi pada periode. Total masuk/keluar mengikuti baris yang ditampilkan.'],
     ['No.', 'Tanggal', 'Nama Proyek/Item', 'Penggunaan', 'Masuk', 'Keluar', 'Saldo', 'Keterangan'],
     ['', '', '', 'Saldo awal', '', '', data.openingBalance, ''],
-    ...rows.map((r, i) => [i + 1, displayDate(r.date), r.project ? `${r.project}${r.spk ? ` (${r.spk})` : ''}` : '-', r.client || '-', r.qtyIn || '', r.qtyOut || '', r.saldo, [r.noTransaksi ?? r.note, r.usage].filter(Boolean).join('\n')]),
+    ...rows.map((r, i) => [i + 1, formatDate(r.date), r.project ? `${r.project}${r.spk ? ` (${r.spk})` : ''}` : '-', r.client || '-', r.qtyIn || '', r.qtyOut || '', r.saldo, [r.noTransaksi ?? r.note, r.usage].filter(Boolean).join('\n')]),
     ['', '', '', 'Total / Saldo akhir', totalIn, totalOut, saldoAkhir, ''],
   ]);
   const book = XLSX.utils.book_new();
@@ -55,7 +55,7 @@ export function printKartuPdf(data: KartuStokData, kartu = buildKartu(data)) {
   const { rows, saldoAkhir, totalIn, totalOut } = kartu;
   const body = rows.map((r, i) => `<tr>
     <td class="c">${i + 1}</td>
-    <td>${escapeHtml(displayDate(r.date))}</td>
+    <td>${escapeHtml(formatDate(r.date))}</td>
     <td>${escapeHtml(r.project ?? '-')}${r.spk ? `<div class="sub">${escapeHtml(r.spk)}</div>` : ''}</td>
     <td>${escapeHtml(r.client || '-')}</td>
     <td class="r">${r.qtyIn || ''}</td>

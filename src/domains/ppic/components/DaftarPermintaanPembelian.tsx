@@ -4,18 +4,20 @@ import React, { useState } from 'react';
 import { useCan, useAuthUser } from '@/domains/auth/user-context';
 import { Search, Plus, Calendar } from 'lucide-react';
 import Link from 'next/link';
-import { listApprovals } from '@/domains/ppic/api';
-import { displayDate, toDateRange } from '@/domains/inventory/date';
+import { getApprovalDetail, listApprovals } from '@/domains/ppic/api';
+import { toDateRange } from '@/domains/inventory/date';
 import type { ApprovalRequest, ApprovalStatus } from '@/domains/ppic/types';
 import { PURCHASING_STEP, permintaan_pembelian_path, statusTampilanPermintaan } from '@/domains/ppic/data/pembelian';
 import { useApiData } from '@/shared/lib/use-api-data';
 import Pagination from '@/shared/components/Pagination';
 import ActionMenu from '@/shared/components/ActionMenu';
 import ActionIcon from '@/shared/components/ActionIcon';
+import ListRingkas from '@/shared/components/ListRingkas';
 import BatalkanPermintaan from './BatalkanPermintaan';
 import { cetakFormPermintaanPembelian } from '@/domains/ppic/print-permintaan-pembelian';
 import { gudang_permintaan_pembelian_path } from '@/domains/inventory/permintaan-pembelian';
 import { usePoPermintaan } from '@/domains/purchasing/use-po-permintaan';
+import { formatDate } from '@/shared/lib/format-date';
 
 const STATUS_LABEL: Record<ApprovalStatus, { label: string; cls: string }> = {
   pending: { label: 'Menunggu', cls: 'bg-yellow-100 text-yellow-800 border-yellow-200' },
@@ -40,6 +42,15 @@ const statusPermintaan = (request: ApprovalRequest) => {
 };
 
 const projectNames = (req: ApprovalRequest) => [...new Set((req.payload?.items ?? []).map((item) => item.proyek?.trim()).filter((name): name is string => !!name && name !== '-'))];
+
+const renderBarang = (req: ApprovalRequest, barang: NonNullable<NonNullable<ApprovalRequest['payload']>['items']>[number]) => (
+  <>
+    {`${barang.namaBarang || '-'} — ${barang.qty ?? '-'} ${barang.satuan || '-'}`}
+    {projectNames(req).length > 1 && <p className="text-xs text-gray-500">Proyek / Client: {barang.proyek?.trim() || '-'}</p>}
+    {barang.noSpk && <p className="text-xs text-gray-500">No. SPK: {barang.noSpk}</p>}
+    {barang.keterangan && <p className="text-xs text-gray-500">{barang.keterangan}</p>}
+  </>
+);
 
 // `basePath` keeps the Tambah link inside the division that shows this list (Gudang reuses it).
 export default function DaftarPermintaanPembelianPPIC() {
@@ -92,13 +103,20 @@ export function DaftarPermintaanPembelian({ basePath = permintaan_pembelian_path
     setPrintError('');
     const payload = request.payload;
     try {
+      // Daftar hanya memuat ringkasan, jadi riwayat approval diambil dulu untuk penyetuju di tanda tangan.
+      // Penyetuju = approval langkah terakhir (Purchasing) pada siklus berjalan; selain disetujui tidak ada penyetuju.
+      const { actions } = await getApprovalDetail(request.id);
+      const persetujuan = request.status === 'approved'
+        ? actions.filter((action) => action.action === 'approved' && action.stepOrder === PURCHASING_STEP && action.cycle === request.cycle).at(-1)
+        : undefined;
       await cetakFormPermintaanPembelian({
         bagian: payload.bagian ?? '',
         namaPemohon: payload.namaPemohon ?? '',
         jabatan: payload.jabatan ?? '',
         tanggalPengajuan: payload.tanggalPengajuan ?? request.createdAt.slice(0, 10),
         periode: payload.periode ?? '',
-      }, (payload.items ?? []).map((item) => ({ ...item, qty: String(item.qty), dikirimTanggal: item.deadlineTanggal })));
+      }, (payload.items ?? []).map((item) => ({ ...item, qty: String(item.qty), dikirimTanggal: item.deadlineTanggal })),
+      persetujuan ? { nama: persetujuan.actor?.name || persetujuan.actorName || null, jabatan: persetujuan.actor?.position || null } : null);
     } catch (err) {
       setPrintError(err instanceof Error ? err.message : 'Gagal mencetak permintaan pembelian.');
     } finally {
@@ -211,7 +229,7 @@ export function DaftarPermintaanPembelian({ basePath = permintaan_pembelian_path
         {/* Table Container */}
         <div className="overflow-x-auto">
           <table className="w-full min-w-300 table-fixed text-left text-sm">
-            <colgroup>{[4, 10, 12, 11, 15, 25, 15, 8].map((width, index) => <col key={index} style={{ width: `${width}%` }} />)}</colgroup>
+            <colgroup>{[6, 10, 12, 11, 15, 23, 15, 8].map((width, index) => <col key={index} style={{ width: `${width}%` }} />)}</colgroup>
             <thead className="bg-gray-50/80 text-gray-600 font-semibold border-b border-gray-100">
               <tr>
                 <th scope="col" className="px-4 py-4 text-center">No</th>
@@ -224,7 +242,7 @@ export function DaftarPermintaanPembelian({ basePath = permintaan_pembelian_path
                 <th scope="col" className="px-4 py-4 text-center">Aksi</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-50">
+            <tbody className="divide-y divide-gray-100">
               {loading && (
                 <tr><td colSpan={8} className="px-4 py-10 text-center text-gray-400">Memuat data...</td></tr>
               )}
@@ -234,7 +252,7 @@ export function DaftarPermintaanPembelian({ basePath = permintaan_pembelian_path
               {!loading && !error && filteredData.map((item, index) => (
                 <tr key={item.id} className="hover:bg-[#FF8A00]/5 transition-colors group">
                   <td className="px-4 py-4 text-gray-500 text-center font-medium">{(page - 1) * 20 + index + 1}.</td>
-                  <td className="px-4 py-4 text-gray-500 font-bold whitespace-nowrap">{displayDate(item.payload?.tanggalPengajuan ?? item.createdAt)}</td>
+                  <td className="px-4 py-4 text-gray-500 font-bold whitespace-nowrap">{formatDate(item.payload?.tanggalPengajuan ?? item.createdAt)}</td>
                   <td className="px-4 py-4 text-gray-700 whitespace-normal wrap-break-word">{item.payload?.bagian?.trim() || '-'}</td>
                   <td className="px-4 py-4 text-gray-700 whitespace-normal wrap-break-word">{item.payload?.namaPemohon?.trim() || '-'}</td>
                   <td className="px-4 py-4 text-gray-700 whitespace-normal wrap-break-word">
@@ -242,16 +260,7 @@ export function DaftarPermintaanPembelian({ basePath = permintaan_pembelian_path
                   </td>
                   <td className="px-4 py-4 text-gray-700 whitespace-normal wrap-break-word">
                     <p className="mb-2 text-xs text-gray-500">{item.payload?.items?.length ?? 0} barang</p>
-                    <ul className="space-y-2">
-                      {(item.payload?.items ?? []).map((barang, i) => (
-                        <li key={i}>
-                          {`${barang.namaBarang || '-'} — ${barang.qty ?? '-'} ${barang.satuan || '-'}`}
-                          {projectNames(item).length > 1 && <p className="text-xs text-gray-500">Proyek / Client: {barang.proyek?.trim() || '-'}</p>}
-                          {barang.noSpk && <p className="text-xs text-gray-500">No. SPK: {barang.noSpk}</p>}
-                          {barang.keterangan && <p className="text-xs text-gray-500">{barang.keterangan}</p>}
-                        </li>
-                      ))}
-                    </ul>
+                    <ListRingkas items={(item.payload?.items ?? []).map((barang) => renderBarang(item, barang))} />
                   </td>
                   <td className="px-4 py-4 text-center">
                     <span className={`rounded-full border px-3 py-1 text-xs font-semibold ${statusPermintaan(item).cls}`}>{statusPermintaan(item).label}</span>
@@ -294,7 +303,7 @@ export function DaftarPermintaanPembelian({ basePath = permintaan_pembelian_path
               <p><span className="text-gray-500 inline-block w-40">Bagian</span>{detail.payload.bagian ?? detail.requester?.department ?? '-'}</p>
               <p><span className="text-gray-500 inline-block w-40">Nama</span>{detail.payload.namaPemohon ?? detail.requester?.name ?? '-'}</p>
               <p><span className="text-gray-500 inline-block w-40">Jabatan</span>{detail.payload.jabatan ?? detail.requester?.position ?? '-'}</p>
-              <p><span className="text-gray-500 inline-block w-40">Tanggal Pengajuan</span>{displayDate(detail.payload.tanggalPengajuan ?? detail.createdAt)}</p>
+              <p><span className="text-gray-500 inline-block w-40">Tanggal Pengajuan</span>{formatDate(detail.payload.tanggalPengajuan ?? detail.createdAt)}</p>
               <p><span className="text-gray-500 inline-block w-40">Status</span>{STATUS_LABEL[detail.status === 'pending' && detail.currentStepOrder === PURCHASING_STEP ? 'approved' : statusTampilanPermintaan(detail.status, detail.payload.bagian ?? detail.requester?.department ?? undefined)].label}</p>
               <p><span className="text-gray-500 inline-block w-40">Periode</span>{detail.payload.periode || '-'}</p>
               <p><span className="text-gray-500 inline-block w-40">Status Pembelian</span>{purchaseLabel(detail)}</p>
@@ -321,7 +330,7 @@ export function DaftarPermintaanPembelian({ basePath = permintaan_pembelian_path
                 <tbody className="divide-y divide-gray-100">
                   {(detail.payload.items ?? []).map((it, i) => (
                     <tr key={i}>
-                      <td className="px-4 py-3">{it.tanggal ? displayDate(it.tanggal) : '-'}</td>
+                      <td className="px-4 py-3">{it.tanggal ? formatDate(it.tanggal) : '-'}</td>
                       <td className="px-4 py-3">{it.supplier || '-'}</td>
                       <td className="px-4 py-3 font-medium text-gray-900">{it.namaBarang}</td>
                       <td className="px-4 py-3 text-center">{it.qty}</td>
@@ -330,7 +339,7 @@ export function DaftarPermintaanPembelian({ basePath = permintaan_pembelian_path
                       <td className="px-4 py-3">{it.proyek}</td>
                       <td className="px-4 py-3">{it.noSpk || '-'}</td>
                       <td className="px-4 py-3">{it.keterangan || '-'}</td>
-                      <td className="px-4 py-3">{it.deadlineTanggal ? displayDate(it.deadlineTanggal) : '-'}</td>
+                      <td className="px-4 py-3">{it.deadlineTanggal ? formatDate(it.deadlineTanggal) : '-'}</td>
                     </tr>
                   ))}
                 </tbody>

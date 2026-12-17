@@ -3,13 +3,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Camera, Plus, Printer, ScanLine, X } from 'lucide-react';
-import { displayDate } from '@/domains/inventory/date';
 import SearchableSelect from '@/shared/components/SearchableSelect';
 import QrCameraScanner from '../QrCameraScanner';
 import BarisBarangMasukTable from './BarisBarangMasukTable';
 import HasilQc from './HasilQc';
 import { inputClass, labelClass, primaryClass, rowClass, secondaryClass } from './styles';
 import { useFormBarangMasuk, type SaveBarangMasuk } from './useFormBarangMasuk';
+import { formatDate } from '@/shared/lib/format-date';
 
 function WaktuSekarang() {
   const [waktu, setWaktu] = useState('');
@@ -34,7 +34,7 @@ export default function FormBarangMasukModal({ onClose, onSave }: { onClose: () 
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 backdrop-blur-md p-4">
       <form role="dialog" aria-modal="true" aria-labelledby="barang-masuk-title" aria-describedby="barang-masuk-qc-note"
         noValidate onSubmit={(event) => { event.preventDefault(); f.openPreview(false); }}
-        className="relative bg-white rounded-xl shadow-2xl w-full max-w-4xl max-h-full overflow-y-auto p-6 sm:p-8 animate-in zoom-in-95 duration-200">
+        className="relative bg-white rounded-xl shadow-2xl w-full max-w-5xl max-h-full overflow-y-auto p-6 sm:p-8 animate-in zoom-in-95 duration-200">
         <fieldset disabled={f.saving} className="min-w-0 border-0 p-0 m-0">
           <button type="button" aria-label="Tutup" onClick={onClose} disabled={f.saving}
             className="absolute top-5 right-5 w-8 h-8 flex items-center justify-center rounded-full bg-gray-50 text-gray-400 hover:bg-gray-100 hover:text-gray-700 disabled:opacity-50">
@@ -57,7 +57,7 @@ export default function FormBarangMasukModal({ onClose, onSave }: { onClose: () 
                   {[...new Set(f.baris.map((row) => row.supplierName))].join(', ')}
                   <span className="ml-2 text-xs font-normal text-gray-500">{[...new Set(f.baris.map((row) => row.poNumber))].join(', ')}</span>
                 </dd></div>
-                <div className={rowClass}><dt className={labelClass}>Tanggal</dt><dd className="font-semibold text-gray-900">{displayDate(f.tanggal)}</dd></div>
+                <div className={rowClass}><dt className={labelClass}>Tanggal</dt><dd className="font-semibold text-gray-900">{formatDate(f.tanggal)}</dd></div>
               </dl>
             </>
           ) : (

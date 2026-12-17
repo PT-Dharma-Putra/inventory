@@ -8,7 +8,6 @@ import ActionIcon from '@/shared/components/ActionIcon';
 import { downloadCsv } from '@/shared/lib/csv';
 import { useApiData } from '@/shared/lib/use-api-data';
 import { usePage } from '@/shared/lib/use-page';
-import { formatTanggal } from '@/domains/ppic/data/dokubah';
 import { getPurchaseOrder, listPurchaseOrders } from '@/domains/purchasing/api';
 import { toDateRange } from '@/domains/inventory/date';
 import { detailPoPath, editPoPath, lihatPermintaanPoPath } from '@/domains/purchasing/data/pembelian';
@@ -21,6 +20,7 @@ import { useSelection } from '@/shared/lib/use-selection';
 import { printPurchaseOrders } from '@/domains/purchasing/export/print-po';
 import type { PurchaseOrder, PurchaseOrderStatus } from '@/domains/purchasing/types';
 import StatusBadge, { type BadgeTone } from '@/shared/components/StatusBadge';
+import { formatDate } from '@/shared/lib/format-date';
 
 export const STATUS_TONE: Record<PurchaseOrderStatus, BadgeTone> = {
   DRAFT: 'amber',
@@ -202,7 +202,7 @@ export default function POBarang() {
 
                   <td className="px-6 py-4">
                     <div className="flex flex-col">
-                      <span className="font-bold text-gray-900">{formatTanggal(item.tanggalPo)}</span>
+                      <span className="font-bold text-gray-900">{formatDate(item.tanggalPo)}</span>
                     </div>
                   </td>
 

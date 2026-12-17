@@ -1,16 +1,18 @@
 import React, { useState } from "react";
 import { ChevronRight } from "lucide-react";
 import type { OutboundRow } from "@/domains/inventory/types";
-import { displayDate } from "@/domains/inventory/date";
 import { roundQty } from "@/shared/lib/input";
 import SortableTh, { type Sort } from "@/shared/components/SortableTh";
 import ScrollableTable, { STICKY_HEAD_CLASS } from "@/shared/components/ScrollableTable";
 import SelectAllCheckbox from "@/shared/components/SelectAllCheckbox";
 import { BadgeDibatalkan } from "../BatalkanTransaksi";
 import { AksiPengajuan, TombolEdit } from "./AksiEdit";
+import { formatDate } from "@/shared/lib/format-date";
 
 type Props = {
   rows: OutboundRow[];
+  // Nomor baris halaman ini dimulai setelah baris sebanyak ini (halaman sebelumnya).
+  noOffset: number;
   loading: boolean;
   error: string;
   sort: Sort;
@@ -29,7 +31,7 @@ type Props = {
 };
 
 export default function BarangKeluarTable({
-  rows, loading, error, sort, onSort, isSelected, allChecked, onToggle, onToggleAll,
+  rows, noOffset, loading, error, sort, onSort, isSelected, allChecked, onToggle, onToggleAll,
   canUpdate, userId, requesting, onRincian, onEdit, onAjukan, onRiwayat,
 }: Props) {
   // Transaksi yang sedang disorot kursor; semua barisnya ikut disorot
@@ -121,7 +123,7 @@ export default function BarangKeluarTable({
           {!loading &&
             !error &&
             rows.map((trx, trxIndex) => {
-              const trxNo = trxIndex + 1;
+              const trxNo = noOffset + trxIndex + 1;
               // Satu transaksi punya satu warna zebra, satu sorotan hover, dan satu garis aksen di semua barisnya, termasuk baris rincian
               const aktif = hoverTrx === trx.id;
               const zebra = trxNo % 2 === 0 ? "bg-gray-50/60" : "bg-white";
@@ -187,7 +189,7 @@ export default function BarangKeluarTable({
                           "font-semibold text-gray-900",
                         )}
                         <span className="text-xs text-gray-500">
-                          {displayDate(trx.date)}
+                          {formatDate(trx.date)}
                         </span>
                         <BadgeDibatalkan row={trx} />
                       </div>

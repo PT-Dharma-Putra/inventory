@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useCan } from '@/domains/auth/user-context';
 import { approveApproval } from '@/domains/ppic/api';
 import { PURCHASING_STEP, fetchPermintaan, type PermintaanPembelian } from '@/domains/ppic/data/pembelian';
-import { formatAngka, formatTanggal } from '@/domains/ppic/data/dokubah';
+import { formatAngka } from '@/domains/ppic/data/dokubah';
 import { getItem, listItems } from '@/domains/inventory/api';
 import type { Item, ItemSupplier } from '@/domains/inventory/types';
 import SearchableSelect from '@/shared/components/SearchableSelect';
@@ -19,6 +19,7 @@ import type { PurchaseRequestMapping, Supplier } from '../types';
 import { lineSudahDipesan, usePoPermintaan } from '../use-po-permintaan';
 import { useSupplierSearch } from '../use-supplier-search';
 import { addMaterialSupplier, materialSuppliers } from '../material-suppliers';
+import { formatDate } from '@/shared/lib/format-date';
 
 const cellClass = 'px-3 py-3 border-b border-r border-gray-300 align-top';
 const fieldClass = 'w-full min-w-24 rounded-lg border border-gray-300 px-2 py-2 text-sm disabled:bg-gray-50 disabled:text-gray-500';
@@ -281,7 +282,7 @@ function TabelRincian({ permintaan, fromPoBarang, poState, supplierState }: Prop
       <div className="overflow-x-auto border-t border-l border-gray-300 rounded-lg">
         <table className="w-full text-left text-sm border-collapse">
           <thead className="bg-gray-100 text-gray-800 font-semibold text-xs whitespace-nowrap"><tr>
-            {['No', 'Nama Barang', 'Satuan', 'No SPK', 'Stok Saat Ini', 'Supplier', 'Harga Terakhir', 'Harga Saat Ini', 'Qty Permintaan', 'Qty Dibeli', 'Keterangan', 'Tanggal Datang'].map((label) => <th key={label} scope="col" className={`${cellClass} text-center`}>{label}</th>)}
+            {['No', 'Nama Barang', 'Satuan', 'Kategori', 'No SPK', 'Stok Saat Ini', 'Supplier', 'Harga Terakhir', 'Harga Saat Ini', 'Qty Permintaan', 'Qty Dibeli', 'Keterangan', 'Tanggal Datang'].map((label) => <th key={label} scope="col" className={`${cellClass} text-center`}>{label}</th>)}
           </tr></thead>
           <tbody className="text-gray-600">
             {permintaan.barang.map((line, index) => {
@@ -298,6 +299,7 @@ function TabelRincian({ permintaan, fromPoBarang, poState, supplierState }: Prop
                     <td rowSpan={rows.length} className={cellClass}>{index + 1}</td>
                     <td rowSpan={rows.length} className={`${cellClass} min-w-48 font-semibold text-gray-900`}>{firstName}{lineLocked(index) && <p className="text-xs font-normal text-gray-500">Sudah dipesan</p>}</td>
                     <td rowSpan={rows.length} className={`${cellClass} text-center`}>{line.satuan}</td>
+                    <td rowSpan={rows.length} className={`${cellClass} text-center`}>{line.kategori || '-'}</td>
                     <td rowSpan={rows.length} className={`${cellClass} text-center whitespace-nowrap`}>{line.noSpk || '-'}</td>
                     <td rowSpan={rows.length} className={`${cellClass} text-center`}>{!canViewItem ? 'Tidak memiliki izin melihat stok' : loading ? 'Memuat...' : master?.[index] ? formatAngka(master[index].stock) : <span title="Stok tidak tersedia atau barang belum terhubung ke satu master barang yang unik">Tidak tersedia</span>}</td>
                   </>}
@@ -323,12 +325,12 @@ function TabelRincian({ permintaan, fromPoBarang, poState, supplierState }: Prop
                   </td>}
                   <td className={cellClass}>{canEdit && !lockedRow ? <input {...INTEGER_INPUT} maxLength={7} aria-label={`Qty Dibeli baris ${index + 1} supplier ${rowIndex + 1}`} value={row.qty} onChange={(e) => update(index, rowIndex, { qty: digitsOnly(e.target.value) })} className={`${fieldClass} text-right`} /> : formatAngka(Number(row.qty) || 0)}</td>
                   {rowIndex === 0 && <td rowSpan={rows.length} className={`${cellClass} min-w-40`}>{line.keterangan || '-'}</td>}
-                  {rowIndex === 0 && <td rowSpan={rows.length} className={`${cellClass} whitespace-nowrap`}>{line.deadlineTanggal ? formatTanggal(line.deadlineTanggal) : '-'}</td>}
+                  {rowIndex === 0 && <td rowSpan={rows.length} className={`${cellClass} whitespace-nowrap`}>{line.deadlineTanggal ? formatDate(line.deadlineTanggal) : '-'}</td>}
                 </tr>
                 );
               });
             })}
-            {!permintaan.barang.length && <tr><td colSpan={12} className={`${cellClass} text-center text-gray-400`}>Belum ada barang pada permintaan ini.</td></tr>}
+            {!permintaan.barang.length && <tr><td colSpan={13} className={`${cellClass} text-center text-gray-400`}>Belum ada barang pada permintaan ini.</td></tr>}
           </tbody>
         </table>
       </div>

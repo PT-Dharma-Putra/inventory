@@ -3,12 +3,11 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { listOutboundEditRequests } from "@/domains/inventory/api";
-import DetailRiwayatEdit, {
-  waktuEdit,
-} from "@/domains/inventory/components/RiwayatEditBarangKeluar";
+import DetailRiwayatEdit from "@/domains/inventory/components/RiwayatEditBarangKeluar";
 import Pagination from "@/shared/components/Pagination";
 import { useApiData } from "@/shared/lib/use-api-data";
 import { usePage } from "@/shared/lib/use-page";
+import { formatDateTime } from "@/shared/lib/format-date";
 
 const PAGE_SIZE_OPTIONS = [20, 50, 100];
 
@@ -109,7 +108,7 @@ export default function RiwayatEditBarangKeluar() {
                     <td className="px-5 py-4">{outbound.itemName}</td>
                     <td className="px-5 py-4">{requestedByName}</td>
                     <td className="whitespace-nowrap px-5 py-4">
-                      {request.editedAt ? `${waktuEdit(request.editedAt)} WIB` : "-"}
+                      {formatDateTime(request.editedAt)}
                     </td>
                     <td className="px-5 py-4">
                       <button

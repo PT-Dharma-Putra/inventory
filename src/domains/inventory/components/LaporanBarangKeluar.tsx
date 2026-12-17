@@ -16,6 +16,7 @@ import SortableTh, { useSort } from '@/shared/components/SortableTh';
 import { ExportExcellButton, PrintPdfButton } from '@/shared/components/Tombol';
 import { cetakHtml } from '@/shared/lib/print-html';
 import Modal from '@/shared/components/Modal';
+import { formatDate } from '@/shared/lib/format-date';
 
 const RECIPIENT_LABEL: Record<RecipientType, string> = {
     PRODUKSI: 'Tukang / Produksi',
@@ -23,7 +24,6 @@ const RECIPIENT_LABEL: Record<RecipientType, string> = {
     INTERNAL: 'Stok / Internal',
 };
 
-const displayDate = (iso: string) => iso.slice(0, 10).split('-').reverse().join('-');
 
 function DetailRow({ label, children }: { label: string; children: React.ReactNode }) {
     return (
@@ -76,7 +76,7 @@ export default function LaporanBarangKeluar() {
         setActionError('');
 
         const penerimaText = filterPenerima === 'ALL' ? 'Semua Penerima' : RECIPIENT_LABEL[filterPenerima];
-        const periodeText = `${startDate ? displayDate(startDate) : '-'} s/d ${endDate ? displayDate(endDate) : '-'}`;
+        const periodeText = `${startDate ? formatDate(startDate) : '-'} s/d ${endDate ? formatDate(endDate) : '-'}`;
 
         const bodyRows = tableRows.map(({ trx, line, no, firstLine }) => {
             const barang =
@@ -94,7 +94,7 @@ export default function LaporanBarangKeluar() {
                 <td>${barang}</td>
                 <td>${penerima}</td>
                 <td>${escapeHtml(trx.spk)}</td>
-                <td class="center">${escapeHtml(displayDate(trx.date))}</td>
+                <td class="center">${escapeHtml(formatDate(trx.date))}</td>
                 <td class="center">${line.qty.toLocaleString('id-ID')}</td>
             </tr>`;
         }).join('');
@@ -331,7 +331,7 @@ export default function LaporanBarangKeluar() {
                                         <span className="block text-xs text-gray-400 mt-0.5">{trx.clientName}{line.pic ? ` - PIC ${line.pic}` : ''}</span>
                                     </td>
                                     <td className="px-4 py-3 text-right font-mono font-semibold text-blue-600">{trx.spk}{firstLine && <span className="block"><BadgeDibatalkan row={trx} /></span>}</td>
-                                    <td className="px-4 py-3 text-center text-gray-700 whitespace-nowrap">{displayDate(trx.date)}</td>
+                                    <td className="px-4 py-3 text-center text-gray-700 whitespace-nowrap">{formatDate(trx.date)}</td>
                                     <td className="px-4 py-3 text-center font-bold text-gray-900 tabular-nums">{line.qty.toLocaleString('id-ID')}</td>
                                     <td className="px-4 py-3 text-center print:hidden">
                                         <button
@@ -381,7 +381,7 @@ export default function LaporanBarangKeluar() {
                             <span className="font-mono font-bold text-blue-600">{selectedDetail.spk}</span>
                         </DetailRow>
                         <DetailRow label="Tanggal">
-                            <span className="font-medium text-gray-800">{displayDate(selectedDetail.date)}</span>
+                            <span className="font-medium text-gray-800">{formatDate(selectedDetail.date)}</span>
                         </DetailRow>
                         <DetailRow label="Client / Item">
                             <span className="font-medium text-gray-800">{selectedDetail.clientName} / {selectedDetail.itemName}</span>

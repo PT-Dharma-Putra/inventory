@@ -59,7 +59,8 @@ export default function DashboardLayout({
     );
   }
 
-  const userName = user.username;
+  const userName = user.fullName || user.username;
+  const userJabatan = user.position || (user.isSuperadmin ? "Super Admin" : user.roleName || "Guest");
 
   return (
     <div className="min-h-screen bg-gray-50 flex flex-col md:flex-row font-sans">
@@ -146,16 +147,13 @@ export default function DashboardLayout({
              >
                <PanelLeft className="w-5 h-5" />
              </button>
-             <div className="relative w-full max-w-md">
-                <input type="text" placeholder="Search anything..." className="w-full bg-gray-100/50 text-gray-700 text-sm rounded-full px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:bg-white transition-all"/>
-             </div>
           </div>
 
           <div className="flex items-center gap-4">
              <NotificationBell />
              <div className=" flex-col items-end hidden md:flex">
                 <span className="text-sm font-semibold text-gray-800">{userName || "User"}</span>
-                <span className="text-xs text-gray-500">{user.isSuperadmin ? "Super Admin" : user.roleName || "Guest"}</span>
+                <span className="text-xs text-gray-500">{userJabatan}</span>
              </div>
              <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 font-bold shadow-inner">
                {userName?.charAt(0) || "U"}

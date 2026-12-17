@@ -88,14 +88,14 @@ describe('DataBarang superadmin: kolom harga', () => {
   });
 
   it('menampilkan tanggal harga dan menyembunyikannya saat mode edit', async () => {
-    setup({}, {}, { rows: [{ ...item, priceUpdatedAt: '2026-11-23' }] });
+    setup({}, {}, { rows: [{ ...item, priceUpdatedAt: '2026-11-23T03:00:00.000Z' }] });
     const row = (await screen.findByText('Barang 1')).closest('tr');
-    expect(within(row!).getByText('per 23-11-2026')).toBeTruthy();
+    expect(within(row!).getByText('per 23/11/2026 10:00 WIB')).toBeTruthy();
     fireEvent.click(screen.getByText('Mode Edit'));
     await waitFor(() => expect(screen.getByLabelText('Harga Barang 1')).toBeTruthy());
     expect(screen.getByLabelText('Harga Barang 1').classList.contains('text-right')).toBe(true);
     expect(screen.queryByLabelText('Supplier Barang 1')).toBeNull();
-    expect(screen.queryByText('per 23-11-2026')).toBeNull();
+    expect(screen.queryByText('per 23/11/2026 10:00 WIB')).toBeNull();
   });
 });
 
@@ -264,6 +264,18 @@ describe('DataBarang superadmin: Hapus Semua (sementara)', () => {
 });
 
 describe('DataBarang superadmin: Sesuaikan Stok', () => {
+  it('menerima angka desimal (koma atau titik, maksimal 3 angka) dan mengirimnya sebagai angka', async () => {
+    const api = setup({}, { 'PATCH /api/v1/items/1/stock': item }, { user: { id: 1, username: 'u', email: 'u@x.id', roleId: 1, roleName: 'SA', isSuperadmin: true, permissions: [] } });
+    await screen.findByText('Barang 1');
+    fireEvent.click(rowAction('Barang 1', 'Sesuaikan stok'));
+    const delta = screen.getByPlaceholderText('Contoh: 10 atau -5') as HTMLInputElement;
+    fireEvent.change(delta, { target: { value: '-2,5678abc' } });
+    expect(delta.value).toBe('-2,567');
+    fireEvent.change(screen.getByPlaceholderText(/Contoh: Penerimaan/), { target: { value: 'koreksi' } });
+    fireEvent.click(screen.getByText('Simpan'));
+    await waitFor(() => expect(api.calls('PATCH /api/v1/items/1/stock')).toHaveLength(1));
+    expect(api.calls('PATCH /api/v1/items/1/stock')[0].body).toEqual({ delta: -2.567, reason: 'koreksi' });
+  });
   it('retry setelah gagal memakai Idempotency-Key yang sama; penyesuaian berikutnya memakai key baru', async () => {
     let n = 0;
     const api = setup({}, { 'PATCH /api/v1/items/1/stock': () => (++n === 1 ? fail(500, 'timeout') : item) }, { user: { id: 1, username: 'u', email: 'u@x.id', roleId: 1, roleName: 'SA', isSuperadmin: true, permissions: [] } });
@@ -311,9 +323,9 @@ describe('DataBarang superadmin: pemetaan supplier massal', () => {
     openBulkMenu();
     fireEvent.click(screen.getByRole('menuitem', { name: 'Edit Supplier' }));
     const dialog = within(screen.getByRole('dialog'));
-    fireEvent.click(dialog.getByRole('button', { name: 'Supplier' }));
+    fireEvent.click(dialog.getByRole('combobox', { name: 'Supplier' }));
     fireEvent.click(dialog.getByRole('option', { name: 'PT Kayu' }));
-    fireEvent.click(dialog.getByRole('button', { name: 'Supplier' }));
+    fireEvent.click(dialog.getByRole('combobox', { name: 'Supplier' }));
     fireEvent.click(dialog.getByRole('option', { name: 'CV Baja' }));
     fireEvent.click(dialog.getByRole('button', { name: 'Tinjau 2 Barang' }));
     fireEvent.click(dialog.getByRole('button', { name: 'Simpan 2 Barang' }));

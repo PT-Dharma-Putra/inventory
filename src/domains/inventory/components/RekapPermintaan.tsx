@@ -4,7 +4,7 @@ import { escapeHtml } from '@/shared/lib/escape-html';
 import React, { useState } from 'react';
 import { Search, Eye, Loader2, AlertCircle, Inbox, X } from 'lucide-react';
 import { exportRequestsReport, getMaterialRequest, getRequestsReport } from '@/domains/inventory/api';
-import { displayDate, monthStart, todayIso } from '@/domains/inventory/date';
+import { monthStart, todayIso } from '@/domains/inventory/date';
 import type { MaterialRequestDetail, MaterialRequestStatus } from '@/domains/inventory/types';
 import { ApiError } from '@/shared/lib/api-client';
 import { useApiData } from '@/shared/lib/use-api-data';
@@ -15,6 +15,7 @@ import { ExportExcellButton, PrintPdfButton } from '@/shared/components/Tombol';
 import SortableTh, { useSort } from '@/shared/components/SortableTh';
 import { cetakHtml } from '@/shared/lib/print-html';
 import Modal from '@/shared/components/Modal';
+import { formatDate } from '@/shared/lib/format-date';
 
 const PAGE_SIZE = 20;
 
@@ -100,12 +101,12 @@ export default function RekapPermintaan(){
 
         const rowsToPrint = anySelected ? rows.filter((r) => selected.has(r.id)) : rows;
         const statusText = filterStatus === 'ALL' ? 'Semua Status' : STATUS_LABEL[filterStatus].label;
-        const periodeText = `${startDate ? displayDate(startDate) : '-'} s/d ${endDate ? displayDate(endDate) : '-'}`;
+        const periodeText = `${startDate ? formatDate(startDate) : '-'} s/d ${endDate ? formatDate(endDate) : '-'}`;
 
         const bodyRows = rowsToPrint.map((item) => `
             <tr>
             <td class="center">${(page - 1) * PAGE_SIZE + rows.indexOf(item) + 1}</td>
-            <td>${escapeHtml(displayDate(item.requestDate))}</td>
+            <td>${escapeHtml(formatDate(item.requestDate))}</td>
             <td>${escapeHtml(item.spk)}</td>
             <td>${escapeHtml(item.clientName)}</td>
             <td>${escapeHtml(String(item.productionItem))}<div class="sub">${item.lineCount} barang</div></td>
@@ -310,7 +311,7 @@ export default function RekapPermintaan(){
                                     className={`transition-colors ${selected.has(item.id) ? 'bg-orange-50/40' : 'hover:bg-blue-50/30'} ${anySelected && !selected.has(item.id) ? 'print:hidden' : ''}`}
                                 >
                                 <td className="px-4 py-3 text-center text-gray-400 tabular-nums">{(page - 1) * PAGE_SIZE + index + 1}</td>
-                                <td className="px-4 py-3 text-gray-700 font-medium whitespace-nowrap">{displayDate(item.requestDate)}</td>
+                                <td className="px-4 py-3 text-gray-700 font-medium whitespace-nowrap">{formatDate(item.requestDate)}</td>
                                 <td className="px-4 py-3 font-mono font-semibold text-blue-600">{item.spk}</td>
                                 <td className="px-4 py-3 font-medium text-gray-900">{item.clientName}</td>
                                 <td className="px-4 py-3 text-right text-gray-700">
@@ -370,7 +371,7 @@ export default function RekapPermintaan(){
                             <span className="font-mono font-bold text-blue-600">{detail.spk}</span>
                         </DetailRow>
                         <DetailRow label="Tgl Permintaan">
-                            <span className="font-medium text-gray-800">{displayDate(detail.requestDate)}</span>
+                            <span className="font-medium text-gray-800">{formatDate(detail.requestDate)}</span>
                         </DetailRow>
                         <DetailRow label="Klien / Item Produksi">
                             <span className="font-medium text-gray-800">{detail.clientName} / {detail.productionItem}</span>

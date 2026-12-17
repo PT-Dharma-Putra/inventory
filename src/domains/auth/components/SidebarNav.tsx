@@ -5,7 +5,7 @@ import Link from "next/link";
 import { visibleNav, type NavTheme } from "../nav";
 import { dashboardPathFor } from "../api";
 import type { AuthUser } from "../types";
-import { Bell, BriefcaseBusiness, ChevronDown, KeyRound, LayoutDashboard, ShieldCheck, Users, Folder, MessageSquareWarning, ScrollText } from "lucide-react";
+import { Bell, BriefcaseBusiness, ChevronDown, Building2, KeyRound, LayoutDashboard, ShieldCheck, Users, Folder, MessageSquareWarning, ScrollText } from "lucide-react";
 import LaporMasalahButton from "./LaporMasalahButton";
 
 // Tailwind needs full class names, so each theme lists them literally.
@@ -146,6 +146,10 @@ export default function SidebarNav({ user, pathname, onNavigate }: Props) {
         <Link href="/dashboard/superadmin/roles" onClick={onNavigate} className={topLink(checkActive(pathname, "/dashboard/superadmin/roles"))}>
           <KeyRound className="w-5 h-5" />
           <span className="font-medium">Kelola Role</span>
+        </Link>
+        <Link href="/dashboard/superadmin/pengaturan/profil-perusahaan" onClick={onNavigate} className={topLink(checkActive(pathname, "/dashboard/superadmin/pengaturan"))}>
+          <Building2 className="w-5 h-5" />
+          <span className="font-medium">Profil Perusahaan</span>
         </Link>
         </>
       )}

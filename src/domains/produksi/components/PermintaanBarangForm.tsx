@@ -6,7 +6,7 @@ import { createMaterialRequest } from '@/domains/inventory/api';
 import type { MaterialRequestDetail } from '@/domains/inventory/types';
 import { useItemSearch } from '@/domains/inventory/use-item-search';
 import PilihJenisBarangKeluarModal from '@/domains/inventory/components/barang-keluar/PilihJenisBarangKeluarModal';
-import FormBarangKeluarModal from '@/domains/inventory/components/barang-keluar/modals/FormBarangKeluarModal';
+import BarangKeluarFormModal from '@/domains/inventory/components/barang-keluar/modals/BarangKeluarFormModal';
 import PreviewBarangKeluarModal from '@/domains/inventory/components/barang-keluar/modals/PreviewBarangKeluarModal';
 import { useFormBarangKeluar } from '@/domains/inventory/components/barang-keluar/useFormBarangKeluar';
 
@@ -42,7 +42,8 @@ function FormBody({ onCancel, onSaved, onActionError }: Props) {
 
   return <>
     {!f.isOpen && <PilihJenisBarangKeluarModal label="Permintaan Barang" onClose={onCancel} onSelect={f.open} />}
-    {f.isOpen && !f.previewOpen && <FormBarangKeluarModal
+    {f.isOpen && !f.previewOpen && <BarangKeluarFormModal
+      mode="create"
       f={{ ...f, close: () => { if (!f.saving) { f.close(); onCancel(); } } }}
       itemSearch={itemSearch}
       requestMode
