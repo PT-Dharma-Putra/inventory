@@ -107,25 +107,27 @@ export default function DashboardLayout({
 
   return (
     <div className="min-h-screen bg-white flex flex-col md:flex-row font-sans">
-      {/* Sidebar for Desktop */}
-      <aside className={`hidden ${sidebarOpen ? 'md:flex' : ''} flex-col w-64 shrink-0 bg-white shadow-xl border-r border-gray-100 z-10 md:sticky md:top-0 md:h-screen self-start`}>
-        <div className="flex items-center justify-between h-14 shrink-0 border-b border-gray-100 pl-5 pr-3">
-          <div className="flex items-center gap-2">
-            <Package className="w-6 h-6 text-blue-600" />
-            <span className="text-lg font-bold bg-linear-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">DPSA Sys</span>
-          </div>
+      {/* Sidebar for Desktop: penuh (w-60) atau rail ikon (w-14) */}
+      <aside className={`hidden md:flex flex-col ${sidebarOpen ? 'w-60' : 'w-14'} shrink-0 bg-white shadow-xl border-r border-gray-100 z-10 md:sticky md:top-0 md:h-screen self-start transition-[width]`}>
+        <div className={`flex items-center h-14 shrink-0 border-b border-gray-100 ${sidebarOpen ? 'justify-between pl-5 pr-3' : 'justify-center'}`}>
+          {sidebarOpen && (
+            <div className="flex items-center gap-2">
+              <Package className="w-6 h-6 text-blue-600" />
+              <span className="text-lg font-bold bg-linear-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">DPSA Sys</span>
+            </div>
+          )}
           <button
             onClick={toggleSidebar}
             className="p-2 text-gray-500 rounded-lg hover:bg-gray-100"
-            aria-label="Tutup sidebar"
-            title="Tutup sidebar (Ctrl+B)"
+            aria-label={sidebarOpen ? 'Tutup sidebar' : 'Buka sidebar'}
+            title={sidebarOpen ? 'Tutup sidebar (Ctrl+B)' : 'Buka sidebar (Ctrl+B)'}
           >
-            <PanelLeftClose className="w-5 h-5" />
+            {sidebarOpen ? <PanelLeftClose className="w-5 h-5" /> : <PanelLeftOpen className="w-5 h-5" />}
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto py-6 px-4">
-          <SidebarNav user={user} pathname={pathname} />
+        <div className={`flex-1 overflow-y-auto py-4 ${sidebarOpen ? 'px-3' : 'px-2'}`}>
+          <SidebarNav user={user} pathname={pathname} rail={!sidebarOpen} />
         </div>
 
       </aside>
@@ -144,7 +146,7 @@ export default function DashboardLayout({
                 <X className="w-5 h-5" />
               </button>
             </div>
-            <div className="flex-1 overflow-y-auto py-6 px-4">
+            <div className="flex-1 overflow-y-auto py-4 px-3">
               <SidebarNav user={user} pathname={pathname} onNavigate={() => setMobileNavOpen(false)} />
             </div>
           </aside>
@@ -163,16 +165,6 @@ export default function DashboardLayout({
             >
               <Menu className="w-5 h-5" />
             </button>
-            {!sidebarOpen && (
-              <button
-                onClick={toggleSidebar}
-                className="hidden md:inline-flex p-2 -ml-2 text-gray-500 rounded-lg hover:bg-gray-100"
-                aria-label="Buka sidebar"
-                title="Buka sidebar (Ctrl+B)"
-              >
-                <PanelLeftOpen className="w-5 h-5" />
-              </button>
-            )}
             <nav aria-label="Breadcrumb" className="hidden sm:flex items-center gap-1.5 text-sm text-gray-500 min-w-0">
               {trail.map((c, i) => (
                 <React.Fragment key={`${c.label}-${i}`}>

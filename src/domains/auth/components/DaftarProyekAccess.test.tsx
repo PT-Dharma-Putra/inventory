@@ -18,7 +18,7 @@ describe('Daftar Proyek untuk semua role', () => {
     installFakeApi({ 'GET /api/v1/tracking/spk': [{ noSpk: 'SPK-1', client: 'PT Contoh', projectName: 'Proyek Contoh' }] });
     render(<AuthUserProvider user={user}><SidebarNav user={user} pathname={path} /><DaftarProyek /></AuthUserProvider>);
     expect(canAccess(user, path)).toBe(true);
-    expect(screen.getByRole('link', { name: 'Daftar Proyek' }).getAttribute('href')).toBe(path);
+    expect(screen.getByRole('link', { name: 'Daftar proyek' }).getAttribute('href')).toBe(path);
     expect(await screen.findByText('SPK-1')).toBeTruthy();
     expect(screen.getByText('PT Contoh')).toBeTruthy();
     expect(screen.getByText('Proyek Contoh')).toBeTruthy();
@@ -29,7 +29,7 @@ describe('Daftar Proyek untuk semua role', () => {
     installFakeApi({ 'GET /api/v1/tracking/spk': [{ noSpk: 'SPK-1', client: 'PT Contoh' }] });
     render(<AuthUserProvider user={user}><SidebarNav user={user} pathname={path} /><DaftarProyek /></AuthUserProvider>);
     expect(canAccess(user, path)).toBe(true);
-    expect(screen.getByRole('link', { name: 'Daftar Proyek' }).getAttribute('href')).toBe(path);
+    expect(screen.getByRole('link', { name: 'Daftar proyek' }).getAttribute('href')).toBe(path);
     expect(await screen.findByText('SPK-1')).toBeTruthy();
   });
 });

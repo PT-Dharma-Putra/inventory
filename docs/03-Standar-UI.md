@@ -25,8 +25,33 @@ Catatan ini menjelaskan standar tampilan frontend seperti yang sudah dibangun: k
 - Breadcrumb dihitung oleh `breadcrumbFor` (`src/domains/auth/breadcrumb.ts`) dari `NAV_DIVISIONS` dan path saat ini, tanpa konfigurasi per halaman. Crumb sebelum judul berwarna `text-sm text-gray-500` dan menjadi tautan bila menu punya tujuan. Halaman turunan (mis. detail) menampilkan menu induknya sebagai tautan.
 - Judul halaman adalah satu-satunya `<h1>` dan tampil di header sebagai crumb terakhir (`text-base font-semibold text-gray-900`). Halaman tidak menulis judul besar di dalam isi. Setiap halaman memasang `<PageTitle title description notice />`; tanpa itu judulnya nama menu di sidebar. `document.title` menjadi `<judul> · DPSA Sys`.
 - Deskripsi halaman tidak ditulis sebagai paragraf. Ia tampil di tombol ⓘ di samping judul (popover). `notice` (`dismissKey` dan `title` dari `Notice` halaman) menambah tombol ⓘ kedua yang menampilkan kembali pemberitahuan yang sudah ditutup.
-- Tombol buka-tutup sidebar ada di baris logo sidebar (ikon « , label "Tutup sidebar"), setinggi header supaya garisnya sejajar. Saat sidebar tertutup, ikon » ("Buka sidebar") muncul di kiri header. Ctrl+B atau Cmd+B juga membukanya, kecuali saat mengetik. Pilihan disimpan di `localStorage` (`sidebarOpen`).
+- Tombol buka-tutup sidebar ada di baris logo sidebar (ikon « atau »), setinggi header supaya garisnya sejajar. Ctrl+B atau Cmd+B juga membukanya, kecuali saat mengetik. Pilihan disimpan di `localStorage` (`sidebarOpen`). Di desktop, sidebar yang ditutup menjadi rail ikon selebar `w-14` dengan tooltip (`title`); di layar kecil sidebar berupa drawer.
 - Area isi berlatar putih. Halaman daftar memakai `-m-4 md:-m-6` untuk melebar penuh; halaman form dan dashboard tetap berpadding dan boleh memakai kartu.
+
+### Sidebar
+
+- `SidebarNav` (`src/domains/auth/components/SidebarNav.tsx`) membaca menu dari `NAV_DIVISIONS` lewat `visibleNav`. Hanya dua tingkat: label grup (`text-xs font-medium text-gray-500`, huruf kecil kecuali awal kalimat, bisa dilipat) dan item setinggi `h-8` (sidebar selebar `w-60`), satu baris dengan `truncate` dan tooltip `title`.
+- Item aktif `bg-primary-tint text-primary font-medium`; hover `bg-primary/5`. Item boleh punya `badge?: number` (pil kecil di kanan); belum ada item yang mengisinya.
+- Label menu memakai huruf kecil kecuali awal kalimat dan tidak mengulang nama grup (di bawah Laporan: "Barang masuk", bukan "Rekap Data Barang Masuk"). Judul halaman (`PageTitle`) tidak ikut berubah.
+- Pengguna biasa melihat divisinya saja. Superadmin melihat pemilih "Lihat sebagai" (titik aksen divisi) tepat di bawah logo, lalu Dashboard, Notifikasi, Daftar proyek, menu satu divisi yang dipilih, grup "Master data" dan "Persetujuan" (terlipat kecuali sedang dibuka), dan grup "Sistem" (Users, Roles, Log aktivitas, Laporan masalah, Profil perusahaan) terlipat di bawah. Item aktif hanya satu: href terpanjang yang cocok. Bawaannya divisi dari path saat ini, kalau tidak ada divisi pilihan terakhir (`localStorage` `navDivision:<userId>`), kalau tidak ada divisi pertama.
+
+### Menu tersembunyi
+
+Entri `hidden: true` di `nav.ts` tidak tampil di menu, tetapi routenya tetap ada dan tetap dijaga `canAccess`. Alasannya dicatat di komentar pada entri itu.
+
+| Href | Menu | Alasan |
+|---|---|---|
+| `/dashboard/gudang-barang-jadi/*` (seluruh divisi) | Gudang Barang Jadi | Duplikat Gudang: memakai ulang layar Gudang |
+| `/dashboard/gudang/transaksi/ceklist-dokubah` | Checklist dokubah | Halaman jalan, belum dipakai pengguna |
+| `/dashboard/ppic/master/penawaran-harga` | Penawaran harga | Halaman jalan, belum dipakai pengguna |
+| `/dashboard/ppic/transaksi/dokubah` | Dokubah | Halaman jalan, belum dipakai pengguna |
+| `/dashboard/ppic/transaksi/spk-mutasi-internal` | SPK internal & mutasi stok | Halaman jalan, belum dipakai pengguna |
+| `/dashboard/ppic/laporan/rekap-dokubah` | Dokubah | Halaman jalan, belum dipakai pengguna |
+| `/dashboard/ppic/laporan/rekap-mutasi` | Mutasi barang | Halaman jalan, belum dipakai pengguna |
+| `/dashboard/ppic/laporan/rekap-stock` | Stock opname & mutasi stok | Halaman jalan, belum dipakai pengguna |
+| `/dashboard/purchasing/transaksi/penawaran-harga` | Penawaran harga / SPH | Halaman jalan, belum dipakai pengguna |
+| `/dashboard/keuangan/laporan/rekap-permintaan` | Permintaan | Halaman jalan, belum dipakai pengguna |
+| `/dashboard/produksi/transaksi/permintaan-barang` | Permintaan barang | Flag `PERMINTAAN_BARANG_ENABLED` mati |
 
 ### Halaman daftar
 

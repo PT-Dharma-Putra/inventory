@@ -9,6 +9,8 @@ export interface NavItem {
   anyOf?: string[];
   // Disembunyikan dari menu, tetapi tetap dipakai guard route (mis. fitur yang belum dipakai).
   hidden?: boolean;
+  // Jumlah antrean di kanan item (pil kecil); kosong/0 = tidak tampil. Belum diisi sumber data mana pun.
+  badge?: number;
 }
 
 export interface NavGroup {
@@ -50,22 +52,21 @@ export const NAV_DIVISIONS: NavDivision[] = [
     anyOf: [],
     groups: [
       {
-        title: "Master",
+        title: "Master data",
         items: [
-          { href: "/dashboard/superadmin/master/data-supplier", label: "Data Supplier" },
-          { href: "/dashboard/superadmin/master/data-lokasi", label: "Data Lokasi" },
-          { href: "/dashboard/superadmin/master/data-barang", label: "Data Barang" },
+          { href: "/dashboard/superadmin/master/data-supplier", label: "Data supplier" },
+          { href: "/dashboard/superadmin/master/data-lokasi", label: "Data lokasi" },
+          { href: "/dashboard/superadmin/master/data-barang", label: "Data barang" },
           { href: "/dashboard/superadmin/master/kategori", label: "Kategori" },
           { href: "/dashboard/superadmin/master/satuan", label: "Satuan" },
         ],
       },
       {
-        title: "Transaksi",
-        items: [{ href: "/dashboard/superadmin/transaksi/pengajuan-edit-barang-keluar", label: "Pengajuan Edit Barang Keluar" }],
-      },
-      {
-        title: "Laporan",
-        items: [{ href: "/dashboard/superadmin/laporan/riwayat-edit-barang-keluar", label: "Riwayat Edit Barang Keluar" }],
+        title: "Persetujuan",
+        items: [
+          { href: "/dashboard/superadmin/transaksi/pengajuan-edit-barang-keluar", label: "Pengajuan edit" },
+          { href: "/dashboard/superadmin/laporan/riwayat-edit-barang-keluar", label: "Riwayat edit" },
+        ],
       },
     ],
   },
@@ -81,30 +82,29 @@ export const NAV_DIVISIONS: NavDivision[] = [
       {
         title: "Master",
         items: [
-          { href: "/dashboard/gudang/master/data-lokasi", label: "Data Lokasi", anyOf: ["location.view"] },
-          { href: "/dashboard/gudang/master/data-barang", label: "Data Barang", anyOf: ["item.view"] },
+          { href: "/dashboard/gudang/master/data-lokasi", label: "Data lokasi", anyOf: ["location.view"] },
+          { href: "/dashboard/gudang/master/data-barang", label: "Data barang", anyOf: ["item.view"] },
         ],
       },
       {
         title: "Transaksi",
         items: [
-          { href: "/dashboard/gudang/transaksi/barang-masuk", label: "Barang Masuk", anyOf: ["inbound.view"] },
-          { href: "/dashboard/gudang/transaksi/barang-keluar", label: "Barang Keluar", anyOf: ["outbound.view"] },
-           { href: "/dashboard/gudang/transaksi/ceklist-dokubah", label: "Checklist Dokubah", anyOf: ["checklist-dokubah.view"], hidden: true },
-          { href: "/dashboard/gudang/transaksi/stock-opname", label: "Stock Opname", anyOf: ["stock-opname.view"] },
-          { href: "/dashboard/gudang/transaksi/pemutihan-stok", label: "Pemutihan Stok", anyOf: ["stock-reconciliation.view"] },
-          { href: "/dashboard/gudang/transaksi/permintaan-pembelian", label: "Permintaan Pembelian", anyOf: ["purchase-request.create"] },
+          { href: "/dashboard/gudang/transaksi/barang-masuk", label: "Barang masuk", anyOf: ["inbound.view"] },
+          { href: "/dashboard/gudang/transaksi/barang-keluar", label: "Barang keluar", anyOf: ["outbound.view"] },
+          { href: "/dashboard/gudang/transaksi/ceklist-dokubah", label: "Checklist dokubah", anyOf: ["checklist-dokubah.view"], hidden: true }, // tersembunyi: halaman jalan, belum dipakai pengguna
+          { href: "/dashboard/gudang/transaksi/stock-opname", label: "Stock opname", anyOf: ["stock-opname.view"] },
+          { href: "/dashboard/gudang/transaksi/pemutihan-stok", label: "Pemutihan stok", anyOf: ["stock-reconciliation.view"] },
+          { href: "/dashboard/gudang/transaksi/permintaan-pembelian", label: "Permintaan pembelian", anyOf: ["purchase-request.create"] },
         ],
       },
       {
         title: "Laporan",
         items: [
-          { href: "/dashboard/gudang/laporan/barang-masuk", label: "Rekap Data Barang Masuk", anyOf: ["report.view"] },
-          { href: "/dashboard/gudang/laporan/barang-keluar", label: "Rekap Data Barang Keluar", anyOf: ["report.view"] },
-          { href: "/dashboard/gudang/laporan/rekap-permintaan", label: "Rekap Permintaan", anyOf: ["report.view"] },
-          { href: "/dashboard/gudang/laporan/stock-opname", label: "Rekap Stok Opname", anyOf: ["report.view"] },
-          { href: "/dashboard/gudang/laporan/dokubah", label: "Rekap Dokubah", anyOf: ["dokubah.view"], hidden: true },
-          { href: "/dashboard/gudang/laporan/kartu-stok", label: "Kartu Stok", anyOf: ["item.view"] },
+          { href: "/dashboard/gudang/laporan/barang-masuk", label: "Barang masuk", anyOf: ["report.view"] },
+          { href: "/dashboard/gudang/laporan/barang-keluar", label: "Barang keluar", anyOf: ["report.view"] },
+          { href: "/dashboard/gudang/laporan/rekap-permintaan", label: "Permintaan", anyOf: ["report.view"] },
+          { href: "/dashboard/gudang/laporan/stock-opname", label: "Stock opname", anyOf: ["report.view"] },
+          { href: "/dashboard/gudang/laporan/kartu-stok", label: "Kartu stok", anyOf: ["item.view"] },
           { href: "/dashboard/gudang/laporan/realisasi-dokubah", label: "Realisasi SPK", anyOf: ["dokubah.view"] },
         ],
       },
@@ -119,31 +119,30 @@ export const NAV_DIVISIONS: NavDivision[] = [
     // Own routes (re-exporting the Gudang screens) so only one division's link lights up in the sidebar.
     // report.view is shared with PPIC reports, so it must not open the Gudang division by itself.
     anyOf: ["inbound.view", "outbound.view", "stock-opname.view", "location.view"],
-    hidden: true,
+    hidden: true, // tersembunyi: duplikat Gudang (memakai ulang layar Gudang)
     groups: [
       {
         title: "Master",
         items: [
-          { href: "/dashboard/gudang-barang-jadi/master/data-barang", label: "Data Barang", anyOf: ["item.view"] },
-          { href: "/dashboard/gudang-barang-jadi/master/data-lokasi", label: "Data Lokasi", anyOf: ["location.view"] },
+          { href: "/dashboard/gudang-barang-jadi/master/data-barang", label: "Data barang", anyOf: ["item.view"] },
+          { href: "/dashboard/gudang-barang-jadi/master/data-lokasi", label: "Data lokasi", anyOf: ["location.view"] },
         ],
       },
       {
         title: "Transaksi",
         items: [
-          { href: "/dashboard/gudang-barang-jadi/transaksi/barang-masuk", label: "Barang Masuk", anyOf: ["inbound.view"] },
-          { href: "/dashboard/gudang-barang-jadi/transaksi/barang-keluar", label: "Barang Keluar", anyOf: ["outbound.view"] },
-          { href: "/dashboard/gudang-barang-jadi/transaksi/stock-opname", label: "Stock Opname", anyOf: ["stock-opname.view"] },
+          { href: "/dashboard/gudang-barang-jadi/transaksi/barang-masuk", label: "Barang masuk", anyOf: ["inbound.view"] },
+          { href: "/dashboard/gudang-barang-jadi/transaksi/barang-keluar", label: "Barang keluar", anyOf: ["outbound.view"] },
+          { href: "/dashboard/gudang-barang-jadi/transaksi/stock-opname", label: "Stock opname", anyOf: ["stock-opname.view"] },
         ],
       },
       {
         title: "Laporan",
         items: [
-          { href: "/dashboard/gudang-barang-jadi/laporan/barang-masuk", label: "Rekap Data Barang Masuk", anyOf: ["report.view"] },
-          { href: "/dashboard/gudang-barang-jadi/laporan/barang-keluar", label: "Rekap Data Barang Keluar", anyOf: ["report.view"] },
-          { href: "/dashboard/gudang-barang-jadi/laporan/rekap-permintaan", label: "Rekap Permintaan", anyOf: ["report.view"] },
-          { href: "/dashboard/gudang-barang-jadi/laporan/stock-opname", label: "Rekap Stok Opname", anyOf: ["report.view"] },
-          { href: "/dashboard/gudang-barang-jadi/laporan/dokubah", label: "Rekap Dokubah", anyOf: ["dokubah.view"], hidden: true},
+          { href: "/dashboard/gudang-barang-jadi/laporan/barang-masuk", label: "Barang masuk", anyOf: ["report.view"] },
+          { href: "/dashboard/gudang-barang-jadi/laporan/barang-keluar", label: "Barang keluar", anyOf: ["report.view"] },
+          { href: "/dashboard/gudang-barang-jadi/laporan/rekap-permintaan", label: "Permintaan", anyOf: ["report.view"] },
+          { href: "/dashboard/gudang-barang-jadi/laporan/stock-opname", label: "Stock opname", anyOf: ["report.view"] },
         ],
       },
     ],
@@ -160,30 +159,29 @@ export const NAV_DIVISIONS: NavDivision[] = [
       {
         title: "Master",
         items: [
-          { href: "/dashboard/ppic/master/data-barang", label: "Data Barang", anyOf: ["item.view"] },
-          { href: "/dashboard/ppic/master/penawaran-harga", label: "Penawaran Harga", anyOf: ["penawaran-harga.view"], hidden: true },
+          { href: "/dashboard/ppic/master/data-barang", label: "Data barang", anyOf: ["item.view"] },
+          { href: "/dashboard/ppic/master/penawaran-harga", label: "Penawaran harga", anyOf: ["penawaran-harga.view"], hidden: true }, // tersembunyi: halaman jalan, belum dipakai pengguna
         ],
       },
       {
         title: "Transaksi",
         items: [
-          { href: "/dashboard/ppic/transaksi/dokubah", label: "Dokubah", anyOf: ["dokubah.view"], hidden: true },
-          { href: "/dashboard/ppic/transaksi/stock-opname", label: "Stok Opname", anyOf: ["stock-opname.view", "stock-opname.open"] },
-          { href: "/dashboard/ppic/transaksi/pemutihan-stok", label: "Pemutihan Stok", anyOf: ["stock-reconciliation.view"] },
-          { href: "/dashboard/ppic/transaksi/spk-mutasi-internal", label: "SPK Internal & Mutasi Stok", anyOf: ["spk-internal.view"], hidden: true },
-          { href: "/dashboard/ppic/transaksi/permintaan-pembelian", label: "Permintaan Pembelian", anyOf: ["purchase-request.approve", "purchase-request.create"] },
-          { href: "/dashboard/ppic/transaksi/pengajuan-edit-barang-keluar", label: "Pengajuan Edit Barang Keluar", anyOf: ["material-request.create"] },
-          { href: "/dashboard/ppic/transaksi/approval", label: "Approval", anyOf: ["material-request.create", "purchase-request.create"], hidden: true },
+          { href: "/dashboard/ppic/transaksi/dokubah", label: "Dokubah", anyOf: ["dokubah.view"], hidden: true }, // tersembunyi: halaman jalan, belum dipakai pengguna
+          { href: "/dashboard/ppic/transaksi/stock-opname", label: "Stock opname", anyOf: ["stock-opname.view", "stock-opname.open"] },
+          { href: "/dashboard/ppic/transaksi/pemutihan-stok", label: "Pemutihan stok", anyOf: ["stock-reconciliation.view"] },
+          { href: "/dashboard/ppic/transaksi/spk-mutasi-internal", label: "SPK internal & mutasi stok", anyOf: ["spk-internal.view"], hidden: true }, // tersembunyi: halaman jalan, belum dipakai pengguna
+          { href: "/dashboard/ppic/transaksi/permintaan-pembelian", label: "Permintaan pembelian", anyOf: ["purchase-request.approve", "purchase-request.create"] },
+          { href: "/dashboard/ppic/transaksi/pengajuan-edit-barang-keluar", label: "Pengajuan edit barang keluar", anyOf: ["material-request.create"] },
         ],
       },
       {
         title: "Laporan",
         items: [
-          { href: "/dashboard/ppic/laporan/rekap-dokubah", label: "Rekap Dokubah", anyOf: ["dokubah.view"], hidden: true },
-          { href: "/dashboard/ppic/laporan/rekap-mutasi", label: "Rekap Mutasi Barang", anyOf: ["report.view"], hidden: true },
-          { href: "/dashboard/ppic/laporan/rekap-stock", label: "Rekap Stok Opname & Mutasi Stok", anyOf: ["report.view"], hidden: true },
-          { href: "/dashboard/ppic/laporan/rekap-pembelian", label: "Rekap Pembelian", anyOf: ["purchase-request.create", "purchase-request.approve"] },
-          { href: "/dashboard/ppic/laporan/PO-barang", label: "Lihat PO Barang", anyOf: ["purchase-order.view"] },
+          { href: "/dashboard/ppic/laporan/rekap-dokubah", label: "Dokubah", anyOf: ["dokubah.view"], hidden: true }, // tersembunyi: halaman jalan, belum dipakai pengguna
+          { href: "/dashboard/ppic/laporan/rekap-mutasi", label: "Mutasi barang", anyOf: ["report.view"], hidden: true }, // tersembunyi: halaman jalan, belum dipakai pengguna
+          { href: "/dashboard/ppic/laporan/rekap-stock", label: "Stock opname & mutasi stok", anyOf: ["report.view"], hidden: true }, // tersembunyi: halaman jalan, belum dipakai pengguna
+          { href: "/dashboard/ppic/laporan/rekap-pembelian", label: "Pembelian", anyOf: ["purchase-request.create", "purchase-request.approve"] },
+          { href: "/dashboard/ppic/laporan/PO-barang", label: "PO barang", anyOf: ["purchase-order.view"] },
           { href: "/dashboard/ppic/laporan/realisasi-spk", label: "Realisasi SPK", anyOf: ["report.view"] },
         ],
       },
@@ -200,26 +198,24 @@ export const NAV_DIVISIONS: NavDivision[] = [
       {
         title: "Master",
         items: [
-          { href: "/dashboard/purchasing/master/data-supplier", label: "Data Supplier", anyOf: ["supplier.view"] },
-          { href: "/dashboard/purchasing/master/data-barang", label: "Data Barang", anyOf: ["item.view"] },
+          { href: "/dashboard/purchasing/master/data-supplier", label: "Data supplier", anyOf: ["supplier.view"] },
+          { href: "/dashboard/purchasing/master/data-barang", label: "Data barang", anyOf: ["item.view"] },
         ],
       },
       {
         // Placeholder pages for now; items without a dedicated permission use the division's own set.
         title: "Transaksi",
         items: [
-          { href: "/dashboard/purchasing/laporan/rekap-pembelian", label: "Permintaan Pembelian", anyOf: ["purchase-request.approve"] },
-          { href: "/dashboard/purchasing/transaksi/buat-po-barang", label: "PO Barang", anyOf: ["purchase-order.view", "purchase-order.create"] },
-          { href: "/dashboard/purchasing/transaksi/penawaran-harga", label: "Penawaran Harga / SPH", anyOf: ["penawaran-harga.view"], hidden: true },
-          { href: "/dashboard/purchasing/transaksi/retur-supplier", label: "Retur ke Supplier", anyOf: ["item.set-price", "supplier.create", "supplier.update"], hidden: true },
+          { href: "/dashboard/purchasing/laporan/rekap-pembelian", label: "Permintaan pembelian", anyOf: ["purchase-request.approve"] },
+          { href: "/dashboard/purchasing/transaksi/buat-po-barang", label: "PO barang", anyOf: ["purchase-order.view", "purchase-order.create"] },
+          { href: "/dashboard/purchasing/transaksi/penawaran-harga", label: "Penawaran harga / SPH", anyOf: ["penawaran-harga.view"], hidden: true }, // tersembunyi: halaman jalan, belum dipakai pengguna
         ],
       },
       {
         title: "Laporan",
         items: [
-          { href: "/dashboard/purchasing/laporan/barang-masuk", label: "Rekap Data Barang Masuk", anyOf: ["item.set-price", "supplier.create", "supplier.update"] },
-          { href: "/dashboard/purchasing/laporan/barang-keluar", label: "Rekap Data Barang Keluar", anyOf: ["item.set-price", "supplier.create", "supplier.update"] },
-          { href: "/dashboard/purchasing/laporan/stock-opname", label: "Rekap Stock Opname", anyOf: ["item.set-price", "supplier.create", "supplier.update"], hidden: true },
+          { href: "/dashboard/purchasing/laporan/barang-masuk", label: "Barang masuk", anyOf: ["report.view"] },
+          { href: "/dashboard/purchasing/laporan/barang-keluar", label: "Barang keluar", anyOf: ["report.view"] },
           { href: "/dashboard/purchasing/laporan/realisasi-spk", label: "Realisasi SPK", anyOf: ["report.view"] },
         ],
       },
@@ -235,10 +231,9 @@ export const NAV_DIVISIONS: NavDivision[] = [
     groups: [{
       title: "Laporan",
       items: [
-        { href: "/dashboard/keuangan/laporan/data-barang", label: "Data Barang", anyOf: ["report.view"] },
+        { href: "/dashboard/keuangan/laporan/data-barang", label: "Data barang", anyOf: ["report.view"] },
         { href: "/dashboard/keuangan/laporan/realisasi-spk", label: "Realisasi SPK", anyOf: ["report.view"] },
-        { href: "/dashboard/keuangan/laporan/rekap-permintaan", label: "Rekap Permintaan", anyOf: ["report.view"], hidden: true },
-        { href: "/dashboard/keuangan/laporan/stock-opname", label: "Rekap Stok Opname", anyOf: ["report.view"] , hidden: true},
+        { href: "/dashboard/keuangan/laporan/rekap-permintaan", label: "Permintaan", anyOf: ["report.view"], hidden: true }, // tersembunyi: halaman jalan, belum dipakai pengguna
       ],
     }],
   },
@@ -253,19 +248,19 @@ export const NAV_DIVISIONS: NavDivision[] = [
       {
         title: "Master",
         items: [
-          { href: "/dashboard/produksi/master/data-barang", label: "Data Barang", anyOf: ["item.view"] },
+          { href: "/dashboard/produksi/master/data-barang", label: "Data barang", anyOf: ["item.view"] },
         ],
       },
       {
         title: "Transaksi",
         items: [
-          { href: "/dashboard/produksi/transaksi/permintaan-barang", label: "Permintaan Barang", anyOf: ["material-request.view", "material-request.create"], hidden: !PERMINTAAN_BARANG_ENABLED },
+          { href: "/dashboard/produksi/transaksi/permintaan-barang", label: "Permintaan barang", anyOf: ["material-request.view", "material-request.create"], hidden: !PERMINTAAN_BARANG_ENABLED }, // tersembunyi: flag PERMINTAAN_BARANG_ENABLED
         ],
       },
       {
         title: "Laporan",
         items: [
-          { href: "/dashboard/produksi/laporan/PO-barang", label: "Lihat PO Barang", anyOf: ["purchase-order.view"] },
+          { href: "/dashboard/produksi/laporan/PO-barang", label: "PO barang", anyOf: ["purchase-order.view"] },
         ],
       },
     ],

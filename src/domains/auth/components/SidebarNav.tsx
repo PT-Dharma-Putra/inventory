@@ -1,217 +1,172 @@
 "use client";
 
-import React, { Suspense } from "react";
+import React, { Suspense, useState } from "react";
 import Link from "next/link";
-import { visibleNav, type NavTheme } from "../nav";
+import { visibleNav, NAV_DIVISIONS, type NavDivision, type NavGroup, type NavItem, type NavTheme } from "../nav";
 import { dashboardPathFor } from "../api";
 import type { AuthUser } from "../types";
-import { Bell, BriefcaseBusiness, ChevronDown, Building2, KeyRound, LayoutDashboard, ShieldCheck, Users, Folder, MessageSquareWarning, ScrollText } from "lucide-react";
+import { Bell, BriefcaseBusiness, Building2, ChevronDown, Folder, KeyRound, LayoutDashboard, MessageSquareWarning, ScrollText, Users, type LucideIcon } from "lucide-react";
+import SelectField from "@/shared/components/SelectField";
 import LaporMasalahButton from "./LaporMasalahButton";
 
-// Tailwind needs full class names, so each theme lists them literally.
-const THEME: Record<NavTheme, { summary: string; icon: string; border: string; heading: string; active: string; idle: string }> = {
-  fuchsia: {
-    summary: "hover:bg-fuchsia-50 hover:text-fuchsia-700 hover:border-fuchsia-100",
-    icon: "bg-fuchsia-100 text-fuchsia-700",
-    border: "border-fuchsia-100",
-    heading: "hover:text-fuchsia-700",
-    active: "bg-primary text-primary-foreground font-medium shadow-sm",
-    idle: "text-gray-500 hover:text-fuchsia-700 hover:bg-fuchsia-50",
-  },
-  emerald: {
-    summary: "finance-nav-summary",
-    icon: "finance-nav-icon",
-    border: "finance-nav-border",
-    heading: "finance-nav-heading",
-    active: "bg-primary text-primary-foreground font-medium shadow-sm",
-    idle: "finance-nav-idle",
-  },
-  blue: {
-    summary: "hover:bg-blue-50 hover:text-blue-600 hover:border-blue-100",
-    icon: "bg-blue-100 text-blue-600",
-    border: "border-blue-50",
-    heading: "hover:text-blue-600",
-    active: "bg-primary text-primary-foreground font-medium shadow-sm",
-    idle: "text-gray-500 hover:text-blue-600 hover:bg-blue-50",
-  },
-  orange: {
-    summary: "hover:bg-orange-50 hover:text-orange-600 hover:border-orange-100",
-    icon: "bg-orange-100 text-orange-600",
-    border: "border-orange-50",
-    heading: "hover:text-orange-600",
-    active: "bg-primary text-primary-foreground font-medium shadow-sm",
-    idle: "text-gray-500 hover:text-orange-600 hover:bg-orange-50",
-  },
-  rose: {
-    summary: "hover:bg-rose-50 hover:text-rose-600 hover:border-rose-100",
-    icon: "bg-rose-100 text-rose-600",
-    border: "border-rose-50",
-    heading: "hover:text-rose-600",
-    active: "bg-primary text-primary-foreground font-medium shadow-sm",
-    idle: "text-gray-500 hover:text-rose-600 hover:bg-rose-50",
-  },
-  purple: {
-    summary: "hover:bg-purple-50 hover:text-purple-600 hover:border-purple-100",
-    icon: "bg-purple-100 text-purple-600",
-    border: "border-purple-50",
-    heading: "hover:text-purple-600",
-    active: "bg-primary text-primary-foreground font-medium shadow-sm",
-    idle: "text-gray-500 hover:text-purple-600 hover:bg-purple-50",
-  },
-  teal: {
-    summary: "hover:bg-teal-50 hover:text-teal-600 hover:border-teal-100",
-    icon: "bg-teal-100 text-teal-600",
-    border: "border-teal-50",
-    heading: "hover:text-teal-600",
-    active: "bg-primary text-primary-foreground font-medium shadow-sm",
-    idle: "text-gray-500 hover:text-teal-600 hover:bg-teal-50",
-  },
-  indigo: {
-    summary: "hover:bg-indigo-50 hover:text-indigo-600 hover:border-indigo-100",
-    icon: "bg-indigo-100 text-indigo-600",
-    border: "border-indigo-50",
-    heading: "hover:text-indigo-600",
-    active: "bg-primary text-primary-foreground font-medium shadow-sm",
-    idle: "text-gray-500 hover:text-indigo-600 hover:bg-indigo-50",
-  },
-};
-
-const topLink = (active: boolean) =>
-  `flex items-center gap-3 px-4 py-3 rounded-lg transition-colors ${
-    active ? "bg-primary-tint text-primary font-medium" : "text-gray-600 hover:bg-primary/5 hover:text-primary"
-  }`;
+const row = "flex h-8 items-center gap-2 rounded-md px-2 text-sm transition-colors";
+const itemClass = (active: boolean) =>
+  `${row} ${active ? "bg-primary-tint text-primary font-medium" : "text-gray-600 hover:bg-primary/5 hover:text-primary"}`;
+const groupLabel = "mt-2 flex h-7 cursor-pointer list-none items-center justify-between px-2 text-xs font-medium text-gray-500 [&::-webkit-details-marker]:hidden";
 
 const checkActive = (currentPath: string, targetHref: string) => {
-  const cleanPath = currentPath.replace(/\/\$/, "");
-  const cleanTarget = targetHref.replace(/\/\$/, "");
-
-  if (cleanPath === cleanTarget) return true;
-  if (cleanTarget === '/dashboard') return false;
-  return cleanPath.startsWith(cleanTarget + '/');
+  if (currentPath === targetHref) return true;
+  if (targetHref === "/dashboard") return false;
+  return currentPath.startsWith(targetHref + "/");
 };
 
 interface Props {
   user: AuthUser;
   pathname: string;
   onNavigate?: () => void;
+  // Ikon saja (sidebar diciutkan di desktop); tooltip lewat atribut title.
+  rail?: boolean;
 }
 
-export default function SidebarNav({ user, pathname, onNavigate }: Props) {
+type Entry = { href: string; label: string; icon: LucideIcon; exact?: boolean };
+
+// Titik aksen per divisi (kelas penuh supaya Tailwind menemukannya).
+const DOT: Record<NavTheme, string> = {
+  orange: "bg-orange-500", rose: "bg-rose-500", purple: "bg-purple-500", teal: "bg-teal-500",
+  indigo: "bg-indigo-500", emerald: "bg-emerald-500", blue: "bg-blue-500", fuchsia: "bg-fuchsia-500",
+};
+
+const MANAJEMEN: NavDivision = { key: "manajemen", label: "Manajemen", icon: BriefcaseBusiness, theme: "fuchsia", anyOf: [], groups: [] };
+const pickKey = (userId: number) => `navDivision:${userId}`;
+
+function Badge({ n }: { n?: number }) {
+  return n ? <span className="ml-auto shrink-0 rounded-full bg-primary px-1.5 text-[11px] leading-5 text-primary-foreground">{n}</span> : null;
+}
+
+export default function SidebarNav({ user, pathname, onNavigate, rail = false }: Props) {
   const divisions = visibleNav(user);
-  if (user.isSuperadmin || user.domainCode === "manajemen") {
-    divisions.push({ key: "manajemen", label: "Manajemen", icon: BriefcaseBusiness, theme: "fuchsia", anyOf: [], groups: [] });
-  }
-  // Dashboard mengikuti divisi role-nya; tanpa divisi, jatuh ke halaman ringkasan /dashboard.
+  if (user.isSuperadmin || user.domainCode === "manajemen") divisions.push(MANAJEMEN);
+
+  // Superadmin: "Master data" dan "Persetujuan" tetap di atas; sisanya lewat pemilih divisi.
+  const adminGroups = user.isSuperadmin ? (NAV_DIVISIONS.find((d) => d.key === "superadmin")?.groups ?? []) : [];
+  const pickable = user.isSuperadmin ? divisions.filter((d) => d.key !== "superadmin") : [];
+  const pathDivision = pickable.find((d) => pathname === `/dashboard/${d.key}` || pathname.startsWith(`/dashboard/${d.key}/`))?.key;
+  const [pickedState, setPicked] = useState(() => {
+    let stored: string | null = null;
+    try { stored = localStorage.getItem(pickKey(user.id)); } catch { /* no storage: fall back to the first division */ }
+    return pathDivision ?? (pickable.some((d) => d.key === stored) ? stored! : pickable[0]?.key ?? "");
+  });
+  // Di halaman sebuah divisi, divisi itulah yang tampil; pemilih dipakai di halaman lain (mis. dashboard).
+  const picked = pathDivision ?? pickedState;
+  const pick = (key: string) => {
+    setPicked(key);
+    try { localStorage.setItem(pickKey(user.id), key); } catch { /* the choice just won't persist */ }
+  };
+  const chosen = pickable.find((d) => d.key === picked);
+
   const dashboardHref = dashboardPathFor(user);
-  const dashboardActive = pathname === dashboardHref;
+  const home: Entry = { href: dashboardHref, label: "Dashboard", icon: LayoutDashboard, exact: true };
+  const shared: Entry[] = [
+    { href: "/dashboard/notifications", label: "Notifikasi", icon: Bell },
+    { href: "/dashboard/daftar-proyek", label: "Daftar proyek", icon: Folder },
+  ];
+  // Pengaturan sistem superadmin: dilipat di bawah.
+  const settings: Entry[] = user.isSuperadmin
+    ? [
+        { href: "/dashboard/superadmin/users", label: "Users", icon: Users },
+        { href: "/dashboard/superadmin/roles", label: "Roles", icon: KeyRound },
+        { href: "/dashboard/superadmin/log-aktivitas", label: "Log aktivitas", icon: ScrollText },
+        { href: "/dashboard/superadmin/laporan-masalah", label: "Laporan masalah", icon: MessageSquareWarning },
+        { href: "/dashboard/superadmin/pengaturan/profil-perusahaan", label: "Profil perusahaan", icon: Building2 },
+      ]
+    : [];
+  // Satu item aktif: href terpanjang yang cocok di antara semua tautan yang tampil.
+  const shown = [home, ...shared, ...settings].map((e) => e.href)
+    .concat(adminGroups.flatMap((g) => g.items.map((i) => i.href)), (user.isSuperadmin ? (chosen?.groups ?? []) : divisions.flatMap((d) => d.groups)).flatMap((g) => g.items.map((i) => i.href)));
+  const activeHref = shown.filter((h) => (h === "/dashboard/superadmin" || h === dashboardHref ? pathname === h : checkActive(pathname, h))).sort((x, y) => y.length - x.length)[0];
+
+  const link = (e: Entry) => {
+    const active = e.href === activeHref;
+    const Icon = e.icon;
+    return (
+      <Link key={e.href} href={e.href} onClick={onNavigate} title={e.label} aria-label={rail ? e.label : undefined}
+        className={`${itemClass(active)} ${rail ? "justify-center px-0" : ""}`}>
+        <Icon className="h-4 w-4 shrink-0" />
+        {!rail && <span className="truncate">{e.label}</span>}
+      </Link>
+    );
+  };
+
+  const groupsOf = (groups: NavGroup[], collapsible = false) =>
+    groups.map((group) => (
+      <details key={group.title} className="group/section" open={!collapsible || group.items.some((i) => i.href === activeHref)}>
+        <summary className={groupLabel}>
+          <span className="truncate">{group.title}</span>
+          <ChevronDown className="h-3 w-3 shrink-0 transition-transform group-open/section:-rotate-180" />
+        </summary>
+        <div className="space-y-0.5 pb-1">
+          {group.items.map((item: NavItem) => (
+            <Link key={item.href} href={item.href} onClick={onNavigate} title={item.label} className={itemClass(item.href === activeHref)}>
+              <span className="truncate">{item.label}</span>
+              <Badge n={item.badge} />
+            </Link>
+          ))}
+        </div>
+      </details>
+    ));
+
+  if (rail) {
+    const railDivisions = divisions.filter((d) => d.key !== "superadmin");
+    return (
+      <nav className="space-y-1" aria-label="Menu">
+        {[home, ...shared, ...settings].map(link)}
+        {railDivisions.length > 0 && <div className="mx-2 my-2 border-t border-gray-100" />}
+        {railDivisions.map((d) =>
+          link({ href: d.groups[0]?.items[0]?.href ?? `/dashboard/${d.key}`, label: d.label, icon: d.icon }),
+        )}
+      </nav>
+    );
+  }
 
   return (
-    <nav className="space-y-2">
-      {user.isSuperadmin && (
+    <nav className="space-y-1">
+      {user.isSuperadmin ? (
         <>
-        <Link href="/dashboard/superadmin" onClick={onNavigate} className={topLink(pathname === "/dashboard/superadmin")}>
-          <ShieldCheck className="w-5 h-5" />
-          <span className="font-medium">Dashboard</span>
-        </Link>
-        <Link href="/dashboard/superadmin/laporan-masalah" onClick={onNavigate} className={topLink(checkActive(pathname, "/dashboard/superadmin/laporan-masalah"))}>
-          <MessageSquareWarning className="w-5 h-5" />
-          <span className="font-medium">Laporan Masalah</span>
-        </Link>
-        <Link href="/dashboard/superadmin/log-aktivitas" onClick={onNavigate} className={topLink(checkActive(pathname, "/dashboard/superadmin/log-aktivitas"))}>
-          <ScrollText className="w-5 h-5" />
-          <span className="font-medium">Log Aktivitas</span>
-        </Link>
-        </>
-      )}
-      <Link href="/dashboard/notifications" onClick={onNavigate} className={topLink(checkActive(pathname, "/dashboard/notifications"))}>
-        <Bell className="w-5 h-5" />
-        <span className="font-medium">Notifications</span>
-      </Link>
-      {!user.isSuperadmin && (
-        <Link href={dashboardHref} onClick={onNavigate} className={topLink(dashboardActive)}>
-          <LayoutDashboard className="w-5 h-5" />
-          <span className="font-medium">Dashboard</span>
-        </Link>
-      )}
-      <Link href="/dashboard/daftar-proyek" onClick={onNavigate} className={topLink(checkActive(pathname, "/dashboard/daftar-proyek"))}>
-        <Folder className="w-5 h-5" />
-        <span className="font-medium">Daftar Proyek</span>
-      </Link>
-      {user.isSuperadmin && (
-        <>
-        <Link href="/dashboard/superadmin/users" onClick={onNavigate} className={topLink(checkActive(pathname, "/dashboard/superadmin/users"))}>
-          <Users className="w-5 h-5" />
-          <span className="font-medium">Kelola Data User</span>
-        </Link>
-        <Link href="/dashboard/superadmin/roles" onClick={onNavigate} className={topLink(checkActive(pathname, "/dashboard/superadmin/roles"))}>
-          <KeyRound className="w-5 h-5" />
-          <span className="font-medium">Kelola Role</span>
-        </Link>
-        <Link href="/dashboard/superadmin/pengaturan/profil-perusahaan" onClick={onNavigate} className={topLink(checkActive(pathname, "/dashboard/superadmin/pengaturan"))}>
-          <Building2 className="w-5 h-5" />
-          <span className="font-medium">Profil Perusahaan</span>
-        </Link>
-        </>
-      )}
-
-      {divisions.length > 0 && (
-        <div className="pt-4 pb-2">
-          <span className="px-4 text-xs font-semibold text-gray-400 uppercase tracking-wider">Divisions</span>
-        </div>
-      )}
-
-      {divisions.map((div) => {
-        const t = THEME[div.theme];
-        const Icon = div.icon;
-        return (
-          <details key={div.key} className="group" open>
-            <summary
-              className={`flex items-center justify-between px-4 py-3 rounded-xl cursor-pointer transition-all duration-200 list-none [&::-webkit-details-marker]:hidden border ${div.theme === "emerald" ? "" : "text-gray-600 border-transparent"} ${t.summary}`}
-            >
-              <div className="flex items-center gap-3">
-                <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${t.icon}`}>
-                  <Icon className="w-4 h-4" />
-                </div>
-                <span className="font-semibold">{div.label}</span>
-              </div>
-              <ChevronDown className="w-4 h-4 transition-transform group-open:-rotate-180 text-gray-400" />
+          <div className="flex items-center gap-2 pb-2">
+            <span className={`ml-1 h-2.5 w-2.5 shrink-0 rounded-full ${chosen ? DOT[chosen.theme] : "bg-gray-300"}`} aria-hidden="true" />
+            <SelectField aria-label="Lihat sebagai" value={picked} onValueChange={pick} className="h-8 w-full font-medium" options={pickable.map((d) => ({ value: d.key, label: d.label }))} />
+          </div>
+          {[home, ...shared].map(link)}
+          {chosen && groupsOf(chosen.groups)}
+          {groupsOf(adminGroups, true)}
+          <details className="group/section" open={settings.some((e) => e.href === activeHref)}>
+            <summary className={groupLabel}>
+              <span>Sistem</span>
+              <ChevronDown className="h-3 w-3 shrink-0 transition-transform group-open/section:-rotate-180" />
             </summary>
-            {div.groups.length > 0 && <div className={`pl-6 pr-2 py-2 space-y-4 ml-4 border-l-2 mt-1 ${t.border}`}>
-              {div.groups.map((group) => (
-                <details key={group.title} className="group/section" open>
-                  <summary
-                    className={`flex items-center justify-between text-sm font-bold ${div.theme === "emerald" ? "" : "text-gray-400"} cursor-pointer list-none [&::-webkit-details-marker]:hidden uppercase tracking-wider mb-2 ${t.heading}`}
-                  >
-                    <span>{group.title}</span>
-                    <ChevronDown className="w-3 h-3 transition-transform group-open/section:-rotate-180" />
-                  </summary>
-                  <div className="space-y-1">
-                    {group.items.map((item) => {
-                      const isActive = checkActive(pathname, item.href);
-                      
-                      return (
-                        <Link
-                          key={item.href}
-                          href={item.href}
-                          onClick={onNavigate}
-                          className={`block text-sm py-2 px-3 rounded-lg transition-all ${isActive ? t.active : t.idle}`}
-                        >
-                          {item.label}
-                        </Link>
-                      );
-                    })}
-                  </div>
-                </details>
-              ))}
-            </div>}
+            <div className="space-y-0.5 pb-1">{settings.map(link)}</div>
           </details>
-        );
-      })}
-
-      {!user.isSuperadmin && (
-        <Suspense fallback={null}>
-          <LaporMasalahButton onNavigate={onNavigate} />
-        </Suspense>
+        </>
+      ) : (
+        <>
+          {[home, ...shared].map(link)}
+          {divisions.map((div) => {
+            const Icon = div.icon;
+            return (
+              <details key={div.key} className="group pt-1" open>
+                <summary className={`${row} cursor-pointer list-none text-gray-700 [&::-webkit-details-marker]:hidden`}>
+                  <Icon className="h-4 w-4 shrink-0 text-gray-500" />
+                  <span className="truncate font-medium">{div.label}</span>
+                  <ChevronDown className="ml-auto h-4 w-4 shrink-0 text-gray-400 transition-transform group-open:-rotate-180" />
+                </summary>
+                {div.groups.length > 0 && <div className="pl-2">{groupsOf(div.groups)}</div>}
+              </details>
+            );
+          })}
+          <Suspense fallback={null}>
+            <LaporMasalahButton onNavigate={onNavigate} />
+          </Suspense>
+        </>
       )}
     </nav>
   );

@@ -5,12 +5,12 @@ export type Crumb = { label: string; href?: string };
 // Menu di luar grup divisi (lihat SidebarNav).
 const TOP_LEVEL: Crumb[] = [
   { label: "Notifikasi", href: "/dashboard/notifications" },
-  { label: "Daftar Proyek", href: "/dashboard/daftar-proyek" },
-  { label: "Laporan Masalah", href: "/dashboard/superadmin/laporan-masalah" },
-  { label: "Log Aktivitas", href: "/dashboard/superadmin/log-aktivitas" },
-  { label: "Kelola Data User", href: "/dashboard/superadmin/users" },
-  { label: "Kelola Role", href: "/dashboard/superadmin/roles" },
-  { label: "Profil Perusahaan", href: "/dashboard/superadmin/pengaturan/profil-perusahaan" },
+  { label: "Daftar proyek", href: "/dashboard/daftar-proyek" },
+  { label: "Laporan masalah", href: "/dashboard/superadmin/laporan-masalah" },
+  { label: "Log aktivitas", href: "/dashboard/superadmin/log-aktivitas" },
+  { label: "Users", href: "/dashboard/superadmin/users" },
+  { label: "Roles", href: "/dashboard/superadmin/roles" },
+  { label: "Profil perusahaan", href: "/dashboard/superadmin/pengaturan/profil-perusahaan" },
 ];
 
 const clean = (p: string) => p.replace(/\/+$/, "");
