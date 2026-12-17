@@ -83,7 +83,7 @@
 
 :root {
   /* Kerapatan (Normal); ditimpa lewat [data-density]. Pakai rem agar ikut ukuran teks. */
-  --row-h: 3rem;
+  --row-h: 2.75rem;
   --cell-x: 1rem;
   --section-gap: 1.5rem;
   --background: oklch(1 0 0);
@@ -195,12 +195,12 @@ body:has([data-slot="dialog-content"], [data-slot="alert-dialog-content"]) { ove
 }
 
 [data-density="padat"] {
-  --row-h: 2.5rem;
+  --row-h: 2.25rem;
   --cell-x: 0.75rem;
   --section-gap: 1rem;
 }
 [data-density="lega"] {
-  --row-h: 3.5rem;
+  --row-h: 3.25rem;
   --cell-x: 1.25rem;
   --section-gap: 2rem;
 }

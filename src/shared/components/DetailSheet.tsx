@@ -69,7 +69,7 @@ export default function DetailSheet({
           </Button>
         </header>
         <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4 text-sm">{children}</div>
-        {footer && <footer className="shrink-0 border-t border-gray-100 px-5 py-3">{footer}</footer>}
+        {footer && <footer className="empty:hidden shrink-0 border-t border-gray-100 px-5 py-3">{footer}</footer>}
       </SheetContent>
     </Sheet>
   );

@@ -20,6 +20,8 @@ export type Column<T> = {
   width?: string;
   /** Potong teks panjang jadi maksimal 2 baris; teks lengkap di title. */
   clamp?: boolean;
+  /** Kolom yang mengambil sisa lebar (satu per tabel). Tanpa penanda, kolom teks pertama yang tidak di-pin dipakai. */
+  grow?: boolean;
   className?: string;
 };
 
@@ -57,6 +59,13 @@ export default function DataTable<T>({
   const pinned = pinLeft + pinRight > 0;
   // Lebar tetap kolom pin (px); tanpa width px dipakai 120.
   const widths = columns.map((c) => (c.width && /px$/.test(c.width) ? parseFloat(c.width) : 120));
+  // Kolom lain menyusut sebesar isinya (w-px); kolom grow mengambil sisa lebar.
+  const growIdx = (() => {
+    const marked = columns.findIndex((c) => c.grow);
+    if (marked >= 0) return marked;
+    const free = columns.findIndex((c, i) => i >= pinLeft && i < columns.length - pinRight && c.align !== 'right' && c.align !== 'center');
+    return free;
+  })();
   const container = () => wrapRef.current?.querySelector<HTMLElement>('[data-slot=table-container]');
   const sync = () => { const c = container(); if (wrapRef.current && c) syncScrollEdges(wrapRef.current, c); };
   React.useEffect(() => {
@@ -88,12 +97,12 @@ export default function DataTable<T>({
                 scope="col"
                 style={p.style ?? (col.width ? { width: col.width } : undefined)}
                 aria-sort={col.sortKey ? (active ? (sort!.dir === 'asc' ? 'ascending' : 'descending') : 'none') : undefined}
-                className={cn(TH, 'text-gray-500', ALIGN[align], col.className, p.className)}
+                className={cn(TH, ALIGN[align], !p.className && !col.width && ci !== growIdx && 'w-px', col.className, p.className)}
               >
                 {col.sortKey && onSort ? (
-                  <button type="button" onClick={() => onSort(col.sortKey!)} className={cn('inline-flex w-full items-center gap-1.5 font-medium hover:text-gray-900', JUSTIFY[align])}>
+                  <button type="button" onClick={() => onSort(col.sortKey!)} className={cn('group/th inline-flex w-full items-center gap-1 font-medium hover:text-gray-900', JUSTIFY[align])}>
                     <span>{col.label}</span>
-                    <Icon aria-hidden className={cn('size-3.5', active ? 'text-primary' : 'text-gray-300')} />
+                    <Icon aria-hidden className={cn('size-3', active ? 'text-primary' : 'text-gray-300 opacity-0 group-hover/th:opacity-100 group-focus-visible/th:opacity-100')} />
                   </button>
                 ) : col.label}
               </TableHead>
@@ -135,7 +144,7 @@ export default function DataTable<T>({
               {columns.map((col, ci) => {
                 const p = pin(widths, ci, pinLeft, pinRight);
                 return (
-                  <TableCell key={col.key} style={p.style} className={cn(TD, ALIGN[col.align ?? 'left'], col.align === 'right' && CELL_NUMBER, col.className, p.className)}>
+                  <TableCell key={col.key} style={p.style} className={cn(TD, 'whitespace-nowrap', ALIGN[col.align ?? 'left'], col.align === 'right' && CELL_NUMBER, !p.className && !col.width && ci !== growIdx && 'w-px', col.className, p.className)}>
                     {cell(row, col)}
                   </TableCell>
                 );

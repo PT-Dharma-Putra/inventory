@@ -12,7 +12,7 @@ const YEARS = ['2024', '2025', '2026'];
 const MONTH_OPTIONS = MONTHS.map((m) => ({ value: m.v, label: m.l }));
 const DAY_OPTIONS = DAYS.map((d) => ({ value: d, label: d }));
 const YEAR_OPTIONS = YEARS.map((y) => ({ value: y, label: y }));
-const trigger = 'h-10 rounded-xl border-gray-200 bg-white text-gray-700 shadow-sm';
+const trigger = 'h-9 rounded-lg border-gray-200 bg-white text-gray-700 shadow-sm';
 
 type Props = {
   day: string;
