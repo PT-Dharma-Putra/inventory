@@ -107,7 +107,7 @@ export default function POBarang() {
     <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 pb-10">
       {/* Header */}
       <div className="mb-8">
-        <h1 className="text-xl font-bold tracking-tight text-gray-900 mb-1 uppercase">PO BARANG</h1>
+        <h1 className="text-xl font-bold tracking-tight text-gray-900 mb-1">PO barang</h1>
         <p className="text-gray-500 text-sm">Kelola pemesanan pembelian barang.</p>
       </div>
 
@@ -128,7 +128,7 @@ export default function POBarang() {
           </div>
 
           <div className="flex items-center gap-2">
-            {canView && <PrintPdfButton onClick={() => void handlePrint()} disabled={printing || selection.size === 0} label={printing ? 'Menyiapkan cetak...' : 'Print'} />}
+            {canView && <PrintPdfButton onClick={() => void handlePrint()} disabled={printing || selection.size === 0} label={printing ? 'Menyiapkan cetak...' : 'Cetak'} />}
             <ExportExcellButton onClick={handleExportCSV} disabled={loading || filteredData.length === 0} />
             <Button
               type="button"

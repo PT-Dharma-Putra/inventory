@@ -1,0 +1,84 @@
+import { useEffect, useState, type ReactNode } from 'react';
+import { CircleAlert, Info, TriangleAlert, X } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
+
+type Tone = 'info' | 'warning' | 'error';
+
+const TONES = {
+  info: { box: 'bg-blue-50 border-blue-200 text-blue-800', title: 'text-blue-900', Icon: Info },
+  warning: { box: 'bg-amber-50 border-amber-200 text-amber-800', title: 'text-amber-900', Icon: TriangleAlert },
+  error: { box: 'bg-red-50 border-red-200 text-red-800', title: 'text-red-900', Icon: CircleAlert },
+} as const;
+
+const storageKey = (key: string) => `notice:${key}`;
+
+function readDismissed(key?: string) {
+  if (!key) return false;
+  try { return localStorage.getItem(storageKey(key)) === '1'; } catch { return false; }
+}
+
+const REOPEN_EVENT = 'notice:reopen';
+
+type Props = { tone: Tone; title: string; children?: ReactNode; dismissKey?: string; className?: string };
+
+export default function Notice({ tone, title, children, dismissKey, className }: Props) {
+  const [hidden, setHidden] = useState(() => readDismissed(dismissKey));
+  const [prevKey, setPrevKey] = useState(dismissKey);
+  if (prevKey !== dismissKey) { setPrevKey(dismissKey); setHidden(readDismissed(dismissKey)); }
+
+  // Re-show when NoticeInfoButton clears the key.
+  useReopen(dismissKey, () => setHidden(false));
+
+  if (hidden) return null;
+  const { box, title: titleCls, Icon } = TONES[tone];
+  const dismissible = !!dismissKey && tone !== 'error';
+
+  const dismiss = () => {
+    try { localStorage.setItem(storageKey(dismissKey!), '1'); } catch { /* storage unavailable */ }
+    setHidden(true);
+  };
+
+  return (
+    <div role={tone === 'error' ? 'alert' : 'status'} className={cn('flex gap-3 rounded-lg border px-3.5 py-3 text-sm', box, className)}>
+      <Icon aria-hidden="true" className="size-5 shrink-0" />
+      <div className="min-w-0 flex-1">
+        <p className={cn('font-semibold', titleCls)}>{title}</p>
+        {children && <div className="leading-5">{children}</div>}
+      </div>
+      {dismissible && (
+        <Button type="button" variant="ghost" size="icon-xs" aria-label="Tutup pemberitahuan" onClick={dismiss} className="-mr-1 -mt-0.5 shrink-0">
+          <X />
+        </Button>
+      )}
+    </div>
+  );
+}
+
+function useReopen(key: string | undefined, onReopen: () => void) {
+  useEffect(() => {
+    if (!key) return;
+    const handler = (e: Event) => { if ((e as CustomEvent<string>).detail === key) onReopen(); };
+    window.addEventListener(REOPEN_EVENT, handler);
+    return () => window.removeEventListener(REOPEN_EVENT, handler);
+  });
+}
+
+/** Small "i" button placed beside a page title; shows a previously dismissed notice again. */
+export function NoticeInfoButton({ dismissKey, title }: { dismissKey: string; title: string }) {
+  const reopen = () => {
+    try { localStorage.removeItem(storageKey(dismissKey)); } catch { /* storage unavailable */ }
+    window.dispatchEvent(new CustomEvent(REOPEN_EVENT, { detail: dismissKey }));
+  };
+  return (
+    <button
+      type="button"
+      onClick={reopen}
+      aria-label={`Tampilkan pemberitahuan: ${title}`}
+      title={title}
+      className="inline-flex size-5 shrink-0 items-center justify-center rounded-full border border-border text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+    >
+      <Info className="size-3" aria-hidden="true" />
+    </button>
+  );
+}

@@ -104,7 +104,7 @@ export default function BatchLokasiModal({ onClose, onSaved }: { onClose: () => 
 
   return (
     <Modal
-      title="TAMBAH LOKASI BATCH"
+      title="Tambah lokasi batch"
       onClose={onClose}
       footer={
         <Button onClick={simpan} disabled={saving || checking || newRows.length === 0}>

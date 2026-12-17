@@ -28,8 +28,8 @@ export default function CeklistDokubahPage() {
 
   return (
     <main className="animate-in fade-in slide-in-from-bottom-4 duration-500 pb-10">
-      <h1 className="text-xl font-extrabold text-black tracking-wide uppercase mb-4">
-        DAFTAR CHECKLIST DOKUBAH
+      <h1 className="text-xl font-extrabold text-black tracking-wide mb-4">
+        Daftar checklist dokubah
       </h1>
 
       <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden flex flex-col">
@@ -64,7 +64,7 @@ export default function CeklistDokubahPage() {
               { key: 'kodeDokubah', label: 'Kode Dokubah', render: (row) => <span className="font-semibold text-gray-900">{row.kodeDokubah}</span> },
               { key: 'namaClient', label: 'Nama Client', render: (row) => <span className="text-gray-900">{row.namaClient}</span> },
               { key: 'namaItem', label: 'Nama Item/Proyek', render: (row) => row.namaItem },
-              { key: 'action', label: 'Action', align: 'center', render: (row) => (
+              { key: 'action', label: 'Aksi', align: 'center', render: (row) => (
                 // Membuka halaman Checklist Dokubah: [alamat halaman ini]/[id]
                 <Link href={`${pathname}/${row.dokubahId}`} className="inline-block px-4 py-1.5 bg-primary text-white text-xs font-semibold rounded-lg hover:bg-primary/90 transition-colors">Detail</Link>
               ) },

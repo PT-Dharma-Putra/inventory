@@ -11,6 +11,7 @@ import Pagination from "@/shared/components/Pagination";
 import { useApiData } from "@/shared/lib/use-api-data";
 import { usePage } from "@/shared/lib/use-page";
 import { formatDateTime } from "@/shared/lib/format-date";
+import SelectField from '@/shared/components/SelectField';
 
 const PAGE_SIZE_OPTIONS = [20, 50, 100];
 
@@ -36,7 +37,7 @@ export default function RiwayatEditBarangKeluar() {
   return (
     <div className="pb-10">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-xl font-extrabold uppercase">RIWAYAT EDIT BARANG KELUAR</h1>
+        <h1 className="text-xl font-extrabold">Riwayat edit barang keluar</h1>
         <Link
           href="/dashboard/superadmin/transaksi/pengajuan-edit-barang-keluar"
           className="text-sm font-semibold text-indigo-600"
@@ -75,7 +76,7 @@ export default function RiwayatEditBarangKeluar() {
               { key: "editedAt", label: "Waktu Edit", className: "whitespace-nowrap", render: ({ request }) => formatDateTime(request.editedAt) },
               {
                 key: "action",
-                label: "Action",
+                label: "Aksi",
                 render: ({ outbound }) => (
                   <button
                     type="button"
@@ -106,20 +107,16 @@ export default function RiwayatEditBarangKeluar() {
           />
         </div>
         <div className="flex flex-col gap-3 border-t border-gray-100 pt-4">
-          <label className="flex items-center justify-end gap-2 px-4 text-xs text-gray-500">
+          <div className="flex items-center justify-end gap-2 px-4 text-xs text-gray-500">
             Baris per halaman
-            <select
-              value={pageSize}
-              onChange={(e) => setPageSize(Number(e.target.value))}
-              className="rounded-md border border-gray-200 bg-white px-2 py-1 text-xs text-gray-800 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
-            >
-              {PAGE_SIZE_OPTIONS.map((size) => (
-                <option key={size} value={size}>
-                  {size}
-                </option>
-              ))}
-            </select>
-          </label>
+            <SelectField
+              aria-label="Baris per halaman"
+              className="w-20 h-8"
+              value={String(pageSize)}
+              onValueChange={(v) => setPageSize(Number(v))}
+              options={PAGE_SIZE_OPTIONS.map((size) => ({ value: String(size), label: String(size) }))}
+            />
+          </div>
           <Pagination
             page={page}
             total={data?.total ?? 0}

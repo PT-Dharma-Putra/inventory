@@ -18,6 +18,7 @@ import { useApiData } from '@/shared/lib/use-api-data';
 import { ExportExcellButton, PrintPdfButton } from '@/shared/components/Tombol';
 import { cetakHtml } from '@/shared/lib/print-html';
 import { formatDate } from '@/shared/lib/format-date';
+import SelectField from '@/shared/components/SelectField';
 
 export const STATUS_OPTIONS: StatusDokubah[] = ['Draft', 'Pending', 'Approved', 'Rejected'];
 
@@ -38,7 +39,6 @@ const cellClass = TD;
 const lastCellClass = TD;
 const checkboxClass = 'w-4 h-4 accent-primary cursor-pointer disabled:cursor-not-allowed';
 const orangeButtonClass = 'flex items-center justify-center gap-2 px-5 py-2.5 bg-primary text-white font-semibold rounded-xl hover:bg-primary/90 shadow-sm shadow-orange-500/20 transition-all text-sm disabled:opacity-50 disabled:cursor-not-allowed';
-const filterInputClass = 'border border-gray-200 rounded-lg px-3 py-2 text-sm text-gray-700 bg-white focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary';
 
 export default function DokubahPPIC() {
   const canCreate = useCan('dokubah.create');
@@ -159,7 +159,7 @@ export default function DokubahPPIC() {
   return (
     <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 pb-10">
       <div className="flex flex-col justify-start mb-8 gap-2">
-        <h1 className="text-xl font-bold tracking-tight text-gray-900 mb-1 uppercase">DOKUBAH</h1>
+        <h1 className="text-xl font-bold tracking-tight text-gray-900 mb-1">Dokubah</h1>
         <p className="text-gray-500 text-sm">Pengajuan dan pemantauan dokumen perubahan (Dokubah) per SPK / proyek.</p>
       </div>
 
@@ -201,16 +201,13 @@ export default function DokubahPPIC() {
             <div className="flex flex-wrap items-end gap-4 p-4 bg-white border border-gray-200 rounded-xl">
               <div>
                 <label className="block text-xs font-medium text-gray-600 mb-1">Status</label>
-                <select
+                <SelectField
+                  aria-label="Status"
+                  className="w-48"
                   value={filterStatus}
-                  onChange={(e) => setFilterStatus(e.target.value as StatusDokubah | '')}
-                  className={`${filterInputClass} cursor-pointer`}
-                >
-                  <option value="">Semua Status</option>
-                  {STATUS_OPTIONS.map((s) => (
-                    <option key={s} value={s}>{s}</option>
-                  ))}
-                </select>
+                  onValueChange={(v) => setFilterStatus(v as StatusDokubah | '')}
+                  options={[{ value: '', label: 'Semua Status' }, ...STATUS_OPTIONS.map((s) => ({ value: s, label: s }))]}
+                />
               </div>
 
               <div>
@@ -233,7 +230,7 @@ export default function DokubahPPIC() {
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-end gap-3">
             {checkedRows.length > 0 && (
               <p className="text-xs text-gray-500 sm:mr-auto">
-                {checkedRows.length} data dicentang — Export &amp; Print hanya untuk data yang dicentang.
+                {checkedRows.length} data dicentang — Ekspor &amp; Cetak hanya untuk data yang dicentang.
               </p>
             )}
             <div className="flex gap-2 items-end m-2 print:hidden">
@@ -280,7 +277,7 @@ export default function DokubahPPIC() {
               {filteredData.map((item, index) => (
                 <tr
                   key={item.id}
-                  className={`transition-colors ${selectedIds.has(item.id) ? 'bg-primary-tint/60' : 'hover:bg-primary-tint/20'}`}
+                  className={`transition-colors ${selectedIds.has(item.id) ? 'bg-primary-tint' : 'hover:bg-primary/5'}`}
                 >
                   <td className={`${cellClass} text-center text-gray-700`}>{index + 1}</td>
                   <td className={`${cellClass} font-semibold text-gray-900`}>{item.noSpk}</td>

@@ -30,7 +30,7 @@ export default function FormBarangMasukModal({ onClose, onSave }: { onClose: () 
   const visibleError = f.error || (!f.preview ? f.poError : '');
 
   return (
-    <Modal title={f.preview ? 'PREVIEW BARANG MASUK' : 'FORM BARANG MASUK'} size="xl" onClose={() => { if (!f.saving) onClose(); }}>
+    <Modal title={f.preview ? 'Preview barang masuk' : 'Form barang masuk'} size="xl" onClose={() => { if (!f.saving) onClose(); }}>
       <form noValidate onSubmit={(event) => { event.preventDefault(); f.openPreview(false); }}>
         <fieldset disabled={f.saving} className="min-w-0 border-0 p-0 m-0">
           <p className="mb-4 px-4 py-2 border border-gray-300 rounded-lg bg-gray-50 text-sm text-gray-800 w-fit">Jumlah Barang : {f.baris.length}</p>

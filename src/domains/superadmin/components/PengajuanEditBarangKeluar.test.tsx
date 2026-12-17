@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { fail, installFakeApi, paged } from "@/test/fake-api";
 import PengajuanEditBarangKeluar from "./PengajuanEditBarangKeluar";
+import { pickOption } from "@/test/pick-option";
 
 const row = {
   request: {
@@ -67,7 +68,7 @@ describe("Pengajuan Edit Barang Keluar", () => {
     });
     render(<PengajuanEditBarangKeluar />);
     await screen.findByText("OUT-000008");
-    fireEvent.change(screen.getByLabelText("Status"), { target: { value: "USED" } });
+    await pickOption("Status", "Sudah diedit");
     await waitFor(() =>
       expect(api.calls("GET /api/v1/outbound/edit-requests").at(-1)?.query.get("status")).toBe(
         "USED",

@@ -12,7 +12,7 @@ describe('purchasing EstimasiPenawaranHarga export', () => {
     installFakeApi({ 'GET /api/v1/penawaran-harga': paged([{ id: 1, noOrder: 'PH-1', namaClient: 'PT "Maju", Jaya', status: 'DRAFT' }]) });
     render(<EstimasiPenawaranHarga />);
     await screen.findByText('PH-1');
-    const btn = screen.getByRole('button', { name: /Export Excel/ });
+    const btn = screen.getByRole('button', { name: /Ekspor Excel/ });
     fireEvent.click(btn);
     fireEvent.click(btn);
     const calls = vi.mocked(downloadBlob).mock.calls;

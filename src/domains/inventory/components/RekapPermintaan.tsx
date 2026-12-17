@@ -20,6 +20,7 @@ import { formatDate } from '@/shared/lib/format-date';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { TD, TH, THEAD } from '@/shared/components/table-styles';
+import SelectField from '@/shared/components/SelectField';
 
 const PAGE_SIZE = 20;
 
@@ -169,7 +170,7 @@ export default function RekapPermintaan(){
     return (
         <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 pb-10 space-y-6">
             <div>
-                <h1 className="text-xl font-bold tracking-tight text-gray-900 uppercase">REKAP PERMINTAAN</h1>
+                <h1 className="text-xl font-bold tracking-tight text-gray-900">Rekap permintaan</h1>
                 <p className="text-gray-500 text-sm mt-1">Kelola pengajuan permintaan pengeluaran bahan &amp; barang dari gudang.</p>
             </div>
 
@@ -203,16 +204,18 @@ export default function RekapPermintaan(){
 
                         <div>
                             <label className="block text-xs font-medium text-gray-600 mb-1.5">Status Permintaan</label>
-                            <select
+                            <SelectField
+                                aria-label="Status Permintaan"
+                                className="w-48"
                                 value={filterStatus}
-                                onChange={(e) => setFilterStatus(e.target.value as 'ALL' | MaterialRequestStatus)}
-                                className="border border-gray-200 rounded-xl px-3 py-2 text-sm bg-white text-gray-800 shadow-xs focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
-                            >
-                                <option value="ALL">Semua Status</option>
-                                <option value="SELESAI">Selesai</option>
-                                <option value="PROSES">Menunggu Proses</option>
-                                <option value="PENDING">Menunggu PPIC</option>
-                            </select>
+                                onValueChange={(v) => setFilterStatus(v as 'ALL' | MaterialRequestStatus)}
+                                options={[
+                                    { value: 'ALL', label: 'Semua Status' },
+                                    { value: 'SELESAI', label: 'Selesai' },
+                                    { value: 'PROSES', label: 'Menunggu Proses' },
+                                    { value: 'PENDING', label: 'Menunggu PPIC' },
+                                ]}
+                            />
                         </div>
 
                         <div>
@@ -298,7 +301,7 @@ export default function RekapPermintaan(){
                             rows.map((item, index) => (
                                 <tr
                                     key={item.id}
-                                    className={`transition-colors ${selected.has(item.id) ? 'bg-primary-tint' : 'hover:bg-blue-50/30'} ${anySelected && !selected.has(item.id) ? 'print:hidden' : ''}`}
+                                    className={`transition-colors ${selected.has(item.id) ? 'bg-primary-tint' : 'hover:bg-primary/5'} ${anySelected && !selected.has(item.id) ? 'print:hidden' : ''}`}
                                 >
                                 <td className={cn(TD, 'text-center text-gray-400 tabular-nums')}>{(page - 1) * PAGE_SIZE + index + 1}</td>
                                 <td className={cn(TD, 'text-gray-700 font-medium whitespace-nowrap')}>{formatDate(item.requestDate)}</td>

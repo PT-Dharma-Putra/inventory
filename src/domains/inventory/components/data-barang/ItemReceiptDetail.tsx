@@ -66,8 +66,8 @@ function ReceiptDetail({ itemId }: { itemId: number }) {
           </thead>
           <tbody>
             {receipts.length === 0 && <tr><td colSpan={6} className={TD_EMPTY}>{hasFilter ? 'Tidak ada penerimaan yang sesuai filter.' : 'Belum ada riwayat penerimaan barang.'}</td></tr>}
-            {receipts.map((receipt, index) => (
-              <tr key={receipt.id} className={`h-20 ${index % 2 ? 'bg-gray-50' : 'bg-white'} hover:bg-primary/5 transition-colors`}>
+            {receipts.map((receipt) => (
+              <tr key={receipt.id} className={`h-20 hover:bg-primary/5 transition-colors`}>
                 <td className={cn(TD, 'text-gray-600')}>{formatDate(receipt.date)}</td>
                 <td className={cn(TD, 'text-right font-bold text-gray-900')}>{receipt.qty} {item.unit}</td>
                 <td className={cn(TD, 'text-right font-bold text-gray-900')}>{receipt.remainingQty} {item.unit}</td>
@@ -102,7 +102,7 @@ export default function ItemReceiptDetail() {
         <ArrowLeft className="h-4 w-4" />
         Kembali ke Data Barang
       </Link>
-      <h1 className="mb-2 text-xl font-bold tracking-tight text-gray-900 uppercase">DETAIL BARANG</h1>
+      <h1 className="mb-2 text-xl font-bold tracking-tight text-gray-900">Detail barang</h1>
       <p className="mb-6 text-sm text-gray-500">Riwayat penerimaan material berdasarkan tanggal masuk dan supplier.</p>
       {!canView ? <p role="alert">Anda tidak memiliki izin melihat detail barang.</p> : !validId ? <p role="alert">ID barang tidak valid.</p> : <ReceiptDetail key={itemId} itemId={itemId} />}
     </div>

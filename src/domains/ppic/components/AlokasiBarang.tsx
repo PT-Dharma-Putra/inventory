@@ -51,7 +51,7 @@ export default function AlokasiBarangPPIC() {
       <Link href={spk_internal_path} replace aria-label="Kembali ke SPK Internal & Mutasi Stok" className="text-gray-800 hover:opacity-70 transition-opacity">
         <ArrowLeft className="w-5 h-5" strokeWidth={2.5} />
       </Link>
-      <h1 className="text-xl font-extrabold text-black tracking-wide uppercase">ALOKASIKAN BARANG</h1>
+      <h1 className="text-xl font-extrabold text-black tracking-wide">Alokasikan barang</h1>
     </div>
   );
 

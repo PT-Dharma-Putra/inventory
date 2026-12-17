@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { useApiData } from "@/shared/lib/use-api-data";
 import Pagination from "@/shared/components/Pagination";
 import { formatDateTime } from "@/shared/lib/format-date";
+import SelectField from '@/shared/components/SelectField';
 
 const statuses = {
   PENDING: "Menunggu persetujuan",
@@ -74,7 +75,7 @@ export function DaftarPengajuanEdit({ riwayatHref }: { riwayatHref?: string }) {
 
   return (
     <div className="pb-10">
-      <h1 className="mb-3 text-xl font-extrabold uppercase">PENGAJUAN EDIT BARANG KELUAR</h1>
+      <h1 className="mb-3 text-xl font-extrabold">Pengajuan edit barang keluar</h1>
       {riwayatHref && (
         <Link href={riwayatHref} className="mb-4 inline-flex text-sm font-semibold text-indigo-600">
           Lihat Riwayat Edit Gudang
@@ -99,22 +100,16 @@ export function DaftarPengajuanEdit({ riwayatHref }: { riwayatHref?: string }) {
           <label htmlFor="pengajuan-edit-status" className="text-sm font-semibold">
             Status
           </label>
-          <select
-            id="pengajuan-edit-status"
+          <SelectField
+            aria-label="Status"
+            className="w-48"
             value={status}
-            onChange={(e) => {
-              setStatus(e.target.value as typeof status);
+            onValueChange={(v) => {
+              setStatus(v as typeof status);
               setPage(1);
             }}
-            className="rounded-lg border border-gray-200 px-3 py-2 text-sm"
-          >
-            <option value="">Semua</option>
-            {Object.entries(statuses).map(([value, label]) => (
-              <option key={value} value={value}>
-                {label}
-              </option>
-            ))}
-          </select>
+            options={[{ value: '', label: 'Semua' }, ...Object.entries(statuses).map(([value, label]) => ({ value, label }))]}
+          />
           <Button type="button" variant="link" onClick={reload} disabled={loading} className="ml-auto font-semibold">
             Muat ulang
           </Button>
@@ -140,7 +135,7 @@ export function DaftarPengajuanEdit({ riwayatHref }: { riwayatHref?: string }) {
               { key: "status", label: "Status", render: ({ request }) => statuses[request.status] },
               {
                 key: "action",
-                label: "Action",
+                label: "Aksi",
                 render: ({ request, outbound }) => (
                   <div className="flex flex-wrap items-center gap-2">
                     {request.status === "PENDING" && (

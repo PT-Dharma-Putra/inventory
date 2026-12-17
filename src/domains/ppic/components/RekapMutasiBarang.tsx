@@ -5,7 +5,7 @@ import { TABLE, THEAD, TH, TD } from '@/shared/components/table-styles';
 import { toast } from 'sonner';
 import { escapeHtml } from '@/shared/lib/escape-html';
 import React, { useState } from 'react';
-import { Search, ChevronDown } from 'lucide-react';
+import { Search } from 'lucide-react';
 import { listMutations } from '@/domains/ppic/api';
 import { listLocations } from '@/domains/inventory/api';
 import Pagination from '@/shared/components/Pagination';
@@ -13,6 +13,7 @@ import { useApiData } from '@/shared/lib/use-api-data';
 import { ExportExcellButton, PrintPdfButton } from '@/shared/components/Tombol';
 import { cetakHtml } from '@/shared/lib/print-html';
 import { formatDate, formatDateTime } from '@/shared/lib/format-date';
+import SelectField from '@/shared/components/SelectField';
 
 type TipeMutasi = 'Masuk' | 'Keluar';
 
@@ -187,7 +188,7 @@ export default function RekapMutasiBarang() {
     <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 pb-10">
       {/* Header */}
       <div className="flex items-center gap-3 mb-6">
-        <h1 className="text-xl font-extrabold text-black tracking-wide uppercase">REKAP MUTASI BARANG</h1>
+        <h1 className="text-xl font-extrabold text-black tracking-wide">Rekap mutasi barang</h1>
       </div>
 
       {/* Kontainer konten */}
@@ -212,33 +213,23 @@ export default function RekapMutasiBarang() {
         <h2 className="text-base font-bold text-gray-900 mb-3">Cari Proyek</h2>
         <div className="grid grid-cols-1 md:grid-cols-[auto_auto] md:justify-start gap-x-16 gap-y-3 mb-8">
           <FilterRow id="mutasi-tipe" label="Tipe Mutasi">
-            <select
-              id="mutasi-tipe"
+            <SelectField
+              aria-label="Tipe Mutasi"
+              className="w-full"
               value={filterTipe}
-              onChange={(e) => setFilterTipe(e.target.value as TipeMutasi | '')}
-              className={`${fieldClass} appearance-none cursor-pointer`}
-            >
-              <option value="">Semua Tipe</option>
-              {TIPE_OPTIONS.map((t) => (
-                <option key={t} value={t}>{t}</option>
-              ))}
-            </select>
-            <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500 pointer-events-none" />
+              onValueChange={(v) => setFilterTipe(v as TipeMutasi | '')}
+              options={[{ value: '', label: 'Semua Tipe' }, ...TIPE_OPTIONS.map((t) => ({ value: t, label: t }))]}
+            />
           </FilterRow>
 
           <FilterRow id="mutasi-lokasi" label="Lokasi">
-            <select
-              id="mutasi-lokasi"
+            <SelectField
+              aria-label="Lokasi"
+              className="w-full"
               value={filterLokasi}
-              onChange={(e) => setFilterLokasi(e.target.value)}
-              className={`${fieldClass} appearance-none cursor-pointer`}
-            >
-              <option value="">Semua Lokasi</option>
-              {lokasiOptions.map((l) => (
-                <option key={l} value={l}>{l}</option>
-              ))}
-            </select>
-            <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500 pointer-events-none" />
+              onValueChange={setFilterLokasi}
+              options={[{ value: '', label: 'Semua Lokasi' }, ...lokasiOptions.map((l) => ({ value: l, label: l }))]}
+            />
           </FilterRow>
 
           <FilterRow id="mutasi-awal" label="Periode Awal">
@@ -301,7 +292,7 @@ export default function RekapMutasiBarang() {
               {filteredData.map((item, index) => (
                 <tr
                   key={item.id}
-                  className={`transition-colors ${selectedIds.has(item.id) ? 'bg-primary-tint/60' : 'hover:bg-primary-tint/20'}`}
+                  className={`transition-colors ${selectedIds.has(item.id) ? 'bg-primary-tint' : 'hover:bg-primary/5'}`}
                 >
                   <td className={cellClass}>{index + 1}</td>
                   <td className={cellClass}>{formatTanggalJam(item.tanggal)}</td>

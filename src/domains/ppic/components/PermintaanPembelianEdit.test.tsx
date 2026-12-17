@@ -37,11 +37,11 @@ describe('purchase request edit routes', () => {
     });
     render(withUser(<Page />, ['purchase-request.create']));
     expect(screen.getByRole('status').textContent).toBe('Memuat data...');
-    expect(await screen.findByRole('heading', { name: 'EDIT PERMINTAAN PEMBELIAN' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'Edit permintaan pembelian' })).toBeTruthy();
     expect((screen.getByLabelText('Nama pemohon') as HTMLInputElement).value).toBe('Fauzi');
     expect((screen.getByLabelText('Nama Barang baris 1') as HTMLInputElement).value).toBe('Paku');
     expect((screen.getByLabelText('QTY baris 1') as HTMLInputElement).value).toBe('5');
-    expect(screen.queryByRole('heading', { name: 'DAFTAR PERMINTAAN PEMBELIAN' })).toBeNull();
+    expect(screen.queryByRole('heading', { name: 'Daftar permintaan pembelian' })).toBeNull();
     expect(push).not.toHaveBeenCalled();
 
     fireEvent.change(screen.getByLabelText('QTY baris 1'), { target: { value: '8' } });

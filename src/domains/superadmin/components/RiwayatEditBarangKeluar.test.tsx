@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor, within } from "@testing-library/rea
 import { describe, expect, it, vi } from "vitest";
 import { fail, installFakeApi, paged } from "@/test/fake-api";
 import RiwayatEditBarangKeluar from "./RiwayatEditBarangKeluar";
+import { pickOption } from "@/test/pick-option";
 
 vi.mock("next/navigation", () => ({
   usePathname: () => "/dashboard/superadmin/laporan/riwayat-edit-barang-keluar",
@@ -119,14 +120,8 @@ describe("Superadmin warehouse edit history", () => {
     expect(api.calls("GET /api/v1/outbound/edit-requests").at(-1)?.query.get("status")).toBe(
       "USED",
     );
-    const select = screen.getByRole("combobox", { name: "Baris per halaman" });
-    expect((select as HTMLSelectElement).value).toBe("20");
-    expect(
-      within(select)
-        .getAllByRole("option")
-        .map((option) => option.textContent),
-    ).toEqual(["20", "50", "100"]);
-    fireEvent.change(select, { target: { value: "50" } });
+    expect(screen.getByRole("combobox", { name: "Baris per halaman" }).textContent).toContain("20");
+    await pickOption("Baris per halaman", "50");
     await waitFor(() =>
       expect(api.calls("GET /api/v1/outbound/edit-requests").at(-1)?.query.get("pageSize")).toBe(
         "50",
@@ -141,7 +136,9 @@ describe("Superadmin warehouse edit history", () => {
     expect(api.calls("GET /api/v1/outbound/edit-requests").at(-1)?.query.get("pageSize")).toBe(
       "50",
     );
-    fireEvent.change(select, { target: { value: "100" } });
+    await screen.findByText("OUT-000008");
+    fireEvent.keyDown(screen.getByRole("combobox", { name: "Baris per halaman" }), { key: "Escape" });
+    await pickOption("Baris per halaman", "100");
     await waitFor(() =>
       expect(api.calls("GET /api/v1/outbound/edit-requests").at(-1)?.query.get("pageSize")).toBe(
         "100",

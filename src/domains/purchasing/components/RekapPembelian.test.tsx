@@ -18,7 +18,7 @@ describe('RekapPembelian link per divisi', () => {
       'GET /api/v1/purchase-orders': paged([po(1, 'RECEIVED', 7)]),
     });
     render(<RekapPembelianPurchasing />);
-    expect(screen.getByRole('heading', { level: 1, name: 'DAFTAR PERMINTAAN PEMBELIAN' })).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 1, name: 'Daftar permintaan pembelian' })).toBeTruthy();
     expect(screen.getByText('Kelola pengajuan permintaan pembelian barang.')).toBeTruthy();
     expect((await screen.findByText('Lihat Permintaan')).getAttribute('href')).toBe(
       '/dashboard/purchasing/laporan/rekap-pembelian/permintaan-pembelian/7',
@@ -46,7 +46,7 @@ describe('RekapPembelian link per divisi', () => {
   it('ppic', async () => {
     const api = installFakeApi({ 'GET /api/v1/approvals': paged([request(7)]) });
     render(<RekapPembelianPpic />);
-    expect(screen.getByRole('heading', { level: 1, name: 'DAFTAR PERMINTAAN PEMBELIAN' })).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 1, name: 'Daftar permintaan pembelian' })).toBeTruthy();
     expect(screen.getByText('Kelola pengajuan permintaan pembelian barang.')).toBeTruthy();
     expect((await screen.findByText('Lihat Permintaan')).getAttribute('href')).toBe(
       '/dashboard/ppic/laporan/rekap-pembelian/permintaan-pembelian/7',

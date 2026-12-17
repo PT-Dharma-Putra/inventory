@@ -17,7 +17,7 @@ import SortableTh, { useSort } from "@/shared/components/SortableTh";
 import EditModeBar, { useBatchEdit } from "@/shared/components/EditModeBar";
 
 export type LookupConfig = {
-  title: string; // "KATEGORI BARANG"
+  title: string; // "Kategori barang"
   singular: string; // "Kategori"
   example: string;
   maxLength: number; // mengikuti kolom BE (kategori 100, satuan 50)
@@ -112,7 +112,7 @@ export default function MasterLookup({ config }: { config: LookupConfig }) {
   return (
     <div className="space-y-6 animate-in fade-in duration-500">
       <div>
-        <h1 className="text-xl font-bold text-gray-800 tracking-tight uppercase">{title}</h1>
+        <h1 className="text-xl font-bold text-gray-800 tracking-tight">{title}</h1>
         <p className="text-sm text-gray-500">Daftar {singular.toLowerCase()} yang bisa dipilih pada data barang.</p>
       </div>
 
@@ -165,7 +165,7 @@ export default function MasterLookup({ config }: { config: LookupConfig }) {
                 <tr><td colSpan={cols} className={TD_EMPTY}>Belum ada {singular.toLowerCase()}.</td></tr>
               )}
               {!loading && !error && shown.map((r, i) => (
-                <tr key={r.id} className={`${edit.isDirty(r.id) ? "bg-amber-50" : i % 2 ? "bg-gray-50" : "bg-white"} hover:bg-primary-tint `}>
+                <tr key={r.id} className={`${edit.isDirty(r.id) ? "bg-amber-50" : ""} hover:bg-primary/5`}>
                   <td className={`${TD} text-gray-500`}>{(page - 1) * pageSize + i + 1}</td>
                   <td className={TD}>
                     {edit.editing ? (
@@ -218,7 +218,7 @@ export default function MasterLookup({ config }: { config: LookupConfig }) {
 
       {open && (
         <Modal
-          title={`TAMBAH ${singular.toUpperCase()}`}
+          title={`Tambah ${singular.toLowerCase()}`}
           onClose={close}
           footer={
             <>

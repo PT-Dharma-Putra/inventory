@@ -9,6 +9,7 @@ import { SupplierCell } from '@/domains/inventory/components/data-barang/DataBar
 import { useCan } from '@/domains/auth/user-context';
 import { useApiData } from '@/shared/lib/use-api-data';
 import { formatSupplierAmount, isSupplierAmount, materialSuppliers, supplierPriceSummary } from '../material-suppliers';
+import Notice from '@/shared/components/Notice';
 
 function MaterialSuppliers({ itemId }: { itemId: number }) {
   const { data: item, loading, error } = useApiData(() => getItem(itemId), `purchasing-material-suppliers:${itemId}`, 'Gagal memuat detail supplier material.');
@@ -24,7 +25,7 @@ function MaterialSuppliers({ itemId }: { itemId: number }) {
       <p className="font-bold text-gray-900">{item.name}</p>
       <p className="mt-1 text-sm text-gray-500">Kode barang: {item.code || '-'} · Satuan: {item.unit}</p>
       <p className="mb-5 mt-3 text-sm text-gray-600">Harga rata-rata = total harga supplier ÷ jumlah supplier.</p>
-      {suppliers.length > 0 && summary.average === null && <p role="status" className="mb-4 rounded-lg bg-amber-50 p-3 text-sm text-amber-800">Harga sebagian supplier belum tersedia. Total dan rata-rata ditampilkan setelah seluruh harga tersedia.</p>}
+      {suppliers.length > 0 && summary.average === null && <Notice tone="warning" title="Harga sebagian supplier belum tersedia" className="mb-4">Harga sebagian supplier belum tersedia. Total dan rata-rata ditampilkan setelah seluruh harga tersedia.</Notice>}
       <div className="overflow-x-auto rounded-xl border border-gray-100">
         <table className={TABLE}>
           <caption className="sr-only">Supplier material {item.name}</caption>
@@ -67,7 +68,7 @@ export default function DetailMaterialSupplier() {
   return (
     <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
       <Link href="/dashboard/purchasing/master/data-barang" className="mb-6 inline-flex items-center gap-2 text-sm font-medium text-gray-600 hover:text-gray-900"><ArrowLeft className="h-4 w-4" />Kembali ke Data Barang</Link>
-      <h1 className="mb-2 text-xl font-bold tracking-tight text-gray-900 uppercase">DETAIL SUPPLIER MATERIAL</h1>
+      <h1 className="mb-2 text-xl font-bold tracking-tight text-gray-900">Detail supplier material</h1>
       <p className="mb-6 text-sm text-gray-500">Daftar supplier, sisa stok, dan harga material dari masing-masing supplier.</p>
       {!canView ? <p role="alert">Anda tidak memiliki izin melihat detail supplier material.</p> : !validId ? <p role="alert">ID barang tidak valid.</p> : <MaterialSuppliers key={itemId} itemId={itemId} />}
     </div>

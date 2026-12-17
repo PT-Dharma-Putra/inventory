@@ -17,7 +17,7 @@ describe('cetak dan checklist permintaan disembunyikan sementara', () => {
     const api = installFakeApi({ 'GET /api/v1/material-requests': paged([request]), 'GET /api/v1/material-requests/1': request });
     render(<AuthUserProvider user={{ id: 1, username: 'produksi', email: 'p@example.test', roleId: 2, roleName: 'Produksi', domainCode: 'produksi', isSuperadmin, permissions: ['material-request.view', 'material-request.create'] }}><PermintaanBarang /></AuthUserProvider>);
     await screen.findByText('SPK-1');
-    expect(screen.queryByRole('button', { name: 'Print', hidden: true })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Cetak', hidden: true })).toBeNull();
     expect(screen.queryByRole('checkbox', { hidden: true })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Bersihkan pilihan', hidden: true })).toBeNull();
     expect(screen.getAllByRole('columnheader')[0].textContent).toBe('No');

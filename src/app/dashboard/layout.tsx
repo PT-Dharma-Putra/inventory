@@ -12,6 +12,7 @@ import { canAccess } from '@/domains/auth/nav';
 import { AuthUserProvider } from '@/domains/auth/user-context';
 import NotificationBell from '@/domains/notification/components/NotificationBell';
 import TextSizeControl, { applyStoredTextSize, resetTextSize } from '@/shared/components/TextSizeControl';
+import DensityControl, { applyStoredDensity, resetDensity } from '@/shared/components/DensityControl';
 
 export default function DashboardLayout({
   children,
@@ -39,7 +40,10 @@ export default function DashboardLayout({
   }, [router]);
 
   useEffect(() => {
-    if (user) applyStoredTextSize(user.id);
+    if (user) {
+      applyStoredTextSize(user.id);
+      applyStoredDensity(user.id);
+    }
   }, [user]);
 
   // Warna aksi per divisi (lihat [data-divisi] di globals.css). Dipasang di <html> supaya dialog yang di-portal ke body ikut.
@@ -61,6 +65,7 @@ export default function DashboardLayout({
   const handleLogout = async () => {
     await logout();
     resetTextSize();
+    resetDensity();
     router.push("/");
   };
 
@@ -158,6 +163,7 @@ export default function DashboardLayout({
                  <DropdownMenuGroup>
                    <DropdownMenuLabel>Tampilan</DropdownMenuLabel>
                    <div className="px-1.5 pb-1.5"><TextSizeControl userId={user.id} /></div>
+                   <div className="px-1.5 pb-1.5"><DensityControl userId={user.id} /></div>
                  </DropdownMenuGroup>
                  <DropdownMenuSeparator />
                  <DropdownMenuItem variant="destructive" onClick={handleLogout}>

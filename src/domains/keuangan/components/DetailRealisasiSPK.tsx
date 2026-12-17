@@ -14,6 +14,7 @@ import { exportRincianExcel, printRincianPdf } from '@/domains/inventory/export/
 import { useApiData } from '@/shared/lib/use-api-data';
 import SearchableSelect from '@/shared/components/SearchableSelect';
 import { ExportExcellButton, PrintPdfButton } from '@/shared/components/Tombol';
+import Notice from "@/shared/components/Notice";
 
 const SEMUA = '__semua__';
 const SUMBER_DATA_NOTICE =
@@ -181,9 +182,9 @@ export function RincianSpkDetail({ noSpk, mode, backHref }: {
             </Link>
 
             {mode === 'biaya' && (
-                <p role="note" className="mb-4 p-3 bg-amber-50 border border-amber-200 text-amber-800 text-sm rounded-lg">
+                <Notice tone="warning" title="Total SPK dan biaya item bisa berbeda" className="mb-4">
                     {SUMBER_DATA_NOTICE}
-                </p>
+                </Notice>
             )}
 
             <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden flex flex-col">

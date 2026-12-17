@@ -48,7 +48,7 @@ export default function RekapStokOpname() {
     return (
         <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 pb-10 space-y-6">
             <div>
-                <h1 className="text-xl font-bold tracking-tight text-gray-900 uppercase">REKAP STOK OPNAME</h1>
+                <h1 className="text-xl font-bold tracking-tight text-gray-900">Rekap stok opname</h1>
                 <p className="text-gray-500 text-sm mt-1">Monitor dan kelola jumlah barang sistem dan fisik.</p>
             </div>
 

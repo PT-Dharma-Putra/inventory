@@ -16,8 +16,8 @@ export default function BuatSPHBaru() {
                 <ArrowLeft className="w-5 h-5" strokeWidth={2.5} />
             </Link>
 
-            <h1 className="text-xl font-extrabold text-black tracking-wide uppercase">
-                PENAWARAN HARGA
+            <h1 className="text-xl font-extrabold text-black tracking-wide">
+                Penawaran harga
             </h1>
         </div>
     );

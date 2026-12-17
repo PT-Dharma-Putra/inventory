@@ -43,15 +43,15 @@ describe('DataLokasi: mode edit di kolom Aksi', () => {
 });
 
 describe('DataLokasi: import dan hapus hanya Superadmin', () => {
-  it('menampilkan Import Excel dan Hapus untuk Superadmin', async () => {
+  it('menampilkan Impor Excel dan Hapus untuk Superadmin', async () => {
     await renderAs(true);
-    expect(screen.getByRole('button', { name: /Import Excel/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Impor Excel/ })).toBeTruthy();
     expect(rowAction('A.1.1', 'Hapus lokasi A.1.1')).toBeTruthy();
   });
 
-  it('menyembunyikan Import Excel dan Hapus untuk role lain walau punya permission lokasi', async () => {
+  it('menyembunyikan Impor Excel dan Hapus untuk role lain walau punya permission lokasi', async () => {
     await renderAs(false);
-    expect(screen.queryByRole('button', { name: /Import Excel/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Impor Excel/ })).toBeNull();
     expect(screen.queryByRole('button', { name: /Hapus lokasi/ })).toBeNull();
     expect(screen.queryByRole('menuitem', { name: /Hapus lokasi/ })).toBeNull();
     // Aksi lain yang memang untuk Gudang tetap ada.

@@ -7,7 +7,7 @@ import { escapeHtml } from '@/shared/lib/escape-html';
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Search, ChevronDown } from 'lucide-react';
+import { Search } from 'lucide-react';
 import { getStatusBadge, STATUS_OPTIONS } from '@/domains/ppic/components/Dokubah';
 import { formatRupiah, type StatusDokubah } from '@/domains/ppic/data/dokubah';
 import { listDokubahRows, STATUS_TO_UI, statusToApi } from '@/domains/ppic/api';
@@ -18,6 +18,7 @@ import { cetakHtml } from '@/shared/lib/print-html';
 import { useSelection } from '@/shared/lib/use-selection';
 import SortableTh, { useSort } from '@/shared/components/SortableTh';
 import SelectionBanner from '@/shared/components/SelectionBanner';
+import SelectField from '@/shared/components/SelectField';
 
 const cellClass = TD;
 const cardClass = 'bg-white rounded-sm border border-gray-100 shadow-md p-6 min-h-32';
@@ -148,7 +149,7 @@ export default function RekapDokubahView({ detailPath, showAnggaran = false, sor
     <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 pb-10">
       {/* Header */}
       <div className="flex items-center gap-3 mb-6">
-        <h1 className="text-xl font-extrabold text-black tracking-wide uppercase">REKAP DOKUBAH</h1>
+        <h1 className="text-xl font-extrabold text-black tracking-wide">Rekap dokubah</h1>
       </div>
 
       {/* Kontainer konten */}
@@ -175,20 +176,13 @@ export default function RekapDokubahView({ detailPath, showAnggaran = false, sor
           <div className="flex items-center gap-2">
             <label htmlFor="rekap-status" className={`${labelClass} w-20`}>Status SPK</label>
             <span className="text-gray-800">:</span>
-            <div className="relative w-56">
-              <select
-                id="rekap-status"
-                value={filterStatus}
-                onChange={(e) => setFilterStatus(e.target.value as StatusDokubah | '')}
-                className={`${fieldClass} appearance-none cursor-pointer`}
-              >
-                <option value="">Semua Status</option>
-                {STATUS_OPTIONS.map((s) => (
-                  <option key={s} value={s}>{s}</option>
-                ))}
-              </select>
-              <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500 pointer-events-none" />
-            </div>
+            <SelectField
+              aria-label="Status SPK"
+              className="w-56"
+              value={filterStatus}
+              onValueChange={(v) => setFilterStatus(v as StatusDokubah | '')}
+              options={[{ value: '', label: 'Semua Status' }, ...STATUS_OPTIONS.map((s) => ({ value: s, label: s }))]}
+            />
           </div>
 
           <div className="flex items-center gap-2">
@@ -275,7 +269,7 @@ export default function RekapDokubahView({ detailPath, showAnggaran = false, sor
                 <tr
                   key={item.id}
                   onClick={() => router.push(detailPath(item.id))}
-                  className={`cursor-pointer transition-colors ${selection.isSelected(item.id) ? 'bg-primary-tint/60' : 'hover:bg-primary-tint/20'}`}
+                  className={`cursor-pointer transition-colors ${selection.isSelected(item.id) ? 'bg-primary-tint' : 'hover:bg-primary/5'}`}
                 >
                   <td className={cellClass}>{(page - 1) * 20 + index + 1}</td>
                   <td className={`${cellClass} font-semibold text-gray-900`}>

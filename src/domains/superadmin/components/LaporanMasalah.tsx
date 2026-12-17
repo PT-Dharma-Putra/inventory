@@ -59,7 +59,7 @@ export default function LaporanMasalah() {
 
   return (
     <div className="pb-10">
-      <h1 className="mb-5 text-xl font-extrabold uppercase">LAPORAN MASALAH</h1>
+      <h1 className="mb-5 text-xl font-extrabold">Laporan masalah</h1>
       <div className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
         <div className="flex flex-wrap items-center gap-3 border-b border-gray-100 p-5">
           <div role="tablist" aria-label="Filter status" className="flex flex-wrap gap-2">

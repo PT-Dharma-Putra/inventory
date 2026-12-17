@@ -163,7 +163,7 @@ export default function BuatSpkInternalPPIC() {
         <Link href={spk_internal_path} aria-label="Kembali ke SPK Internal & Mutasi Stok" className="text-gray-800 hover:opacity-70 transition-opacity">
           <ArrowLeft className="w-5 h-5" strokeWidth={2.5} />
         </Link>
-        <h1 className="text-xl font-extrabold text-black tracking-wide uppercase">BUAT SPK INTERNAL</h1>
+        <h1 className="text-xl font-extrabold text-black tracking-wide">Buat SPK internal</h1>
       </div>
 
       <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
@@ -223,7 +223,7 @@ export default function BuatSpkInternalPPIC() {
                 <th scope="col" className={TH}>Total Qty Diproduksi</th>
                 <th scope="col" className={TH}>Alokasi SPK Klien</th>
                 <th scope="col" className={TH}>Alokasi Stok Bebas</th>
-                <th scope="col" className={TH}>Action</th>
+                <th scope="col" className={TH}>Aksi</th>
               </tr>
             </thead>
             <tbody className="text-gray-600">

@@ -93,7 +93,7 @@ export default function KartuStok() {
   return (
     <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
       <div className="mb-8">
-        <h1 className="text-xl font-bold tracking-tight text-gray-900 mb-1 uppercase">KARTU STOK</h1>
+        <h1 className="text-xl font-bold tracking-tight text-gray-900 mb-1">Kartu stok</h1>
         <p className="text-gray-500 text-sm">Riwayat masuk dan keluar tiap barang, terisi otomatis dari transaksi.</p>
       </div>
 
@@ -121,7 +121,7 @@ export default function KartuStok() {
             <ExportExcellButton onClick={() => exportDaftarExcel(rowsToExport)} />
             <Button type="button" onClick={handlePrint} disabled={rowsToExport.length === 0} title="Print Data ke PDF" variant="outline" className="flex items-center gap-2">
               <Printer className="w-4 h-4" />
-              <span className="hidden sm:inline">Print PDF</span>
+              <span className="hidden sm:inline">Cetak PDF</span>
             </Button>
           </div>
         </div>

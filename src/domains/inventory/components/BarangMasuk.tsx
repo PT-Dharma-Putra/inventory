@@ -168,7 +168,7 @@ export default function BarangMasukGudang() {
   return (
     <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 pb-10">
       <div className="flex flex-col justify-start mb-8 gap-2">
-        <h1 className="text-xl font-bold tracking-tight text-gray-900 mb-1 uppercase">DATA BARANG MASUK</h1>
+        <h1 className="text-xl font-bold tracking-tight text-gray-900 mb-1">Data barang masuk</h1>
         <p className="text-gray-500 text-sm">Kelola rincian kedatangan barang dan rekap pembelian inventaris.</p>
       </div>
 
@@ -201,9 +201,9 @@ export default function BarangMasukGudang() {
           </div>
 
           <div className="flex flex-wrap gap-2 w-full lg:w-auto lg:justify-end">
-            <Button type="button" onClick={printSelected} disabled={printing || (selection.size === 0 && (loading || !!error || rows.length === 0))}>
+            <Button type="button" variant="outline" onClick={printSelected} disabled={printing || (selection.size === 0 && (loading || !!error || rows.length === 0))}>
               <Printer className="w-4 h-4" />
-              <span>{printing ? "Menyiapkan cetak..." : "Print"}</span>
+              <span>{printing ? "Menyiapkan cetak..." : "Cetak"}</span>
             </Button>
             {canCreate && (
               <Button type="button" onClick={openModal}>
@@ -211,7 +211,7 @@ export default function BarangMasukGudang() {
                 <span>Barang Baru</span>
               </Button>
             )}
-            <Button type="button" onClick={handleExportCsv}>
+            <Button type="button" variant="outline" onClick={handleExportCsv}>
               <FileUp className="w-4 h-4" />
               <span>Export</span>
             </Button>

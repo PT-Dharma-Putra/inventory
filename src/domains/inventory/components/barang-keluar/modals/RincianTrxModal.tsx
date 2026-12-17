@@ -67,7 +67,7 @@ export default function RincianTrxModal({
                 <th scope="col" className={TH}>Nama Barang</th>
                 <th scope="col" className={TH}>Kode</th>
                 <th scope="col" className={cn(TH, 'text-right')}>Jumlah</th>
-                <th scope="col" className={cn(TH, 'text-center')}>Action</th>
+                <th scope="col" className={cn(TH, 'text-center')}>Aksi</th>
               </tr>
             </thead>
             <tbody>

@@ -21,6 +21,7 @@ import { formatDate } from '@/shared/lib/format-date';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { TD, TH, THEAD } from '@/shared/components/table-styles';
+import SelectField from '@/shared/components/SelectField';
 
 const RECIPIENT_LABEL: Record<RecipientType, string> = {
     PRODUKSI: 'Tukang / Produksi',
@@ -171,7 +172,7 @@ export default function LaporanBarangKeluar() {
     return (
         <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 pb-10 space-y-6">
             <div>
-                <h1 className="text-xl font-bold tracking-tight text-gray-900 uppercase">REKAP BARANG KELUAR</h1>
+                <h1 className="text-xl font-bold tracking-tight text-gray-900">Rekap barang keluar</h1>
                 <p className="text-gray-500 text-sm mt-1">Arsip pencatatan riwayat pengeluaran fisik barang dari gudang.</p>
             </div>
 
@@ -229,16 +230,18 @@ export default function LaporanBarangKeluar() {
 
                         <div>
                             <label className="block text-xs font-medium text-gray-600 mb-1.5">Tujuan / Penerima</label>
-                            <select
+                            <SelectField
+                                aria-label="Tujuan / Penerima"
+                                className="w-52"
                                 value={filterPenerima}
-                                onChange={(e) => setFilterPenerima(e.target.value as 'ALL' | RecipientType)}
-                                className="border border-gray-200 rounded-xl px-3 py-2 text-sm bg-white text-gray-800 shadow-xs focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
-                            >
-                                <option value="ALL">Semua Penerima</option>
-                                <option value="PRODUKSI">Tukang / Produksi</option>
-                                <option value="KLIEN">Klien</option>
-                                <option value="INTERNAL">Stok / Internal</option>
-                            </select>
+                                onValueChange={(v) => setFilterPenerima(v as 'ALL' | RecipientType)}
+                                options={[
+                                    { value: 'ALL', label: 'Semua Penerima' },
+                                    { value: 'PRODUKSI', label: 'Tukang / Produksi' },
+                                    { value: 'KLIEN', label: 'Klien' },
+                                    { value: 'INTERNAL', label: 'Stok / Internal' },
+                                ]}
+                            />
                         </div>
 
                         <div>

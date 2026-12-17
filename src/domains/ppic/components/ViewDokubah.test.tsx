@@ -203,7 +203,7 @@ describe('approval flow', () => {
     expect(screen.getByText('Budi')).toBeTruthy();
     expect(screen.getByText('Sari')).toBeTruthy();
     expect(screen.getAllByText('Kuota kurang')).toHaveLength(2); // table cell + note near the status
-    expect(screen.getByRole('note').textContent).toContain('Kuota kurang');
+    expect(screen.getByRole('alert').textContent).toContain('Kuota kurang');
   });
 
   it('no riwayat table when empty', async () => {

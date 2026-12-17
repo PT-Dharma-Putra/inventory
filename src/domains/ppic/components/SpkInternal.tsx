@@ -4,11 +4,12 @@ import DataTable from '@/shared/components/DataTable';
 import React, { useState } from 'react';
 import { useCan } from '@/domains/auth/user-context';
 import Link from 'next/link';
-import { Search, ChevronDown, Plus } from 'lucide-react';
+import { Search, Plus } from 'lucide-react';
 import { alokasiBarangPath, buat_spk_internal_path, type StatusBarang } from '@/domains/ppic/data/spk-internal';
 import { listSpkInternal } from '@/domains/ppic/api';
 import Pagination from '@/shared/components/Pagination';
 import { useApiData } from '@/shared/lib/use-api-data';
+import SelectField from '@/shared/components/SelectField';
 
 const cardClass = 'bg-white rounded-sm border border-gray-100 shadow-md p-6 min-h-32';
 const actionButtonClass = 'px-3 py-1 text-xs font-semibold rounded-lg border transition-colors';
@@ -42,7 +43,7 @@ export default function SpkInternalMutasiStokPPIC() {
     <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 pb-10">
       {/* Header */}
       <div className="flex items-center gap-3 mb-6">
-        <h1 className="text-xl font-extrabold text-black tracking-wide uppercase">SPK INTERNAL & MUTASI STOK</h1>
+        <h1 className="text-xl font-extrabold text-black tracking-wide">SPK internal & mutasi stok</h1>
       </div>
 
       {/* Kontainer */}
@@ -82,19 +83,13 @@ export default function SpkInternalMutasiStokPPIC() {
 
             <div className="flex items-center gap-2">
               <label htmlFor="status-barang" className="text-sm font-medium text-gray-800">Status :</label>
-              <div className="relative w-56">
-                <select
-                  id="status-barang"
-                  value={filterStatus}
-                  onChange={(e) => setFilterStatus(e.target.value as '' | StatusBarang)}
-                  className="w-full appearance-none pl-3 pr-9 py-2 border border-gray-300 rounded-lg text-sm text-gray-800 bg-white cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors"
-                >
-                  <option value="">Status Barang</option>
-                  <option value="BUFFER">BUFFER</option>
-                  <option value="LOCKED">LOCKED</option>
-                </select>
-                <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500 pointer-events-none" />
-              </div>
+              <SelectField
+                aria-label="Status"
+                className="w-56"
+                value={filterStatus}
+                onValueChange={(v) => setFilterStatus(v as '' | StatusBarang)}
+                options={[{ value: '', label: 'Status Barang' }, { value: 'BUFFER', label: 'BUFFER' }, { value: 'LOCKED', label: 'LOCKED' }]}
+              />
             </div>
           </div>
 
@@ -122,7 +117,7 @@ export default function SpkInternalMutasiStokPPIC() {
                   {item.status}
                 </button>
               ) },
-              { key: 'action', label: 'Action', render: (item) => canAllocate ? (
+              { key: 'action', label: 'Aksi', render: (item) => canAllocate ? (
                 <div className="flex items-center gap-2">
                   <Link
                     href={alokasiBarangPath(item.id)}

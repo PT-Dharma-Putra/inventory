@@ -12,7 +12,7 @@ describe('Ikon aksi bersama', () => {
       parseRow={(row) => row}
       onSave={vi.fn()}
     />);
-    const button = screen.getByRole('button', { name: 'Import Excel' });
+    const button = screen.getByRole('button', { name: 'Impor Excel' });
     expect(button.querySelector('svg')?.classList.contains('lucide-file-down')).toBe(true);
     fireEvent.click(button);
     expect(screen.getByRole('dialog')).toBeTruthy();
@@ -26,8 +26,8 @@ describe('Ikon aksi bersama', () => {
       <ExportExcellButton onClick={exportExcel} />
       <PrintPdfButton onClick={print} />
     </>);
-    const exportButton = screen.getByRole('button', { name: 'Export Excel' });
-    const printButton = screen.getByRole('button', { name: 'Print' });
+    const exportButton = screen.getByRole('button', { name: 'Ekspor Excel' });
+    const printButton = screen.getByRole('button', { name: 'Cetak' });
     expect(exportButton.querySelector('svg')?.classList.contains('lucide-file-up')).toBe(true);
     expect(printButton.querySelector('svg')?.classList.contains('lucide-printer')).toBe(true);
     fireEvent.click(exportButton);
@@ -39,8 +39,8 @@ describe('Ikon aksi bersama', () => {
       <ExportExcellButton onClick={exportExcel} disabled />
       <PrintPdfButton onClick={print} disabled />
     </>);
-    fireEvent.click(screen.getByRole('button', { name: 'Export Excel' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Print' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Ekspor Excel' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Cetak' }));
     expect(exportExcel).toHaveBeenCalledTimes(1);
     expect(print).toHaveBeenCalledTimes(1);
   });

@@ -4,13 +4,13 @@ import { TABLE, THEAD, TH, TD } from '@/shared/components/table-styles';
 import { toast } from 'sonner';
 import { escapeHtml } from '@/shared/lib/escape-html';
 import React, { useState } from 'react';
-import { ChevronDown } from 'lucide-react';
 import { getStockOpnameSummary, listMutations } from '@/domains/ppic/api';
 import Pagination from '@/shared/components/Pagination';
 import { useApiData } from '@/shared/lib/use-api-data';
 import { ExportExcellButton, PrintPdfButton } from '@/shared/components/Tombol';
 import { cetakHtml } from '@/shared/lib/print-html';
 import { formatDate, formatDateTime } from '@/shared/lib/format-date';
+import SelectField from '@/shared/components/SelectField';
 
 type TipeMutasi = 'Masuk' | 'Keluar';
 
@@ -29,7 +29,6 @@ const BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', '
 const cellClass = TD;
 const cardClass = 'bg-white rounded-sm border border-gray-100 shadow-md p-6 min-h-32';
 const labelClass = 'shrink-0 text-sm font-medium text-gray-800';
-const fieldClass = 'w-full pl-3 pr-9 py-2 border border-gray-300 rounded-lg text-sm text-gray-800 bg-white placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors';
 const checkboxClass = 'w-4 h-4 accent-primary cursor-pointer disabled:cursor-not-allowed';
 
 const formatAngka = (n: number) => n.toLocaleString('id-ID');
@@ -168,7 +167,7 @@ export default function RekapStokOpnameMutasiStok() {
     <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 pb-10">
       {/* Header */}
       <div className="flex items-center gap-3 mb-6">
-        <h1 className="text-xl font-extrabold text-black tracking-wide uppercase">REKAP STOK OPNAME &amp; MUTASI STOK</h1>
+        <h1 className="text-xl font-extrabold text-black tracking-wide">Rekap stok opname &amp; mutasi stok</h1>
       </div>
 
       {/* Kontainer konten */}
@@ -197,20 +196,13 @@ export default function RekapStokOpnameMutasiStok() {
         <div className="flex items-center gap-2 mb-12">
           <label htmlFor="rekap-periode" className={labelClass}>Periode</label>
           <span className="text-gray-800">:</span>
-          <div className="relative w-56">
-            <select
-              id="rekap-periode"
-              value={filterPeriode}
-              onChange={(e) => setFilterPeriode(e.target.value)}
-              className={`${fieldClass} appearance-none cursor-pointer`}
-            >
-              <option value="">Semua Periode</option>
-              {periodeOptions.map((p) => (
-                <option key={p} value={p}>{formatPeriode(p)}</option>
-              ))}
-            </select>
-            <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500 pointer-events-none" />
-          </div>
+          <SelectField
+            aria-label="Periode"
+            className="w-56"
+            value={filterPeriode}
+            onValueChange={setFilterPeriode}
+            options={[{ value: '', label: 'Semua Periode' }, ...periodeOptions.map((p) => ({ value: p, label: formatPeriode(p) }))]}
+          />
         </div>
 
         {/* Tabel mutasi */}
@@ -252,7 +244,7 @@ export default function RekapStokOpnameMutasiStok() {
               {filteredData.map((item, index) => (
                 <tr
                   key={item.id}
-                  className={`transition-colors ${selectedIds.has(item.id) ? 'bg-primary-tint/60' : 'hover:bg-primary-tint/20'}`}
+                  className={`transition-colors ${selectedIds.has(item.id) ? 'bg-primary-tint' : 'hover:bg-primary/5'}`}
                 >
                   <td className={cellClass}>{index + 1}</td>
                   <td className={cellClass}>{formatTanggalJam(item.tanggal)}</td>

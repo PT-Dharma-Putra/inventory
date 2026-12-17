@@ -16,7 +16,7 @@ describe("notifications sidebar", () => {
     render(<SidebarNav user={{ ...user, isSuperadmin }} pathname="/dashboard/notifications" onNavigate={onNavigate} />);
     const link = screen.getByRole("link", { name: "Notifications" });
     expect(link.getAttribute("href")).toBe("/dashboard/notifications");
-    expect(link.className).toContain("bg-blue-600");
+    expect(link.className).toContain("bg-primary-tint");
     fireEvent.click(link);
     expect(onNavigate).toHaveBeenCalledOnce();
   });
@@ -32,7 +32,7 @@ describe("dashboard sidebar", () => {
     expect(screen.queryByText("Overview")).toBeNull();
     const link = screen.getByRole("link", { name: "Dashboard" });
     expect(link.getAttribute("href")).toBe("/dashboard/ppic");
-    expect(link.className).toContain("bg-blue-600");
+    expect(link.className).toContain("bg-primary-tint");
   });
 
   it("superadmin hanya punya satu Dashboard menuju /dashboard/superadmin", () => {
@@ -73,7 +73,7 @@ describe("production sidebar", () => {
       ["Lihat PO Barang", "/dashboard/produksi/laporan/PO-barang"],
     ]);
     expect(Array.from(section.querySelectorAll("summary")).map((summary) => summary.textContent)).toEqual(["Produksi", "Master", "Laporan"]);
-    expect(links[0].className).toContain("bg-blue-500");
+    expect(links[0].className).toContain("bg-primary");
   });
 
   it.each(["material-request.view", "material-request.create"])("menyembunyikan link Permintaan Barang walaupun punya %s", (permission) => {

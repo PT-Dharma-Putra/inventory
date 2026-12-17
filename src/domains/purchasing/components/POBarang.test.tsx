@@ -24,7 +24,7 @@ describe('purchasing POBarang', () => {
   it('sends the sort column and direction and returns to page 1', async () => {
     const api = installFakeApi({ 'GET /api/v1/purchase-orders': paged([order(1)], { total: 45 }) });
     render(<POBarang />);
-    expect(screen.getByRole('heading', { level: 1, name: 'PO BARANG' })).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 1, name: 'PO barang' })).toBeTruthy();
     expect(screen.getByText('Kelola pemesanan pembelian barang.')).toBeTruthy();
     await screen.findByText('PO-1');
     fireEvent.click(screen.getByRole('button', { name: '3' }));
@@ -68,7 +68,7 @@ describe('purchasing POBarang', () => {
     installFakeApi({ 'GET /api/v1/purchase-orders': paged([{ ...order(1), supplierName: 'Supplier "besar", Jakarta' }]) });
     render(<POBarang />);
     await screen.findByText('Supplier "besar", Jakarta');
-    const btn = screen.getByRole('button', { name: /Export Excel/ });
+    const btn = screen.getByRole('button', { name: /Ekspor Excel/ });
     fireEvent.click(btn);
     fireEvent.click(btn);
     const calls = vi.mocked(downloadBlob).mock.calls;
@@ -127,7 +127,7 @@ describe('purchase requests stay in Rekap Pembelian', () => {
     installFakeApi({ 'GET /api/v1/purchase-orders': paged([]) });
     render(<POBarang />);
     await screen.findByText('Belum ada PO Barang.');
-    expect((screen.getByRole('button', { name: 'Export Excel' }) as HTMLButtonElement).disabled).toBe(true);
+    expect((screen.getByRole('button', { name: 'Ekspor Excel' }) as HTMLButtonElement).disabled).toBe(true);
   });
 
   it.each([
@@ -145,7 +145,7 @@ describe('purchase requests stay in Rekap Pembelian', () => {
     expect(!!findPoAction('PO-1', 'Lihat Detail PO')).toBe(view);
     expect(!!findPoAction('PO-1', 'Lihat Permintaan')).toBe(review);
     expect(api.calls('GET /api/v1/purchase-orders')).toHaveLength(view ? 1 : 0);
-    expect(!!screen.queryByRole('button', { name: 'Print' })).toBe(view);
+    expect(!!screen.queryByRole('button', { name: 'Cetak' })).toBe(view);
     expect(!!screen.queryByRole('checkbox', { name: 'Centang PO-1' })).toBe(view);
   });
 });
@@ -160,7 +160,7 @@ describe('printing checked purchase orders', () => {
     });
     render(<POBarang />);
     await screen.findByText('PO-1');
-    const button = screen.getByRole('button', { name: 'Print' }) as HTMLButtonElement;
+    const button = screen.getByRole('button', { name: 'Cetak' }) as HTMLButtonElement;
     expect(button.disabled).toBe(true);
     fireEvent.click(screen.getByRole('checkbox', { name: 'Centang PO-1' }));
     expect(button.disabled).toBe(false);
@@ -180,7 +180,7 @@ describe('printing checked purchase orders', () => {
     expect((screen.getByRole('checkbox', { name: 'Centang PO-1' }) as HTMLInputElement).checked).toBe(true);
     expect((screen.getByRole('checkbox', { name: 'Centang PO-2' }) as HTMLInputElement).checked).toBe(true);
     fireEvent.click(all);
-    expect((screen.getByRole('button', { name: 'Print' }) as HTMLButtonElement).disabled).toBe(true);
+    expect((screen.getByRole('button', { name: 'Cetak' }) as HTMLButtonElement).disabled).toBe(true);
     fireEvent.click(all);
     fireEvent.click(screen.getByRole('button', { name: 'Reset pilihan PO' }));
     expect((screen.getByRole('checkbox', { name: 'Centang PO-1' }) as HTMLInputElement).checked).toBe(false);
@@ -199,12 +199,12 @@ describe('printing checked purchase orders', () => {
     await screen.findByText('PO-21');
     fireEvent.click(screen.getByRole('checkbox', { name: 'Centang PO-21' }));
     expect(screen.getByText('2 PO dipilih')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Print' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Cetak' }));
     await waitFor(() => expect(print.printPurchaseOrders).toHaveBeenCalledWith([savedOrder(1), savedOrder(21)]));
     await screen.findByText('Dialog cetak dibuka untuk 2 PO: PO-1, PO-21.');
     fireEvent.change(screen.getByRole('textbox', { name: 'Cari PO Barang' }), { target: { value: 'PO-1' } });
     expect(screen.getByText('2 PO dipilih')).toBeTruthy();
-    expect((screen.getByRole('button', { name: 'Print' }) as HTMLButtonElement).disabled).toBe(false);
+    expect((screen.getByRole('button', { name: 'Cetak' }) as HTMLButtonElement).disabled).toBe(false);
   });
 
   it('reports every load outcome and prints nothing if any selected PO fails to load', async () => {
@@ -216,7 +216,7 @@ describe('printing checked purchase orders', () => {
     render(<POBarang />);
     await screen.findByText('PO-1');
     fireEvent.click(screen.getByRole('checkbox', { name: 'Centang semua PO di halaman ini' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Print' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Cetak' }));
     const message = (await screen.findByRole('alert')).textContent;
     expect(message).toContain('Berhasil dimuat (1): PO-1');
     expect(message).toContain('Gagal dimuat (1): PO-2: PO tidak ditemukan');
@@ -232,9 +232,9 @@ describe('printing checked purchase orders', () => {
     render(<POBarang />);
     await screen.findByText('PO-1');
     fireEvent.click(screen.getByRole('checkbox', { name: 'Centang PO-1' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Print' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Cetak' }));
     expect((await screen.findByRole('alert')).textContent).toContain('Gagal membuka dialog cetak untuk PO-1');
-    fireEvent.click(screen.getByRole('button', { name: 'Print' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Cetak' }));
     await screen.findByText('Dialog cetak dibuka untuk 1 PO: PO-1.');
     expect(print.printPurchaseOrders).toHaveBeenCalledTimes(2);
     expect(api.calls('POST /api/v1/purchase-orders')).toHaveLength(0);

@@ -99,7 +99,7 @@ function PermintaanBarangScreen() {
     <div className="pb-10 space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-        <h1 className="text-xl font-bold text-gray-900 uppercase">PERMINTAAN BARANG</h1>
+        <h1 className="text-xl font-bold text-gray-900">Permintaan barang</h1>
         <p className="text-sm text-gray-500 mt-1">Permintaan bahan dan barang dari gudang untuk produksi.</p>
         </div>
         {canCreate && <Button type="button" onClick={() => { setNotice(''); setActionError(''); setShowForm(true); }} className="font-semibold">Buat Permintaan</Button>}
@@ -110,7 +110,7 @@ function PermintaanBarangScreen() {
         <div className="bg-white border border-gray-100 rounded-2xl overflow-hidden">
           <div className="p-5 flex flex-wrap items-center justify-between gap-4">
             <input type="search" aria-label="Cari permintaan barang" placeholder="Cari SPK, klien, item produksi, atau group tukang" maxLength={100} value={search} onChange={(event) => setSearch(event.target.value)} className="w-full max-w-lg px-3 py-2 text-sm text-gray-900 border border-gray-300 rounded-lg" />
-            {canPrint && <PrintPdfButton onClick={() => void handlePrint()} disabled={printing || (selection.size === 0 && (loading || !!error || searchPending || rows.length === 0))} label={printing ? 'Menyiapkan cetak...' : 'Print'} />}
+            {canPrint && <PrintPdfButton onClick={() => void handlePrint()} disabled={printing || (selection.size === 0 && (loading || !!error || searchPending || rows.length === 0))} label={printing ? 'Menyiapkan cetak...' : 'Cetak'} />}
           </div>
           {canPrint && <SelectionBanner count={selection.size} unit="permintaan" disabled={printing} onClear={() => { selection.clear(); setPrintNotice(null); }} />}
           {canPrint && printNotice && <p role={printNotice.error ? 'alert' : 'status'} className={`mx-5 my-4 p-3 rounded-lg text-sm ${printNotice.error ? 'bg-red-50 text-red-600' : 'bg-green-50 text-green-700'}`}>{printNotice.text}</p>}

@@ -107,7 +107,7 @@ export default function DataSupplierScreen({ detailHref }: DataSupplierProps) {
   return (
     <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 pb-10">
       <div className="flex flex-col justify-start mb-8 gap-2">
-        <h1 className="text-xl font-bold tracking-tight text-gray-900 mb-1 uppercase">DATA SUPPLIER</h1>
+        <h1 className="text-xl font-bold tracking-tight text-gray-900 mb-1">Data supplier</h1>
         <p className="text-gray-500 text-sm">Kelola informasi mitra pemasok dan rincian kontak mereka.</p>
       </div>
 
@@ -139,7 +139,7 @@ export default function DataSupplierScreen({ detailHref }: DataSupplierProps) {
                 className="w-full lg:w-auto"
               >
                 <FileDown className="w-4 h-4" />
-                <span>Import Excel</span>
+                <span>Impor Excel</span>
               </Button>
               
               {pendingSupplier && (
@@ -215,7 +215,7 @@ export default function DataSupplierScreen({ detailHref }: DataSupplierProps) {
 
       {/* Modal Tambah/Edit Data */}
       {isModalOpen && (
-        <Modal title="DATA SUPPLIER" size="lg" onClose={() => setIsModalOpen(false)} footer={<>
+        <Modal title="Data supplier" size="lg" onClose={() => setIsModalOpen(false)} footer={<>
               <Button variant="outline" onClick={() => setIsModalOpen(false)}>
                 Batal
               </Button>

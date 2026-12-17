@@ -31,12 +31,12 @@ describe("Purchasing Realisasi Dokubah", () => {
     fireEvent.click(spk);
     expect(mocks.push).toHaveBeenCalledWith("/dashboard/purchasing/laporan/realisasi-spk/SPK%2F01");
     fireEvent.click(screen.getByLabelText("Centang SPK/01"));
-    fireEvent.click(screen.getByRole("button", { name: "Export Excel" }));
+    fireEvent.click(screen.getByRole("button", { name: "Ekspor Excel" }));
     await waitFor(() => expect(mocks.exportRealisasiExcel).toHaveBeenCalledWith([
       expect.objectContaining({ noSpk: "SPK/01", realisasi: 450 }),
     ], "Semua periode"));
-    await waitFor(() => expect((screen.getByRole("button", { name: "Print" }) as HTMLButtonElement).disabled).toBe(false));
-    fireEvent.click(screen.getByRole("button", { name: "Print" }));
+    await waitFor(() => expect((screen.getByRole("button", { name: "Cetak" }) as HTMLButtonElement).disabled).toBe(false));
+    fireEvent.click(screen.getByRole("button", { name: "Cetak" }));
     await waitFor(() => expect(mocks.printRealisasiPdf).toHaveBeenCalledWith([
       expect.objectContaining({ noSpk: "SPK/01", realisasi: 450 }),
     ], "Semua periode"));

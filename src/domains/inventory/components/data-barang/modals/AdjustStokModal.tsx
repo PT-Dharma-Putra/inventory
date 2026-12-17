@@ -19,7 +19,7 @@ type Props = {
 export default function AdjustStokModal({ item, delta, setDelta, reason, setReason, error, saving, onSave, onClose }: Props) {
   return (
     <Modal
-      title={`SESUAIKAN STOK · ${item.name}`}
+      title={`Sesuaikan stok · ${item.name}`}
       onClose={onClose}
       footer={
         <Button onClick={onSave} disabled={saving}>

@@ -15,7 +15,7 @@ const THEME: Record<NavTheme, { summary: string; icon: string; border: string; h
     icon: "bg-fuchsia-100 text-fuchsia-700",
     border: "border-fuchsia-100",
     heading: "hover:text-fuchsia-700",
-    active: "bg-fuchsia-600 text-white font-medium shadow-sm",
+    active: "bg-primary text-primary-foreground font-medium shadow-sm",
     idle: "text-gray-500 hover:text-fuchsia-700 hover:bg-fuchsia-50",
   },
   emerald: {
@@ -23,7 +23,7 @@ const THEME: Record<NavTheme, { summary: string; icon: string; border: string; h
     icon: "finance-nav-icon",
     border: "finance-nav-border",
     heading: "finance-nav-heading",
-    active: "finance-nav-active font-medium shadow-sm",
+    active: "bg-primary text-primary-foreground font-medium shadow-sm",
     idle: "finance-nav-idle",
   },
   blue: {
@@ -31,7 +31,7 @@ const THEME: Record<NavTheme, { summary: string; icon: string; border: string; h
     icon: "bg-blue-100 text-blue-600",
     border: "border-blue-50",
     heading: "hover:text-blue-600",
-    active: "bg-blue-500 text-white font-medium shadow-sm",
+    active: "bg-primary text-primary-foreground font-medium shadow-sm",
     idle: "text-gray-500 hover:text-blue-600 hover:bg-blue-50",
   },
   orange: {
@@ -39,7 +39,7 @@ const THEME: Record<NavTheme, { summary: string; icon: string; border: string; h
     icon: "bg-orange-100 text-orange-600",
     border: "border-orange-50",
     heading: "hover:text-orange-600",
-    active: "bg-orange-500 text-white font-medium shadow-sm",
+    active: "bg-primary text-primary-foreground font-medium shadow-sm",
     idle: "text-gray-500 hover:text-orange-600 hover:bg-orange-50",
   },
   rose: {
@@ -47,7 +47,7 @@ const THEME: Record<NavTheme, { summary: string; icon: string; border: string; h
     icon: "bg-rose-100 text-rose-600",
     border: "border-rose-50",
     heading: "hover:text-rose-600",
-    active: "bg-rose-500 text-white font-medium shadow-sm",
+    active: "bg-primary text-primary-foreground font-medium shadow-sm",
     idle: "text-gray-500 hover:text-rose-600 hover:bg-rose-50",
   },
   purple: {
@@ -55,7 +55,7 @@ const THEME: Record<NavTheme, { summary: string; icon: string; border: string; h
     icon: "bg-purple-100 text-purple-600",
     border: "border-purple-50",
     heading: "hover:text-purple-600",
-    active: "bg-purple-500 text-white font-medium shadow-sm",
+    active: "bg-primary text-primary-foreground font-medium shadow-sm",
     idle: "text-gray-500 hover:text-purple-600 hover:bg-purple-50",
   },
   teal: {
@@ -63,7 +63,7 @@ const THEME: Record<NavTheme, { summary: string; icon: string; border: string; h
     icon: "bg-teal-100 text-teal-600",
     border: "border-teal-50",
     heading: "hover:text-teal-600",
-    active: "bg-teal-500 text-white font-medium shadow-sm",
+    active: "bg-primary text-primary-foreground font-medium shadow-sm",
     idle: "text-gray-500 hover:text-teal-600 hover:bg-teal-50",
   },
   indigo: {
@@ -71,14 +71,14 @@ const THEME: Record<NavTheme, { summary: string; icon: string; border: string; h
     icon: "bg-indigo-100 text-indigo-600",
     border: "border-indigo-50",
     heading: "hover:text-indigo-600",
-    active: "bg-indigo-500 text-white font-medium shadow-sm",
+    active: "bg-primary text-primary-foreground font-medium shadow-sm",
     idle: "text-gray-500 hover:text-indigo-600 hover:bg-indigo-50",
   },
 };
 
 const topLink = (active: boolean) =>
   `flex items-center gap-3 px-4 py-3 rounded-lg transition-colors ${
-    active ? "bg-blue-600 text-white shadow-md shadow-blue-200" : "text-gray-600 hover:bg-blue-50 hover:text-blue-600"
+    active ? "bg-primary-tint text-primary font-medium" : "text-gray-600 hover:bg-primary/5 hover:text-primary"
   }`;
 
 const checkActive = (currentPath: string, targetHref: string) => {

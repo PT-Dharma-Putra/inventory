@@ -80,7 +80,7 @@ it('Export CSV mengambil semua halaman barang, bukan hanya halaman yang tampil',
   });
   render(<DataBarang />);
   await screen.findByText('Barang 1');
-  fireEvent.click(screen.getByRole('button', { name: /export/i }));
+  fireEvent.click(screen.getByRole('button', { name: /ekspor/i }));
   await waitFor(() => expect(downloadCsv).toHaveBeenCalled());
   const [name, rows] = vi.mocked(downloadCsv).mock.calls[0];
   expect(name).toBe('Data_Barang_Purchasing.csv');
@@ -182,7 +182,7 @@ it('export memakai rata-rata harga supplier dan menandai data harga yang belum t
   installFakeApi({ ...supplierRoutes, 'GET /api/v1/items': paged([{ ...item, suppliers: [{ id: 7, name: 'PT Kayu', price: 10000 }, { id: 8, name: 'CV Baja', price: 20000 }] }, { ...item, id: 2, name: 'Barang 2' }]) });
   render(<DataBarang />);
   await screen.findByText('Barang 1');
-  fireEvent.click(screen.getByRole('button', { name: /export/i }));
+  fireEvent.click(screen.getByRole('button', { name: /ekspor/i }));
   const [, rows] = vi.mocked(downloadCsv).mock.calls[0];
   expect(rows[0][7]).toBe('Harga Rata-rata');
   expect(rows[1][7]).toBe(15000);

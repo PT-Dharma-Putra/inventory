@@ -100,7 +100,7 @@ describe('StockOpname list', () => {
   it('exports opname data from the detail endpoint and writes null as a dash', async () => {
     const api = installFakeApi({ 'GET /api/v1/stock-opname': paged([row(1)]), 'GET /api/v1/stock-opname/1': detail(1) });
     render(withUser(<StockOpname />, ['stock-opname.view']));
-    fireEvent.click(await screen.findByRole('button', { name: 'Export Excel' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Ekspor Excel' }));
     await waitFor(() => expect(xlsx.writeFile).toHaveBeenCalled());
     expect(api.calls('GET /api/v1/stock-opname/1')).toHaveLength(1);
     expect(api.calls('GET /api/v1/items')).toHaveLength(0);
@@ -111,7 +111,7 @@ describe('StockOpname list', () => {
   it('shows the export failure instead of swallowing it', async () => {
     installFakeApi({ 'GET /api/v1/stock-opname': paged([row(1)]), 'GET /api/v1/stock-opname/1': fail(500, 'Server error') });
     render(withUser(<StockOpname />, ['stock-opname.view']));
-    fireEvent.click(await screen.findByRole('button', { name: 'Export Excel' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Ekspor Excel' }));
     expect(await screen.findByText('Server error')).not.toBeNull();
   });
 

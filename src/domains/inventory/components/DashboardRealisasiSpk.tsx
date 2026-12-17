@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
-import { AlertCircle, AlertTriangle, Filter, FolderKanban, Inbox, Info, Loader2, Search, Wallet, X } from 'lucide-react';
+import { AlertCircle, AlertTriangle, Filter, FolderKanban, Inbox, Loader2, Search, Wallet, X } from 'lucide-react';
 import { formatRupiah } from '@/domains/ppic/data/dokubah';
 import { toDateRange } from '@/domains/inventory/date';
 import { SUMBER_DATA_NOTICE, loadRealisasiList, periodeLabel, type RealisasiListRow, type StatusRealisasi } from '@/domains/inventory/components/RealisasiSPK';
@@ -17,6 +17,7 @@ import { ExportExcellButton, PrintPdfButton } from '@/shared/components/Tombol';
 import { Button } from '@/components/ui/button';
 import StatusBadge from '@/shared/components/StatusBadge';
 import { THEAD } from '@/shared/components/table-styles';
+import Notice, { NoticeInfoButton } from "@/shared/components/Notice";
 
 const PAGE_SIZE = 20;
 const cellClass = 'px-4 py-3';
@@ -105,14 +106,14 @@ export function RealisasiSpkReport({ rowHref }: { rowHref?: (id: string) => stri
   return (
     <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 pb-10 space-y-6">
       <div>
-        <h1 className="text-xl font-bold tracking-tight text-gray-900 uppercase">REALISASI SPK</h1>
+        <div className="flex items-center gap-2">
+          <h1 className="text-xl font-bold tracking-tight text-gray-900">Realisasi SPK</h1>
+          <NoticeInfoButton dismissKey="realisasi-spk-sumber" title="Sumber data realisasi" />
+        </div>
         <p className="text-gray-500 text-sm mt-1">Ringkasan realisasi biaya dan pemakaian material per SPK.</p>
       </div>
 
-      <div role="note" className="flex items-start gap-2.5 p-3.5 bg-amber-50/80 border border-amber-200/80 text-amber-800 text-sm rounded-xl">
-        <Info className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
-        <p>{SUMBER_DATA_NOTICE}</p>
-      </div>
+      <Notice tone="warning" title="Sumber data realisasi" dismissKey="realisasi-spk-sumber">{SUMBER_DATA_NOTICE}</Notice>
 
       {/* Ringkasan global */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -227,7 +228,7 @@ export function RealisasiSpkReport({ rowHref }: { rowHref?: (id: string) => stri
                 <tr
                   key={r.id}
                   onClick={rowHref ? () => router.push(rowHref(r.id)) : undefined}
-                  className={`${rowHref ? 'cursor-pointer' : ''} transition-colors ${selected.has(r.id) ? 'bg-primary-tint' : 'hover:bg-blue-50/30'}`}
+                  className={`${rowHref ? 'cursor-pointer' : ''} transition-colors ${selected.has(r.id) ? 'bg-primary-tint' : 'hover:bg-primary/5'}`}
                 >
                   <td className={`${cellClass} text-center text-gray-400 tabular-nums`}>{(page - 1) * PAGE_SIZE + i + 1}</td>
                   <td className={`${cellClass} font-mono font-semibold text-blue-600`}>{r.noSpk}</td>

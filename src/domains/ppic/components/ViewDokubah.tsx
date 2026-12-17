@@ -19,6 +19,7 @@ import SearchableSelect from '@/shared/components/SearchableSelect';
 import { useDokubahSearch } from '@/domains/ppic/use-dokubah-search';
 import { cetakHtml } from '@/shared/lib/print-html';
 import { formatDate, formatDateTime } from '@/shared/lib/format-date';
+import Notice from "@/shared/components/Notice";
 
 const fieldClass = 'w-full px-3 py-2 border border-gray-300 rounded-lg text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors';
 const readOnlyFieldClass = `${fieldClass} bg-gray-50 cursor-default`;
@@ -57,7 +58,7 @@ export default function ViewDokubahPPIC() {
       <Link href={dokubah_path} aria-label="Kembali ke daftar Dokubah" className="text-gray-800 hover:opacity-70 transition-opacity">
         <ArrowLeft className="w-5 h-5" strokeWidth={2.5} />
       </Link>
-      <h1 className="text-xl font-extrabold text-black tracking-wide uppercase">VIEW DOKUBAH</h1>
+      <h1 className="text-xl font-extrabold text-black tracking-wide">View dokubah</h1>
     </div>
   );
 
@@ -203,9 +204,7 @@ export default function ViewDokubahPPIC() {
         </div>
 
         {dokubah.status === 'Rejected' && lastReject?.catatan && (
-          <p role="note" className="max-w-4xl mb-8 px-4 py-3 rounded-lg bg-red-50 border border-red-200 text-sm text-red-700">
-            <span className="font-semibold">Alasan penolakan:</span> {lastReject.catatan}
-          </p>
+          <Notice tone="error" title="Alasan penolakan" className="max-w-4xl mb-8">{lastReject.catatan}</Notice>
         )}
 
 
@@ -250,7 +249,7 @@ export default function ViewDokubahPPIC() {
                 const sisa = b.kuota - b.realisasi;
                 return <span className={sisa < 0 ? 'text-red-600 font-semibold' : undefined}>{formatAngka(sisa)} {b.satuan}</span>;
               } },
-              ...(canUpdate && dokubah.status !== 'Approved' ? [{ key: 'action', label: 'Action', align: 'center' as const, render: (b: (typeof dokubah.bahan)[number]) => (
+              ...(canUpdate && dokubah.status !== 'Approved' ? [{ key: 'action', label: 'Aksi', align: 'center' as const, render: (b: (typeof dokubah.bahan)[number]) => (
                 <Button
                   type="button"
                   size="sm"

@@ -179,8 +179,8 @@ describe('Kartu Stok detail filters', () => {
     await change('Sampai tanggal', today);
     await change('Nama Proyek/Item', 'Kursi');
     await change('Penggunaan', 'Tiga');
-    fireEvent.click(screen.getByRole('button', { name: 'Export Excel' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Print PDF' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Ekspor Excel' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Cetak PDF' }));
     const [exportData, exportSummary] = vi.mocked(exportKartuExcel).mock.calls[0];
     expect(exportData.openingBalance).toBe(110);
     expect(exportData.entries.map((row) => row.id)).toEqual(['out-1', 'out-3']);
@@ -221,7 +221,7 @@ describe('Kartu Stok detail filters', () => {
   it('shows loading errors and disables exports', async () => {
     setup(fail(500, 'Gagal mengambil kartu stok'));
     await screen.findByText('Gagal mengambil kartu stok');
-    await waitFor(() => expect((screen.getByRole('button', { name: 'Export Excel' }) as HTMLButtonElement).disabled).toBe(true));
-    expect((screen.getByRole('button', { name: 'Print PDF' }) as HTMLButtonElement).disabled).toBe(true);
+    await waitFor(() => expect((screen.getByRole('button', { name: 'Ekspor Excel' }) as HTMLButtonElement).disabled).toBe(true));
+    expect((screen.getByRole('button', { name: 'Cetak PDF' }) as HTMLButtonElement).disabled).toBe(true);
   });
 });

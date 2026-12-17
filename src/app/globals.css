@@ -82,6 +82,10 @@
 }
 
 :root {
+  /* Kerapatan (Normal); ditimpa lewat [data-density]. Pakai rem agar ikut ukuran teks. */
+  --row-h: 3rem;
+  --cell-x: 1rem;
+  --section-gap: 1.5rem;
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);
@@ -188,4 +192,15 @@ body:has([data-slot="dialog-content"], [data-slot="alert-dialog-content"]) { ove
 @keyframes badge-pulse {
   0%, 100% { transform: scale(1); }
   50% { transform: scale(1.35); }
+}
+
+[data-density="padat"] {
+  --row-h: 2.5rem;
+  --cell-x: 0.75rem;
+  --section-gap: 1rem;
+}
+[data-density="lega"] {
+  --row-h: 3.5rem;
+  --cell-x: 1.25rem;
+  --section-gap: 2rem;
 }

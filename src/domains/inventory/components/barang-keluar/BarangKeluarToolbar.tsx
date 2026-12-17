@@ -55,9 +55,9 @@ export default function BarangKeluarToolbar(p: Props) {
         </div>
 
         <div className="flex flex-wrap items-center gap-3 w-full lg:w-auto lg:justify-end">
-          <Button type="button" onClick={p.onPrint} disabled={p.printDisabled}>
+          <Button type="button" variant="outline" onClick={p.onPrint} disabled={p.printDisabled}>
             <Printer className="w-4 h-4" />
-            <span>{p.printing ? "Menyiapkan cetak..." : "Print"}</span>
+            <span>{p.printing ? "Menyiapkan cetak..." : "Cetak"}</span>
           </Button>
           {p.canCreate && (
             <Button type="button" onClick={() => p.onPilihJenis(true)}>
@@ -67,9 +67,9 @@ export default function BarangKeluarToolbar(p: Props) {
           )}
 
           {p.canExport && (
-            <Button type="button" onClick={p.onExport} disabled={p.exportDisabled}>
+            <Button type="button" variant="outline" onClick={p.onExport} disabled={p.exportDisabled}>
               <FileUp className="h-4 w-4" />
-              <span>{p.downloading ? "Mengekspor..." : "Export"}</span>
+              <span>{p.downloading ? "Mengekspor..." : "Ekspor"}</span>
             </Button>
           )}
 

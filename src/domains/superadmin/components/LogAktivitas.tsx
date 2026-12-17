@@ -157,7 +157,7 @@ export default function LogAktivitas() {
     <div className="pb-10">
       <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold text-gray-900 uppercase">LOG AKTIVITAS</h1>
+          <h1 className="text-xl font-bold text-gray-900">Log aktivitas</h1>
           <p className="mt-1 text-sm text-gray-500">Jejak setiap perubahan data: siapa, kapan, dan apa yang berubah.</p>
         </div>
         <Button variant="outline"
@@ -241,7 +241,7 @@ export default function LogAktivitas() {
                   const toggle = () => setOpen(isOpen ? null : r.id);
                   return (
                     <Fragment key={r.id}>
-                      <tr onClick={toggle} className={`${TR} cursor-pointer ${isOpen ? "bg-primary-tint" : ""}`}>
+                      <tr onClick={toggle} className={`${TR} cursor-pointer ${isOpen ? "bg-primary-tint shadow-[inset_3px_0_0_var(--primary)]" : ""}`}>
                         <td className={`${TD} whitespace-nowrap`}>
                           <div className="font-medium text-gray-900">{formatDateTime(r.createdAt)}</div>
                         </td>

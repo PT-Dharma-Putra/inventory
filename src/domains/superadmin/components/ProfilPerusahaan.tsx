@@ -27,7 +27,7 @@ export default function ProfilPerusahaan() {
   return (
     <div className="space-y-6 animate-in fade-in duration-500">
       <div>
-        <h1 className="text-xl font-bold text-gray-800 tracking-tight uppercase">PROFIL PERUSAHAAN</h1>
+        <h1 className="text-xl font-bold text-gray-800 tracking-tight">Profil perusahaan</h1>
         <p className="text-gray-500 text-sm mt-1">Direktur dan PIC pemesan yang tercetak di PO Barang.</p>
       </div>
       <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 max-w-2xl">

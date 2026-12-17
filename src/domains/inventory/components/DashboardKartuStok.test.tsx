@@ -54,8 +54,8 @@ describe('Kartu Stok list', () => {
     setup(paged([triplex, paku]));
     await screen.findByText('Triplex 2mm');
     fireEvent.click(screen.getByLabelText('Centang Paku'));
-    fireEvent.click(screen.getByRole('button', { name: 'Export Excel' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Print PDF' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Ekspor Excel' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Cetak PDF' }));
     expect(exportDaftarExcel).toHaveBeenCalledWith([paku]);
     expect(printDaftarPdf).toHaveBeenCalledWith([paku]);
   });

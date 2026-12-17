@@ -18,7 +18,7 @@ type Props = {
 export default function ItemFormModal({ form, setForm, units, categories, error, saving, onSave, onCancel }: Props) {
   return (
     <Modal
-      title="DATA BARANG"
+      title="Data barang"
       onClose={onCancel}
       size="md"
       footer={

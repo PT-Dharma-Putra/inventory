@@ -22,15 +22,15 @@ function setup(user: AuthUser) {
 }
 
 describe('superadmin DataSupplier', () => {
-  it('shows Import Excel only to users with supplier.create', async () => {
+  it('shows Impor Excel only to users with supplier.create', async () => {
     await setup(userWith(['supplier.create']));
-    expect(screen.getByRole('button', { name: /Import Excel/ })).not.toBeNull();
-    expect(screen.getByRole('button', { name: /Import Excel/ }).querySelector('.lucide-file-down')).not.toBeNull();
+    expect(screen.getByRole('button', { name: /Impor Excel/ })).not.toBeNull();
+    expect(screen.getByRole('button', { name: /Impor Excel/ }).querySelector('.lucide-file-down')).not.toBeNull();
   });
 
-  it('hides Import Excel without supplier.create', async () => {
+  it('hides Impor Excel without supplier.create', async () => {
     await setup(userWith([]));
-    expect(screen.queryByRole('button', { name: /Import Excel/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Impor Excel/ })).toBeNull();
   });
 
   it('uses the same table as purchasing: no No column, Pajak filter, or inline edit', async () => {
@@ -42,7 +42,7 @@ describe('superadmin DataSupplier', () => {
     expect(screen.queryByText('Mode Edit')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Aksi Supplier 1' }));
     fireEvent.click(screen.getByRole('menuitem', { name: 'Edit' }));
-    expect(screen.getByRole('heading', { name: 'DATA SUPPLIER', level: 2 })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Data supplier', level: 2 })).toBeTruthy();
   });
 
   it('links the detail button back to the superadmin screen', async () => {

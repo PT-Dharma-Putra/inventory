@@ -9,6 +9,8 @@ import { useApiData } from "@/shared/lib/use-api-data";
 import { useDebouncedValue } from "@/shared/lib/use-debounced-value";
 import { usePage } from "@/shared/lib/use-page";
 import { formatDate } from "@/shared/lib/format-date";
+import Notice, { NoticeInfoButton } from "@/shared/components/Notice";
+import SelectField from '@/shared/components/SelectField';
 
 type Proyek = {
   client: string;
@@ -60,13 +62,16 @@ export default function DaftarProyekPage() {
       {/* Header Judul */}
       <div className="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-4">
         <div>
-          <h1 className="text-xl font-bold text-gray-900 tracking-tight uppercase">DAFTAR PROYEK</h1>
+          <div className="flex items-center gap-2">
+            <h1 className="text-xl font-bold text-gray-900 tracking-tight">Daftar proyek</h1>
+            <NoticeInfoButton dismissKey="daftar-proyek-refresh" title="Proyek dimuat ulang otomatis" />
+          </div>
           <p className="text-sm text-gray-500 mt-1">
             Daftar proyek yang tersedia.
           </p>
-          <p role="status" className="mt-4 rounded-xl border border-blue-100 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+          <Notice tone="info" title="Proyek dimuat ulang otomatis" dismissKey="daftar-proyek-refresh" className="mt-4">
             Setiap 30 menit sistem akan otomatis memuat ulang untuk mendapatkan proyek terbaru.
-          </p>
+          </Notice>
         </div>
       </div>
 
@@ -107,20 +112,16 @@ export default function DaftarProyekPage() {
         {/* Komponen Pagination */}
         {filteredData.length > 0 && (
           <div className="mt-6 flex flex-col gap-3 border-t border-gray-100 pt-4">
-            <label className="flex items-center justify-end gap-2 text-xs text-gray-500">
+            <div className="flex items-center justify-end gap-2 text-xs text-gray-500">
               Baris per halaman
-              <select
-                value={pageSize}
-                onChange={(e) => setPageSize(Number(e.target.value))}
-                className="px-2 py-1 bg-white border border-gray-200 rounded-md text-xs text-gray-800 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
-              >
-                {PAGE_SIZE_OPTIONS.map((size) => (
-                  <option key={size} value={size}>
-                    {size}
-                  </option>
-                ))}
-              </select>
-            </label>
+              <SelectField
+                aria-label="Baris per halaman"
+                className="w-20 h-8"
+                value={String(pageSize)}
+                onValueChange={(v) => setPageSize(Number(v))}
+                options={PAGE_SIZE_OPTIONS.map((size) => ({ value: String(size), label: String(size) }))}
+              />
+            </div>
             <Pagination
               page={currentPage}
               pageSize={pageSize}

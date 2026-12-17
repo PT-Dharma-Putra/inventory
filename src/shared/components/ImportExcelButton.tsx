@@ -38,7 +38,7 @@ export function addReferenceColumns(XLSX: XLSXModule, sheet: import('xlsx').Work
 }
 
 export function ImportExcelButton<T>({
-  title = 'Import Excel',
+  title = 'Impor Excel',
   templateHeaders,
   templateExample,
   templateFilename,
@@ -152,7 +152,7 @@ export function ImportExcelButton<T>({
         className="flex items-center gap-2 px-3 py-2 bg-white border border-gray-200 text-gray-600 rounded-lg hover:bg-gray-50 transition-colors text-sm font-medium"
       >
         <FileDown className="w-4 h-4" />
-        <span className="hidden sm:inline">Import Excel</span>
+        <span className="hidden sm:inline">Impor Excel</span>
       </button>
 
       {open && (

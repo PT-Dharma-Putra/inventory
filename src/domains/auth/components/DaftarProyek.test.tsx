@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { installFakeApi } from '@/test/fake-api';
 import DaftarProyekPage from './DaftarProyek';
+import { pickOption } from "@/test/pick-option";
 
 vi.mock('next/navigation', () => ({ usePathname: () => '/dashboard/daftar-proyek' }));
 
@@ -58,13 +59,12 @@ describe('DaftarProyek', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Selanjutnya' }));
     expect(screen.getByRole('button', { name: '2' }).getAttribute('aria-current')).toBe('page');
 
-    const select = screen.getByRole('combobox') as HTMLSelectElement;
-    fireEvent.change(select, { target: { value: '50' } });
+    await pickOption('Baris per halaman', '50');
     expect(rowCount()).toBe(50);
     expect(footer()).toContain('dari 120 data');
     expect(screen.getByRole('button', { name: '1' }).getAttribute('aria-current')).toBe('page');
 
-    fireEvent.change(select, { target: { value: '100' } });
+    await pickOption('Baris per halaman', '100');
     expect(rowCount()).toBe(100);
   });
 

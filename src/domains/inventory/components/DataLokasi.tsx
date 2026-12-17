@@ -203,7 +203,7 @@ export function DataLokasi() {
   return (
     <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 pb-10">
       <div className="flex flex-col justify-start mb-8 gap-2">
-        <h1 className="text-xl font-bold tracking-tight text-gray-900 mb-1 uppercase">DATA LOKASI</h1>
+        <h1 className="text-xl font-bold tracking-tight text-gray-900 mb-1">Data lokasi</h1>
         <p className="text-gray-500 text-sm">Kelola kode lokasi rak penyimpanan beserta keterangannya.</p>
       </div>
 
@@ -309,7 +309,7 @@ export function DataLokasi() {
                   const nomor = edit.value(item.id, "rackNumber", item.rackNumber);
                   const sel = "w-full border border-gray-200 rounded-lg py-1.5 px-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary";
                   return (
-                    <tr key={item.id} className={`${edit.isDirty(item.id) ? "bg-amber-50" : i % 2 ? "bg-gray-50" : "bg-white"} hover:bg-primary-tint/50 transition-colors duration-200`}>
+                    <tr key={item.id} className={`${edit.isDirty(item.id) ? "bg-amber-50" : ""} hover:bg-primary/5 transition-colors duration-200`}>
                       <td className={cn(TD, 'text-center text-gray-500')}>{(page - 1) * pageSize + i + 1}</td>
                       <td className={cn(TD, 'h-13 text-gray-700 font-medium whitespace-normal wrap-break-word')}>
                         {isEditing ? `${nama}.${nomor}` : item.code}
@@ -394,7 +394,7 @@ export function DataLokasi() {
 
       {isModalOpen && (
         <Modal
-          title="TAMBAH DATA LOKASI"
+          title="Tambah data lokasi"
           onClose={closeModal}
           footer={
             <Button onClick={handleSimpan} disabled={saving}>

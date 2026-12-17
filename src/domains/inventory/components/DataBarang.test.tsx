@@ -139,7 +139,7 @@ describe('DataBarang assign location', () => {
     await ready(api);
     await screen.findByText('A01');
     fireEvent.click(screen.getByRole('button', { name: 'Tambah Lokasi' }));
-    await screen.findByText(/TAMBAH LOKASI/);
+    await screen.findByText(/Tambah lokasi/);
   }
 
   it('only offers Tambah Lokasi for items without location', async () => {
@@ -156,7 +156,7 @@ describe('DataBarang assign location', () => {
     fireEvent.click(screen.getByText('Simpan'));
     await waitFor(() => expect(api.calls('PUT /api/v1/items/2/assign-location').length).toBe(1));
     expect(api.calls('PUT /api/v1/items/2/assign-location')[0].body).toEqual({ locationId: 2 });
-    await waitFor(() => expect(screen.queryByText(/TAMBAH LOKASI/)).toBeNull());
+    await waitFor(() => expect(screen.queryByText(/Tambah lokasi/)).toBeNull());
     await waitFor(() => expect(api.calls('GET /api/v1/items').length).toBe(2));
   });
 
@@ -175,7 +175,7 @@ describe('DataBarang assign location', () => {
     fireEvent.click(screen.getByText('Simpan'));
     expect((screen.getByText('Menyimpan...') as HTMLButtonElement).disabled).toBe(true);
     expect(await screen.findByText('Kode dipakai')).not.toBeNull();
-    expect(screen.getByText(/TAMBAH LOKASI/)).not.toBeNull();
+    expect(screen.getByText(/Tambah lokasi/)).not.toBeNull();
   });
 });
 
@@ -300,7 +300,7 @@ describe('DataBarang export', () => {
       },
     });
     await ready(api);
-    fireEvent.click(screen.getByTitle('Export Excel'));
+    fireEvent.click(screen.getByTitle('Ekspor Excel'));
     await waitFor(() => expect(spy).toHaveBeenCalled());
     const [name, rows] = spy.mock.calls[0];
     expect(name).toBe('Data_Barang_Gudang.csv');

@@ -32,7 +32,7 @@ describe('Laporan Barang Keluar', () => {
     await screen.findAllByText('SPK-1');
     expect(screen.getByText('2 Transaksi')).toBeTruthy();
     expect(screen.queryByText('20 Transaksi')).toBeNull();
-    fireEvent.click(screen.getByTitle('Print'));
+    fireEvent.click(screen.getByTitle('Cetak'));
     await waitFor(() => expect(print.cetakHtml).toHaveBeenCalled());
     const html = (print.cetakHtml.mock.calls[0] as unknown as [string])[0];
     expect(html).toContain('2 Transaksi / 12 Qty');
@@ -54,7 +54,7 @@ describe('Laporan Barang Keluar', () => {
     expect(screen.queryByText('Selanjutnya')).toBeNull();
     // nomor lanjut di seluruh data, bukan mulai dari 1 lagi di tiap halaman
     expect(screen.getByText('SPK-101', { selector: 'td' }).closest('tr')!.textContent).toContain('2');
-    fireEvent.click(screen.getByTitle('Print'));
+    fireEvent.click(screen.getByTitle('Cetak'));
     await waitFor(() => expect(print.cetakHtml).toHaveBeenCalled());
     const html = (print.cetakHtml.mock.calls[0] as unknown as [string])[0];
     expect(html).toContain('2 Transaksi / 12 Qty');
@@ -73,7 +73,7 @@ describe('Laporan Barang Masuk', () => {
     render(<LaporanBarangMasuk />);
     await screen.findByText('PO-1');
     expect(screen.getByText(/999 Qty/)).toBeTruthy(); // kartu tetap ringkasan semua sumber
-    fireEvent.click(screen.getByTitle('Print'));
+    fireEvent.click(screen.getByTitle('Cetak'));
     await waitFor(() => expect(print.cetakHtml).toHaveBeenCalled());
     const html = (print.cetakHtml.mock.calls[0] as unknown as [string])[0];
     expect(html).toContain('22 Qty / 3 Transaksi');
@@ -97,7 +97,7 @@ describe('Laporan Barang Masuk', () => {
     await screen.findByText('PO-1');
     expect(await screen.findByText('PO-101')).not.toBeNull();
     expect(screen.queryByText('Selanjutnya')).toBeNull();
-    fireEvent.click(screen.getByTitle('Print'));
+    fireEvent.click(screen.getByTitle('Cetak'));
     await waitFor(() => expect(print.cetakHtml).toHaveBeenCalled());
     const html = (print.cetakHtml.mock.calls[0] as unknown as [string])[0];
     expect(html).toContain('15 Qty / 2 Transaksi');

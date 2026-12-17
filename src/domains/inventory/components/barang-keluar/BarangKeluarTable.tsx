@@ -97,7 +97,7 @@ export default function BarangKeluarTable({
               Jumlah
             </th>
             <th scope="col" className={cn(TH, 'text-center')}>
-              Action
+              Aksi
             </th>
           </tr>
         </thead>
@@ -130,13 +130,15 @@ export default function BarangKeluarTable({
               const aktif = hoverTrx === trx.id;
               const zebra = trxNo % 2 === 0 ? "bg-gray-50/60" : "bg-white";
               const garisKiri = `border-l-[3px] ${aktif ? "border-primary" : "border-transparent"}`;
-              const barisClass = `transition-colors group ${aktif ? "bg-primary/5" : zebra}`;
+              const terpilih = isSelected(trx.id);
+              const terbuka = expanded.has(trx.id);
+              const warna = terbuka ? "bg-primary-tint shadow-[inset_3px_0_0_var(--primary)]" : terpilih ? "bg-primary-tint" : aktif ? "bg-primary/5" : zebra;
+              const barisClass = `transition-colors group ${warna}`;
               const hoverProps = {
                 "data-hover": aktif ? "true" : undefined,
                 onMouseEnter: () => setHoverTrx(trx.id),
                 onMouseLeave: () => setHoverTrx(null),
               };
-              const terbuka = expanded.has(trx.id);
               const banyak = trx.lines.length > 1;
               const pertama = trx.lines[0];
               const jumlah = roundQty(trx.lines.reduce((sum, l) => sum + l.qty, 0));

@@ -28,7 +28,7 @@ describe('Keuangan DataBarang export', () => {
     render(<DataBarang />);
     await screen.findByText('Barang 1');
     await waitFor(() => expect(api.calls('GET /api/v1/locations').length).toBeGreaterThan(0));
-    fireEvent.click(screen.getByTitle('Export Excel'));
+    fireEvent.click(screen.getByTitle('Ekspor Excel'));
     await waitFor(() => expect(spy).toHaveBeenCalled());
     const [name, rows] = spy.mock.calls[0];
     expect(name).toBe('Data_Barang_Keuangan.csv');

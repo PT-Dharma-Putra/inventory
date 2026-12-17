@@ -119,7 +119,7 @@ export default function ImportBarangMapping({ rows, options, canSetSupplier = tr
             </thead>
             <tbody>
               {shown.map((i, pos) => (
-                <tr key={i} data-active={active === i} onFocus={() => setActive(i)} className={`${active === i ? 'bg-primary-tint' : pos % 2 ? 'bg-gray-50' : 'bg-white'} hover:bg-primary-tint`}>
+                <tr key={i} data-active={active === i} onFocus={() => setActive(i)} className={`${active === i ? 'bg-primary-tint' : ''} hover:bg-primary/5`}>
                   <td className={`${TD_COMPACT} border-l-4 ${active === i ? 'border-l-primary' : complete(maps[i]) ? 'border-l-transparent' : 'border-l-orange-300'}`}><input type="checkbox" aria-label={`Pilih ${rows[i].name}`} checked={selected.has(i)} onChange={() => toggle(i)} /></td>
                   <td className={TD_COMPACT}>{rows[i].name}</td>
                   <td className={TD_COMPACT}>{rows[i].code}</td>

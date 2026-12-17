@@ -17,7 +17,7 @@ export function LokasiModal({ itemName, ...common }: Common & { itemName: string
   const { locations, value, onChange, onSave, onClose, saving, error } = common;
   return (
     <Modal
-      title={`TAMBAH LOKASI · ${itemName}`}
+      title={`Tambah lokasi · ${itemName}`}
       onClose={onClose}
       footer={
         <Button onClick={onSave} disabled={saving}>
@@ -54,7 +54,7 @@ export function LokasiBulkModal({ count, withLocation, ...common }: Common & { c
   const { locations, value, onChange, onSave, onClose, saving, error } = common;
   return (
     <Modal
-      title={`ATUR LOKASI · ${count} BARANG`}
+      title={`Atur lokasi · ${count} barang`}
       onClose={onClose}
       footer={
         <Button onClick={onSave} disabled={saving}>

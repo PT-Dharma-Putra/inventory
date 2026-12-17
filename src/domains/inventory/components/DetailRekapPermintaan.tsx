@@ -97,8 +97,8 @@ export default function DetailRekapPermintaan() {
         >
           <ArrowLeft className="w-5 h-5" strokeWidth={2.5} />
         </button>
-        <h1 className="text-xl font-extrabold text-black tracking-wide uppercase">
-          DETAIL REKAP PERMINTAAN
+        <h1 className="text-xl font-extrabold text-black tracking-wide">
+          Detail rekap permintaan
         </h1>
       </div>
 

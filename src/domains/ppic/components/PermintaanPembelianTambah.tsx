@@ -22,6 +22,7 @@ import RekomendasiStokMinimum, { qtySaranRestock } from './RekomendasiStokMinimu
 import { gudang_permintaan_pembelian_path } from '@/domains/inventory/permintaan-pembelian';
 import { cetakFormPermintaanPembelian, penyetujuPermintaanPembelian } from '@/domains/ppic/print-permintaan-pembelian';
 import { formatDate } from '@/shared/lib/format-date';
+import Notice from "@/shared/components/Notice";
 
 const emptyRow = { itemId: undefined as number | undefined, stok: null as number | null, tanggal: "", supplier: "", keterangan: "", dikirimTanggal: "", namaBarang: "", qty: "", satuan: "", kategori: "", proyek: "", client: "", noSpk: "" };
 type Row = typeof emptyRow;
@@ -239,8 +240,8 @@ export default function TambahPermintaanPembelianPPIC({ permintaan, basePath = p
         <button onClick={() => router.back()} className="text-gray-800 hover:opacity-70 transition-opacity">
           <ArrowLeft className="w-5 h-5" strokeWidth={2.5} />
         </button>
-        <h1 className="text-xl font-extrabold text-black tracking-wide uppercase">
-          {editing ? 'EDIT PERMINTAAN PEMBELIAN' : permintaan ? 'PERBAIKI PERMINTAAN PEMBELIAN' : 'AJUKAN PERMINTAAN PEMBELIAN'}
+        <h1 className="text-xl font-extrabold text-black tracking-wide">
+          {editing ? 'Edit permintaan pembelian' : permintaan ? 'Perbaiki permintaan pembelian' : 'Ajukan permintaan pembelian'}
         </h1>
       </div>
 
@@ -504,7 +505,7 @@ export default function TambahPermintaanPembelianPPIC({ permintaan, basePath = p
         {/* Submit Action */}
         {proyekError && <p role="alert" className="text-sm text-red-500 text-right mb-3">{proyekError}</p>}
         {(error || itemError || kategoriError || satuanError) && <p className="text-sm text-red-500 text-right mb-3">{error || itemError || kategoriError || satuanError}</p>}
-        {identitasBelumLengkap && <p role="alert" className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-4 py-3 mb-3">Identitas belum lengkap (nama lengkap/jabatan). Hubungi Superadmin untuk melengkapi.</p>}
+        {identitasBelumLengkap && <Notice tone="error" title="Identitas belum lengkap" className="mb-3">Nama lengkap atau jabatan belum diisi. Hubungi Superadmin untuk melengkapi.</Notice>}
         {Object.entries(rowErrors).map(([i, msg]) => <p key={i} className="text-sm text-red-500 text-right mb-1">Baris {Number(i) + 1}: {msg}</p>)}
         <div className="flex justify-end w-full gap-3">
           {basePath === permintaan_pembelian_path && <Button type="button" variant="outline" onClick={() => void handleCetak()} className="px-6 border-primary text-primary hover:bg-primary-tint">Cetak</Button>}

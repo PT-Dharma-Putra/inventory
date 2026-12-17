@@ -19,6 +19,7 @@ import { useAjukanEdit } from "./barang-keluar/useAjukanEdit";
 import { useBarangKeluarList } from "./barang-keluar/useBarangKeluarList";
 import { useEditBarangKeluar } from "./barang-keluar/useEditBarangKeluar";
 import { useFormBarangKeluar } from "./barang-keluar/useFormBarangKeluar";
+import Notice, { NoticeInfoButton } from "@/shared/components/Notice";
 
 export default function BarangKeluarGudang() {
   const canCreate = useCan("outbound.create");
@@ -47,15 +48,15 @@ export default function BarangKeluarGudang() {
     <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 pb-10">
       {historyId !== null && <RiwayatEditBarangKeluar id={historyId} onClose={() => setHistoryId(null)} />}
       <div className="flex items-center gap-3 mb-4">
-        <h1 className="text-xl font-extrabold text-black tracking-wide uppercase">
-          DATA BARANG KELUAR
+        <h1 className="text-xl font-extrabold text-black tracking-wide">
+          Data barang keluar
         </h1>
+        <NoticeInfoButton dismissKey="barang-keluar-edit" title="Edit perlu persetujuan superadmin" />
       </div>
 
-      <p className="mb-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
-        Untuk mengedit barang keluar, ajukan edit ke superadmin maksimal 24 jam sejak transaksi dicatat.
-        Setelah disetujui, transaksi hanya dapat diedit satu kali. Semua perubahan tersimpan dalam riwayat edit.
-      </p>
+      <Notice tone="warning" title="Edit perlu persetujuan superadmin" dismissKey="barang-keluar-edit" className="mb-4">
+        Ajukan edit ke superadmin maksimal 24 jam sejak transaksi dicatat. Setelah disetujui, transaksi hanya dapat diedit satu kali dan semua perubahan tersimpan di riwayat edit.
+      </Notice>
 
       {actionError && (
         <div

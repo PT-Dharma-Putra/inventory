@@ -71,7 +71,7 @@ export default function PenawaranHargaPPIC() {
     <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 pb-10">
       {/* Header */}
       <div className="flex items-center gap-3 mb-4">
-        <h1 className="text-xl font-extrabold text-black tracking-wide uppercase">ESTIMASI PENAWARAN HARGA</h1>
+        <h1 className="text-xl font-extrabold text-black tracking-wide">Estimasi penawaran harga</h1>
       </div>
 
       <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
@@ -110,7 +110,7 @@ export default function PenawaranHargaPPIC() {
               { key: 'namaClient', label: 'Nama Client' },
               { key: 'namaProyek', label: 'Nama Projek' },
               { key: 'status', label: 'Status', width: '224px', align: 'center', render: (item) => <StatusBadge tone={STATUS_UI[item.status] === 'Publish' ? 'green' : 'gray'}>{STATUS_UI[item.status]}</StatusBadge> },
-              { key: 'action', label: 'Action', width: '224px', render: (item) => (
+              { key: 'action', label: 'Aksi', width: '224px', render: (item) => (
                 /* Ketiga tombol membuka halaman Estimasi Penawaran Biaya yang sama */
                 <div className="flex items-center gap-2">
                   <Link href={estimasiPenawaranPath(item.id, base)} className={`${actionButtonClass} bg-[#F5FF3D] text-black hover:bg-yellow-300`}>Edit</Link>

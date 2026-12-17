@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 
 type ButtonProps = { onClick: () => void; disabled?: boolean; label?: string };
 
-export function ExportExcellButton({ onClick, disabled, label = 'Export Excel' }: ButtonProps) {
+export function ExportExcellButton({ onClick, disabled, label = 'Ekspor Excel' }: ButtonProps) {
   return (
     <Button type="button" variant="outline" onClick={onClick} disabled={disabled} title={label}>
       <FileUp />
@@ -13,7 +13,7 @@ export function ExportExcellButton({ onClick, disabled, label = 'Export Excel' }
   );
 }
 
-export function PrintPdfButton({ onClick, disabled, label = 'Print' }: ButtonProps) {
+export function PrintPdfButton({ onClick, disabled, label = 'Cetak' }: ButtonProps) {
   return (
     <Button type="button" variant="outline" onClick={onClick} disabled={disabled} title={label}>
       <Printer />

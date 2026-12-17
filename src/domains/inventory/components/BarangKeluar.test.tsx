@@ -137,7 +137,7 @@ describe('BarangKeluar list', () => {
     await screen.findByText('Klien 3');
     fireEvent.click(label('Centang transaksi 1'));
     fireEvent.click(label('Centang transaksi 2'));
-    fireEvent.click(screen.getByText('Print'));
+    fireEvent.click(screen.getByText('Cetak'));
     await waitFor(() => expect(document.querySelector('iframe[title="Cetak barang keluar"]')).not.toBeNull());
     const frame = document.querySelector<HTMLIFrameElement>('iframe[title="Cetak barang keluar"]')!;
     try {
@@ -164,7 +164,7 @@ describe('BarangKeluar list', () => {
     }, paged([trx(1), trx(2)]));
     await screen.findByText('Klien 2');
     fireEvent.click(label('Centang transaksi 2'));
-    fireEvent.click(screen.getByText('Print'));
+    fireEvent.click(screen.getByText('Cetak'));
     await waitFor(() => expect(document.querySelector('iframe[title="Cetak barang keluar"]')).not.toBeNull());
     const frame = document.querySelector<HTMLIFrameElement>('iframe[title="Cetak barang keluar"]')!;
     try {
@@ -187,7 +187,7 @@ describe('BarangKeluar list', () => {
       'GET /api/v1/items/2': item(2, 'BRG-2', 'Paku', 'kg', 140),
     }, paged([trx(1), trx(2), trx(3)]));
     await screen.findByText('Klien 3');
-    fireEvent.click(screen.getByText('Print'));
+    fireEvent.click(screen.getByText('Cetak'));
     await waitFor(() => expect(document.querySelector('iframe[title="Cetak barang keluar"]')).not.toBeNull());
     const frame = document.querySelector<HTMLIFrameElement>('iframe[title="Cetak barang keluar"]')!;
     try {
@@ -216,14 +216,14 @@ describe('BarangKeluar list', () => {
     const api = setup({}, ({ query }: FakeRequest) => paged(query.get('search') ? [trx(2)] : [trx(1), trx(2)]));
     await screen.findByText('Klien 2');
     fireEvent.click(label('Centang transaksi 1'));
-    expect(screen.getByRole('status').textContent).toContain('1 baris dipilih');
+    expect(screen.getByText(/1 baris dipilih/).textContent).toContain('1 baris dipilih');
     fireEvent.change(screen.getByPlaceholderText('Silahkan cari data'), { target: { value: 'Klien 2' } });
     await waitFor(() => expect(lastQ(api).get('search')).toBe('Klien 2'));
     await screen.findByText('Klien 2');
     expect(screen.queryByText('Klien 1')).toBeNull();
-    expect(screen.getByRole('status').textContent).toContain('1 baris dipilih');
+    expect(screen.getByText(/1 baris dipilih/).textContent).toContain('1 baris dipilih');
     fireEvent.click(label('Centang transaksi 2'));
-    expect(screen.getByRole('status').textContent).toContain('2 baris dipilih');
+    expect(screen.getByText(/2 baris dipilih/).textContent).toContain('2 baris dipilih');
     fireEvent.change(label('Cari barang keluar'), { target: { value: '' } });
     await screen.findByText('Klien 1');
     expect(label('Centang transaksi 1').checked).toBe(true);
@@ -249,7 +249,7 @@ describe('BarangKeluar list', () => {
     setup({}, paged([{ ...trx(1), lines: [{ itemId: 1, itemCode: 'BRG-1', itemName: 'Triplex', qty: 4, pic: 'Andi' }, { itemId: 2, itemCode: 'BRG-2', itemName: 'Paku', qty: 9, pic: 'Budi' }] }]));
     await screen.findByText('Triplex');
     expect(screen.getAllByRole('columnheader').slice(0, 9).map((th) => th.textContent))
-      .toEqual(['', 'No', 'Transaksi', 'Client / SPK', 'Nama Item/Projek', 'Pengambil', 'Barang', 'Jumlah', 'Action']);
+      .toEqual(['', 'No', 'Transaksi', 'Client / SPK', 'Nama Item/Projek', 'Pengambil', 'Barang', 'Jumlah', 'Aksi']);
     // Pengambil (6th td) is the first line's pic on the collapsed row; the sub-row of Paku leaves it empty
     const pengambilOf = (name: string) => screen.getByText(name).closest('tr')!.querySelectorAll('td')[5].textContent;
     expect(pengambilOf('Triplex')).toBe('Andi');
@@ -371,7 +371,7 @@ describe('BarangKeluar list', () => {
     fireEvent.change(label('Cari barang keluar'), { target: { value: 'paku' } });
     await waitFor(() => expect(lastQ(api).get('search')).toBe('paku'));
     await screen.findAllByText('Klien 1');
-    fireEvent.click(screen.getByText('Print'));
+    fireEvent.click(screen.getByText('Cetak'));
     await waitFor(() => expect(document.querySelector('iframe[title="Cetak barang keluar"]')).not.toBeNull());
     const frame = document.querySelector<HTMLIFrameElement>('iframe[title="Cetak barang keluar"]')!;
     const printed = new DOMParser().parseFromString(frame.srcdoc, 'text/html');
@@ -1370,7 +1370,7 @@ describe('BarangKeluar safety paths', () => {
     await screen.findAllByText('Klien 1');
     fireEvent.change(label('Cari barang keluar'), { target: { value: 'paku' } });
     await waitFor(() => expect(lastQ(api).get('search')).toBe('paku'));
-    fireEvent.click(screen.getByText('Export'));
+    fireEvent.click(screen.getByText('Ekspor'));
     await waitFor(() => expect(exportToExcel).toHaveBeenCalledTimes(1));
     const file = vi.mocked(exportToExcel).mock.calls[0][0];
     expect(file.filename).toBe('rekap-barang-keluar.xlsx');
@@ -1390,7 +1390,7 @@ describe('BarangKeluar safety paths', () => {
     await screen.findAllByText('Klien 1');
     fireEvent.change(label('Cari barang keluar'), { target: { value: 'paku' } });
     await waitFor(() => expect(lastQ(api).get('search')).toBe('paku'));
-    fireEvent.click(screen.getByText('Export'));
+    fireEvent.click(screen.getByText('Ekspor'));
     expect(await screen.findByText('Gagal membuat Excel')).toBeTruthy();
     expect(screen.queryByText('Mengekspor...')).toBeNull();
   });
@@ -1399,7 +1399,7 @@ describe('BarangKeluar safety paths', () => {
     installFakeApi({ 'GET /api/v1/outbound': paged([trx(1)]), 'GET /api/v1/items': items, ...tracking, 'GET /api/v1/reports/outbound/export': fail(500, 'Server ekspor mati') });
     render(<AuthUserProvider user={who(['report.view'])}><BarangKeluar /></AuthUserProvider>);
     await screen.findAllByText('Klien 1');
-    fireEvent.click(screen.getByText('Export'));
+    fireEvent.click(screen.getByText('Ekspor'));
     expect(await screen.findByText('Server ekspor mati')).toBeTruthy();
   });
 
@@ -1494,14 +1494,14 @@ describe('permissions', () => {
     expect(screen.queryByText('Barang Keluar')).toBeNull();
     expect(screen.queryByText('Barang Keluar SPK')).toBeNull();
     expect(screen.queryByText('Barang Keluar Stok / Internal')).toBeNull();
-    expect(screen.queryByText('Export')).toBeNull();
+    expect(screen.queryByText('Ekspor')).toBeNull();
   });
 
   it('shows them to a user with the permissions', async () => {
     await open(who(['outbound.create', 'outbound.update', 'report.view']));
     expect(screen.getByRole('button', { name: 'Barang Keluar' })).not.toBeNull();
-    expect(screen.getByText('Export')).not.toBeNull();
-    expect(screen.getByRole('button', { name: 'Export' }).querySelector('.lucide-file-up')).not.toBeNull();
+    expect(screen.getByText('Ekspor')).not.toBeNull();
+    expect(screen.getByRole('button', { name: 'Ekspor' }).querySelector('.lucide-file-up')).not.toBeNull();
   });
 
   it('shows Edit only to a user with outbound.update', async () => {

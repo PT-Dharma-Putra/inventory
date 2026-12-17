@@ -25,7 +25,7 @@ function setup(maxRows?: number) {
       maxRows={maxRows}
     />,
   );
-  fireEvent.click(screen.getByText('Import Excel'));
+  fireEvent.click(screen.getByText('Impor Excel'));
   return document.body.querySelector('input[type="file"]') as HTMLInputElement;
 }
 
