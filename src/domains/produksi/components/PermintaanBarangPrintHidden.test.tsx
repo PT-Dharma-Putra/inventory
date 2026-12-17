@@ -3,8 +3,8 @@ import { describe, expect, it, vi } from 'vitest';
 import PermintaanBarang from '@/app/dashboard/produksi/transaksi/permintaan-barang/page';
 import { AuthUserProvider } from '@/domains/auth/user-context';
 import { installFakeApi, paged } from '@/test/fake-api';
+vi.mock('next/navigation', async () => (await import('@/test/next-navigation')).navMock('/dashboard/produksi/transaksi/permintaan-barang'));
 
-vi.mock('next/navigation', () => ({ usePathname: () => '/dashboard/produksi/transaksi/permintaan-barang' }));
 vi.mock('@/domains/produksi/features', () => ({ PERMINTAAN_BARANG_ENABLED: true, PERMINTAAN_BARANG_PRINT_ENABLED: false }));
 
 describe('cetak dan checklist permintaan disembunyikan sementara', () => {

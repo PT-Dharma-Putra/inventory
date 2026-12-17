@@ -1,9 +1,11 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { installFakeApi, paged, fail } from '@/test/fake-api';
 import { withUser } from '@/test/as-user';
 import Purchasing from './DataSupplier';
 import Superadmin from '@/domains/superadmin/components/DataSupplier';
+
+vi.mock('next/navigation', async () => (await import('@/test/next-navigation')).navMock('/dashboard'));
 
 const supplier = { id: 7, code: 'S7', name: 'PT Contoh', bank: 'BCA', npwp: '123', pic: 'Andi', phone: '0812', address: 'Jl. Lama\nBlok A', pajak: 'PKP' };
 const address = 'Jl. Baru No. 20\nBlok B, Gudang 2';

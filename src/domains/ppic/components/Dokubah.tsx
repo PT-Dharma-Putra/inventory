@@ -5,7 +5,7 @@ import { PIN_TINT, pin, TABLE, TD, TD_EMPTY, TH, THEAD, TR } from '@/shared/comp
 import ScrollableTable, { STICKY_HEAD_CLASS } from '@/shared/components/ScrollableTable';
 import SelectAllCheckbox from '@/shared/components/SelectAllCheckbox';
 import { FilterToggle } from '@/domains/inventory/components/data-barang/DataBarangToolbar';
-import CetakIconButton from './CetakIconButton';
+import { PrintPdfButton } from '@/shared/components/Tombol';
 import { LABEL } from '@/shared/components/form-styles';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
@@ -193,7 +193,7 @@ export default function DokubahPPIC() {
             </p>
           )}
           <ExportExcellButton iconOnly onClick={handleExportExcel} />
-          <CetakIconButton onClick={handlePrintPdf} />
+          <PrintPdfButton iconOnly onClick={handlePrintPdf} />
           <FilterToggle open={showFilter} count={[filterStatus, filterDari, filterSampai].filter(Boolean).length} onToggle={() => setShowFilter((v) => !v)} />
           {canCreate && (
             <Link href={buat_dokubah_path} className={orangeButtonClass}>

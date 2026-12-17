@@ -25,6 +25,7 @@ import { useSort } from "@/shared/components/SortableTh";
 import DataTable from "@/shared/components/DataTable";
 import ScrollableTable from "@/shared/components/ScrollableTable";
 import DetailSheet from "@/shared/components/DetailSheet";
+import { useDetailParam } from "@/shared/hooks/useDetailParam";
 import { formatDateTime } from "@/shared/lib/format-date";
 import PageTitle from '@/shared/components/PageTitle';
 
@@ -63,7 +64,7 @@ export default function UserManagementPage() {
   const [domains, setDomains] = useState<Domain[]>([]);
   const [actionError, setActionError] = useState("");
   const [showModal, setShowModal] = useState(false);
-  const [detailId, setDetailId] = useState<number | null>(null);
+  const { detailNo: detailId, show: setDetailId } = useDetailParam();
   const [searchTerm, setSearchTerm] = useState("");
   const [onlyIncomplete, setOnlyIncomplete] = useState(false);
   const [showDeleted, setShowDeleted] = useState(false);

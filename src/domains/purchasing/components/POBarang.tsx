@@ -2,13 +2,14 @@
 
 import { useRef, useState } from 'react';
 import Link from 'next/link';
-import { Printer, Search } from 'lucide-react';
+import { Printer } from 'lucide-react';
 import { Button, buttonVariants } from '@/components/ui/button';
 import Pagination from '@/shared/components/Pagination';
 import RowActions from '@/shared/components/RowActions';
 import ScrollableTable, { STICKY_HEAD_CLASS } from '@/shared/components/ScrollableTable';
 import SelectAllCheckbox from '@/shared/components/SelectAllCheckbox';
 import DetailSheet from '@/shared/components/DetailSheet';
+import { useDetailParam } from "@/shared/hooks/useDetailParam";
 import TableFooter from '@/shared/components/TableFooter';
 import { FilterToggle } from '@/domains/inventory/components/data-barang/DataBarangToolbar';
 import { formatAngka, formatRupiah } from '@/domains/ppic/data/dokubah';
@@ -31,6 +32,7 @@ import { printPurchaseOrders } from '@/domains/purchasing/export/print-po';
 import type { PurchaseOrder, PurchaseOrderStatus } from '@/domains/purchasing/types';
 import StatusBadge, { type BadgeTone } from '@/shared/components/StatusBadge';
 import { formatDate } from '@/shared/lib/format-date';
+import ListToolbar from '@/shared/components/ListToolbar';
 import PageTitle from '@/shared/components/PageTitle';
 
 export const STATUS_TONE: Record<PurchaseOrderStatus, BadgeTone> = {
@@ -117,7 +119,7 @@ export default function POBarang() {
   );
   const filteredData = result?.rows ?? [];
   // PO yang detailnya terbuka di panel kanan (diambil dari baris daftar).
-  const [detailId, setDetailId] = useState<number | null>(null);
+  const { detailNo: detailId, show: setDetailId } = useDetailParam();
   const detailIndex = detailId === null ? -1 : filteredData.findIndex((r) => r.id === detailId);
   const detail = detailIndex >= 0 ? filteredData[detailIndex] : null;
   const total = result?.total ?? 0;
@@ -174,23 +176,11 @@ export default function POBarang() {
       <PageTitle title="PO barang" description="Kelola pemesanan pembelian barang." />
 
       <div className="flex flex-col">
-        <div className="px-6 py-3 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="relative max-w-md w-full">
-            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-              <Search className="h-4 w-4 text-gray-400" />
-            </div>
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              maxLength={100}
-              placeholder="Cari"
-              aria-label="Cari PO Barang"
-              className="block w-full pl-10 pr-3 py-1.5 border border-gray-200 rounded-lg leading-5 bg-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary sm:text-sm transition-all h-9"
-            />
-          </div>
-
-          <div className="flex flex-wrap items-center gap-1 sm:justify-end">
+        <ListToolbar
+          searchValue={searchQuery}
+          onSearchChange={setSearchQuery}
+          searchLabel="Cari PO Barang"
+          actions={<>
             {canView && (
               <Button type="button" variant={hasSelection ? 'outline' : 'ghost'} size="lg" onClick={() => void handlePrint()} disabled={printing || !hasSelection} title="Cetak">
                 <Printer className="w-4 h-4" />
@@ -199,8 +189,8 @@ export default function POBarang() {
             )}
             <ExportExcellButton iconOnly onClick={handleExportCSV} disabled={loading || filteredData.length === 0} />
             <FilterToggle open={showFilter} count={activeCount} onToggle={() => setShowFilter((v) => !v)} />
-          </div>
-        </div>
+          </>}
+        />
 
         {showFilter && (
           <DateFilter

@@ -9,10 +9,10 @@ import { Bell, BriefcaseBusiness, Building2, ChevronDown, Folder, KeyRound, Layo
 import SelectField from "@/shared/components/SelectField";
 import LaporMasalahButton from "./LaporMasalahButton";
 
-const row = "flex h-8 items-center gap-2 rounded-md px-2 text-sm transition-colors";
+const row = "flex h-10 items-center gap-3 rounded-lg px-3 text-[0.9375rem] transition-colors";
 const itemClass = (active: boolean) =>
-  `${row} ${active ? "bg-primary-tint text-primary font-medium" : "text-gray-600 hover:bg-primary/5 hover:text-primary"}`;
-const groupLabel = "mt-2 flex h-7 cursor-pointer list-none items-center justify-between px-2 text-xs font-medium text-gray-500 [&::-webkit-details-marker]:hidden";
+  `${row} ${active ? "bg-primary-tint text-primary font-semibold" : "text-gray-800 font-medium hover:bg-primary/5 hover:text-primary"}`;
+const groupLabel = "mt-4 flex h-8 cursor-pointer list-none items-center justify-between px-3 text-xs font-semibold uppercase tracking-wide text-gray-500 [&::-webkit-details-marker]:hidden";
 
 const checkActive = (currentPath: string, targetHref: string) => {
   if (currentPath === targetHref) return true;
@@ -91,7 +91,7 @@ export default function SidebarNav({ user, pathname, onNavigate, rail = false }:
     return (
       <Link key={e.href} href={e.href} onClick={onNavigate} title={e.label} aria-label={rail ? e.label : undefined}
         className={`${itemClass(active)} ${rail ? "justify-center px-0" : ""}`}>
-        <Icon className="h-4 w-4 shrink-0" />
+        <Icon className="h-5 w-5 shrink-0" />
         {!rail && <span className="truncate">{e.label}</span>}
       </Link>
     );
@@ -155,7 +155,7 @@ export default function SidebarNav({ user, pathname, onNavigate, rail = false }:
             return (
               <details key={div.key} className="group pt-1" open>
                 <summary className={`${row} cursor-pointer list-none text-gray-700 [&::-webkit-details-marker]:hidden`}>
-                  <Icon className="h-4 w-4 shrink-0 text-gray-500" />
+                  <Icon className="h-5 w-5 shrink-0 text-gray-500" />
                   <span className="truncate font-medium">{div.label}</span>
                   <ChevronDown className="ml-auto h-4 w-4 shrink-0 text-gray-400 transition-transform group-open:-rotate-180" />
                 </summary>

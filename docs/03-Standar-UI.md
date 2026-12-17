@@ -56,6 +56,7 @@ Entri `hidden: true` di `nav.ts` tidak tampil di menu, tetapi routenya tetap ada
 ### Halaman daftar
 
 - Tanpa kartu: tidak ada kotak putih berborder di atas latar abu-abu. Toolbar di atas tabel (`px-6 py-3`, `border-b`), tabel melebar penuh, baris total di bawah tabel.
+- Baris toolbar memakai `ListToolbar` (`src/shared/components/ListToolbar.tsx`): `flex flex-wrap items-center gap-2 px-6 py-3 border-b`, kolom cari `h-9` berikon di kiri (`searchValue`, `onSearchChange`, `placeholder`, `searchLabel`), filter inline sebagai `children`, tombol di kanan lewat `actions`. `DataBarangToolbar` membungkusnya untuk daftar barang.
 - Tombol toolbar setinggi `h-9`. Ekspor dan Filter berupa tombol ikon dengan `title` dan `aria-label` yang sama dengan teksnya dulu ("Ekspor", "Ekspor Excel", "Filter (2)"). Aksi utama (tambah data) tetap bertulisan.
 - Aksi massal (Cetak Label QR, Atur Lokasi) berupa `variant="ghost"` selama belum ada yang dipilih, lalu `outline` dengan jumlah pilihan.
 - Tabel mengisi sisa tinggi layar (`ScrollableTable`, prop `reserve` untuk ruang baris total) dengan header sticky.
@@ -72,6 +73,7 @@ Entri `hidden: true` di `nav.ts` tidak tampil di menu, tetapi routenya tetap ada
 - Daftar transaksi dengan banyak baris isi (mis. Barang Keluar): klik baris membuka atau menutup rincian barangnya; panel `DetailSheet` dibuka dari nomor transaksi. Transaksi satu baris tidak punya yang dibuka, jadi klik barisnya langsung membuka `DetailSheet`.
 - Data master (mis. Data Barang): klik baris membuka `DetailSheet`. Semua aksi per baris ada di footer sheet, jadi tabel tidak memakai menu ⋯. Foto barang tampil di sheet, bukan sebagai kolom.
 - `DetailSheet` memuat prev/next antar baris (juga lewat panah atas/bawah), tombol tutup, dan footer aksi.
+- Record yang terbuka disimpan di URL (`?detail=<id>`) lewat `useDetailParam` (`src/shared/hooks/useDetailParam.ts`), bukan state lokal: membuka baris menambah riwayat (tombol Back menutup panel), pindah prev/next mengganti (`setDetail`/`show`), dan tautan bisa dibagikan. `detailNav` menghitung baris terbuka dan tetangganya dari halaman yang tampil. Dua daftar dalam satu halaman memakai kunci berbeda: `useDetailParam('detail2')`. Test yang membuka panel memakai mock bersama `navMock` dari `src/test/next-navigation.ts`.
 
 ### Komponen bersama
 
@@ -83,7 +85,7 @@ Semua berkas ada di `src/shared/components` kecuali disebut lain.
 | `confirmAction` (`ConfirmHost.tsx`) | Pengganti `window.confirm`: `await confirmAction({ title, description, destructive })` mengembalikan `boolean`. `ConfirmHost` dipasang sekali di root layout. |
 | toast | `toast` dari `sonner`. `Toaster` ada di `src/components/ui/sonner.tsx` dan dipasang di `src/app/layout.tsx`. Dipakai untuk hasil aksi, bukan untuk error validasi form. |
 | `StatusBadge` | Badge status dengan `tone`: `green`, `amber`, `blue`, `red`, atau `gray`. |
-| `DataTable` | Tabel daftar standar. Kolom punya `sortKey` untuk sortir di server. Prop `onRowClick` (bisa lewat keyboard), `loading` (skeleton), `empty`, `stickyHeader`, dan `rowClassName`. Pagination dan pencarian tetap di halaman. |
+| `DataTable` | Tabel daftar standar. Kolom punya `sortKey` untuk sortir di server. Prop `onRowClick(row)`: baris `cursor-pointer` dan `tabIndex` 0, Enter atau Spasi membuka, klik pada kontrol di dalam baris (`ROW_IGNORE`: tautan, tombol, input, centang) diabaikan. Juga `loading` (skeleton), `empty`, `stickyHeader`, dan `rowClassName`. Pagination dan pencarian tetap di halaman. |
 | `table-styles.ts` | Konstanta kelas untuk tabel manual: `TABLE`, `THEAD`, `TH`, `TD`, `TR`, `TD_COMPACT`, `TD_EMPTY`, `CELL_CLAMP`, `CELL_NUMBER`. Tinggi baris dan padding sel mengikuti `--row-h` dan `--cell-x`. |
 | `form-styles.ts` | Konstanta kelas form: `LABEL`, `INPUT`, `TEXTAREA`, `FIELD_GRID`, `FIELD_ERROR`, `FORM_ERROR`, `FORM_FOOTER`, serta `LINE_*` untuk tabel baris dokumen. |
 | `DatePicker` | Pemilih tanggal berbasis `calendar` dan `popover`. Nilainya string `yyyy-MM-dd`. |
@@ -92,7 +94,9 @@ Semua berkas ada di `src/shared/components` kecuali disebut lain.
 | `ActionMenu`, `RowActions` | Menu aksi di atas shadcn `dropdown-menu`. Aksi per baris dan aksi massal tidak ditulis sebagai deretan tombol. |
 | `Sheet` (`src/components/ui/sheet.tsx`) | Panel samping, mis. di `LaporanMasalah`. |
 | `PageTitle` (`PageTitle.tsx`) | Mendaftarkan judul, deskripsi, dan `notice` halaman ke header dashboard. Di luar layout (mis. di test) ia menggambar `<h1>` sendiri. `PageInfoButton` adalah tombol ⓘ-nya. |
-| `DetailSheet` | Panel detail di kanan untuk satu record, dengan prev/next dan footer aksi. |
+| `DetailSheet` | Panel detail di kanan untuk satu record, dengan prev/next dan footer aksi. Dibuka lewat `useDetailParam` (`?detail=`). |
+| `ListToolbar` | Baris toolbar halaman daftar: cari, filter inline, aksi di kanan. |
+| `PrintPdfButton` (`Tombol.tsx`) | Tombol Cetak; `iconOnly` menjadikannya tombol ikon dengan `title` dan `aria-label` yang sama dengan teksnya. |
 | `Notice` | Pemberitahuan dengan `tone` `info`, `warning`, atau `error`. Bentuknya `rounded-lg border`, ikon, judul `font-semibold`, isi `text-sm`. `dismissKey` membuatnya bisa ditutup dan ditutupnya diingat di `localStorage` (`notice:<key>`); `error` tidak bisa ditutup. `NoticeInfoButton` (lewat `notice` pada `PageTitle`) menampilkannya lagi. |
 
 ### Skala teks

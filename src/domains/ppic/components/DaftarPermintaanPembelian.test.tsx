@@ -7,6 +7,7 @@ import { DaftarPermintaanPembelian as DaftarPermintaanPembelianPPIC } from './Da
 import { withUser } from '@/test/as-user';
 import { pickOption } from '@/test/pick-option';
 import PermintaanPembelianGudang from '@/domains/inventory/components/PermintaanPembelian';
+vi.mock('next/navigation', async () => (await import('@/test/next-navigation')).navMock('/ppic/permintaan-pembelian'));
 
 const cetak = vi.hoisted(() => ({ cetakLaporan: vi.fn(async () => {}) }));
 vi.mock('@/shared/lib/print-laporan', () => ({ cetakLaporan: cetak.cetakLaporan }));

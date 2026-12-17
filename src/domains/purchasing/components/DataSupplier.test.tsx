@@ -2,12 +2,8 @@ import { describe, it, expect, vi } from 'vitest';
 import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 import { installFakeApi, paged } from '@/test/fake-api';
 import DataSupplier from './DataSupplier';
+vi.mock('next/navigation', async () => (await import('@/test/next-navigation')).navMock('/dashboard/purchasing/data-supplier'));
 
-vi.mock('next/navigation', () => ({
-  useRouter: () => ({ push: vi.fn(), replace: vi.fn(), back: vi.fn() }),
-  useParams: () => ({}),
-  usePathname: () => '/dashboard/purchasing/data-supplier',
-}));
 
 const supplier = (id: number) => ({ id, code: `S${id}`, name: `Supplier ${id}`, bank: 'BCA', npwp: '1', phone: '08', address: 'Jl', pajak: 'PKP' });
 const lastQ = (api: ReturnType<typeof installFakeApi>) => api.calls('GET /api/v1/suppliers').at(-1)!.query;

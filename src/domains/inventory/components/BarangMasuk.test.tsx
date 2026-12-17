@@ -6,6 +6,7 @@ import { installFakeApi, paged, fail } from '@/test/fake-api';
 import * as inventoryApi from '@/domains/inventory/api';
 import * as printFormulir from '@/domains/inventory/print-formulir';
 import BarangMasuk from './BarangMasuk';
+vi.mock('next/navigation', async () => (await import('@/test/next-navigation')).navMock('/gudang/barang-masuk'));
 
 const qr = vi.hoisted(() => ({
   onScan: null as null | ((result: { data: string }) => void),
@@ -30,11 +31,6 @@ beforeEach(() => {
   qr.destroy.mockClear();
 });
 
-vi.mock('next/navigation', () => ({
-  useRouter: () => ({ push: vi.fn(), replace: vi.fn(), back: vi.fn() }),
-  useParams: () => ({}),
-  usePathname: () => '/gudang/barang-masuk',
-}));
 
 const inbound = (id: number, over = {}) => ({ id, itemId: id, date: '2026-03-05T00:00:00.000Z', itemCode: `BRG-${id}`, itemName: `Triplex ${id}`, supplierId: 7, supplierName: 'PT Kayu', clientName: null, source: 'SUPPLIER', referenceNo: `PO-${id}`, qtyArrived: 10, qtyPurchased: 12, ...over });
 const scannedItem = { id: 3, code: 'BRG-3', name: 'Paku', unit: 'pcs', stock: 10, category: 'Material', price: 0, locationId: 1, supplierId: 7, supplierName: 'PT Kayu', createdAt: null, updatedAt: null };

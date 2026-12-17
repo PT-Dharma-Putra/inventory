@@ -8,7 +8,7 @@ import { installFakeApi, paged } from '@/test/fake-api';
 import { downloadCsv } from '@/shared/lib/csv';
 
 vi.mock('@/shared/lib/csv', () => ({ downloadCsv: vi.fn() }));
-vi.mock('next/navigation', async () => (await import('../test-nav')).navMock('/dashboard/produksi/master/data-barang'));
+vi.mock('next/navigation', async () => (await import('@/test/next-navigation')).navMock('/dashboard/produksi/master/data-barang'));
 
 const user = (permissions: string[], isSuperadmin = false): AuthUser => ({
   id: 1, username: 'produksi', email: 'produksi@example.test', roleId: 2,

@@ -22,6 +22,7 @@ import DataBarangToolbar, { FilterToggle } from './data-barang/DataBarangToolbar
 import { LokasiBulkModal, LokasiModal } from './data-barang/modals/LokasiModal';
 import { Button } from '@/components/ui/button';
 import DetailSheet from '@/shared/components/DetailSheet';
+import { useDetailParam } from "@/shared/hooks/useDetailParam";
 import { PIN_HOVER } from '@/shared/components/table-styles';
 import PageTitle from '@/shared/components/PageTitle';
 
@@ -41,7 +42,7 @@ export default function DataBarangGudang() {
   const [bulkLocationId, setBulkLocationId] = useState("");
   const [notice, setNotice] = useState("");
   // Barang yang detailnya terbuka di panel kanan (diambil dari baris daftar, tanpa panggilan API baru).
-  const [detailId, setDetailId] = useState<number | null>(null);
+  const { detailNo: detailId, show: setDetailId } = useDetailParam();
   const detailIndex = detailId === null ? -1 : dataBarang.findIndex((it) => it.id === detailId);
   const detailItem = detailIndex >= 0 ? dataBarang[detailIndex] : null;
 

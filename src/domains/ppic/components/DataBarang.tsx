@@ -16,6 +16,7 @@ import { ApiError } from '@/shared/lib/api-client';
 import TableFooter from '@/shared/components/TableFooter';
 import ItemPhoto from '@/domains/inventory/components/ItemPhoto';
 import DetailSheet from '@/shared/components/DetailSheet';
+import { useDetailParam } from "@/shared/hooks/useDetailParam";
 import { PIN_HOVER } from '@/shared/components/table-styles';
 import BarangFilterPanel, { countActiveFilters } from '@/domains/inventory/components/BarangFilterPanel';
 import { ExportExcellButton } from '@/shared/components/Tombol';
@@ -47,7 +48,7 @@ export default function DataBarangPPIC() {
   const [modalError, setModalError] = useState("");
   const [notice, setNotice] = useState("");
   // Barang yang detailnya terbuka di panel kanan (diambil dari baris daftar, tanpa panggilan API baru).
-  const [detailId, setDetailId] = useState<number | null>(null);
+  const { detailNo: detailId, show: setDetailId } = useDetailParam();
   const detailIndex = detailId === null ? -1 : dataBarang.findIndex((it) => it.id === detailId);
   const detailItem = detailIndex >= 0 ? dataBarang[detailIndex] : null;
 

@@ -4,7 +4,7 @@ import { installFakeApi, paged } from '@/test/fake-api';
 import { withUser } from '@/test/as-user';
 import DataBarang from './DataBarang';
 
-vi.mock('next/navigation', async () => (await import('../test-nav')).navMock('/dashboard/produksi/master/data-barang'));
+vi.mock('next/navigation', async () => (await import('@/test/next-navigation')).navMock('/dashboard/produksi/master/data-barang'));
 
 const item = { id: 1, code: 'BRG-1', name: 'Triplex', category: 'Lembaran', unit: 'Pcs', stock: 7, price: 98765, supplierId: null, locationId: null, locationCode: 'A01', photo: null };
 const routes = {

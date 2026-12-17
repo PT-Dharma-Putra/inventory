@@ -3,7 +3,7 @@
 import { PIN_TINT, pin, TABLE, TD, TD_EMPTY, TH, THEAD, TR } from '@/shared/components/table-styles';
 import ScrollableTable, { STICKY_HEAD_CLASS } from '@/shared/components/ScrollableTable';
 import SelectAllCheckbox from '@/shared/components/SelectAllCheckbox';
-import CetakIconButton from './CetakIconButton';
+import { PrintPdfButton } from '@/shared/components/Tombol';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import { escapeHtml } from '@/shared/lib/escape-html';
@@ -201,7 +201,7 @@ export default function RekapStokOpnameMutasiStok() {
         />
         <div className="flex items-center gap-1 print:hidden">
           <ExportExcellButton iconOnly onClick={handleExportExcel} disabled={exporting || loading || filteredData.length === 0} />
-          <CetakIconButton onClick={handlePrintPdf} disabled={loading || filteredData.length === 0} />
+          <PrintPdfButton iconOnly onClick={handlePrintPdf} disabled={loading || filteredData.length === 0} />
         </div>
       </div>
 

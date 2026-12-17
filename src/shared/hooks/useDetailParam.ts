@@ -3,28 +3,35 @@
 import { useCallback } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
-const KEY = "detail";
-
 // Id record yang terbuka disimpan di query `detail`: push saat membuka (Back menutup), replace saat pindah record.
-export function useDetailParam() {
+// `key` hanya perlu diganti bila satu halaman punya dua daftar dengan panel masing-masing.
+export function useDetailParam(key = "detail") {
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
-  const detailId = params?.get(KEY) ?? null;
+  const detailId = params?.get(key) ?? null;
 
   const url = useCallback((id: string | number | null) => {
     const next = new URLSearchParams(params?.toString() ?? "");
-    if (id === null) next.delete(KEY);
-    else next.set(KEY, String(id));
+    if (id === null) next.delete(key);
+    else next.set(key, String(id));
     const qs = next.toString();
     return qs ? `${pathname}?${qs}` : pathname;
-  }, [params, pathname]);
+  }, [params, pathname, key]);
 
+  const openDetail = (id: string | number) => router.push(url(id));
+  const closeDetail = () => router.replace(url(null));
+  const setDetail = (id: string | number) => router.replace(url(id));
+  const n = detailId === null ? NaN : Number(detailId);
   return {
     detailId,
-    openDetail: (id: string | number) => router.push(url(id)),
-    closeDetail: () => router.replace(url(null)),
-    setDetail: (id: string | number) => router.replace(url(id)),
+    /** Id numerik (null bila kosong atau bukan angka), untuk daftar dengan id number. */
+    detailNo: Number.isFinite(n) ? n : null,
+    openDetail,
+    closeDetail,
+    setDetail,
+    /** Buka (push) bila belum ada panel terbuka, pindah (replace) bila sudah; null menutup. */
+    show: (id: number | string | null) => (id === null ? closeDetail() : detailId === null ? openDetail(id) : setDetail(id)),
   };
 }
 

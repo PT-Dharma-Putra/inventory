@@ -26,6 +26,7 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { pin, ROW_IGNORE, TABLE, TD, TD_EMPTY, TH, THEAD, TR } from '@/shared/components/table-styles';
 import DetailSheet from '@/shared/components/DetailSheet';
+import { useDetailParam } from "@/shared/hooks/useDetailParam";
 import { ExportExcellButton } from '@/shared/components/Tombol';
 import DataBarangToolbar, { FilterToggle } from './data-barang/DataBarangToolbar';
 
@@ -116,7 +117,7 @@ export default function BarangMasukGudang() {
   const [actionError, setActionError] = useState("");
   const [notice, setNotice] = useState("");
   // Baris yang detailnya terbuka di panel kanan (dari data baris daftar, tanpa panggilan API).
-  const [detailId, setDetailId] = useState<number | null>(null);
+  const { detailNo: detailId, show: setDetailId } = useDetailParam();
 
   const dateRange = toDateRange(filterDay, filterMonth, filterYear);
 

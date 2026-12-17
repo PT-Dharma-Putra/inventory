@@ -1,8 +1,9 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { vi, describe, expect, it } from "vitest";
 import { fail, installFakeApi, paged } from "@/test/fake-api";
 import PengajuanEditBarangKeluar from "./PengajuanEditBarangKeluar";
 import { pickOption } from "@/test/pick-option";
+vi.mock('next/navigation', async () => (await import('@/test/next-navigation')).navMock('/dashboard/superadmin/persetujuan/pengajuan-edit'));
 
 const row = {
   request: {

@@ -27,6 +27,7 @@ import DataBarangToolbar, { FilterToggle } from '@/domains/inventory/components/
 import { useBulkSupplierAction, type SupplierMappingResult } from '@/domains/inventory/components/data-barang/useBulkSupplierAction';
 import ActionMenu from '@/shared/components/ActionMenu';
 import DetailSheet from '@/shared/components/DetailSheet';
+import { useDetailParam } from "@/shared/hooks/useDetailParam";
 import { Button } from '@/components/ui/button';
 import { PIN_HOVER, PIN_TINT } from '@/shared/components/table-styles';
 import AdjustStokModal from '@/domains/inventory/components/data-barang/modals/AdjustStokModal';
@@ -65,7 +66,7 @@ export default function DataBarangGudang() {
   const d = useDataBarang();
   const { dataBarang, total, selected, setSelected, clearSelection, toggleRow, toggleAll, allSelected, reload, loaded, locations, suppliers, categories, units, locationCode, debouncedSearch, filters } = d;
 
-  const [detailId, setDetailId] = useState<number | null>(null);
+  const { detailNo: detailId, show: setDetailId } = useDetailParam();
   const [pendingImport, setPendingImport] = useState<MasterDataImportRow[]>([]);
   const [importNote, setImportNote] = useState('');
   const [actionError, setActionError] = useState('');

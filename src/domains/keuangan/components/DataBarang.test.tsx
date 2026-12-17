@@ -2,12 +2,8 @@ import { describe, it, expect, vi } from 'vitest';
 import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 import { installFakeApi, paged, type FakeRequest } from '@/test/fake-api';
 import DataBarang from './DataBarang';
+vi.mock('next/navigation', async () => (await import('@/test/next-navigation')).navMock('/keuangan/barang'));
 
-vi.mock('next/navigation', () => ({
-  useRouter: () => ({ push: vi.fn(), replace: vi.fn(), back: vi.fn() }),
-  useParams: () => ({}),
-  usePathname: () => '/keuangan/barang',
-}));
 
 const item = (id: number, over = {}) => ({ id, code: `BRG-${id}`, externalCode: null, name: `Barang ${id}`, supplierId: 7, stock: 30, unit: 'pcs', category: 'Lembaran', locationId: 1, price: 1000, ...over });
 

@@ -8,6 +8,7 @@ import { getMaterialRequest, listMaterialRequests } from '@/domains/inventory/ap
 import { REQUEST_STATUS } from '@/domains/inventory/status';
 import type { MaterialRequestDetail, MaterialRequestRow } from '@/domains/inventory/types';
 import DetailSheet from '@/shared/components/DetailSheet';
+import { useDetailParam } from "@/shared/hooks/useDetailParam";
 import ScrollableTable, { STICKY_HEAD_CLASS } from '@/shared/components/ScrollableTable';
 import { Search } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -50,7 +51,7 @@ function PermintaanBarangScreen() {
     'Gagal memuat permintaan barang.',
   );
   useClampPage(page, data?.total ?? 0, PAGE_SIZE, setPage);
-  const [detailId, setDetailId] = useState<number | null>(null);
+  const { detailNo: detailId, show: setDetailId } = useDetailParam();
   const detail = useApiData(
     () => canView && detailId !== null ? getMaterialRequest(detailId) : Promise.resolve(null),
     `produksi-material-request|${canView}|${detailId}`,

@@ -9,7 +9,7 @@ import Purchasing from '@/domains/purchasing/components/PermintaanPembelian';
 import TambahPpic from '@/app/dashboard/ppic/transaksi/permintaan-pembelian/tambah/page';
 
 const nav = vi.hoisted(() => ({ redirect: vi.fn((path: string): never => { throw new Error(`Redirect:${path}`); }) }));
-vi.mock('next/navigation', () => ({ useParams: () => ({ id: '7' }), useRouter: () => ({ push: vi.fn() }), usePathname: () => '/dashboard/ppic/transaksi/permintaan-pembelian', redirect: nav.redirect }));
+vi.mock('next/navigation', () => ({ useParams: () => ({ id: '7' }), useRouter: () => ({ push: vi.fn() }), usePathname: () => '/dashboard/ppic/transaksi/permintaan-pembelian', useSearchParams: () => new URLSearchParams(), redirect: nav.redirect }));
 const row = (step = 1, status = 'pending') => ({
   id: 7, type: 'purchase-request', requestedBy: 12, requestedByDomainId: 1, currentStepOrder: step, cycle: 1, status, createdAt: '2026-11-23T00:00:00Z',
   payload: { bagian: 'Gudang', namaPemohon: 'imel', jabatan: 'Staff', tanggalPengajuan: '2026-11-23', items: [{ namaBarang: 'Triplex', qty: 2, satuan: 'Lbr', proyek: 'PT MAJU JAYA' }] },

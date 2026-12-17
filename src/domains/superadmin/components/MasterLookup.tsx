@@ -3,6 +3,7 @@
 import DataTable, { type Column } from "@/shared/components/DataTable";
 import ScrollableTable from "@/shared/components/ScrollableTable";
 import DetailSheet from "@/shared/components/DetailSheet";
+import { useDetailParam } from "@/shared/hooks/useDetailParam";
 import { Button } from "@/components/ui/button";
 import { FORM_ERROR, INPUT, LABEL } from "@/shared/components/form-styles";
 import React, { useState } from "react";
@@ -53,7 +54,7 @@ export default function MasterLookup({ config }: { config: LookupConfig }) {
   );
   useClampPage(page, data?.total ?? 0, pageSize, setPage);
   const [open, setOpen] = useState(false);
-  const [detailId, setDetailId] = useState<number | null>(null);
+  const { detailNo: detailId, show: setDetailId } = useDetailParam();
   const [name, setName] = useState("");
   const [prefix, setPrefix] = useState("");
   const [saving, setSaving] = useState(false);

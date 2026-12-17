@@ -5,7 +5,7 @@ import { PIN_TINT, pin, ROW_IGNORE, TABLE, TD, TD_EMPTY, TH, THEAD, TR } from '@
 import ScrollableTable, { STICKY_HEAD_CLASS } from '@/shared/components/ScrollableTable';
 import SelectAllCheckbox from '@/shared/components/SelectAllCheckbox';
 import { FilterToggle } from '@/domains/inventory/components/data-barang/DataBarangToolbar';
-import CetakIconButton from './CetakIconButton';
+import { PrintPdfButton } from '@/shared/components/Tombol';
 import { LABEL } from '@/shared/components/form-styles';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
@@ -198,7 +198,7 @@ export default function RekapDokubahView({ detailPath, showAnggaran = false, sor
         </div>
         <div className="flex flex-wrap items-center gap-1 sm:justify-end print:hidden">
           <ExportExcellButton iconOnly onClick={handleExportExcel} disabled={loading || filteredData.length === 0} />
-          <CetakIconButton onClick={handlePrintPdf} disabled={loading || filteredData.length === 0} />
+          <PrintPdfButton iconOnly onClick={handlePrintPdf} disabled={loading || filteredData.length === 0} />
           <FilterToggle open={showFilter} count={nFilter} onToggle={() => setShowFilter((v) => !v)} />
         </div>
       </div>

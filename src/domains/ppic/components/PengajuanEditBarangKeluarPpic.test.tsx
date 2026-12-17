@@ -1,7 +1,9 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { installFakeApi, paged } from "@/test/fake-api";
 import Page from "@/app/dashboard/ppic/transaksi/pengajuan-edit-barang-keluar/page";
+
+vi.mock('next/navigation', async () => (await import('@/test/next-navigation')).navMock('/dashboard'));
 
 const row = {
   request: { id: 3, outboundId: 8, status: "PENDING", requestedBy: 1, requestedAt: "2026-11-09T02:00:00Z" },

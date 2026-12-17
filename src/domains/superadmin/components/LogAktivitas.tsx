@@ -5,6 +5,7 @@ import DatePicker from '@/shared/components/DatePicker';
 import DataTable from "@/shared/components/DataTable";
 import ScrollableTable from "@/shared/components/ScrollableTable";
 import DetailSheet from "@/shared/components/DetailSheet";
+import { useDetailParam } from "@/shared/hooks/useDetailParam";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { RotateCw } from "lucide-react";
@@ -124,7 +125,7 @@ export default function LogAktivitas() {
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
   // Log yang detailnya terbuka di panel kanan (diambil dari baris daftar, tanpa panggilan API baru).
-  const [detailId, setDetailId] = useState<number | null>(null);
+  const { detailNo: detailId, show: setDetailId } = useDetailParam();
   const filterKey = [tableName, action, recordId, startDate, endDate].join("|");
   const [page, setPage] = usePage(filterKey);
   const filtered = filterKey !== "||||";

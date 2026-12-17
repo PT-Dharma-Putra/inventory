@@ -20,7 +20,14 @@ export function ExportExcellButton({ onClick, disabled, label = 'Ekspor Excel', 
   );
 }
 
-export function PrintPdfButton({ onClick, disabled, label = 'Cetak' }: ButtonProps) {
+export function PrintPdfButton({ onClick, disabled, label = 'Cetak', iconOnly }: ButtonProps) {
+  if (iconOnly) {
+    return (
+      <Button type="button" variant="ghost" size="icon-lg" onClick={onClick} disabled={disabled} title={label} aria-label={label}>
+        <Printer />
+      </Button>
+    );
+  }
   return (
     <Button type="button" variant="outline" onClick={onClick} disabled={disabled} title={label}>
       <Printer />

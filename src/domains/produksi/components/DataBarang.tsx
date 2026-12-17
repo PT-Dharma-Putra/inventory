@@ -1,6 +1,5 @@
 "use client";
 
-import { Search } from "lucide-react";
 import { useCan } from "@/domains/auth/user-context";
 import BarangFilterPanel, { countActiveFilters } from "@/domains/inventory/components/BarangFilterPanel";
 import DataBarangTable, { type BarangColumn, KategoriBadge, StokCell } from "@/domains/inventory/components/data-barang/DataBarangTable";
@@ -9,6 +8,7 @@ import { useDataBarang } from "@/domains/inventory/components/data-barang/useDat
 import { downloadCsv } from "@/shared/lib/csv";
 import { detailNav, useDetailParam } from "@/shared/hooks/useDetailParam";
 import { ExportExcellButton } from "@/shared/components/Tombol";
+import ListToolbar from '@/shared/components/ListToolbar';
 import PageTitle from "@/shared/components/PageTitle";
 import TableFooter from "@/shared/components/TableFooter";
 import { PIN_HOVER } from "@/shared/components/table-styles";
@@ -51,25 +51,15 @@ function DataBarangList() {
     <div className="-m-4 md:-m-6 flex flex-col animate-in fade-in duration-500">
       <PageTitle title="Data barang" description="Lihat data barang, stok, dan lokasi inventaris." />
 
-      <div className="px-6 py-3 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="relative max-w-md w-full">
-          <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-            <Search className="h-4 w-4 text-gray-400" />
-          </div>
-          <input
-            type="text"
-            value={d.searchQuery}
-            maxLength={100}
-            onChange={(e) => d.setSearchQuery(e.target.value)}
-            className="block w-full pl-10 pr-3 py-1.5 border border-gray-200 rounded-lg leading-5 bg-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary sm:text-sm transition-all h-9"
-            placeholder="Cari kode atau nama barang..."
-          />
-        </div>
-        <div className="flex flex-wrap items-center gap-1 sm:justify-end">
+      <ListToolbar
+        searchValue={d.searchQuery}
+        onSearchChange={d.setSearchQuery}
+        placeholder="Cari kode atau nama barang..."
+        actions={<>
           <ExportExcellButton iconOnly onClick={handleExport} disabled={d.loading || dataBarang.length === 0} />
           <FilterToggle open={d.showFilter} count={countActiveFilters(d.filters)} onToggle={() => d.setShowFilter((v) => !v)} />
-        </div>
-      </div>
+        </>}
+      />
 
       {d.showFilter && (
         <BarangFilterPanel value={d.filters} onChange={d.setFilters} categories={d.categories} units={d.units} suppliers={d.suppliers} locations={d.locations} />

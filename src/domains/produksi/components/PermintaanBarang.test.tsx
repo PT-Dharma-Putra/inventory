@@ -7,8 +7,8 @@ import { fail, installFakeApi, paged, type FakeRequest } from '@/test/fake-api';
 import type { MaterialRequestDetail } from '@/domains/inventory/types';
 import * as inventoryApi from '@/domains/inventory/api';
 import * as printApi from '@/domains/inventory/components/barang-keluar/cetak';
+vi.mock('next/navigation', async () => (await import('@/test/next-navigation')).navMock('/dashboard/produksi/transaksi/permintaan-barang'));
 
-vi.mock('next/navigation', () => ({ usePathname: () => '/dashboard/produksi/transaksi/permintaan-barang' }));
 vi.mock('@/domains/produksi/features', () => ({ PERMINTAAN_BARANG_ENABLED: true, PERMINTAAN_BARANG_PRINT_ENABLED: false }));
 
 const detail: MaterialRequestDetail = {

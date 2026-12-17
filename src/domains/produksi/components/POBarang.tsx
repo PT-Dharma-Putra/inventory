@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { Search } from "lucide-react";
 import { useCan } from "@/domains/auth/user-context";
 import { toDateRange } from "@/domains/inventory/date";
 import { formatAngka } from "@/domains/ppic/data/dokubah";
@@ -23,6 +22,7 @@ import { useApiData } from "@/shared/lib/use-api-data";
 import { useDebouncedValue } from "@/shared/lib/use-debounced-value";
 import { usePage } from "@/shared/lib/use-page";
 import { formatDate } from "@/shared/lib/format-date";
+import ListToolbar from '@/shared/components/ListToolbar';
 import PageTitle from '@/shared/components/PageTitle';
 
 const PAGE_SIZE = 20;
@@ -75,26 +75,16 @@ export default function RealisasiSPK() {
     <div className="-m-4 md:-m-6 flex flex-col animate-in fade-in duration-500">
       <PageTitle title="PO barang" description="Barang yang dipesan lewat PO beserta jumlah yang sudah diterima gudang." />
 
-      <div className="px-6 py-3 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="relative w-full max-w-md">
-          <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-            <Search className="h-4 w-4 text-gray-400" />
-          </div>
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            maxLength={100}
-            placeholder="Cari PO"
-            aria-label="Cari PO"
-            className="block w-full pl-10 pr-3 py-1.5 border border-gray-200 rounded-lg leading-5 bg-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary sm:text-sm transition-all h-9"
-          />
-        </div>
-        <div className="flex items-center gap-1">
+      <ListToolbar
+        searchValue={searchQuery}
+        onSearchChange={setSearchQuery}
+        placeholder="Cari PO"
+        searchLabel="Cari PO"
+        actions={<>
           <ExportExcellButton iconOnly onClick={handleExport} disabled={rows.length === 0} />
           <FilterToggle open={showFilter} count={activeCount} onToggle={() => setShowFilter((v) => !v)} />
-        </div>
-      </div>
+        </>}
+      />
 
       {showFilter && (
         <DateFilter

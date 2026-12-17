@@ -8,6 +8,7 @@ import { useClampPage } from '@/shared/lib/use-page';
 import Pagination from '@/shared/components/Pagination';
 import ScrollableTable, { STICKY_HEAD_CLASS } from '@/shared/components/ScrollableTable';
 import DetailSheet from '@/shared/components/DetailSheet';
+import { useDetailParam } from "@/shared/hooks/useDetailParam";
 import DataBarangToolbar from './data-barang/DataBarangToolbar';
 import Modal from '@/shared/components/Modal';
 import { confirmAction } from '@/shared/components/ConfirmHost';
@@ -17,13 +18,13 @@ import { ApiError } from '@/shared/lib/api-client';
 import { useApiData } from '@/shared/lib/use-api-data';
 import { ImportExcelButton } from '@/shared/components/ImportExcelButton';
 import BatchLokasiModal from './BatchLokasiModal';
-import BarangLokasi from './BarangLokasi';
+import BarangLokasi, { DaftarBarangLokasi } from './BarangLokasi';
 import { Button } from '@/components/ui/button';
 import { FORM_ERROR, FORM_FOOTER, INPUT, LABEL } from '@/shared/components/form-styles';
 import { cn } from '@/lib/utils';
 import { pin, PIN_TINT, ROW_IGNORE, TABLE, TD, TD_EMPTY, TH, THEAD, TR } from '@/shared/components/table-styles';
 
-const W = { no: 64, kode: 150, nama: 130, nomor: 130, ket: 240, info: 300, aksi: 150 };
+const W = { no: 64, kode: 150, nama: 130, nomor: 130, ket: 180, info: 300, aksi: 150 };
 import PageTitle from '@/shared/components/PageTitle';
 
 // ---------- Import Excel ----------
@@ -96,7 +97,7 @@ export function DataLokasi() {
   const [actionError, setActionError] = useState("");
   const [notice, setNotice] = useState<string | null>(null);
   // Lokasi yang detailnya terbuka di panel kanan (dari data baris, tanpa panggilan API baru).
-  const [detailId, setDetailId] = useState<number | null>(null);
+  const { detailNo: detailId, show: setDetailId } = useDetailParam();
 
   const kodePreview = parseKodeLokasi(modalData.kode);
 
@@ -209,8 +210,10 @@ export function DataLokasi() {
 
   const detailIndex = detailId === null ? -1 : dataLokasi.findIndex((l) => l.id === detailId);
   const detailLokasi = detailIndex >= 0 ? dataLokasi[detailIndex] : null;
-  const widths = [W.no, W.kode, W.nama, W.nomor, W.ket, W.info, W.aksi];
-  const P = (i: number, head = false) => pin(widths, i, 2, 1, head);
+  // Kolom Aksi hanya muncul saat ada baris dalam mode edit inline (Simpan/Batal).
+  const showAksi = editingId !== null;
+  const widths = [W.no, W.kode, W.nama, W.nomor, W.ket, W.info, ...(showAksi ? [W.aksi] : [])];
+  const P = (i: number, head = false) => pin(widths, i, 2, showAksi ? 1 : 0, head);
   const at = (i: number, cls = '', head = false) => ({ className: cn(cls, P(i, head).className), style: P(i, head).style });
   const sel = "w-full border border-gray-200 rounded-lg py-1.5 px-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary";
 
@@ -271,7 +274,7 @@ export function DataLokasi() {
         <ScrollableTable ariaLabel="Tabel data lokasi" reserve={96}>
           <table className={cn(TABLE, 'table-fixed')} style={{ minWidth: widths.reduce((x, y) => x + y, 0) }}>
             <colgroup>
-              {widths.map((w, i) => <col key={i} style={i === 4 ? undefined : { width: w }} />)}
+              {widths.map((w, i) => <col key={i} style={i === 5 ? undefined : { width: w }} />)}
             </colgroup>
             <thead className={`${STICKY_HEAD_CLASS} ${THEAD}`}>
               <tr>
@@ -281,15 +284,15 @@ export function DataLokasi() {
                 <SortableTh label="Nomer Rak" sortKey="rackNumber" sort={sort} onSort={sortBy} {...at(3, cn(TH, 'whitespace-nowrap'), true)} />
                 <SortableTh label="Keterangan" sortKey="description" sort={sort} onSort={sortBy} {...at(4, cn(TH, 'whitespace-nowrap'), true)} />
                 <th scope="col" {...at(5, cn(TH, 'text-left whitespace-nowrap'), true)}>Informasi Barang</th>
-                <th scope="col" {...at(6, cn(TH, 'text-center whitespace-nowrap'), true)}>Aksi</th>
+                {showAksi && <th scope="col" {...at(6, cn(TH, 'text-center whitespace-nowrap'), true)}>Aksi</th>}
               </tr>
             </thead>
             <tbody>
               {loading && (
-                <tr><td colSpan={7} className={TD_EMPTY}>Memuat data...</td></tr>
+                <tr><td colSpan={widths.length} className={TD_EMPTY}>Memuat data...</td></tr>
               )}
               {!loading && dataLokasi.length === 0 && (
-                <tr><td colSpan={7} className={TD_EMPTY}>Belum ada data lokasi.</td></tr>
+                <tr><td colSpan={widths.length} className={TD_EMPTY}>Belum ada data lokasi.</td></tr>
               )}
               {!loading && dataLokasi.map((item, i) => {
                 const isEditing = canUpdate && editingId === item.id;
@@ -334,8 +337,8 @@ export function DataLokasi() {
                         </span>
                       )}
                     </td>
-                    <td {...at(5, cn(TD, 'text-gray-600'))}><BarangLokasi location={item} /></td>
-                    <td {...at(6, cn(TD, 'text-center text-gray-600 whitespace-nowrap'))}>
+                    <td {...at(5, cn(TD, 'text-gray-600 overflow-hidden'))}><BarangLokasi location={item} /></td>
+                    {showAksi && <td {...at(6, cn(TD, 'text-center text-gray-600 whitespace-nowrap'))}>
                       {isEditing && (
                         <div className="flex flex-wrap items-center justify-center gap-2">
                           <button
@@ -356,7 +359,7 @@ export function DataLokasi() {
                           </button>
                         </div>
                       )}
-                    </td>
+                    </td>}
                   </tr>
                 );
               })}
@@ -403,6 +406,10 @@ export function DataLokasi() {
               </div>
             ))}
           </dl>
+          <section className="mt-6">
+            <h3 className="mb-2 text-sm font-semibold text-gray-900">Barang di lokasi ini</h3>
+            <DaftarBarangLokasi location={detailLokasi} />
+          </section>
         </DetailSheet>
       )}
 

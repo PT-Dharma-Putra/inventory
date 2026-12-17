@@ -13,10 +13,11 @@ import Pagination from "@/shared/components/Pagination";
 import { ExportExcellButton } from "@/shared/components/Tombol";
 import { downloadCsv } from "@/shared/lib/csv";
 import { useApiData } from "@/shared/lib/use-api-data";
-import { Plus, Search } from "lucide-react"
+import { Plus } from "lucide-react"
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
+import ListToolbar from '@/shared/components/ListToolbar';
 import PageTitle from '@/shared/components/PageTitle';
 
 
@@ -54,23 +55,11 @@ export default function EstimasiPenawaranHarga() {
             <PageTitle title="Estimasi penawaran harga pembelian" />
 
             <div className="flex flex-col">
-                <div className="px-6 py-3 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div className="relative max-w-md w-full">
-                        <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                            <Search className="h-4 w-4 text-gray-400" />
-                        </div>
-                        <input
-                            type="text"
-                            value={searchQuery}
-                            onChange={(e) => setSearchQuery(e.target.value)}
-                            maxLength={100}
-                            placeholder="Cari"
-                            aria-label="Cari pembelian"
-                            className="block w-full pl-10 pr-3 py-1.5 border border-gray-200 rounded-lg leading-5 bg-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary sm:text-sm transition-all h-9"
-                        />
-                    </div>
-
-                    <div className="flex flex-wrap items-center gap-1 sm:justify-end">
+                <ListToolbar
+                    searchValue={searchQuery}
+                    onSearchChange={setSearchQuery}
+                    searchLabel="Cari pembelian"
+                    actions={<>
                         <ExportExcellButton iconOnly onClick={handleExportCSV} disabled={loading || filteredData.length === 0} />
                         <FilterToggle open={showFilter} count={activeFilters} onToggle={() => setShowFilter((v) => !v)} />
                         {canCreate && (
@@ -82,8 +71,8 @@ export default function EstimasiPenawaranHarga() {
                                 Buat Penawaran Baru
                             </Link>
                         )}
-                    </div>
-                </div>
+                    </>}
+                />
 
                 {showFilter && (
                     <DateFilter

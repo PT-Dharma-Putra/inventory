@@ -13,6 +13,7 @@ import RiwayatEditBarangKeluar from "@/domains/inventory/components/RiwayatEditB
 import DataTable from "@/shared/components/DataTable";
 import ScrollableTable from "@/shared/components/ScrollableTable";
 import DetailSheet from "@/shared/components/DetailSheet";
+import { useDetailParam } from "@/shared/hooks/useDetailParam";
 import StatusBadge, { type BadgeTone } from "@/shared/components/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { useApiData } from "@/shared/lib/use-api-data";
@@ -44,7 +45,7 @@ export function DaftarPengajuanEdit({ riwayatHref }: { riwayatHref?: string }) {
   const [message, setMessage] = useState("");
   const [historyId, setHistoryId] = useState<number | null>(null);
   // Pengajuan yang terbuka di panel kanan (diambil dari baris daftar, tanpa panggilan API baru).
-  const [detailId, setDetailId] = useState<number | null>(null);
+  const { detailNo: detailId, show: setDetailId } = useDetailParam();
   const { data, loading, error, reload } = useApiData(
     () => listOutboundEditRequests({ page, pageSize: 20, status: status || undefined }),
     `${page}|${status}`,

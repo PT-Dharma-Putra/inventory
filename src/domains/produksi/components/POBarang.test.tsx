@@ -7,7 +7,7 @@ import type { AuthUser } from '@/domains/auth/types';
 import RealisasiSPK from './POBarang';
 
 vi.mock('@/shared/lib/download', () => ({ downloadBlob: vi.fn() }));
-vi.mock('next/navigation', async () => (await import('../test-nav')).navMock('/dashboard/produksi/laporan/PO-barang'));
+vi.mock('next/navigation', async () => (await import('@/test/next-navigation')).navMock('/dashboard/produksi/laporan/PO-barang'));
 
 const po = {
   id: 1, nomorPo: 'PO-1', tanggalPo: '2026-05-01T00:00:00Z', supplierName: 'Supplier A', status: 'PARTIALLY_RECEIVED',

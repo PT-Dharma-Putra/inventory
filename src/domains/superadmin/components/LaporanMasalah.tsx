@@ -13,6 +13,7 @@ import { listBugReports, updateBugReport } from "@/domains/superadmin/api";
 import type { BugReport, BugReportStatus } from "@/domains/superadmin/types";
 import { BugStatusBadge, ScreenshotPreview } from "./BugReportParts";
 import { formatDateTime } from "@/shared/lib/format-date";
+import { useDetailParam } from "@/shared/hooks/useDetailParam";
 import PageTitle from '@/shared/components/PageTitle';
 
 // "" = Semua. The backend filters by one status per request, so each tab is one request.
@@ -32,7 +33,9 @@ const NEXT_STATUS: Partial<Record<BugReportStatus, { status: BugReportStatus; la
 export default function LaporanMasalah() {
   const [status, setStatus] = useState<BugReportStatus | "">("OPEN");
   const [page, setPage] = useState(1);
-  const [selected, setSelected] = useState<BugReport | null>(null);
+  const { detailNo, show } = useDetailParam();
+  // Hasil PATCH terakhir: laporan tetap tampil di panel walau tab status tidak lagi memuatnya.
+  const [saved, setSaved] = useState<BugReport | null>(null);
   const [busy, setBusy] = useState(false);
   const [saveError, setSaveError] = useState("");
   const { data, loading, error, reload } = useApiData(
@@ -42,6 +45,8 @@ export default function LaporanMasalah() {
   );
 
   const rows = data?.rows ?? [];
+  const selected = saved?.id === detailNo ? saved : rows.find((r) => r.id === detailNo) ?? null;
+  const setSelected = (r: BugReport | null) => { setSaved(null); show(r?.id ?? null); };
   const index = selected ? rows.findIndex((r) => r.id === selected.id) : -1;
   
   const save = async (input: { status?: BugReportStatus; itNote?: string }, gagal: string) => {
@@ -50,7 +55,7 @@ export default function LaporanMasalah() {
     setSaveError("");
     try {
       // The PATCH response is the updated report. The drawer keeps it even when the tab no longer lists it.
-      setSelected(await updateBugReport(selected.id, input));
+      setSaved(await updateBugReport(selected.id, input));
       reload();
     } catch (err) {
       setSaveError(err instanceof Error ? err.message : gagal);

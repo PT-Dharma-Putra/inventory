@@ -5,12 +5,8 @@ import { installFakeApi, paged } from "@/test/fake-api";
 import SidebarNav from "@/domains/auth/components/SidebarNav";
 import type { AuthUser } from "@/domains/auth/types";
 import LogAktivitas from "./LogAktivitas";
+vi.mock('next/navigation', async () => (await import('@/test/next-navigation')).navMock('/dashboard'));
 
-vi.mock("next/navigation", () => ({
-  usePathname: () => "/dashboard",
-  useRouter: () => ({ push: vi.fn() }),
-  useSearchParams: () => new URLSearchParams(),
-}));
 
 const row = {
   id: 9,

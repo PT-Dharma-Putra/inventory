@@ -7,6 +7,7 @@ import POBarang from './POBarang';
 import RekapPembelian from './RekapPembelian';
 import { AuthUserProvider } from '@/domains/auth/user-context';
 import type { AuthUser } from '@/domains/auth/types';
+vi.mock('next/navigation', async () => (await import('@/test/next-navigation')).navMock('/dashboard/purchasing/transaksi/po-barang'));
 
 const print = vi.hoisted(() => ({ printPurchaseOrders: vi.fn(async () => {}) }));
 vi.mock('@/domains/purchasing/export/print-po', () => print);

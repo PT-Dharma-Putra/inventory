@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from 'react';
-import { Search, Plus, FileDown } from 'lucide-react';
+import { Plus, FileDown } from 'lucide-react';
 import { createSupplier, deleteSupplier, listSuppliers, updateSupplier } from '@/domains/purchasing/api';
 import type { Pajak, Supplier } from '@/domains/purchasing/types';
 import { ApiError } from '@/shared/lib/api-client';
@@ -14,6 +14,7 @@ import DataTable from '@/shared/components/DataTable';
 import { Button, buttonVariants } from '@/components/ui/button';
 import Link from 'next/link';
 import DetailSheet from '@/shared/components/DetailSheet';
+import { useDetailParam } from "@/shared/hooks/useDetailParam";
 import TableFooter from '@/shared/components/TableFooter';
 import { FORM_ERROR, FORM_FOOTER, INPUT, LABEL, TEXTAREA } from '@/shared/components/form-styles';
 import Modal from '@/shared/components/Modal';
@@ -21,6 +22,7 @@ import { confirmAction } from '@/shared/components/ConfirmHost';
 import type { SupplierImportRow } from '@/domains/purchasing/modal/supplier';
 import ImportSupplierModal from '@/domains/purchasing/components/ImportSupplierModal';
 import ImportSupplierMapping from '@/domains/purchasing/components/ImportSupplierMapping';
+import ListToolbar from '@/shared/components/ListToolbar';
 import PageTitle from '@/shared/components/PageTitle';
 
 export type DataSupplierProps = {
@@ -49,7 +51,7 @@ export default function DataSupplierScreen({ detailHref }: DataSupplierProps) {
   const [actionError, setActionError] = useState("");
   const [searchTerm, setSearchTerm] = useState("");
   // Supplier yang detailnya terbuka di panel kanan (dari baris daftar, tanpa panggilan API baru).
-  const [detailId, setDetailId] = useState<number | null>(null);
+  const { detailNo: detailId, show: setDetailId } = useDetailParam();
 
   const [page, setPage] = usePage(`${searchTerm}|${JSON.stringify(sortParams)}`);
   const { data: loaded, loading, error: loadError, reload } = useApiData(
@@ -117,23 +119,12 @@ export default function DataSupplierScreen({ detailHref }: DataSupplierProps) {
       <PageTitle title="Data supplier" description="Kelola informasi mitra pemasok dan rincian kontak mereka." />
 
       <div className="flex flex-col">
-        <div className="px-6 py-3 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="relative max-w-md w-full">
-            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-              <Search className="h-4 w-4 text-gray-400" />
-            </div>
-            <input
-              type="text"
-              value={searchTerm}
-              onChange={(e) => { setSearchTerm(e.target.value); }}
-              maxLength={100}
-              className="block w-full pl-10 pr-3 py-1.5 border border-gray-200 rounded-lg leading-5 bg-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary sm:text-sm transition-all h-9"
-              placeholder="Cari supplier, npwp, atau kode..."
-            />
-          </div>
-
-          {canCreate && (
-            <div className="flex flex-wrap items-center gap-2 sm:justify-end">
+        <ListToolbar
+          searchValue={searchTerm}
+          onSearchChange={setSearchTerm}
+          placeholder="Cari supplier, npwp, atau kode..."
+          actions={canCreate ? (
+            <>
               <Button type="button" variant="outline" onClick={() => { setImportNote(''); setImportOpen(true); }}>
                 <FileDown className="w-4 h-4" />
                 <span>Impor Excel</span>
@@ -151,10 +142,11 @@ export default function DataSupplierScreen({ detailHref }: DataSupplierProps) {
                 <Plus className="w-4 h-4" />
                 <span>Tambah Data</span>
               </Button>
-            </div>
-          )}
+            </>
+          ) : undefined}
+        />
 
-          {importOpen && (
+        {importOpen && (
             <ImportSupplierModal
               onClose={() => setImportOpen(false)}
               onNext={(rows) => {
@@ -163,7 +155,6 @@ export default function DataSupplierScreen({ detailHref }: DataSupplierProps) {
               }}
             />
           )}
-        </div>
 
         {importNote && (
           <div className="mx-6 mt-4 p-3 bg-green-50 text-green-700 text-sm rounded-lg">{importNote}</div>

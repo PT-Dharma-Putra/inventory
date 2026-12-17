@@ -3,7 +3,6 @@
 import SelectField from '@/shared/components/SelectField';
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { Search } from 'lucide-react';
 import DataTable from '@/shared/components/DataTable';
 import { buttonVariants } from '@/components/ui/button';
 import { FilterToggle } from '@/domains/inventory/components/data-barang/DataBarangToolbar';
@@ -23,6 +22,7 @@ import { mapConcurrent } from '@/shared/lib/map-concurrent';
 import StatusBadge, { type BadgeTone } from '@/shared/components/StatusBadge';
 import type { ApprovalStatus } from '@/domains/ppic/types';
 import { formatDate } from '@/shared/lib/format-date';
+import ListToolbar from '@/shared/components/ListToolbar';
 import PageTitle from '@/shared/components/PageTitle';
 
 const STATUS_TONE: Record<ApprovalStatus, BadgeTone> = {
@@ -116,30 +116,15 @@ export function RekapPembelianReport({
       <PageTitle title="Daftar permintaan pembelian" description="Kelola pengajuan permintaan pembelian barang." />
 
       <div className="flex flex-col">
-        <div className="px-6 py-3 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="relative max-w-md w-full">
-            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-              <Search className="h-4 w-4 text-gray-400" />
-            </div>
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              maxLength={100}
-              placeholder="Cari"
-              aria-label="Cari pembelian"
-              className="block w-full pl-10 pr-3 py-1.5 border border-gray-200 rounded-lg leading-5 bg-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary sm:text-sm transition-all h-9"
-            />
-          </div>
-          {showFilters && (
-            <div className="flex items-center gap-1 sm:justify-end">
-              <FilterToggle open={showFilter} count={activeCount} onToggle={() => setShowFilter((v) => !v)} />
-            </div>
-          )}
-        </div>
+        <ListToolbar
+          searchValue={searchQuery}
+          onSearchChange={setSearchQuery}
+          searchLabel="Cari pembelian"
+          actions={showFilters ? <FilterToggle open={showFilter} count={activeCount} onToggle={() => setShowFilter((v) => !v)} /> : undefined}
+        />
 
         {showFilters && showFilter && (
-          <div className="px-6 py-3 border-b border-gray-100 flex flex-wrap items-center gap-2">
+          <ListToolbar>
             <DateFilter
               className="flex flex-wrap items-center gap-2"
               day={day}
@@ -152,7 +137,7 @@ export function RekapPembelianReport({
             />
             <SelectField aria-label="Filter status" value={statusFilter} onValueChange={setStatusFilter} className={selectClass} options={[{ value: '', label: 'Semua status' }, ...STATUS_OPTIONS.map((o) => ({ value: o, label: o }))]} />
             <SelectField aria-label="Filter kedatangan" value={arrivalFilter} onValueChange={setArrivalFilter} className={selectClass} options={[{ value: '', label: 'Semua kedatangan' }, ...KEDATANGAN_OPTIONS.map((o) => ({ value: o, label: o }))]} />
-          </div>
+          </ListToolbar>
         )}
 
         {/* Tabel */}

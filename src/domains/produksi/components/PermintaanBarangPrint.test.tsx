@@ -5,8 +5,8 @@ import { AuthUserProvider } from '@/domains/auth/user-context';
 import type { MaterialRequestDetail } from '@/domains/inventory/types';
 import * as printApi from '@/domains/inventory/components/barang-keluar/cetak';
 import { fail, installFakeApi, paged, type FakeRequest } from '@/test/fake-api';
+vi.mock('next/navigation', async () => (await import('@/test/next-navigation')).navMock('/dashboard/produksi/transaksi/permintaan-barang'));
 
-vi.mock('next/navigation', () => ({ usePathname: () => '/dashboard/produksi/transaksi/permintaan-barang' }));
 // Perilaku cetak tetap diverifikasi saat fiturnya diaktifkan kembali.
 vi.mock('@/domains/produksi/features', () => ({ PERMINTAAN_BARANG_ENABLED: true, PERMINTAAN_BARANG_PRINT_ENABLED: true }));
 beforeEach(() => vi.spyOn(printApi, 'cetakBarangKeluar').mockResolvedValue(undefined));

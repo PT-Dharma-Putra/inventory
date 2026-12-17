@@ -6,6 +6,7 @@ import type { AuthUser } from '@/domains/auth/types';
 import Users from './Users';
 import { pickOption } from '@/test/pick-option';
 import { confirmAction } from '@/shared/components/ConfirmHost';
+vi.mock('next/navigation', async () => (await import('@/test/next-navigation')).navMock('/dashboard/superadmin/sistem/users'));
 
 vi.mock('@/shared/components/ConfirmHost', () => ({ confirmAction: vi.fn().mockResolvedValue(true) }));
 

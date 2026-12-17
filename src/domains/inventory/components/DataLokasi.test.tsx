@@ -1,10 +1,11 @@
-import { describe, expect, it } from 'vitest';
+import { vi, describe, expect, it } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { installFakeApi, paged, fail } from '@/test/fake-api';
 import { AuthUserProvider } from '@/domains/auth/user-context';
 import type { AuthUser } from '@/domains/auth/types';
 import DataLokasi from './DataLokasi';
 import DataLokasiSuperadmin from '@/domains/superadmin/components/DataLokasi';
+vi.mock('next/navigation', async () => (await import('@/test/next-navigation')).navMock('/gudang/lokasi'));
 
 const location = { id: 1, code: 'A.1.1', rackName: 'A', rackNumber: '1.1', description: '' };
 
@@ -31,7 +32,9 @@ describe('DataLokasi: mode edit di kolom Aksi', () => {
   it('menampilkan tombol Edit di baris dan Simpan/Batal setelah masuk mode edit', async () => {
     await renderAs(true);
     expect(screen.queryByText('Mode Edit')).toBeNull();
+    expect(screen.queryByRole('columnheader', { name: 'Aksi' })).toBeNull();
     clickEdit('A.1.1');
+    expect(screen.getByRole('columnheader', { name: 'Aksi' })).toBeTruthy();
     expect(screen.getByLabelText('Nama rak A.1.1')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Simpan' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Batal' })).toBeTruthy();

@@ -6,16 +6,11 @@ import type { AuthUser } from '@/domains/auth/types';
 import DataBarangGudang from './DataBarang';
 import ItemReceiptDetail from '@/domains/inventory/components/data-barang/ItemReceiptDetail';
 import { confirmAction } from '@/shared/components/ConfirmHost';
+vi.mock('next/navigation', async () => (await import('@/test/next-navigation')).navMock('/superadmin/barang', { push: nav.push, params: { id: '1' } }));
 
 vi.mock('@/shared/components/ConfirmHost', () => ({ confirmAction: vi.fn().mockResolvedValue(true) }));
 
 const nav = vi.hoisted(() => ({ push: vi.fn() }));
-vi.mock('next/navigation', () => ({
-  useSearchParams: () => new URLSearchParams(),
-  useRouter: () => ({ push: nav.push, replace: vi.fn(), back: vi.fn() }),
-  useParams: () => ({ id: '1' }),
-  usePathname: () => '/superadmin/barang',
-}));
 
 const item = { id: 1, code: 'LEM013', externalCode: null, name: 'Barang 1', detail: null, supplierId: 7, supplierName: 'PT Kayu', stock: 30, unit: 'pcs', category: 'Lembaran', locationId: 1, locationCode: 'A01', price: 1000, photo: null as { thumb: string; display: string } | null };
 
@@ -126,12 +121,13 @@ describe('DataBarang superadmin: detail penerimaan', () => {
     setup({}, {}, { rows: [item, second] });
     const row2 = (await screen.findByText('Barang 2')).closest('tr')!;
     fireEvent.click(within(row2).getByText('LEM014'));
-    expect(nav.push).not.toHaveBeenCalled();
+    expect(nav.push).not.toHaveBeenCalledWith('/dashboard/superadmin/master/data-barang/2');
     expect(screen.getByRole('dialog', { name: 'Barang 2' })).not.toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Lihat detail lengkap' }));
-    expect(nav.push).toHaveBeenCalledWith('/dashboard/superadmin/master/data-barang/2');
     fireEvent.click(screen.getByRole('button', { name: 'Sebelumnya' }));
     expect(screen.getByRole('dialog', { name: 'Barang 1' })).not.toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Berikutnya' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Lihat detail lengkap' }));
+    expect(nav.push).toHaveBeenCalledWith('/dashboard/superadmin/master/data-barang/2');
   });
 
   it('membuka panel lewat klik atau Enter pada baris dengan item.view tanpa izin mengubah barang', async () => {
@@ -151,7 +147,7 @@ describe('DataBarang superadmin: detail penerimaan', () => {
     fireEvent.click((await screen.findByText('Barang 1')).closest('tr')!);
     expect(screen.queryByRole('button', { name: 'Lihat detail lengkap' })).toBeNull();
     expect(screen.getByRole('button', { name: 'Sesuaikan stok' })).not.toBeNull();
-    expect(nav.push).not.toHaveBeenCalled();
+    expect(nav.push).not.toHaveBeenCalledWith(expect.stringContaining('/data-barang/'));
   });
 
   it('tidak membuka panel saat checkbox di dalam baris diklik', async () => {

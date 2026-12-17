@@ -3,13 +3,8 @@ import { render, screen, waitFor, fireEvent, within } from '@testing-library/rea
 import { fail, installFakeApi, paged } from '@/test/fake-api';
 import { pickOption } from '@/test/pick-option';
 import DataBarangPPIC from './DataBarang';
+vi.mock('next/navigation', async () => (await import('@/test/next-navigation')).navMock('/ppic/barang'));
 
-vi.mock('next/navigation', () => ({
-  useSearchParams: () => new URLSearchParams(),
-  useRouter: () => ({ push: vi.fn(), replace: vi.fn(), back: vi.fn() }),
-  useParams: () => ({}),
-  usePathname: () => '/ppic/barang',
-}));
 
 const item = { id: 1, code: 'LEM013', externalCode: null, name: 'Barang 1', detail: null, supplierId: 7, supplierName: 'PT Kayu', stock: 30, unit: 'pcs', category: 'Lembaran', locationId: 1, locationCode: 'A01', price: 1000, photo: null };
 

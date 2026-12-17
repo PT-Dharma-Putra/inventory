@@ -3,13 +3,8 @@ import { describe, it, expect, vi } from 'vitest';
 import { render, screen, waitFor, fireEvent, within } from '@testing-library/react';
 import { installFakeApi, paged, fail } from '@/test/fake-api';
 import DataBarang from './DataBarang';
+vi.mock('next/navigation', async () => (await import('@/test/next-navigation')).navMock('/gudang/barang'));
 
-vi.mock('next/navigation', () => ({
-  useSearchParams: () => new URLSearchParams(),
-  useRouter: () => ({ push: vi.fn(), replace: vi.fn(), back: vi.fn() }),
-  useParams: () => ({}),
-  usePathname: () => '/gudang/barang',
-}));
 
 const item = (id: number, over = {}) => ({ id, code: `BRG-${id}`, externalCode: id === 1 ? 'PL-778' : null, name: `Barang ${id}`, supplierId: 7, stock: 30, unit: 'pcs', category: 'Lembaran', locationId: 1, price: 1000, ...over });
 const rows = paged([item(1), item(2, { code: null, locationId: null, stock: 5 })]);

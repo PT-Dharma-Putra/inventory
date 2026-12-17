@@ -1,9 +1,11 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import { installFakeApi, paged, fail, type FakeRequest } from '@/test/fake-api';
 import { withUser } from '@/test/as-user';
 import DataLokasi from './DataLokasi';
 import DataLokasiSuperadmin from '@/domains/superadmin/components/DataLokasi';
+
+vi.mock('next/navigation', async () => (await import('@/test/next-navigation')).navMock('/dashboard'));
 
 const lokasiA = { id: 1, code: 'A.1.1', rackName: 'A', rackNumber: '1.1', description: '' };
 const lokasiB = { id: 2, code: 'B.1.1', rackName: 'B', rackNumber: '1.1', description: '' };
@@ -12,6 +14,12 @@ const items = [barang(1, 'Triplex'), barang(2, 'Papan'), barang(3, 'Multiplek'),
 const itemRoute = (req: FakeRequest) => {
   const rows = items.filter((item) => item.locationId === Number(req.query.get('locationId')));
   return paged(rows.slice(0, Number(req.query.get('pageSize'))), { total: rows.length });
+};
+
+// Daftar barang ada di panel detail; klik baris membuka panel.
+const openSheet = (code: string) => {
+  fireEvent.click(screen.getByText(code).closest('tr')!);
+  return screen.findByRole('dialog');
 };
 
 describe.each([
@@ -24,13 +32,14 @@ describe.each([
     await screen.findByText('4 jenis barang');
     expect(screen.getByRole('columnheader', { name: 'Informasi Barang' })).not.toBeNull();
     expect(screen.getByText('Triplex, Papan, Multiplek, dan 1 lainnya')).not.toBeNull();
+    expect(screen.queryByRole('button', { name: /Lihat barang di lokasi/ })).toBeNull();
+    expect(screen.queryByRole('columnheader', { name: 'Aksi' })).toBeNull();
     expect(screen.getByText('1 jenis barang')).not.toBeNull();
     expect(api.calls('GET /api/v1/items')).toHaveLength(2);
     expect(api.calls('GET /api/v1/items').every((call) => call.query.get('pageSize') === '3' && call.query.has('locationId'))).toBe(true);
-    fireEvent.click(screen.getByRole('button', { name: 'Lihat barang di lokasi A.1.1' }));
-    const dialog = within(await screen.findByRole('dialog'));
+    const dialog = within(await openSheet('A.1.1'));
     await dialog.findByText('Triplex');
-    expect(dialog.getByText('Barang di Lokasi A.1.1')).not.toBeNull();
+    expect(dialog.getByText('Barang di lokasi ini')).not.toBeNull();
     expect(dialog.getByText('Kayu')).not.toBeNull();
     expect(dialog.queryByText('Baut')).toBeNull();
     expect(dialog.getByText('0')).not.toBeNull();
@@ -38,8 +47,8 @@ describe.each([
     expect(dialog.getByRole('columnheader', { name: 'Satuan' })).not.toBeNull();
     expect(api.calls('GET /api/v1/items').at(-1)!.query.get('locationId')).toBe('1');
     fireEvent.click(dialog.getByRole('button', { name: 'Tutup' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Lihat barang di lokasi B.1.1' }));
-    const next = within(await screen.findByRole('dialog'));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    const next = within(await openSheet('B.1.1'));
     await next.findByText('Baut');
     expect(next.queryByText('Triplex')).toBeNull();
     expect(api.calls('GET /api/v1/items').at(-1)!.query.get('locationId')).toBe('2');
@@ -50,16 +59,17 @@ describe.each([
     render(withUser(<Component />, ['location.view']));
     await screen.findByText('A.1.1');
     expect(screen.getByText('Tidak memiliki izin melihat barang.')).not.toBeNull();
-    expect(screen.queryByRole('button', { name: /Lihat barang di lokasi/ })).toBeNull();
+    const dialog = within(await openSheet('A.1.1'));
+    expect(dialog.getByText('Tidak memiliki izin melihat barang.')).not.toBeNull();
     expect(api.calls('GET /api/v1/items')).toHaveLength(0);
   });
 
   it('menampilkan keadaan kosong pada lokasi tanpa barang', async () => {
     installFakeApi({ 'GET /api/v1/locations': paged([lokasiA]), 'GET /api/v1/items': paged([]) });
     render(withUser(<Component />, ['location.view', 'item.view']));
-    await screen.findByText('Belum ada barang di lokasi ini.');
-    fireEvent.click(screen.getByRole('button', { name: 'Lihat barang di lokasi A.1.1' }));
-    const dialog = within(await screen.findByRole('dialog'));
+    await screen.findByText('–');
+    expect(screen.queryByText('Belum ada barang di lokasi ini.')).toBeNull();
+    const dialog = within(await openSheet('A.1.1'));
     expect(await dialog.findByText('Belum ada barang di lokasi ini.')).not.toBeNull();
   });
 
@@ -69,8 +79,7 @@ describe.each([
     render(withUser(<Component />, ['location.view', 'item.view']));
     await screen.findByRole('alert');
     expect(screen.queryByText('Belum ada barang di lokasi ini.')).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Lihat barang di lokasi A.1.1' }));
-    const dialog = within(await screen.findByRole('dialog'));
+    const dialog = within(await openSheet('A.1.1'));
     await dialog.findByRole('alert');
     failed = false;
     fireEvent.click(dialog.getByRole('button', { name: 'Coba lagi' }));
@@ -84,8 +93,8 @@ it('paginasi dan pencarian tetap memakai lokasi yang dipilih serta mereset halam
     'GET /api/v1/items': (req: FakeRequest) => paged([items[0]], { total: req.query.has('search') ? 1 : 21, page: Number(req.query.get('page')) }),
   });
   render(withUser(<DataLokasi />, ['location.view', 'item.view']));
-  fireEvent.click(await screen.findByRole('button', { name: 'Lihat barang di lokasi A.1.1' }));
-  const dialog = within(await screen.findByRole('dialog'));
+  await screen.findByText('A.1.1');
+  const dialog = within(await openSheet('A.1.1'));
   await dialog.findByText('Triplex');
   fireEvent.click(dialog.getByRole('button', { name: 'Selanjutnya' }));
   await waitFor(() => expect(api.calls('GET /api/v1/items').at(-1)!.query.get('page')).toBe('2'));

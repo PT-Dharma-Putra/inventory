@@ -5,15 +5,10 @@ import { installFakeApi, paged, type FakeRequest } from '@/test/fake-api';
 import { AuthUserProvider } from '@/domains/auth/user-context';
 import type { AuthUser } from '@/domains/auth/types';
 import DataBarang from './DataBarang';
+vi.mock('next/navigation', async () => (await import('@/test/next-navigation')).navMock('/barang'));
 
 vi.mock('@/shared/lib/csv', () => ({ downloadCsv: vi.fn() }));
 
-vi.mock('next/navigation', () => ({
-  useRouter: () => ({ push: vi.fn(), replace: vi.fn(), back: vi.fn() }),
-  useParams: () => ({}),
-  usePathname: () => '/barang',
-  useSearchParams: () => new URLSearchParams(),
-}));
 
 const item = { id: 1, code: 'LEM013', externalCode: null, name: 'Barang 1', detail: null, supplierId: 150, supplierName: 'PT Kayu', stock: 30, unit: 'pcs', category: 'Lembaran', locationId: 150, locationCode: 'Z99', price: 1000, photo: null };
 

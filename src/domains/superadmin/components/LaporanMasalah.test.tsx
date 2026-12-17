@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor, within } from "@testing-library/rea
 import { describe, expect, it, vi } from "vitest";
 import { installFakeApi, paged } from "@/test/fake-api";
 import LaporanMasalah from "./LaporanMasalah";
+vi.mock('next/navigation', async () => (await import('@/test/next-navigation')).navMock('/dashboard/superadmin/sistem/laporan-masalah'));
 
 const row = {
   id: 3,

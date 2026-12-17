@@ -11,6 +11,7 @@ import DataBarangTable, { type BarangColumn, HargaCell, KategoriBadge, StokCell 
 import DataBarangToolbar, { FilterToggle } from '@/domains/inventory/components/data-barang/DataBarangToolbar';
 import PageTitle from '@/shared/components/PageTitle';
 import DetailSheet from '@/shared/components/DetailSheet';
+import { useDetailParam } from "@/shared/hooks/useDetailParam";
 import { PIN_HOVER } from '@/shared/components/table-styles';
 import { fileUrl } from '@/shared/lib/api-client';
 
@@ -24,7 +25,7 @@ export function DataBarangReport({ showPrice = true, rowActions }: { showPrice?:
   const [printError, setPrintError] = useState("");
 
   // Barang yang detailnya terbuka di panel kanan (dari baris daftar, tanpa panggilan API baru).
-  const [detailId, setDetailId] = useState<number | null>(null);
+  const { detailNo: detailId, show: setDetailId } = useDetailParam();
   const detailIndex = detailId === null ? -1 : dataBarang.findIndex((it) => it.id === detailId);
   const detailItem = detailIndex >= 0 ? dataBarang[detailIndex] : null;
 

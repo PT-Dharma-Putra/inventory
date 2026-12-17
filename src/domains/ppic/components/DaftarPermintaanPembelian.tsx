@@ -4,7 +4,7 @@ import DataTable from '@/shared/components/DataTable';
 import { Button } from '@/components/ui/button';
 import React, { useState } from 'react';
 import { useCan, useAuthUser } from '@/domains/auth/user-context';
-import { Search, Plus } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import Link from 'next/link';
 import { getApprovalDetail, listApprovals } from '@/domains/ppic/api';
 import { toDateRange } from '@/domains/inventory/date';
@@ -12,6 +12,7 @@ import type { ApprovalRequest, ApprovalStatus, PurchaseRequestItem } from '@/dom
 import { isPemohonPpic, PPIC_STEP, PURCHASING_STEP, permintaan_pembelian_path, statusTampilanPermintaan, toPermintaan } from '@/domains/ppic/data/pembelian';
 import { useApiData } from '@/shared/lib/use-api-data';
 import DetailSheet from '@/shared/components/DetailSheet';
+import { useDetailParam } from "@/shared/hooks/useDetailParam";
 import DateFilter from '@/shared/components/DateFilter';
 import TableFooter from '@/shared/components/TableFooter';
 import StatusBadge, { type BadgeTone } from '@/shared/components/StatusBadge';
@@ -25,6 +26,7 @@ import { cetakFormPermintaanPembelian } from '@/domains/ppic/print-permintaan-pe
 import { gudang_permintaan_pembelian_path } from '@/domains/inventory/permintaan-pembelian';
 import { usePoPermintaan } from '@/domains/purchasing/use-po-permintaan';
 import { formatDate } from '@/shared/lib/format-date';
+import ListToolbar from '@/shared/components/ListToolbar';
 import PageTitle from '@/shared/components/PageTitle';
 
 const STATUS_LABEL: Record<ApprovalStatus, { label: string; tone: BadgeTone }> = {
@@ -78,7 +80,7 @@ export function DaftarPermintaanPembelian({ basePath = permintaan_pembelian_path
   const [filterYear, setFilterYear] = useState("");
 
   // Permintaan yang detailnya terbuka di panel kanan (diambil dari baris daftar, tanpa panggilan API baru).
-  const [detailId, setDetailId] = useState<number | null>(null);
+  const { detailNo: detailId, show: setDetailId } = useDetailParam();
 
   const dateRange = toDateRange(filterDay, filterMonth, filterYear);
 
@@ -156,38 +158,26 @@ export function DaftarPermintaanPembelian({ basePath = permintaan_pembelian_path
     <div className="-m-4 md:-m-6 flex flex-col animate-in fade-in duration-500">
       <PageTitle title="Daftar permintaan pembelian" description={reviewMode ? 'Kelola dan tinjau permintaan pembelian sebelum diteruskan ke Purchasing.' : 'Kelola pengajuan permintaan pembelian barang.'} />
 
-      <div className="px-6 py-3 border-b border-gray-100 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-3 w-full lg:w-auto">
-          <div className="relative w-full max-w-xs">
-            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-              <Search className="h-4 w-4 text-gray-400" />
-            </div>
-            <input
-              type="text"
-              value={searchQuery}
-              maxLength={100}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="block w-full pl-10 pr-3 py-1.5 border border-gray-200 rounded-lg leading-5 bg-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary sm:text-sm transition-all h-9"
-              placeholder="Cari rincian permintaan..."
-            />
-          </div>
+      <ListToolbar
+        searchValue={searchQuery}
+        onSearchChange={setSearchQuery}
+        placeholder="Cari rincian permintaan..."
+        actions={canCreate ? (
+          <Link href={`${basePath}/tambah`}>
+            <Button className="gap-2 px-5 shrink-0">
+              <Plus className="w-4 h-4" />
+              <span>Ajukan Permintaan Pembelian</span>
+            </Button>
+          </Link>
+        ) : undefined}
+      >
           <DateFilter
             className="flex flex-wrap items-center gap-2"
             day={filterDay} month={filterMonth} year={filterYear}
             onDayChange={setFilterDay} onMonthChange={setFilterMonth} onYearChange={setFilterYear}
             onReset={() => { setFilterDay(''); setFilterMonth(''); setFilterYear(''); }}
           />
-        </div>
-
-        {canCreate && (
-          <Link href={`${basePath}/tambah`} className="w-full lg:w-auto">
-            <Button className="gap-2 px-5 shrink-0 w-full">
-              <Plus className="w-4 h-4" />
-              <span>Ajukan Permintaan Pembelian</span>
-            </Button>
-          </Link>
-        )}
-      </div>
+      </ListToolbar>
 
       {printError && <p role="alert" className="px-6 pt-4 text-sm text-red-600">{printError}</p>}
 

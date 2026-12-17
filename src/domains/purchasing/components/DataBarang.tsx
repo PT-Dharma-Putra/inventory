@@ -18,6 +18,7 @@ import BulkSupplierAction, { type SupplierMappingResult } from '@/domains/invent
 import { formatSupplierAmount, materialSuppliers, sortBySupplierAverage, supplierPriceSummary } from '../material-suppliers';
 import { buttonVariants } from '@/components/ui/button';
 import DetailSheet from '@/shared/components/DetailSheet';
+import { useDetailParam } from "@/shared/hooks/useDetailParam";
 import { PIN_HOVER } from '@/shared/components/table-styles';
 import { fileUrl } from '@/shared/lib/api-client';
 import PageTitle from '@/shared/components/PageTitle';
@@ -36,7 +37,7 @@ export default function DataBarangPurchasing() {
   const [supplierNotice, setSupplierNotice] = useState<{ text: string; failed: boolean } | null>(null);
   const error = d.error || exportError;
   // Barang yang detailnya terbuka di panel kanan (dari baris daftar, tanpa panggilan API baru).
-  const [detailId, setDetailId] = useState<number | null>(null);
+  const { detailNo: detailId, show: setDetailId } = useDetailParam();
   const detailIndex = detailId === null ? -1 : displayedItems.findIndex((it) => it.id === detailId);
   const detailItem = detailIndex >= 0 ? displayedItems[detailIndex] : null;
 
