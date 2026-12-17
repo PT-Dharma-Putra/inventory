@@ -159,9 +159,9 @@ export default function NotificationBell() {
           onClick={toggle}
           className="relative rounded-full p-2 text-gray-600 hover:bg-gray-100"
         >
-          <Bell key={ringKey} className={`h-5 w-5 origin-top ${ringKey ? "motion-safe:animate-bell-ring" : ""}`} />
+          <Bell key={`bell-${ringKey}`} className={`h-5 w-5 origin-top ${ringKey ? "motion-safe:animate-bell-ring" : ""}`} />
           {count > 0 && (
-            <span key={ringKey} className={`absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-bold text-white ${ringKey ? "motion-safe:animate-badge-pulse" : ""}`}>
+            <span key={`badge-${ringKey}`} className={`absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-bold text-white ${ringKey ? "motion-safe:animate-badge-pulse" : ""}`}>
               {count > 9 ? "9+" : count}
             </span>
           )}
