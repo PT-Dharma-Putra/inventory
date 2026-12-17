@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { exportOutboundReport, listOutbound } from "@/domains/inventory/api";
+import { OUTBOUND_EDIT_NOTIFICATION_TYPES, type Notification } from "@/domains/notification/types";
 import { displayDate, toDateRange } from "@/domains/inventory/date";
 import type { OutboundRow } from "@/domains/inventory/types";
 import { useSort } from "@/shared/components/SortableTh";
@@ -39,17 +40,20 @@ export function useBarangKeluarList({ setActionError }: { setActionError: (messa
   const total = result?.total ?? 0;
   useClampPage(page, total, PAGE_SIZE, setPage);
 
-  // Persetujuan superadmin masuk saat tab kembali aktif, atau lewat polling selama ada pengajuan menunggu.
-  const hasPendingEdit = result?.rows.some((row) => row.editRequest?.status === "PENDING") ?? false;
+  // Persetujuan edit masuk saat tab kembali aktif, atau saat bel notifikasi menerima notifikasi edit baru.
   useEffect(() => {
     const refresh = () => reload();
+    const onNotifications = (event: Event) => {
+      const { notifications } = (event as CustomEvent<{ notifications: Notification[] }>).detail;
+      if (notifications.some((n) => OUTBOUND_EDIT_NOTIFICATION_TYPES.includes(n.type))) reload();
+    };
     window.addEventListener("focus", refresh);
-    const timer = hasPendingEdit ? setInterval(refresh, 15_000) : undefined;
+    window.addEventListener("notifications:new", onNotifications);
     return () => {
       window.removeEventListener("focus", refresh);
-      if (timer) clearInterval(timer);
+      window.removeEventListener("notifications:new", onNotifications);
     };
-  }, [hasPendingEdit, reload]);
+  }, [reload]);
 
   // Pilihan bertahan lintas pencarian/filter/urutan; hilang saat layar ditutup.
   const selection = useSelection<OutboundRow>();
