@@ -11,6 +11,7 @@ import DatePicker from '@/shared/components/DatePicker';
 import { FIELD_GRID, FORM_ERROR, FORM_FOOTER, INPUT, LABEL } from '@/shared/components/form-styles';
 import { useFormBarangMasuk, type SaveBarangMasuk } from './useFormBarangMasuk';
 import { formatDate } from '@/shared/lib/format-date';
+import { PreviewFields } from '@/shared/components/PreviewSummary';
 import { Button } from '@/components/ui/button';
 
 function WaktuSekarang() {
@@ -39,17 +40,7 @@ export default function FormBarangMasukModal({ onClose, onSave }: { onClose: () 
             <strong>Catatan:</strong> Hanya barang lolos QC yang menambah stok. Barang tidak lolos QC dicatat sebagai retur.
           </p>
 
-          {f.preview ? (
-            <>
-              <dl className={`${FIELD_GRID} mb-4 text-sm`}>
-                <div className="sm:col-span-2"><dt className={LABEL}>Supplier / PO</dt><dd className="font-semibold text-gray-900">
-                  {[...new Set(f.baris.map((row) => row.supplierName))].join(', ')}
-                  <span className="ml-2 text-xs font-normal text-gray-500">{[...new Set(f.baris.map((row) => row.poNumber))].join(', ')}</span>
-                </dd></div>
-                <div><dt className={LABEL}>Tanggal</dt><dd className="font-semibold text-gray-900">{formatDate(f.tanggal)}</dd></div>
-              </dl>
-            </>
-          ) : (
+          {!f.preview && (
             <div className={`${FIELD_GRID} mb-6`}>
               <div className="sm:col-span-2">
                 <span className={LABEL}>Nomor PO</span>
@@ -101,8 +92,36 @@ export default function FormBarangMasukModal({ onClose, onSave }: { onClose: () 
             </>
           )}
 
-          <BarisBarangMasukTable f={f} />
-          <HasilQc f={f} />
+          {f.preview ? (
+            <div className="flex flex-col gap-5 lg:flex-row lg:gap-6">
+              <aside className="w-full shrink-0 self-start rounded-lg border border-gray-200 bg-gray-50/60 p-4 lg:w-80">
+                <p className="mb-3 text-sm text-gray-500">Periksa semua barang sebelum disimpan.</p>
+                <PreviewFields columns={1} items={[
+                  { label: 'Supplier / PO', value: (
+                    <>
+                      {[...new Set(f.baris.map((row) => row.supplierName))].join(', ')}
+                      <span className="ml-2 text-xs font-normal text-gray-500">{[...new Set(f.baris.map((row) => row.poNumber))].join(', ')}</span>
+                    </>
+                  ) },
+                  { label: 'Tanggal', value: formatDate(f.tanggal) },
+                ]} />
+                <div className="mt-3 flex items-baseline justify-between border-t border-gray-200 pt-3 text-base font-semibold text-gray-900">
+                  <span>Total jumlah</span>
+                  <span className="tabular-nums">{f.baris.reduce((n, row) => n + (Number(row.qtyArrived) || 0), 0).toLocaleString('id-ID')}</span>
+                </div>
+              </aside>
+              <div className="min-w-0 flex-1">
+                <h3 className="mb-2 text-sm font-semibold text-gray-900">Barang <span className="font-normal text-gray-500">({f.baris.length})</span></h3>
+                <BarisBarangMasukTable f={f} />
+                <HasilQc f={f} />
+              </div>
+            </div>
+          ) : (
+            <>
+              <BarisBarangMasukTable f={f} />
+              <HasilQc f={f} />
+            </>
+          )}
           {visibleError && <p role="alert" className={`${FORM_ERROR} mt-4`}>{visibleError}</p>}
 
           <div className="flex flex-wrap items-center justify-between gap-4 mt-3 border-t border-gray-200 pt-4">
