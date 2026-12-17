@@ -76,11 +76,10 @@ export function reactivateUser(id: number, input?: ReactivateUserInput) {
   return apiClient.post<UserAccount>(`/api/v1/superadmin/users/${id}/reactivate`, input ?? {});
 }
 
-// Multipart: description, pageUrl, userAgent and an optional `screenshot` file. Any logged-in user.
-export function createBugReport(input: { description: string; pageUrl: string; userAgent: string; screenshot?: File }) {
+// Multipart: description, userAgent and an optional `screenshot` file. Any logged-in user. Rate limited (429) per user.
+export function createBugReport(input: { description: string; userAgent: string; screenshot?: File }) {
   const form = new FormData();
   form.append("description", input.description);
-  form.append("pageUrl", input.pageUrl);
   form.append("userAgent", input.userAgent);
   if (input.screenshot) form.append("screenshot", input.screenshot);
   return apiClient.upload<BugReport>("/api/v1/bug-reports", form);

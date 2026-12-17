@@ -108,7 +108,6 @@ export type BugReportStatus = "OPEN" | "DIPROSES" | "SELESAI";
 export interface BugReport {
   id: number;
   description: string;
-  pageUrl: string;
   userAgent: string;
   screenshot: { thumb: string; display: string } | null;
   status: BugReportStatus;

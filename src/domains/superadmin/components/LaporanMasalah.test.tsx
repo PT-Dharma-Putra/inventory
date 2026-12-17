@@ -1,12 +1,11 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
 import { installFakeApi, paged } from "@/test/fake-api";
 import LaporanMasalah from "./LaporanMasalah";
 
 const row = {
   id: 3,
   description: "Tabel barang keluar kosong",
-  pageUrl: "http://localhost/dashboard/gudang/transaksi/barang-keluar",
   userAgent: "Mozilla/5.0",
   screenshot: null,
   status: "OPEN",
@@ -19,49 +18,70 @@ const row = {
 };
 
 describe("Laporan Masalah (superadmin)", () => {
-  it("lists all reports by default and marks one as done", async () => {
-    const api = installFakeApi({
-      "GET /api/v1/bug-reports": paged([row]),
-      "PATCH /api/v1/bug-reports/3": { ...row, status: "SELESAI" },
-    });
+  it("lists all reports by default without a page column", async () => {
+    installFakeApi({ "GET /api/v1/bug-reports": paged([row]) });
     render(<LaporanMasalah />);
     expect(await screen.findByText("Tabel barang keluar kosong")).toBeTruthy();
     expect(screen.getByText("Staf Gudang")).toBeTruthy();
-    expect(screen.getByLabelText("Status")).toHaveProperty("value", "");
-    expect(api.calls("GET /api/v1/bug-reports")[0].query.get("status")).toBeNull();
-
-    fireEvent.click(screen.getByRole("button", { name: "Selesai" }));
-    await waitFor(() =>
-      expect(api.calls("PATCH /api/v1/bug-reports/3")[0]?.body).toEqual({ status: "SELESAI" }),
-    );
-    expect(api.calls("PATCH /api/v1/bug-reports/3")).toHaveLength(1);
+    expect(screen.queryByText("Halaman")).toBeNull();
+    expect(screen.getByRole("tab", { name: "Semua" }).getAttribute("aria-selected")).toBe("true");
   });
 
-  it("applies the selected status and resets to Semua when reopened", async () => {
+  it("applies the selected status tab and resets to Semua when reopened", async () => {
     const api = installFakeApi({ "GET /api/v1/bug-reports": paged([]) });
     const first = render(<LaporanMasalah />);
     await waitFor(() => expect(api.calls("GET /api/v1/bug-reports")).toHaveLength(1));
-    fireEvent.change(screen.getByLabelText("Status"), { target: { value: "OPEN" } });
+    fireEvent.click(screen.getByRole("tab", { name: "Baru" }));
     await waitFor(() => expect(api.calls("GET /api/v1/bug-reports").at(-1)?.query.get("status")).toBe("OPEN"));
     first.unmount();
 
     render(<LaporanMasalah />);
-    expect(screen.getByLabelText("Status")).toHaveProperty("value", "");
+    expect(screen.getByRole("tab", { name: "Semua" }).getAttribute("aria-selected")).toBe("true");
     await waitFor(() => expect(api.calls("GET /api/v1/bug-reports")).toHaveLength(3));
     expect(api.calls("GET /api/v1/bug-reports").at(-1)?.query.has("status")).toBe(false);
   });
 
-  it("saves the IT note typed in the textarea", async () => {
+  it("opens the detail from the row and moves a new report to Diproses", async () => {
     const api = installFakeApi({
-      "GET /api/v1/bug-reports": paged([{ ...row, itNote: "Catatan awal" }]),
+      "GET /api/v1/bug-reports": paged([row]),
+      "PATCH /api/v1/bug-reports/3": { ...row, status: "DIPROSES" },
+    });
+    render(<LaporanMasalah />);
+    fireEvent.click(await screen.findByRole("button", { name: "Tinjau" }));
+
+    const dialog = await screen.findByRole("dialog");
+    expect(within(dialog).getByText("Admin Gudang")).toBeTruthy();
+    fireEvent.click(within(dialog).getByRole("button", { name: "Proses" }));
+    await waitFor(() => expect(api.calls("PATCH /api/v1/bug-reports/3")[0]?.body).toEqual({ status: "DIPROSES" }));
+    expect(api.calls("PATCH /api/v1/bug-reports/3")).toHaveLength(1);
+  });
+
+  it("saves the IT note from the detail modal", async () => {
+    const api = installFakeApi({
+      "GET /api/v1/bug-reports": paged([{ ...row, status: "DIPROSES", itNote: "Catatan awal" }]),
       "PATCH /api/v1/bug-reports/3": { ...row, itNote: "Sudah dicek" },
     });
     render(<LaporanMasalah />);
-    const note = (await screen.findByLabelText("Catatan IT laporan 3")) as HTMLTextAreaElement;
-    expect(note.value).toBe("Catatan awal");
+    expect(await screen.findByText("Catatan awal")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Tinjau" }));
 
+    const dialog = await screen.findByRole("dialog");
+    const note = within(dialog).getByLabelText("Catatan IT") as HTMLTextAreaElement;
+    expect(note.value).toBe("Catatan awal");
     fireEvent.change(note, { target: { value: "Sudah dicek" } });
-    fireEvent.click(screen.getByRole("button", { name: "Simpan Catatan" }));
+    fireEvent.click(within(dialog).getByRole("button", { name: "Simpan" }));
     await waitFor(() => expect(api.calls("PATCH /api/v1/bug-reports/3")[0]?.body).toEqual({ itNote: "Sudah dicek" }));
+  });
+
+  it("does not poll the list", async () => {
+    vi.useFakeTimers();
+    try {
+      const api = installFakeApi({ "GET /api/v1/bug-reports": paged([]) });
+      render(<LaporanMasalah />);
+      await vi.advanceTimersByTimeAsync(60_000);
+      expect(api.calls("GET /api/v1/bug-reports")).toHaveLength(1);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

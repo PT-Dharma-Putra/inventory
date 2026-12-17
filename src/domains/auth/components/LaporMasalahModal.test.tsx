@@ -13,7 +13,6 @@ vi.mock("next/navigation", () => ({
 const report = {
   id: 1,
   description: "Tombol tidak jalan",
-  pageUrl: "http://localhost/dashboard",
   userAgent: "test",
   screenshot: null,
   status: "OPEN",
@@ -36,7 +35,7 @@ describe("Lapor Masalah modal", () => {
     URL.revokeObjectURL = vi.fn();
   });
 
-  it("sends a multipart report with description and page url", async () => {
+  it("sends a multipart report with description and user agent only", async () => {
     const api = installFakeApi({ "POST /api/v1/bug-reports": report });
     render(<LaporMasalahModal onClose={onClose} onSent={onSent} />);
     fireEvent.change(screen.getByLabelText("Deskripsi"), { target: { value: "Tombol tidak jalan" } });
@@ -47,7 +46,7 @@ describe("Lapor Masalah modal", () => {
     const form = init?.body as FormData;
     expect(form).toBeInstanceOf(FormData);
     expect(form.get("description")).toBe("Tombol tidak jalan");
-    expect(form.get("pageUrl")).toBe(window.location.href);
+    expect(form.has("pageUrl")).toBe(false);
     expect(form.get("userAgent")).toBe(navigator.userAgent);
     expect(api.calls("POST /api/v1/bug-reports")).toHaveLength(1);
   });
@@ -72,6 +71,15 @@ describe("Lapor Masalah modal", () => {
       "Screenshot maksimal 10 MB (JPEG/PNG/WebP).",
     );
     expect(api.calls("POST /api/v1/bug-reports")).toHaveLength(0);
+  });
+
+  it("shows a friendly message when the report limit is reached", async () => {
+    installFakeApi({ "POST /api/v1/bug-reports": fail(429, "Too many reports") });
+    render(<LaporMasalahModal onClose={onClose} onSent={onSent} />);
+    fireEvent.change(screen.getByLabelText("Deskripsi"), { target: { value: "x" } });
+    fireEvent.click(screen.getByRole("button", { name: "Kirim Laporan" }));
+    expect(await screen.findByRole("alert")).toHaveProperty("textContent", "Terlalu banyak laporan, coba lagi nanti.");
+    expect(onSent).not.toHaveBeenCalled();
   });
 
   it("shows the server error and keeps the dialog open", async () => {
