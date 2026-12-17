@@ -36,19 +36,19 @@ describe('superadmin DataSupplier', () => {
   it('uses the same table as purchasing: no No column, Pajak filter, or inline edit', async () => {
     await setup(userWith(['supplier.update']));
     expect([...screen.getAllByRole('columnheader')].map((h) => h.textContent)).toEqual(
-      ['Nama Supplier', 'Bank', 'NPWP', 'Pajak', 'PIC', 'Kontak', 'Alamat', 'Aksi'],
+      ['Nama Supplier', 'Bank', 'NPWP', 'Pajak', 'PIC', 'Kontak', 'Alamat'],
     );
     expect(screen.queryByLabelText('Filter pajak')).toBeNull();
     expect(screen.queryByText('Mode Edit')).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Aksi Supplier 1' }));
-    fireEvent.click(screen.getByRole('menuitem', { name: 'Edit' }));
+    fireEvent.click(screen.getByText('Supplier 1'));
+    fireEvent.click(await screen.findByRole('button', { name: 'Edit' }));
     expect(screen.getByRole('heading', { name: 'Data supplier', level: 2 })).toBeTruthy();
   });
 
   it('links the detail button back to the superadmin screen', async () => {
     await setup(userWith([]));
-    fireEvent.click(screen.getByRole('button', { name: 'Aksi Supplier 1' }));
-    const link = screen.getByRole('menuitem', { name: 'Detail Barang' });
+    fireEvent.click(screen.getByText('Supplier 1'));
+    const link = await screen.findByRole('link', { name: 'Detail Barang' });
     expect(link.getAttribute('href')).toBe('/dashboard/superadmin/master/data-supplier/1/detail?from=superadmin');
   });
 });

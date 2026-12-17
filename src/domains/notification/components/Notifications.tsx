@@ -3,7 +3,7 @@
 import { Button } from "@/components/ui/button";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Bell, CheckCheck } from "lucide-react";
+import { CheckCheck } from "lucide-react";
 import Pagination from "@/shared/components/Pagination";
 import { useApiData } from "@/shared/lib/use-api-data";
 import { useClampPage, usePage } from "@/shared/lib/use-page";
@@ -79,29 +79,24 @@ export default function Notifications() {
   };
 
   return (
-    <div className="mx-auto w-full max-w-4xl pb-10">
-      <div className="mb-6 flex items-center gap-3">
-        <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-primary-tint text-primary"><Bell aria-hidden="true" className="h-5 w-5" /></span>
-        <div>
-          <PageTitle title="Notifikasi" description="Semua notifikasi untuk Anda, dari setiap divisi." />
-        </div>
-      </div>
-      <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 p-4">
+    <div className="-m-4 md:-m-6 flex flex-col">
+      <PageTitle title="Notifikasi" description="Semua notifikasi untuk Anda, dari setiap divisi." />
+      <div className="flex flex-col">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 px-6 py-3">
           <div className="flex gap-1 rounded-xl bg-gray-100 p-1" aria-label="Filter notifikasi">
             {[{ label: "Semua", value: false }, { label: "Belum dibaca", value: true }].map((filter) => (
               <button key={filter.label} type="button" aria-pressed={unreadOnly === filter.value} onClick={() => { setPage(1); setUnreadOnly(filter.value); setActionError(""); }}
-                className={`rounded-lg px-3 py-2 text-sm font-medium transition-colors ${unreadOnly === filter.value ? "bg-white text-primary shadow-sm" : "text-gray-500 hover:text-gray-800"}`}>
+                className={`h-8 rounded-lg px-3 text-sm font-medium transition-colors ${unreadOnly === filter.value ? "bg-white text-primary shadow-sm" : "text-gray-500 hover:text-gray-800"}`}>
                 {filter.label}{filter.value && unreadCount > 0 ? ` (${unreadCount})` : ""}
               </button>
             ))}
           </div>
-          <Button type="button" variant="ghost" size="sm" disabled={marking || loading || !!error || unreadCount === 0} onClick={() => void markAll()}
-            className="font-semibold text-primary hover:bg-primary-tint hover:text-primary">
+          <Button type="button" variant="ghost" disabled={marking || loading || !!error || unreadCount === 0} onClick={() => void markAll()}
+            className="h-9 font-semibold text-primary hover:bg-primary-tint hover:text-primary">
             <CheckCheck aria-hidden="true" className="h-4 w-4" />Tandai semua dibaca
           </Button>
         </div>
-        {(error || actionError) && <p role="alert" className="m-4 rounded-lg bg-red-50 p-3 text-sm text-red-600">{actionError || error}</p>}
+        {(error || actionError) && <p role="alert" className="mx-6 mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-600">{actionError || error}</p>}
         {loading && <p role="status" className="p-10 text-center text-sm text-gray-400">Memuat notifikasi...</p>}
         {!loading && !error && data?.rows.length === 0 && <p className="p-12 text-center text-sm text-gray-400">{unreadOnly ? "Tidak ada notifikasi yang belum dibaca." : "Belum ada notifikasi."}</p>}
         {!loading && !error && data?.rows.map((notification) => <NotificationItem key={notification.id} notification={notification} onOpen={(n) => void open(n)} disabled={marking} />)}

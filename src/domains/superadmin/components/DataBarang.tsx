@@ -26,8 +26,9 @@ import DataBarangTable, { type BarangColumn, HargaCell, KategoriBadge, StokCell 
 import DataBarangToolbar, { FilterToggle } from '@/domains/inventory/components/data-barang/DataBarangToolbar';
 import { useBulkSupplierAction, type SupplierMappingResult } from '@/domains/inventory/components/data-barang/useBulkSupplierAction';
 import ActionMenu from '@/shared/components/ActionMenu';
-import RowActions from '@/shared/components/RowActions';
-import ActionIcon from '@/shared/components/ActionIcon';
+import DetailSheet from '@/shared/components/DetailSheet';
+import { Button } from '@/components/ui/button';
+import { PIN_HOVER, PIN_TINT } from '@/shared/components/table-styles';
 import AdjustStokModal from '@/domains/inventory/components/data-barang/modals/AdjustStokModal';
 import { MasterData, mstrDataTemplateExample, mstrDataTemplateHeaders, type MasterDataImportRow, MAX_IMPORT_ROWS } from '@/domains/inventory/components/data-barang/modals/ImportMasterData';
 import { confirmAction } from '@/shared/components/ConfirmHost';
@@ -50,8 +51,6 @@ export default function DataBarangGudang() {
   const canDelete = useCan('item.delete');
   const canView = useCan('item.view');
   const router = useRouter();
-  // Detail sudah dipindah ke klik baris, jadi kolom Aksi hanya diperlukan untuk tombol yang tersisa.
-  const showAksi = canAdjust || canDelete;
   // BE allows recode for a superadmin only; no user in context means the route guard already let us in, as in useCan
   const isSuperadmin = useAuthUser()?.isSuperadmin ?? true;
   const canUpdate = useCan('item.update');
@@ -66,6 +65,7 @@ export default function DataBarangGudang() {
   const d = useDataBarang();
   const { dataBarang, total, selected, setSelected, clearSelection, toggleRow, toggleAll, allSelected, reload, loaded, locations, suppliers, categories, units, locationCode, debouncedSearch, filters } = d;
 
+  const [detailId, setDetailId] = useState<number | null>(null);
   const [pendingImport, setPendingImport] = useState<MasterDataImportRow[]>([]);
   const [importNote, setImportNote] = useState('');
   const [actionError, setActionError] = useState('');
@@ -249,17 +249,17 @@ export default function DataBarangGudang() {
   const setF = (item: ItemListRow, key: string, original: string) => (e: ChangeEvent<HTMLInputElement | HTMLSelectElement>) => edit.set(item.id, key, e.target.value, original);
 
   const columns: BarangColumn[] = [
-    { label: 'Kode Barang', tdClassName: 'px-6 py-4 font-mono text-xs text-gray-500', cell: (item) => item.code ?? '-' },
-    { label: 'Nama Barang', sortKey: 'name', cell: (item) => (
+    { label: 'Nama Barang', sortKey: 'name', width: 260, cell: (item) => (
       <div className="flex flex-col">
         {edit.editing && canUpdate ? (
           <input aria-label={`Nama ${item.name}`} className={cellInput} maxLength={191} value={edit.value(item.id, 'name', item.name)} onChange={setF(item, 'name', item.name)} />
         ) : (
-          <span className="font-bold text-gray-900">{item.name}</span>
+          <span className="font-bold text-gray-900 whitespace-normal break-words">{item.name}</span>
         )}
         {edit.errors[item.id] && <span className="text-xs text-red-600 mt-0.5 whitespace-normal">{edit.errors[item.id]}</span>}
       </div>
     ) },
+    { label: 'Kode Barang', tdClassName: 'px-6 py-4 font-mono text-xs text-gray-500', cell: (item) => item.code ?? '-' },
     { label: 'Stok', sortKey: 'stock', cell: (item) => <StokCell stock={item.stock} /> },
     { label: 'Stok Minimum', cell: (item) => <StokMinimumCell item={item} onSaved={reload} /> },
     { label: 'Satuan', tdClassName: 'px-6 py-4 text-gray-600', cell: (item) => item.unit },
@@ -294,26 +294,18 @@ export default function DataBarangGudang() {
     ) },
   ];
 
-  const renderRowActions = (item: ItemListRow) => (
-    <div className="flex items-center justify-center">
-      <RowActions label={`Aksi barang ${item.name}`} items={[
-        { key: 'stock', label: 'Sesuaikan stok', icon: <ActionIcon action="stock" />, onClick: () => openStockModal(item), hidden: !canAdjust },
-        { key: 'delete', label: 'Hapus barang', icon: <ActionIcon action="delete" />, onClick: () => handleHapus(item), danger: true, hidden: !canDelete },
-      ]} />
-    </div>
-  );
+  // Barang yang detailnya terbuka di panel kanan (diambil dari baris daftar, tanpa panggilan API baru).
+  const detailIndex = detailId === null ? -1 : dataBarang.findIndex((it) => it.id === detailId);
+  const detailItem = detailIndex >= 0 ? dataBarang[detailIndex] : null;
+  const showFooter = canAdjust || canDelete || canView;
 
   return (
-    <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
+    <div className="-m-4 md:-m-6 flex flex-col animate-in fade-in duration-500">
       <StockNotificationDetail />
       {supplierAction.modal}
-      <div className="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-4">
-        <div>
-          <PageTitle title="Data barang" description="Kelola master data barang dan lokasi inventaris gudang." />
-        </div>
-      </div>
+      <PageTitle title="Data barang" description="Kelola master data barang dan lokasi inventaris gudang." />
 
-      <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden flex flex-col">
+      <div className="flex flex-col">
         <DataBarangToolbar
           searchValue={d.searchQuery}
           onSearchChange={d.setSearchQuery}
@@ -373,7 +365,7 @@ export default function DataBarangGudang() {
                 },
               ]}
             />
-            <ExportExcellButton onClick={handleExportExcel} />
+            <ExportExcellButton iconOnly onClick={handleExportExcel} />
             {(canUpdate || canAssign) && <EditModeBar editing={edit.editing} dirty={edit.dirty} saving={edit.saving} onToggle={edit.toggle} onSave={simpanSemua} onCancel={edit.cancel} />}
           </>}
           filter={<FilterToggle open={d.showFilter} count={countActiveFilters(d.filters)} onToggle={() => d.setShowFilter((v) => !v)} />}
@@ -402,21 +394,21 @@ export default function DataBarangGudang() {
           />
         )}
 
-        {importNote && <div className="mx-5 mt-5 p-3 bg-green-50 text-green-700 text-sm rounded-lg">{importNote}</div>}
+        {importNote && <div className="mx-6 mt-4 p-3 bg-green-50 text-green-700 text-sm rounded-lg">{importNote}</div>}
 
         {supplierNotice && (
           <div
             role="status"
-            className={`mx-5 mt-5 p-3 text-sm rounded-lg ${supplierNotice.failed ? 'bg-amber-50 text-amber-700' : 'bg-green-50 text-green-700'}`}
+            className={`mx-6 mt-4 p-3 text-sm rounded-lg ${supplierNotice.failed ? 'bg-amber-50 text-amber-700' : 'bg-green-50 text-green-700'}`}
           >
             {supplierNotice.text}
           </div>
         )}
 
-        {deletingAll && <div role="status" className="mx-5 mt-5 p-3 bg-amber-50 text-amber-700 text-sm rounded-lg">{deletingAll}</div>}
+        {deletingAll && <div role="status" className="mx-6 mt-4 p-3 bg-amber-50 text-amber-700 text-sm rounded-lg">{deletingAll}</div>}
 
         {(d.error || actionError) && (
-          <div className="mx-5 mt-5 p-3 bg-red-50 text-red-600 text-sm rounded-lg">{d.error || actionError}</div>
+          <div className="mx-6 mt-4 p-3 bg-red-50 text-red-600 text-sm rounded-lg">{d.error || actionError}</div>
         )}
 
         {/* Table Container */}
@@ -433,14 +425,75 @@ export default function DataBarangGudang() {
             onToggleRow: toggleRow,
             onToggleAll: toggleAll,
             checkboxClassName: 'w-4 h-4 rounded border-gray-300 text-primary focus:ring-primary',
+            revealOnHover: true,
           } : undefined}
-          rowActions={showAksi ? renderRowActions : undefined}
-          onRowClick={canView ? (item) => router.push(`/dashboard/superadmin/master/data-barang/${item.id}`) : undefined}
-          rowClassName={(item) => `${edit.isDirty(item.id) ? 'bg-amber-50' : ''} hover:bg-primary/5 transition-colors group${canView ? ' cursor-pointer' : ''}`}
+          // Mode edit memakai kolom isian; klik baris membuka panel hanya di luar mode edit.
+          onRowClick={edit.editing ? undefined : (item) => setDetailId(item.id)}
+          rowClassName={(item) => `${edit.isDirty(item.id) ? 'bg-amber-50 [--pin-bg:#fffbeb]' : item.id === detailId ? PIN_TINT : PIN_HOVER} transition-colors group${edit.editing ? '' : ' cursor-pointer'}`}
+          pinLeft={(canSelect ? 1 : 0) + 3}
+          bottomReserve={40}
+          tbodyClassName="divide-y divide-gray-50"
         />
 
-        <TableFooter total={total} unit="barang" />
+        <TableFooter total={total} unit="barang" className="px-6 py-2" />
       </div>
+
+      {detailItem && (
+        <DetailSheet
+          open
+          onOpenChange={(open) => { if (!open) setDetailId(null); }}
+          title={detailItem.name}
+          subtitle={detailItem.code ?? 'Belum ada kode'}
+          position={{ index: detailIndex, total: dataBarang.length }}
+          onPrev={detailIndex > 0 ? () => setDetailId(dataBarang[detailIndex - 1].id) : undefined}
+          onNext={detailIndex < dataBarang.length - 1 ? () => setDetailId(dataBarang[detailIndex + 1].id) : undefined}
+          footer={showFooter ? (
+            <div className="flex flex-wrap items-center justify-end gap-2">
+              {canDelete && (
+                <Button type="button" variant="outline" size="sm" className="mr-auto border-red-200 text-red-600 hover:bg-red-50 hover:text-red-700" onClick={() => { setDetailId(null); void handleHapus(detailItem); }}>
+                  <Trash2 className="h-3.5 w-3.5" /> Hapus barang
+                </Button>
+              )}
+              {canAdjust && (
+                <Button type="button" variant="outline" size="sm" onClick={() => { setDetailId(null); openStockModal(detailItem); }}>
+                  Sesuaikan stok
+                </Button>
+              )}
+              {canView && (
+                <Button type="button" size="sm" onClick={() => router.push(`/dashboard/superadmin/master/data-barang/${detailItem.id}`)}>
+                  Lihat detail lengkap
+                </Button>
+              )}
+            </div>
+          ) : undefined}
+        >
+          <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-3 text-sm">
+            {([
+              ['Nama barang', detailItem.name],
+              ['Kode barang', detailItem.code ?? '-'],
+              ['Kategori', detailItem.category || '-'],
+              ['Satuan', detailItem.unit],
+              ['Stok', detailItem.stock],
+              ['Stok minimum', detailItem.minimumStock ?? '–'],
+              ['Harga terbaru', `Rp ${detailItem.price.toLocaleString('id-ID')}`],
+              ['Nilai stok', detailItem.stockValue == null ? '-' : rupiah.format(detailItem.stockValue)],
+              ['Supplier', detailItem.supplierName ?? '-'],
+              ['Lokasi', locationCode(detailItem.locationId)],
+            ] as const).map(([k, v]) => (
+              <div key={k} className="flex flex-col">
+                <dt className="text-gray-500">{k}</dt>
+                <dd className="font-semibold text-gray-900 break-words">{v}</dd>
+              </div>
+            ))}
+            {detailItem.detail && (
+              <div className="flex flex-col sm:col-span-2">
+                <dt className="text-gray-500">Detail</dt>
+                <dd className="font-semibold text-gray-900 whitespace-pre-wrap break-words">{detailItem.detail}</dd>
+              </div>
+            )}
+          </dl>
+        </DetailSheet>
+      )}
 
       {bulkOpen && (
         <BulkPhotoModal

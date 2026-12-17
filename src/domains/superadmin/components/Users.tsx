@@ -21,10 +21,10 @@ import { useApiData } from "@/shared/lib/use-api-data";
 import { useCan } from "@/domains/auth/user-context";
 import { useClampPage } from "@/shared/lib/use-page";
 import Pagination from "@/shared/components/Pagination";
-import RowActions from "@/shared/components/RowActions";
-import ActionIcon from "@/shared/components/ActionIcon";
 import { useSort } from "@/shared/components/SortableTh";
 import DataTable from "@/shared/components/DataTable";
+import ScrollableTable from "@/shared/components/ScrollableTable";
+import DetailSheet from "@/shared/components/DetailSheet";
 import { formatDateTime } from "@/shared/lib/format-date";
 import PageTitle from '@/shared/components/PageTitle';
 
@@ -63,6 +63,7 @@ export default function UserManagementPage() {
   const [domains, setDomains] = useState<Domain[]>([]);
   const [actionError, setActionError] = useState("");
   const [showModal, setShowModal] = useState(false);
+  const [detailId, setDetailId] = useState<number | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [onlyIncomplete, setOnlyIncomplete] = useState(false);
   const [showDeleted, setShowDeleted] = useState(false);
@@ -446,158 +447,203 @@ export default function UserManagementPage() {
   const hasLegacyPosition =
     Boolean(formData.position) && !positionOptions.includes(formData.position);
 
-  return (
-    <div className="space-y-6 animate-in fade-in duration-500">
-      {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <PageTitle title="Kelola data user" description="Manajemen akun pengguna dan hak akses sistem." />
-        </div>
-        {canCreate && <Button
-          onClick={handleMulaiTambah}
-          className="justify-center font-bold">
-          <UserPlus className="w-4 h-4" />
-          Tambah User Baru
-        </Button>}
-      </div>
+  const detailIndex = detailId === null ? -1 : users.findIndex((u) => u.id === detailId);
+  const detail = detailIndex >= 0 ? users[detailIndex] : null;
+  const closeThen = (action: (user: UserAccount) => void) => (user: UserAccount) => { setDetailId(null); action(user); };
 
-      {/* Search & Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <div className="md:col-span-3 space-y-2">
-          <div className="relative">
+  return (
+    <div className="-m-4 md:-m-6 flex flex-col animate-in fade-in duration-500">
+      <PageTitle title="Kelola data user" description="Manajemen akun pengguna dan hak akses sistem." />
+
+      {/* Toolbar */}
+      <div className="flex flex-col gap-3 border-b border-gray-100 px-6 py-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+          <div className="relative w-full sm:w-80">
             <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
               <Search className="h-4 w-4 text-gray-400" />
             </div>
             <input
               type="text"
               placeholder="Cari nama, username, email, atau role..."
-              className="w-full pl-10 pr-4 h-10 bg-white border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-colors text-sm"
+              className="w-full pl-10 pr-3 h-9 bg-white border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-colors text-sm"
               value={searchTerm}
               maxLength={100}
               onChange={(e) => { setSearchTerm(e.target.value); setPage(1); }}
             />
           </div>
-          <div className="flex flex-wrap items-center gap-4">
-            <label className="inline-flex items-center gap-2 text-xs text-gray-600 cursor-pointer select-none">
-              <input
-                type="checkbox"
-                className="rounded border-gray-300 text-blue-600 focus:ring-primary"
-                checked={onlyIncomplete}
-                onChange={(e) => { setOnlyIncomplete(e.target.checked); setPage(1); }}
-              />
-              Hanya identitas belum lengkap
-            </label>
-            <label className="inline-flex items-center gap-2 text-xs text-gray-600 cursor-pointer select-none">
-              <input
-                type="checkbox"
-                className="rounded border-gray-300 text-blue-600 focus:ring-primary"
-                checked={showDeleted}
-                onChange={(e) => { setShowDeleted(e.target.checked); setPage(1); }}
-              />
-              Tampilkan user terhapus
-            </label>
-          </div>
+          <label className="inline-flex items-center gap-2 text-xs text-gray-600 cursor-pointer select-none">
+            <input
+              type="checkbox"
+              className="rounded border-gray-300 text-primary focus:ring-primary"
+              checked={onlyIncomplete}
+              onChange={(e) => { setOnlyIncomplete(e.target.checked); setPage(1); }}
+            />
+            Hanya identitas belum lengkap
+          </label>
+          <label className="inline-flex items-center gap-2 text-xs text-gray-600 cursor-pointer select-none">
+            <input
+              type="checkbox"
+              className="rounded border-gray-300 text-primary focus:ring-primary"
+              checked={showDeleted}
+              onChange={(e) => { setShowDeleted(e.target.checked); setPage(1); }}
+            />
+            Tampilkan user terhapus
+          </label>
         </div>
-        <div className="bg-white px-4 py-2.5 rounded-lg border border-gray-100 flex items-center justify-between">
-          <span className="text-gray-500 text-sm">Total user</span>
-          <span className="text-xl font-black text-blue-600">{users.length}</span>
+        <div className="flex items-center gap-3">
+          <span className="flex items-baseline gap-1.5 text-sm"><span className="text-gray-500">Total user</span><strong className="text-gray-900">{users.length}</strong></span>
+          {canCreate && (
+            <Button onClick={handleMulaiTambah} className="h-9 font-semibold">
+              <UserPlus className="w-4 h-4" />
+              Tambah User Baru
+            </Button>
+          )}
         </div>
       </div>
 
       {loadError && (
-        <div className="p-3 bg-red-50 border border-red-100 text-red-600 text-sm rounded-lg">{loadError}</div>
+        <div className="mx-6 mt-4 p-3 bg-red-50 border border-red-100 text-red-600 text-sm rounded-lg">{loadError}</div>
       )}
 
       {/* Users Table */}
-      <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-        <div className="overflow-x-auto">
-          <DataTable
-            columns={[
-              { key: "no", label: "No", className: "text-xs text-gray-500", render: (user) => (page - 1) * 20 + users.indexOf(user) + 1 },
-              {
-                key: "fullName",
-                label: "Nama Lengkap",
-                render: (user) => (
-                  <>
-                    <div className="font-bold text-gray-800">{user.fullName?.trim() || '-'}</div>
-                    {user.deactivatedAt && (
-                      <span className="mt-1 mr-1 inline-block px-2 py-0.5 rounded-md bg-gray-200 text-gray-600 text-xs font-bold">
-                        Terhapus
-                      </span>
-                    )}
-                    {isIdentityIncomplete(user) && (
-                      <span className="mt-1 inline-block px-2 py-0.5 rounded-md bg-amber-100 text-amber-700 text-xs font-bold">
-                        Identitas belum lengkap
-                      </span>
-                    )}
-                  </>
-                ),
-              },
-              {
-                key: "username",
-                label: "Username & Email",
-                sortKey: "username",
-                render: (user) => (
-                  <div className="flex items-center gap-3">
-                    <div className={`w-9 h-9 rounded-full ${getRoleColor(user.roleName)} flex items-center justify-center font-bold text-xs`}>
-                      {user.username.charAt(0).toUpperCase()}
-                    </div>
-                    <div>
-                      <div className="font-bold text-gray-800">{user.username}</div>
-                      <div className="text-xs text-gray-500">{user.email}</div>
-                    </div>
+      <ScrollableTable ariaLabel="Tabel user" reserve={80}>
+        <DataTable
+          stickyHeader
+          pinLeft={2}
+          columns={[
+            { key: "no", label: "No", width: "56px", className: "text-xs text-gray-500", render: (user) => (page - 1) * 20 + users.indexOf(user) + 1 },
+            {
+              key: "fullName",
+              label: "Nama Lengkap",
+              width: "220px",
+              render: (user) => (
+                <>
+                  <div className="font-bold text-gray-800">{user.fullName?.trim() || '-'}</div>
+                  {user.deactivatedAt && (
+                    <span className="mt-1 mr-1 inline-block px-2 py-0.5 rounded-md bg-gray-200 text-gray-600 text-xs font-bold">
+                      Terhapus
+                    </span>
+                  )}
+                  {isIdentityIncomplete(user) && (
+                    <span className="mt-1 inline-block px-2 py-0.5 rounded-md bg-amber-100 text-amber-700 text-xs font-bold">
+                      Identitas belum lengkap
+                    </span>
+                  )}
+                </>
+              ),
+            },
+            {
+              key: "username",
+              label: "Username & Email",
+              sortKey: "username",
+              width: "280px",
+              render: (user) => (
+                <div className="flex items-center gap-3">
+                  <div className={`w-9 h-9 shrink-0 rounded-full ${getRoleColor(user.roleName)} flex items-center justify-center font-bold text-xs`}>
+                    {user.username.charAt(0).toUpperCase()}
                   </div>
-                ),
-              },
-              {
-                key: "roleName",
-                label: "Role",
-                sortKey: "roleName",
-                render: (user) => (
-                  <div className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold capitalize ${getRoleColor(user.roleName)}`}>
-                    {getRoleIcon(user.roleName)}
-                    {user.roleName}
+                  <div className="min-w-0">
+                    <div className="font-bold text-gray-800">{user.username}</div>
+                    <div className="text-xs text-gray-500">{user.email}</div>
                   </div>
-                ),
-              },
-              {
-                key: "position",
-                label: "Jabatan & Bagian",
-                render: (user) => (
-                  <>
-                    <div className="text-gray-800 text-xs font-semibold">{user.position ?? '-'}</div>
-                    <div className="text-xs text-gray-500">{user.department ?? '-'}</div>
-                    {user.phone && <div className="text-xs text-gray-400">{user.phone}</div>}
-                  </>
-                ),
-              },
-              { key: "createdAt", label: "Dibuat", sortKey: "createdAt", className: "text-xs text-gray-500", render: (user) => formatDateTime(user.createdAt) },
-              {
-                key: "aksi",
-                label: "Aksi",
-                align: "right",
-                render: (user) => (
-                  <div className="flex items-center justify-end">
-                    <RowActions label={`Aksi user ${user.username}`} items={user.deactivatedAt ? [
-                      { key: 'restore', label: 'Pulihkan', icon: <RotateCcw className="w-4 h-4 text-green-600" />, onClick: () => handleReactivate(user), hidden: !canUpdate },
-                    ] : [
-                      { key: 'edit', label: 'Edit user', icon: <ActionIcon action="edit" />, onClick: () => handleEdit(user), hidden: !canUpdate },
-                      { key: 'delete', label: 'Hapus user', icon: <ActionIcon action="delete" />, onClick: () => handleDelete(user), danger: true, hidden: !canDelete },
-                    ]} />
-                  </div>
-                ),
-              },
-            ]}
-            rows={users}
-            rowKey={(user) => user.id}
-            sort={sort}
-            onSort={handleSort}
-            loading={loading}
-            empty="Tidak ada data user ditemukan."
-          />
-        </div>
-        <Pagination page={page} pageSize={20} total={loaded?.total ?? 0} onPageChange={setPage} />
-      </div>
+                </div>
+              ),
+            },
+            {
+              key: "roleName",
+              label: "Role",
+              sortKey: "roleName",
+              width: "160px",
+              render: (user) => (
+                <div className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold capitalize ${getRoleColor(user.roleName)}`}>
+                  {getRoleIcon(user.roleName)}
+                  {user.roleName}
+                </div>
+              ),
+            },
+            {
+              key: "position",
+              label: "Jabatan & Bagian",
+              width: "220px",
+              render: (user) => (
+                <>
+                  <div className="text-gray-800 text-xs font-semibold">{user.position ?? '-'}</div>
+                  <div className="text-xs text-gray-500">{user.department ?? '-'}</div>
+                  {user.phone && <div className="text-xs text-gray-400">{user.phone}</div>}
+                </>
+              ),
+            },
+            { key: "createdAt", label: "Dibuat", sortKey: "createdAt", width: "160px", className: "text-xs text-gray-500", render: (user) => formatDateTime(user.createdAt) },
+          ]}
+          rows={users}
+          rowKey={(user) => user.id}
+          onRowClick={(user) => setDetailId(user.id)}
+          rowClassName={(user) => (user.id === detailId ? "bg-primary-tint [--pin-bg:var(--primary-tint)] shadow-[inset_3px_0_0_var(--primary)]" : undefined)}
+          sort={sort}
+          onSort={handleSort}
+          loading={loading}
+          empty="Tidak ada data user ditemukan."
+        />
+      </ScrollableTable>
+      <Pagination page={page} pageSize={20} total={loaded?.total ?? 0} onPageChange={setPage} />
+
+      {detail && (
+        <DetailSheet
+          open
+          onOpenChange={(open) => { if (!open) setDetailId(null); }}
+          title={detail.fullName?.trim() || detail.username}
+          subtitle={`${detail.username} · ${detail.email}`}
+          position={{ index: detailIndex, total: users.length }}
+          onPrev={detailIndex > 0 ? () => setDetailId(users[detailIndex - 1].id) : undefined}
+          onNext={detailIndex < users.length - 1 ? () => setDetailId(users[detailIndex + 1].id) : undefined}
+          footer={(detail.deactivatedAt ? canUpdate : canUpdate || canDelete) ? (
+            <div className="flex flex-wrap items-center justify-end gap-2">
+              {detail.deactivatedAt ? (
+                <Button type="button" size="sm" onClick={() => closeThen(handleReactivate)(detail)}>
+                  <RotateCcw className="w-3.5 h-3.5" /> Pulihkan
+                </Button>
+              ) : (
+                <>
+                  {canDelete && (
+                    <Button type="button" variant="outline" size="sm" onClick={() => closeThen(handleDelete)(detail)} className="mr-auto border-red-200 text-red-600 hover:bg-red-50 hover:text-red-700">
+                      Hapus user
+                    </Button>
+                  )}
+                  {canUpdate && (
+                    <Button type="button" size="sm" onClick={() => closeThen(handleEdit)(detail)}>
+                      Edit user
+                    </Button>
+                  )}
+                </>
+              )}
+            </div>
+          ) : undefined}
+        >
+          <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-3">
+            {([
+              ["Nama lengkap", detail.fullName?.trim() || "-"],
+              ["Username", detail.username],
+              ["Email", detail.email],
+              ["Role", detail.roleName],
+              ["Jabatan", detail.position ?? "-"],
+              ["Bagian", detail.department ?? "-"],
+              ["No. HP", detail.phone ?? "-"],
+              ["Dibuat", formatDateTime(detail.createdAt)],
+            ] as const).map(([k, v]) => (
+              <div key={k} className="flex flex-col">
+                <dt className="text-gray-500">{k}</dt>
+                <dd className="font-semibold text-gray-900 break-words">{v}</dd>
+              </div>
+            ))}
+          </dl>
+          {(detail.deactivatedAt || isIdentityIncomplete(detail)) && (
+            <div className="mt-4 flex flex-wrap gap-2">
+              {detail.deactivatedAt && <span className="px-2 py-0.5 rounded-md bg-gray-200 text-gray-600 text-xs font-bold">Terhapus</span>}
+              {isIdentityIncomplete(detail) && <span className="px-2 py-0.5 rounded-md bg-amber-100 text-amber-700 text-xs font-bold">Identitas belum lengkap</span>}
+            </div>
+          )}
+        </DetailSheet>
+      )}
 
       {restoring && (
         <Modal title="Pulihkan User" size="sm" onClose={() => setRestoring(null)}>

@@ -35,10 +35,10 @@ describe("Log Aktivitas (superadmin)", () => {
     expect(screen.getByRole("cell", { name: "Ubah" })).toBeTruthy();
     expect(screen.queryByText(/Baut M8/)).toBeNull();
 
-    fireEvent.click(screen.getByRole("button", { name: "Detail log 9" }));
+    fireEvent.click(screen.getByText("superadmin"));
     expect(screen.getByText(/Baut M8/)).toBeTruthy();
     expect(screen.getByText(/Baut M10/)).toBeTruthy();
-    expect(screen.getByRole("cell", { name: "Barang #42" })).toBeTruthy();
+    expect(screen.getByRole("dialog", { name: "Barang #42" })).toBeTruthy();
     expect(screen.getByText("Nama")).toBeTruthy();
   });
 
@@ -70,9 +70,9 @@ describe("Log Aktivitas menu", () => {
 
   it("is shown to the superadmin only", () => {
     const { unmount } = render(<SidebarNav user={user(true)} pathname="/dashboard" />);
-    expect(screen.getByRole("link", { name: "Log Aktivitas" }).getAttribute("href")).toBe("/dashboard/superadmin/log-aktivitas");
+    expect(screen.getByRole("link", { name: "Log aktivitas" }).getAttribute("href")).toBe("/dashboard/superadmin/log-aktivitas");
     unmount();
     render(<SidebarNav user={user(false)} pathname="/dashboard" />);
-    expect(screen.queryByRole("link", { name: "Log Aktivitas" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Log aktivitas" })).toBeNull();
   });
 });

@@ -35,7 +35,8 @@ describe("Pengajuan Edit Barang Keluar", () => {
     expect(await screen.findByText("OUT-000008")).toBeTruthy();
     expect(screen.getByText("Admin Gudang")).toBeTruthy();
     expect(api.calls("GET /api/v1/outbound/edit-requests")[0].query.get("status")).toBe("PENDING");
-    const approve = screen.getByRole("button", { name: "Setujui edit barang keluar 8" });
+    fireEvent.click(screen.getByText("OUT-000008"));
+    const approve = await screen.findByRole("button", { name: "Setujui edit barang keluar 8" });
     fireEvent.click(approve);
     fireEvent.click(approve);
     expect(await screen.findByRole("status")).toHaveProperty(
@@ -52,6 +53,7 @@ describe("Pengajuan Edit Barang Keluar", () => {
       "POST /api/v1/outbound/8/edit-request/reject": fail(409, "Pengajuan sudah ditinjau."),
     });
     render(<PengajuanEditBarangKeluar />);
+    fireEvent.click(await screen.findByText("OUT-000008"));
     fireEvent.click(await screen.findByRole("button", { name: "Tolak edit barang keluar 8" }));
     expect(await screen.findByRole("alert")).toHaveProperty(
       "textContent",
@@ -74,6 +76,8 @@ describe("Pengajuan Edit Barang Keluar", () => {
         "USED",
       ),
     );
+    fireEvent.click(screen.getByText("OUT-000008"));
+    expect(await screen.findByRole("button", { name: "Riwayat edit barang keluar 8" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Setujui edit barang keluar 8" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Tolak edit barang keluar 8" })).toBeNull();
   });

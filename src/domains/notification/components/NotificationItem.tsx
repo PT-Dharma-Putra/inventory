@@ -12,7 +12,7 @@ export default function NotificationItem({ notification: n, onOpen, compact = fa
   const Icon = appearance.Icon;
   return (
     <button type="button" onClick={() => onOpen(n)} disabled={disabled}
-      className={`flex w-full gap-3 border-b border-gray-100 p-4 text-left transition-colors hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary disabled:opacity-60 ${n.readAt ? "bg-white" : "bg-slate-50/70"}`}>
+      className={`flex w-full gap-3 border-b border-gray-100 ${compact ? "p-4" : "px-6 py-3"} text-left transition-colors hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary disabled:opacity-60 ${n.readAt ? "bg-white" : "bg-slate-50/70"}`}>
       <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${appearance.className}`}>
         <Icon aria-hidden="true" className="h-4 w-4" />
       </span>

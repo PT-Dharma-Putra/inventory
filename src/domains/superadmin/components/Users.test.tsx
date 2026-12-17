@@ -82,9 +82,10 @@ async function optionLabels(trigger: HTMLElement) {
 const chooseBagian = (value: string) => pickOption('Bagian', BAGIAN[value]);
 const choosePosition = (value: string) => pickOption('Jabatan', POSISI[value] ?? value);
 
+// Aksi user ada di footer panel detail: klik barisnya dulu.
 async function clickUserAction(username: string, label: string) {
-  fireEvent.click(await screen.findByRole('button', { name: `Aksi user ${username}` }));
-  fireEvent.click(screen.getByRole('menuitem', { name: label }));
+  fireEvent.click(await screen.findByText(username));
+  fireEvent.click(await screen.findByRole('button', { name: label }));
 }
 
 async function openAdd() {
@@ -164,8 +165,11 @@ describe('Users list', () => {
     });
     await screen.findByText('user1');
     expect(screen.getByText('Terhapus')).not.toBeNull();
-    expect(screen.queryByRole('button', { name: 'Aksi user user1' })).toBeNull();
-    expect(screen.getByRole('button', { name: 'Pulihkan' })).not.toBeNull();
+    fireEvent.click(screen.getByText('user1'));
+    expect(await screen.findByRole('button', { name: 'Pulihkan' })).not.toBeNull();
+    expect(screen.queryByRole('button', { name: 'Hapus user' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Tutup' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     fireEvent.click(screen.getByRole('checkbox', { name: 'Tampilkan user terhapus' }));
     await waitFor(() => expect(lastQuery(api).get('status')).toBe('all'));
   });
@@ -355,8 +359,7 @@ describe('Users form', () => {
     await waitFor(() => expect(api.calls('PUT /api/v1/superadmin/users/1')).toHaveLength(1));
     expect(api.calls('PUT /api/v1/superadmin/users/1')[0].body).toMatchObject({ phone: '0899' });
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Aksi user user1' }));
-    fireEvent.click(screen.getByRole('menuitem', { name: 'Edit user' }));
+    await clickUserAction('user1', 'Edit user');
     await screen.findByRole('heading', { name: 'Edit User' });
     fireEvent.change(ph('0812-3456-7890'), { target: { value: '' } });
     submitForm();
@@ -499,8 +502,7 @@ describe('Users restore', () => {
       'POST /api/v1/superadmin/users/1/reactivate': (req: FakeRequest) =>
         Object.keys(req.body as object).length === 0 ? fail(409, 'Username/Email already used by another user; change it before reactivating') : user(1),
     });
-    await screen.findByText('user1');
-    fireEvent.click(screen.getByRole('button', { name: 'Pulihkan' }));
+    await clickUserAction('user1', 'Pulihkan');
     expect(await screen.findByText(/Username\/Email already used/)).not.toBeNull();
 
     const dialog = within(screen.getByRole('dialog'));

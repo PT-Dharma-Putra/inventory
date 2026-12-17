@@ -1,10 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { MessageSquare } from "lucide-react";
+import { MessageSquare, RotateCw } from "lucide-react";
 import { fileUrl } from "@/shared/lib/api-client";
 import { useApiData } from "@/shared/lib/use-api-data";
 import DataTable from "@/shared/components/DataTable";
+import ScrollableTable from "@/shared/components/ScrollableTable";
 import { Button } from "@/components/ui/button";
 import DetailSheet from "@/shared/components/DetailSheet";
 import Pagination from "@/shared/components/Pagination";
@@ -59,10 +60,10 @@ export default function LaporanMasalah() {
   };
 
   return (
-    <div className="pb-10">
+    <div className="-m-4 md:-m-6 flex flex-col">
       <PageTitle title="Laporan masalah" />
-      <div className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
-        <div className="flex flex-wrap items-center gap-3 border-b border-gray-100 p-5">
+      <div className="flex flex-col">
+        <div className="flex flex-wrap items-center gap-3 border-b border-gray-100 px-6 py-3">
           <div role="tablist" aria-label="Filter status" className="flex flex-wrap gap-2">
             {TABS.map((t) => (
               <button
@@ -74,7 +75,7 @@ export default function LaporanMasalah() {
                   setStatus(t.value);
                   setPage(1);
                 }}
-                className={`rounded-full px-4 py-1.5 text-sm font-semibold transition-colors ${
+                className={`h-9 rounded-full px-4 text-sm font-semibold transition-colors ${
                   status === t.value ? "bg-primary text-white shadow-sm" : "bg-gray-100 text-gray-600 hover:bg-gray-200"
                 }`}
               >
@@ -82,12 +83,13 @@ export default function LaporanMasalah() {
               </button>
             ))}
           </div>
-          <Button type="button" variant="outline" size="sm" onClick={reload} disabled={loading} className="ml-auto font-semibold">
-            Muat ulang
+          <Button type="button" variant="ghost" size="icon" onClick={reload} disabled={loading} aria-label="Muat ulang" title="Muat ulang" className="ml-auto size-9">
+            <RotateCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
           </Button>
         </div>
-        <div className="overflow-x-auto">
+        <ScrollableTable ariaLabel="Tabel laporan masalah" reserve={80}>
           <DataTable<BugReport>
+            stickyHeader
             columns={[
               {
                 key: "createdAt",
@@ -140,11 +142,11 @@ export default function LaporanMasalah() {
             rows={rows}
             rowKey={(r) => r.id}
             onRowClick={setSelected}
-            rowClassName={(r) => (r.status === "OPEN" ? "font-semibold text-gray-900" : undefined)}
+            rowClassName={(r) => `${r.status === "OPEN" ? "font-semibold text-gray-900" : ""} ${r.id === selected?.id ? "bg-primary-tint [--pin-bg:var(--primary-tint)] shadow-[inset_3px_0_0_var(--primary)]" : ""}`}
             loading={loading && !data}
             empty={error ? <span role="alert" className="text-red-600">{error}</span> : "Tidak ada laporan."}
           />
-        </div>
+        </ScrollableTable>
         <Pagination page={page} total={data?.total ?? 0} pageSize={20} onPageChange={setPage} />
       </div>
 

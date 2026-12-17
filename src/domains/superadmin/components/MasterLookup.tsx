@@ -1,6 +1,8 @@
 "use client";
 
-import { TABLE, THEAD, TH, TD, TD_EMPTY, CELL_NUMBER } from "@/shared/components/table-styles";
+import DataTable, { type Column } from "@/shared/components/DataTable";
+import ScrollableTable from "@/shared/components/ScrollableTable";
+import DetailSheet from "@/shared/components/DetailSheet";
 import { Button } from "@/components/ui/button";
 import { FORM_ERROR, INPUT, LABEL } from "@/shared/components/form-styles";
 import React, { useState } from "react";
@@ -14,7 +16,7 @@ import Pagination from "@/shared/components/Pagination";
 import { useCan } from "@/domains/auth/user-context";
 import { ApiError } from "@/shared/lib/api-client";
 import { useApiData } from "@/shared/lib/use-api-data";
-import SortableTh, { useSort } from "@/shared/components/SortableTh";
+import { useSort } from "@/shared/components/SortableTh";
 import EditModeBar, { useBatchEdit } from "@/shared/components/EditModeBar";
 import PageTitle from '@/shared/components/PageTitle';
 
@@ -51,6 +53,7 @@ export default function MasterLookup({ config }: { config: LookupConfig }) {
   );
   useClampPage(page, data?.total ?? 0, pageSize, setPage);
   const [open, setOpen] = useState(false);
+  const [detailId, setDetailId] = useState<number | null>(null);
   const [name, setName] = useState("");
   const [prefix, setPrefix] = useState("");
   const [saving, setSaving] = useState(false);
@@ -58,7 +61,6 @@ export default function MasterLookup({ config }: { config: LookupConfig }) {
   const [actionError, setActionError] = useState("");
 
   const shown = data?.rows ?? [];
-  const cols = 3 + (withPrefix ? 1 : 0) + (canDelete ? 1 : 0);
 
   // Baris yang diedit disimpan per id; pindah halaman, cari, atau urutkan membuat baris itu tidak tampil lagi, jadi tanya dulu.
   const leaveRows = async (apply: () => void) => {
@@ -111,111 +113,136 @@ export default function MasterLookup({ config }: { config: LookupConfig }) {
     }
   };
 
+  const detailIndex = detailId === null ? -1 : shown.findIndex((r) => r.id === detailId);
+  const detail = detailIndex >= 0 ? shown[detailIndex] : null;
+  const nameInput = "w-full min-w-48 border border-gray-200 rounded-lg py-1.5 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary";
+
+  const columns: Column<ItemLookup>[] = [
+    { key: "no", label: "No", width: "56px", className: "text-gray-500", render: (r) => (page - 1) * pageSize + shown.indexOf(r) + 1 },
+    {
+      key: "name",
+      label: singular,
+      width: "240px",
+      sortKey: "name",
+      render: (r) => edit.editing ? (
+        <div>
+          <input
+            aria-label={`Nama ${r.name}`}
+            value={edit.value(r.id, "name", r.name)}
+            maxLength={maxLength}
+            onChange={(e) => edit.set(r.id, "name", e.target.value, r.name)}
+            className={nameInput}
+          />
+          {edit.errors[r.id] && <p className="mt-1 text-xs text-red-600">{edit.errors[r.id]}</p>}
+        </div>
+      ) : (
+        <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium border bg-indigo-50 text-indigo-700 border-indigo-200/50">
+          {r.name}
+        </span>
+      ),
+    },
+    ...(withPrefix ? [{
+      key: "prefix",
+      label: "Prefix",
+      render: (r: ItemLookup) => edit.editing ? (
+        <input
+          aria-label={`Prefix ${r.name}`}
+          value={edit.value(r.id, "prefix", r.prefix ?? "")}
+          maxLength={3}
+          onChange={(e) => edit.set(r.id, "prefix", toPrefix(e.target.value), r.prefix ?? "")}
+          className="w-24 border border-gray-200 rounded-lg py-1.5 px-3 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary"
+        />
+      ) : (
+        <span className="font-mono text-sm text-gray-700">{r.prefix ?? "-"}</span>
+      ),
+    }] : []),
+    { key: "itemCount", label: "Jumlah Barang", sortKey: "itemCount", align: "right", className: "font-medium", render: (r) => r.itemCount ?? "-" },
+  ];
+
   return (
-    <div className="space-y-6 animate-in fade-in duration-500">
-      <div>
-        <PageTitle title={title} description={`Daftar ${singular.toLowerCase()} yang bisa dipilih pada data barang.`} />
+    <div className="-m-4 md:-m-6 flex flex-col animate-in fade-in duration-500">
+      <PageTitle title={title} description={`Daftar ${singular.toLowerCase()} yang bisa dipilih pada data barang.`} />
+
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 px-6 py-3">
+        <div className="relative w-64 lg:w-72">
+          <input
+            type="text"
+            value={search}
+            maxLength={maxLength}
+            onChange={(e) => leaveRows(() => { setSearch(e.target.value); setPage(1); })}
+            placeholder={`Cari ${singular.toLowerCase()}...`}
+            className="h-9 w-full rounded-lg border border-gray-200 bg-white pl-3 pr-9 text-sm text-gray-700 placeholder-gray-400 transition-all focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+          />
+          <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3">
+            <Search className="h-4 w-4 text-gray-400" />
+          </div>
+        </div>
+        <div className="flex items-center gap-2">
+          <span className="px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-600">
+            {data?.total ?? 0} {singular.toLowerCase()}
+          </span>
+          {canUpdate && <EditModeBar editing={edit.editing} dirty={edit.dirty} saving={edit.saving} onToggle={edit.toggle} onSave={simpanSemua} onCancel={edit.cancel} />}
+          {canCreate && (
+            <Button onClick={() => setOpen(true)} className="h-9 font-semibold">
+              <Plus className="w-4 h-4" strokeWidth={2.5} />
+              Tambah {singular}
+            </Button>
+          )}
+        </div>
       </div>
 
-      <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-        <div className="p-4 border-b border-gray-100 flex items-center justify-between gap-4">
-          <div className="relative w-64 lg:w-72">
-            <input
-              type="text"
-              value={search}
-              maxLength={maxLength}
-              onChange={(e) => leaveRows(() => { setSearch(e.target.value); setPage(1); })}
-              placeholder={`Cari ${singular.toLowerCase()}...`}
-              className="w-full border border-gray-200 rounded-full py-2.5 pl-5 pr-10 shadow-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary text-sm text-gray-700 placeholder-gray-400 transition-all"
-            />
-            <div className="absolute inset-y-0 right-0 pr-4 flex items-center pointer-events-none">
-              <Search className="h-4 w-4 text-gray-400" strokeWidth={2.5} />
-            </div>
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-600">
-              {data?.total ?? 0} {singular.toLowerCase()}
-            </span>
-            {canUpdate && <EditModeBar editing={edit.editing} dirty={edit.dirty} saving={edit.saving} onToggle={edit.toggle} onSave={simpanSemua} onCancel={edit.cancel} />}
-            {canCreate && (
-              <Button onClick={() => setOpen(true)} className="font-semibold">
-                <Plus className="w-4 h-4" strokeWidth={2.5} />
-                Tambah {singular}
+      {actionError && <div className="mx-6 mt-4 p-3 bg-red-50 text-red-600 text-sm rounded-lg">{actionError}</div>}
+
+      <ScrollableTable ariaLabel={`Tabel ${singular.toLowerCase()}`} reserve={80}>
+        <DataTable<ItemLookup>
+          stickyHeader
+          columns={columns}
+          rows={error ? [] : shown}
+          rowKey={(r) => r.id}
+          sort={sort}
+          onSort={(by) => leaveRows(() => { toggle(by); setPage(1); })}
+          pinLeft={2}
+          loading={loading}
+          empty={error ? <span className="text-red-500">{error}</span> : `Belum ada ${singular.toLowerCase()}.`}
+          // Mode edit memakai kolom isian; klik baris membuka panel hanya di luar mode edit.
+          onRowClick={edit.editing ? undefined : (r) => setDetailId(r.id)}
+          rowClassName={(r) => edit.isDirty(r.id) ? "bg-amber-50 [--pin-bg:#fffbeb]" : r.id === detailId ? "bg-primary-tint [--pin-bg:var(--primary-tint)] shadow-[inset_3px_0_0_var(--primary)]" : undefined}
+        />
+      </ScrollableTable>
+      <Pagination page={page} pageSize={pageSize} total={data?.total ?? 0} onPageChange={(p) => leaveRows(() => setPage(p))} />
+
+      {detail && (
+        <DetailSheet
+          open
+          onOpenChange={(o) => { if (!o) setDetailId(null); }}
+          title={detail.name}
+          subtitle={singular}
+          position={{ index: detailIndex, total: shown.length }}
+          onPrev={detailIndex > 0 ? () => setDetailId(shown[detailIndex - 1].id) : undefined}
+          onNext={detailIndex < shown.length - 1 ? () => setDetailId(shown[detailIndex + 1].id) : undefined}
+          footer={canDelete ? (
+            <div className="flex justify-end">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                aria-label={`Hapus ${detail.name}`}
+                onClick={() => { setDetailId(null); void hapus(detail); }}
+                className="border-red-200 text-red-600 hover:bg-red-50 hover:text-red-700"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                Hapus {singular.toLowerCase()}
               </Button>
-            )}
-          </div>
-        </div>
-
-        {actionError && <div className="mx-5 mt-4 p-3 bg-red-50 text-red-600 text-sm rounded-lg">{actionError}</div>}
-
-        <div className="overflow-x-auto">
-          <table className={TABLE}>
-            <thead className={THEAD}>
-              <tr>
-                <th className={`${TH} w-16`}>No</th>
-                <SortableTh className={TH} label={singular} sortKey="name" sort={sort} onSort={(by) => leaveRows(() => { toggle(by); setPage(1); })} />
-                {withPrefix && <th className={TH}>Prefix</th>}
-                <SortableTh className={TH} label="Jumlah Barang" sortKey="itemCount" sort={sort} onSort={(by) => leaveRows(() => { toggle(by); setPage(1); })} align="right" />
-                {canDelete && <th className={`${TH} text-right`}>Aksi</th>}
-              </tr>
-            </thead>
-            <tbody>
-              {loading && <tr><td colSpan={cols} className={TD_EMPTY}>Memuat data...</td></tr>}
-              {!loading && error && <tr><td colSpan={cols} className={`${TD_EMPTY} text-red-500`}>{error}</td></tr>}
-              {!loading && !error && shown.length === 0 && (
-                <tr><td colSpan={cols} className={TD_EMPTY}>Belum ada {singular.toLowerCase()}.</td></tr>
-              )}
-              {!loading && !error && shown.map((r, i) => (
-                <tr key={r.id} className={`${edit.isDirty(r.id) ? "bg-amber-50" : ""} hover:bg-primary/5`}>
-                  <td className={`${TD} text-gray-500`}>{(page - 1) * pageSize + i + 1}</td>
-                  <td className={TD}>
-                    {edit.editing ? (
-                      <div>
-                        <input
-                          aria-label={`Nama ${r.name}`}
-                          value={edit.value(r.id, "name", r.name)}
-                          maxLength={maxLength}
-                          onChange={(e) => edit.set(r.id, "name", e.target.value, r.name)}
-                          className="w-full min-w-48 border border-gray-200 rounded-lg py-1.5 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary"
-                        />
-                        {edit.errors[r.id] && <p className="mt-1 text-xs text-red-600">{edit.errors[r.id]}</p>}
-                      </div>
-                    ) : (
-                      <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium border bg-indigo-50 text-indigo-700 border-indigo-200/50">
-                        {r.name}
-                      </span>
-                    )}
-                  </td>
-                  {withPrefix && (
-                    <td className={TD}>
-                      {edit.editing ? (
-                        <input
-                          aria-label={`Prefix ${r.name}`}
-                          value={edit.value(r.id, "prefix", r.prefix ?? "")}
-                          maxLength={3}
-                          onChange={(e) => edit.set(r.id, "prefix", toPrefix(e.target.value), r.prefix ?? "")}
-                          className="w-24 border border-gray-200 rounded-lg py-1.5 px-3 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary"
-                        />
-                      ) : (
-                        <span className="font-mono text-sm text-gray-700">{r.prefix ?? "-"}</span>
-                      )}
-                    </td>
-                  )}
-                  <td className={`${TD} ${CELL_NUMBER} font-medium`}>{r.itemCount ?? "-"}</td>
-                  {canDelete && (
-                    <td className={`${TD} text-right`}>
-                      <button onClick={() => hapus(r)} aria-label={`Hapus ${r.name}`} className="px-3 py-1 bg-red-50 text-red-600 font-bold rounded-lg text-xs hover:bg-red-100 transition-all border border-red-100">
-                        <Trash2 className="w-4 h-4" />
-                      </button>
-                    </td>
-                  )}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <Pagination page={page} pageSize={pageSize} total={data?.total ?? 0} onPageChange={(p) => leaveRows(() => setPage(p))} />
-      </div>
+            </div>
+          ) : undefined}
+        >
+          <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-3">
+            <div className="flex flex-col"><dt className="text-gray-500">{singular}</dt><dd className="font-semibold text-gray-900 break-words">{detail.name}</dd></div>
+            {withPrefix && <div className="flex flex-col"><dt className="text-gray-500">Prefix</dt><dd className="font-mono font-semibold text-gray-900">{detail.prefix ?? "-"}</dd></div>}
+            <div className="flex flex-col"><dt className="text-gray-500">Jumlah barang</dt><dd className="font-semibold text-gray-900">{detail.itemCount ?? "-"}</dd></div>
+          </dl>
+        </DetailSheet>
+      )}
 
       {open && (
         <Modal

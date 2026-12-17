@@ -33,15 +33,10 @@ function setup(updated: Record<string, unknown>, extra: Record<string, unknown> 
   return api;
 }
 
-const openRowMenu = (name = 'Barang 1') => {
-  fireEvent.click(screen.getByRole('button', { name: `Aksi barang ${name}` }));
-  return screen.getByRole('menu', { name: `Aksi barang ${name}` });
-};
+// Aksi per barang ada di footer panel detail: klik barisnya dulu bila panel belum terbuka.
 const rowAction = (name: string, label: string) => {
-  const direct = screen.queryByRole('button', { name: label });
-  if (direct) return direct;
-  const menu = screen.queryByRole('menu', { name: `Aksi barang ${name}` }) ?? openRowMenu(name);
-  return within(menu).getByRole('menuitem', { name: label });
+  if (!screen.queryByRole('dialog')) fireEvent.click(screen.getByText(name).closest('tr')!);
+  return screen.getByRole('button', { name: label });
 };
 
 // Ubah kategori satu barang di mode edit lalu simpan.
@@ -126,84 +121,68 @@ describe('DataBarang superadmin: detail penerimaan', () => {
     nav.push.mockClear();
   });
 
-  it('membuka detail sesuai baris yang diklik tanpa tombol Detail', async () => {
+  it('klik baris membuka panel detail; Lihat detail lengkap membuka halaman detail', async () => {
     const second = { ...item, id: 2, code: 'LEM014', name: 'Barang 2', unit: 'lembar' };
     setup({}, {}, { rows: [item, second] });
     const row2 = (await screen.findByText('Barang 2')).closest('tr')!;
     fireEvent.click(within(row2).getByText('LEM014'));
+    expect(nav.push).not.toHaveBeenCalled();
+    expect(screen.getByRole('dialog', { name: 'Barang 2' })).not.toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Lihat detail lengkap' }));
     expect(nav.push).toHaveBeenCalledWith('/dashboard/superadmin/master/data-barang/2');
-    const row1 = (await screen.findByText('Barang 1')).closest('tr')!;
-    fireEvent.click(row1);
-    expect(nav.push).toHaveBeenCalledWith('/dashboard/superadmin/master/data-barang/1');
-    expect(screen.queryByRole('link', { name: /Detail/ })).toBeNull();
-    expect(screen.queryByRole('dialog')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Sebelumnya' }));
+    expect(screen.getByRole('dialog', { name: 'Barang 1' })).not.toBeNull();
   });
 
-  it('membuka detail lewat klik atau Enter pada baris dengan item.view tanpa izin mengubah barang', async () => {
+  it('membuka panel lewat klik atau Enter pada baris dengan item.view tanpa izin mengubah barang', async () => {
     const user: AuthUser = { id: 1, username: 'u', email: 'u@x.id', roleId: 2, roleName: 'Staff', isSuperadmin: false, permissions: ['item.view'] };
     setup({}, {}, { user });
     const row = (await screen.findByText('Barang 1')).closest('tr')!;
-    fireEvent.click(row);
     fireEvent.keyDown(row, { key: 'Enter' });
-    expect(nav.push).toHaveBeenCalledTimes(2);
-    expect(nav.push).toHaveBeenCalledWith('/dashboard/superadmin/master/data-barang/1');
+    expect(screen.getByRole('button', { name: 'Lihat detail lengkap' })).not.toBeNull();
     expect(screen.queryByRole('columnheader', { name: 'Aksi' })).toBeNull();
-    expect(screen.queryByTitle('Sesuaikan stok')).toBeNull();
-    expect(screen.queryByTitle('Hapus barang (dobel/salah input)')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Sesuaikan stok' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Hapus barang' })).toBeNull();
   });
 
-  it('tidak membuka detail saat baris diklik tanpa item.view', async () => {
+  it('tanpa item.view panel tidak punya tautan detail lengkap, hanya aksi yang diizinkan', async () => {
     const user: AuthUser = { id: 1, username: 'u', email: 'u@x.id', roleId: 2, roleName: 'Staff', isSuperadmin: false, permissions: ['item.adjust-stock'] };
     setup({}, {}, { user });
-    const row = (await screen.findByText('Barang 1')).closest('tr')!;
-    fireEvent.click(row);
-    expect(nav.push).not.toHaveBeenCalled();
-    expect(screen.getByRole('columnheader', { name: 'Aksi' })).not.toBeNull();
+    fireEvent.click((await screen.findByText('Barang 1')).closest('tr')!);
+    expect(screen.queryByRole('button', { name: 'Lihat detail lengkap' })).toBeNull();
     expect(screen.getByRole('button', { name: 'Sesuaikan stok' })).not.toBeNull();
+    expect(nav.push).not.toHaveBeenCalled();
   });
 
-  it('tidak menavigasi saat checkbox atau tombol aksi di dalam baris diklik', async () => {
-    vi.mocked(confirmAction).mockResolvedValueOnce(false);
+  it('tidak membuka panel saat checkbox di dalam baris diklik', async () => {
     setup({}, {}, { rows: [item] });
     const row = (await screen.findByText('Barang 1')).closest('tr')!;
     fireEvent.click(within(row).getByLabelText('Pilih Barang 1'));
-    fireEvent.click(rowAction('Barang 1', 'Hapus barang'));
-    fireEvent.click(rowAction('Barang 1', 'Sesuaikan stok'));
-    expect(nav.push).not.toHaveBeenCalled();
+    expect(screen.queryByRole('dialog')).toBeNull();
   });
 
-  it('tidak menavigasi saat teks atau latar modal Stok minimum diklik', async () => {
+  it('tidak membuka panel saat teks atau latar modal Stok minimum diklik', async () => {
     setup({});
     const row = (await screen.findByText('Barang 1')).closest('tr')!;
     fireEvent.click(within(row).getByLabelText('Atur stok minimum Barang 1'));
     const dialog = await screen.findByRole('dialog');
     fireEvent.click(within(dialog).getByText('Barang 1'));
     fireEvent.click(dialog.parentElement!);
-    expect(nav.push).not.toHaveBeenCalled();
+    expect(screen.queryByRole('button', { name: 'Lihat detail lengkap' })).toBeNull();
     fireEvent.click(within(dialog).getByText('Batal'));
     fireEvent.click((await screen.findByText('LEM013')).closest('tr')!);
-    expect(nav.push).toHaveBeenCalledWith('/dashboard/superadmin/master/data-barang/1');
+    expect(screen.getByRole('button', { name: 'Lihat detail lengkap' })).not.toBeNull();
   });
 
-  it('tidak menavigasi saat latar pratinjau foto diklik', async () => {
+  it('tidak membuka panel saat latar pratinjau foto diklik', async () => {
     setup({}, {}, { rows: [{ ...item, photo: { thumb: '/thumb.jpg', display: '/display.jpg' } }] });
     await screen.findByText('Barang 1');
     fireEvent.click(screen.getByTitle('Lihat foto Barang 1'));
-    expect(nav.push).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('dialog', { name: 'Foto Barang 1' }));
-    expect(nav.push).not.toHaveBeenCalled();
     expect(screen.queryByRole('dialog', { name: 'Foto Barang 1' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Lihat detail lengkap' })).toBeNull();
     fireEvent.click((await screen.findByText('LEM013')).closest('tr')!);
-    expect(nav.push).toHaveBeenCalledWith('/dashboard/superadmin/master/data-barang/1');
-  });
-});
-
-describe('DataBarang superadmin: aksi massal non-superadmin', () => {
-  it('tidak tampil untuk pengguna non-superadmin', async () => {
-    const user: AuthUser = { id: 1, username: 'u', email: 'u@x.id', roleId: 2, roleName: 'Staff', isSuperadmin: false, permissions: [] };
-    setup({}, {}, { user });
-    await screen.findByText('Barang 1');
-    expect(screen.queryByRole('button', { name: /Aksi Massal/ })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Lihat detail lengkap' })).not.toBeNull();
   });
 });
 

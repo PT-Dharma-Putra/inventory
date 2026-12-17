@@ -2,10 +2,12 @@
 
 import SelectField from '@/shared/components/SelectField';
 import DatePicker from '@/shared/components/DatePicker';
-import { TABLE, THEAD, TH, TD, TR, TD_EMPTY } from "@/shared/components/table-styles";
+import DataTable from "@/shared/components/DataTable";
+import ScrollableTable from "@/shared/components/ScrollableTable";
+import DetailSheet from "@/shared/components/DetailSheet";
 import { Button } from "@/components/ui/button";
-import { Fragment, useState } from "react";
-import { ChevronDown, RotateCw } from "lucide-react";
+import { useState } from "react";
+import { RotateCw } from "lucide-react";
 import { useApiData } from "@/shared/lib/use-api-data";
 import { usePage } from "@/shared/lib/use-page";
 import Pagination from "@/shared/components/Pagination";
@@ -121,7 +123,8 @@ export default function LogAktivitas() {
   const [recordId, setRecordId] = useState("");
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
-  const [open, setOpen] = useState<number | null>(null);
+  // Log yang detailnya terbuka di panel kanan (diambil dari baris daftar, tanpa panggilan API baru).
+  const [detailId, setDetailId] = useState<number | null>(null);
   const filterKey = [tableName, action, recordId, startDate, endDate].join("|");
   const [page, setPage] = usePage(filterKey);
   const filtered = filterKey !== "||||";
@@ -150,154 +153,116 @@ export default function LogAktivitas() {
     setEndDate("");
   };
 
+  const rows = error ? [] : (data?.rows ?? []);
+  const detailIndex = detailId === null ? -1 : rows.findIndex((r) => r.id === detailId);
+  const detail = detailIndex >= 0 ? rows[detailIndex] : null;
+  const detailAction = detail ? (ACTIONS[detail.action] ?? { label: detail.action, tone: "gray" as const }) : null;
+
   const field =
     "h-10 rounded-lg border border-gray-200 bg-white px-3 text-sm text-gray-800 outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20";
   const label = "flex flex-col gap-1.5 text-xs font-medium text-gray-500";
 
   return (
-    <div className="pb-10">
-      <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <PageTitle title="Log aktivitas" description="Jejak setiap perubahan data: siapa, kapan, dan apa yang berubah." />
-        </div>
-        <Button variant="outline"
-          type="button"
-          onClick={reload}
-          disabled={loading}
-          className="font-medium">
+    <div className="-m-4 md:-m-6 flex flex-col animate-in fade-in duration-500">
+      <PageTitle title="Log aktivitas" description="Jejak setiap perubahan data: siapa, kapan, dan apa yang berubah." />
+
+      <div className="flex flex-wrap items-end gap-3 border-b border-gray-100 px-6 py-3">
+        <label className={label}>
+          Data
+          <SelectField aria-label="Data" value={tableName} onValueChange={setTableName} className="min-w-44 h-9 bg-white" options={[{ value: "", label: "Semua data" }, ...(tables?.map((t) => ({ value: t, label: tableLabel(t) })).sort((a, b) => a.label.localeCompare(b.label, "id")) ?? [])]} />
+        </label>
+        <label className={label}>
+          Aksi
+          <SelectField aria-label="Aksi" value={action} onValueChange={(v) => setAction(v as typeof action)} className="min-w-32 h-9 bg-white" options={[{ value: "", label: "Semua aksi" }, ...Object.entries(ACTIONS).map(([value, a]) => ({ value, label: a.label }))]} />
+        </label>
+        <label className={label}>
+          ID Data
+          <input
+            inputMode="numeric"
+            placeholder="mis. 42"
+            value={recordId}
+            onChange={(e) => setRecordId(e.target.value.replace(/\D/g, ""))}
+            className={`${field} h-9 w-28`}
+          />
+        </label>
+        <label className={label}>
+          Dari tanggal
+          <DatePicker value={startDate} max={endDate} onChange={setStartDate} />
+        </label>
+        <label className={label}>
+          Sampai tanggal
+          <DatePicker value={endDate} min={startDate} onChange={setEndDate} />
+        </label>
+        {filtered && (
+          <Button type="button" variant="ghost" onClick={reset} className="h-9 px-2 text-gray-500 hover:text-gray-800">
+            Hapus filter
+          </Button>
+        )}
+        <Button type="button" variant="ghost" size="icon" onClick={reload} disabled={loading} aria-label="Muat ulang" title="Muat ulang" className="ml-auto size-9">
           <RotateCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
-          Muat ulang
         </Button>
       </div>
 
-      <div className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
-        <div className="flex flex-wrap items-end gap-3 border-b border-gray-100 p-5">
-          <label className={label}>
-            Data
-            <SelectField aria-label="Data" value={tableName} onValueChange={setTableName} className="min-w-44 h-9 bg-white" options={[{ value: "", label: "Semua data" }, ...(tables?.map((t) => ({ value: t, label: tableLabel(t) })).sort((a, b) => a.label.localeCompare(b.label, "id")) ?? [])]} />
-          </label>
-          <label className={label}>
-            Aksi
-            <SelectField aria-label="Aksi" value={action} onValueChange={(v) => setAction(v as typeof action)} className="min-w-32 h-9 bg-white" options={[{ value: "", label: "Semua aksi" }, ...Object.entries(ACTIONS).map(([value, a]) => ({ value, label: a.label }))]} />
-          </label>
-          <label className={label}>
-            ID Data
-            <input
-              inputMode="numeric"
-              placeholder="mis. 42"
-              value={recordId}
-              onChange={(e) => setRecordId(e.target.value.replace(/\D/g, ""))}
-              className={`${field} w-28`}
-            />
-          </label>
-          <label className={label}>
-            Dari tanggal
-            <DatePicker value={startDate} max={endDate} onChange={setStartDate} />
-          </label>
-          <label className={label}>
-            Sampai tanggal
-            <DatePicker value={endDate} min={startDate} onChange={setEndDate} />
-          </label>
-          {filtered && (
-            <Button type="button" variant="ghost" onClick={reset} className="px-2 text-gray-500 hover:text-gray-800">
-              Hapus filter
-            </Button>
-          )}
-        </div>
+      <ScrollableTable ariaLabel="Tabel log aktivitas" reserve={80}>
+        <DataTable<AuditLog>
+          stickyHeader
+          columns={[
+            { key: "createdAt", label: "Waktu", className: "whitespace-nowrap font-medium text-gray-900", render: (r) => formatDateTime(r.createdAt) },
+            {
+              key: "username",
+              label: "Pengguna",
+              render: (r) => (
+                <div className="flex items-center gap-2.5">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary-tint text-xs font-semibold uppercase text-primary">
+                    {(r.username ?? "?").slice(0, 1)}
+                  </span>
+                  <span className="font-medium text-gray-800">{r.username ?? "Pengguna terhapus"}</span>
+                </div>
+              ),
+            },
+            {
+              key: "action",
+              label: "Aksi",
+              render: (r) => {
+                const a = ACTIONS[r.action] ?? { label: r.action, tone: "gray" as const };
+                return <StatusBadge tone={a.tone}>{a.label}</StatusBadge>;
+              },
+            },
+            {
+              key: "tableName",
+              label: "Data",
+              render: (r) => (
+                <span className="font-medium text-gray-800">
+                  {tableLabel(r.tableName)} <span className="font-normal text-gray-400">#{r.recordId}</span>
+                </span>
+              ),
+            },
+          ]}
+          rows={rows}
+          rowKey={(r) => r.id}
+          onRowClick={(r) => setDetailId(r.id)}
+          rowClassName={(r) => (r.id === detailId ? "bg-primary-tint [--pin-bg:var(--primary-tint)] shadow-[inset_3px_0_0_var(--primary)]" : undefined)}
+          loading={loading}
+          empty={error ? <span role="alert" className="text-red-600">{error}</span> : filtered ? "Tidak ada log yang cocok dengan filter." : "Belum ada log."}
+        />
+      </ScrollableTable>
+      <Pagination page={page} total={data?.total ?? 0} pageSize={PAGE_SIZE} onPageChange={setPage} />
 
-        <div className="overflow-x-auto">
-          <table className={TABLE}>
-            <thead className={THEAD}>
-              <tr>
-                <th scope="col" className={TH}>Waktu</th>
-                <th scope="col" className={TH}>Pengguna</th>
-                <th scope="col" className={TH}>Aksi</th>
-                <th scope="col" className={TH}>Data</th>
-                <th scope="col" className={`${TH} w-12`}>
-                  <span className="sr-only">Detail</span>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {loading && (
-                <tr>
-                  <td colSpan={5} className={TD_EMPTY}>
-                    Memuat log...
-                  </td>
-                </tr>
-              )}
-              {!loading && error && (
-                <tr>
-                  <td role="alert" colSpan={5} className={`${TD_EMPTY} text-red-600`}>
-                    {error}
-                  </td>
-                </tr>
-              )}
-              {!loading &&
-                !error &&
-                data?.rows.map((r) => {
-                  const isOpen = open === r.id;
-                  const a = ACTIONS[r.action] ?? { label: r.action, tone: "gray" as const };
-                  const toggle = () => setOpen(isOpen ? null : r.id);
-                  return (
-                    <Fragment key={r.id}>
-                      <tr onClick={toggle} className={`${TR} cursor-pointer ${isOpen ? "bg-primary-tint shadow-[inset_3px_0_0_var(--primary)]" : ""}`}>
-                        <td className={`${TD} whitespace-nowrap`}>
-                          <div className="font-medium text-gray-900">{formatDateTime(r.createdAt)}</div>
-                        </td>
-                        <td className={TD}>
-                          <div className="flex items-center gap-2.5">
-                            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary-tint text-xs font-semibold uppercase text-primary">
-                              {(r.username ?? "?").slice(0, 1)}
-                            </span>
-                            <span className="font-medium text-gray-800">{r.username ?? "Pengguna terhapus"}</span>
-                          </div>
-                        </td>
-                        <td className={TD}>
-                          <StatusBadge tone={a.tone}>{a.label}</StatusBadge>
-                        </td>
-                        <td className={TD}>
-                          <div className="font-medium text-gray-800">
-                            {tableLabel(r.tableName)} <span className="font-normal text-gray-400">#{r.recordId}</span>
-                          </div>
-                        </td>
-                        <td className={`${TD} text-right`}>
-                          <button
-                            type="button"
-                            aria-expanded={isOpen}
-                            aria-label={`Detail log ${r.id}`}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              toggle();
-                            }}
-                            className="rounded-md p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-700"
-                          >
-                            <ChevronDown className={`h-4 w-4 transition-transform ${isOpen ? "rotate-180" : ""}`} />
-                          </button>
-                        </td>
-                      </tr>
-                      {isOpen && (
-                        <tr className="bg-gray-50/70">
-                          <td colSpan={5} className="px-5 pt-1 pb-5">
-                            <Perubahan log={r} />
-                          </td>
-                        </tr>
-                      )}
-                    </Fragment>
-                  );
-                })}
-              {!loading && !error && data?.rows.length === 0 && (
-                <tr>
-                  <td colSpan={5} className={TD_EMPTY}>
-                    {filtered ? "Tidak ada log yang cocok dengan filter." : "Belum ada log."}
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
-        <Pagination page={page} total={data?.total ?? 0} pageSize={PAGE_SIZE} onPageChange={setPage} />
-      </div>
+      {detail && detailAction && (
+        <DetailSheet
+          open
+          onOpenChange={(open) => { if (!open) setDetailId(null); }}
+          title={`${tableLabel(detail.tableName)} #${detail.recordId}`}
+          subtitle={`${detail.username ?? "Pengguna terhapus"} · ${formatDateTime(detail.createdAt)}`}
+          position={{ index: detailIndex, total: rows.length }}
+          onPrev={detailIndex > 0 ? () => setDetailId(rows[detailIndex - 1].id) : undefined}
+          onNext={detailIndex < rows.length - 1 ? () => setDetailId(rows[detailIndex + 1].id) : undefined}
+          width="w-full sm:max-w-xl"
+        >
+          <div className="mb-4"><StatusBadge tone={detailAction.tone}>{detailAction.label}</StatusBadge></div>
+          <Perubahan log={detail} />
+        </DetailSheet>
+      )}
     </div>
   );
 }
