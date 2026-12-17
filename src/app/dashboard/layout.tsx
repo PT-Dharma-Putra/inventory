@@ -36,6 +36,12 @@ export default function DashboardLayout({
       .finally(() => setIsMounted(true));
   }, [router]);
 
+  // Warna aksi per divisi (lihat [data-divisi] di globals.css). Dipasang di <html> supaya dialog yang di-portal ke body ikut.
+  const divisi = pathname?.split('/')[2] ?? '';
+  useEffect(() => {
+    document.documentElement.dataset.divisi = divisi;
+  }, [divisi]);
+
   const toggleSidebar = () => {
     const next = !sidebarOpen;
     setSidebarOpen(next);

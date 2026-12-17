@@ -1,32 +1,20 @@
 "use client";
 
 import React from 'react';
-import { usePathname } from 'next/navigation';
 
 interface Props {
   page: number;
   pageSize: number;
   total: number;
   onPageChange: (page: number) => void;
-  // Fallback for pages outside the dashboard divisions.
-  activeClass?: string;
 }
 
 const base = 'px-3 py-1 border rounded-md font-medium transition-colors';
 
-const divisionColors: Record<string, string> = {
-  gudang: 'bg-orange-500 text-white border-orange-500',
-  superadmin: 'bg-indigo-500 text-white border-indigo-500',
-  'gudang-barang-jadi': 'bg-rose-500 text-white border-rose-500',
-  ppic: 'bg-purple-500 text-white border-purple-500',
-  purchasing: 'bg-teal-500 text-white border-teal-500',
-};
-
 // Server-side pagination footer: pass the `page`/`pageSize` sent to the API and the `total` it returned.
-export default function Pagination({ page, pageSize, total, onPageChange, activeClass = 'bg-[#FF8A00] text-white border-[#FF8A00]' }: Props) {
-  const pathname = usePathname();
-  const division = pathname?.split('/')[2] ?? '';
-  const activeColor = divisionColors[division] ?? activeClass;
+export default function Pagination({ page, pageSize, total, onPageChange }: Props) {
+  // Warna aktif mengikuti --primary divisi (globals.css).
+  const activeColor = 'bg-primary text-primary-foreground border-primary';
   const lastPage = Math.max(1, Math.ceil(total / pageSize));
   const from = total === 0 ? 0 : (page - 1) * pageSize + 1;
   const to = Math.min(page * pageSize, total);

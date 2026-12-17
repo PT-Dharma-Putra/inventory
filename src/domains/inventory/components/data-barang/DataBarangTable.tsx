@@ -82,6 +82,8 @@ export default function DataBarangTable({ rows, loading, columns, sort, onSort, 
               className={rowClassName(item, index)}
               tabIndex={onRowClick ? 0 : undefined}
               onClick={onRowClick ? (event) => {
+                // Klik dari modal yang di-portal tetap naik lewat pohon React; abaikan yang bukan dari DOM baris ini.
+                if (!event.currentTarget.contains(event.target as Node)) return;
                 if ((event.target as Element).closest('button, a, input, select, textarea, label, [data-row-click-ignore]')) return;
                 onRowClick(item);
               } : undefined}

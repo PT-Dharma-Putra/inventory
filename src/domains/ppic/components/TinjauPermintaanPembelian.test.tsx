@@ -30,7 +30,7 @@ it.each([[1, 1], [2, 1]])('permintaan buatan PPIC langsung tampil Disetujui pada
   expect(within(approved).getByText('Disetujui')).not.toBeNull();
   expect(within(approved).getByText('Permintaan dibuat dan disetujui otomatis oleh PPIC.')).not.toBeNull();
   expect(screen.queryByText('Diajukan')).toBeNull();
-  expect(screen.getByText('Disetujui', { selector: 'span' }).className).toContain('bg-green-100');
+  expect(screen.getByText('Disetujui', { selector: 'span' }).className).toContain('bg-green-50');
   expect(screen.getByText('Permintaan dibuat PPIC dan disetujui otomatis.')).not.toBeNull();
   expect(screen.queryByText('Menunggu PPIC')).toBeNull();
   for (const name of ['Setuju', 'Tolak', 'Revisi']) expect(screen.queryByRole('button', { name })).toBeNull();

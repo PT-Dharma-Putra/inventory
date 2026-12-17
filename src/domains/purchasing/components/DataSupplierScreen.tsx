@@ -19,15 +19,13 @@ import ImportSupplierMapping from '@/domains/purchasing/components/ImportSupplie
 export type DataSupplierProps = {
   /** link tombol Detail Barang, khusus divisi */
   detailHref: (id: number) => string;
-  /** kelas halaman aktif pada paginasi */
-  paginationActiveClass: string;
 };
 
 const emptyForm: { code: string; name: string; bank: string; npwp: string; pic: string; phone: string; address: string; pajak: Pajak } = {
   code: '', name: '', bank: '', npwp: '', pic: '', phone: '', address: '', pajak: 'NON_PKP',
 };
 
-export default function DataSupplierScreen({ detailHref, paginationActiveClass }: DataSupplierProps) {
+export default function DataSupplierScreen({ detailHref }: DataSupplierProps) {
   const canCreate = useCan('supplier.create');
   const canUpdate = useCan('supplier.update');
   const canDelete = useCan('supplier.delete');
@@ -225,7 +223,7 @@ export default function DataSupplierScreen({ detailHref, paginationActiveClass }
             </tbody>
           </table>
         </div>
-        <Pagination page={page} pageSize={20} total={loaded?.total ?? 0} onPageChange={setPage} activeClass={paginationActiveClass} />
+        <Pagination page={page} pageSize={20} total={loaded?.total ?? 0} onPageChange={setPage} />
       </div>
 
       {/* Modal Tambah/Edit Data */}

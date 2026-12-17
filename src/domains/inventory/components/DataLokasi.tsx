@@ -66,11 +66,7 @@ export default function DataLokasiGudang() {
   return <DataLokasi />;
 }
 
-export function DataLokasi({
-  paginationActiveClass = 'bg-orange-500 text-white border-orange-500',
-}: {
-  paginationActiveClass?: string;
-}) {
+export function DataLokasi() {
   const canDelete = useCan('location.delete');
   const canCreate = useCan('location.create');
   const canUpdate = useCan('location.update');
@@ -377,7 +373,7 @@ export function DataLokasi({
             </table>
           </div>
         </div>
-        <Pagination page={page} pageSize={pageSize} total={loaded?.total ?? 0} onPageChange={(p) => leaveRows(() => setPage(p))} activeClass={paginationActiveClass} />
+        <Pagination page={page} pageSize={pageSize} total={loaded?.total ?? 0} onPageChange={(p) => leaveRows(() => setPage(p))} />
       </div>
 
       {pendingLeave && (

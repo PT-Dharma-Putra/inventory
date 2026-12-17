@@ -212,7 +212,7 @@ export default function MasterLookup({ config }: { config: LookupConfig }) {
             </tbody>
           </table>
         </div>
-        <Pagination page={page} pageSize={pageSize} total={data?.total ?? 0} onPageChange={(p) => leaveRows(() => setPage(p))} activeClass="bg-indigo-600 text-white border-indigo-600" />
+        <Pagination page={page} pageSize={pageSize} total={data?.total ?? 0} onPageChange={(p) => leaveRows(() => setPage(p))} />
       </div>
 
       {open && (

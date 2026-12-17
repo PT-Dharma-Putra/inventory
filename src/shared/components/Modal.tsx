@@ -1,11 +1,17 @@
 // shared/components/Modal.tsx
 "use client";
 
-import React, { useEffect } from 'react';
+import React from 'react';
+import { Dialog as DialogPrimitive } from '@base-ui/react/dialog';
 import { X } from 'lucide-react';
+import { Dialog, DialogOverlay, DialogPortal, DialogTitle } from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 
 const SIZE = { sm: 'max-w-sm', md: 'max-w-lg', lg: 'max-w-3xl', xl: 'max-w-5xl' };
 
+// Modal bersama di atas Dialog shadcn (Base UI): fokus terkunci, Esc hanya menutup modal paling atas,
+// fokus kembali ke pemicu saat ditutup. Dirender selama komponen ini terpasang; tutup lewat onClose.
 export default function Modal({ title, onClose, children, footer, size = 'md' }: {
   title: React.ReactNode;
   onClose: () => void;
@@ -13,25 +19,27 @@ export default function Modal({ title, onClose, children, footer, size = 'md' }:
   footer?: React.ReactNode;
   size?: keyof typeof SIZE;
 }) {
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [onClose]);
-
-  // Modal bisa dirender di dalam baris tabel; penanda ini dipakai handler klik baris agar klik di overlay tidak menavigasi.
   return (
-    <div data-row-click-ignore className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gray-900/40 backdrop-blur-sm animate-in fade-in duration-200">
-      <div role="dialog" aria-modal="true" className={`relative w-full ${SIZE[size]} max-h-[90vh] overflow-y-auto bg-white rounded-2xl p-6 sm:p-8 shadow-2xl animate-in zoom-in-95 duration-200`}>
-        <div className="flex items-start justify-between gap-4 mb-6">
-          <h2 className="text-xl font-bold text-gray-900 uppercase tracking-wide">{title}</h2>
-          <button type="button" onClick={onClose} aria-label="Tutup" className="shrink-0 w-8 h-8 flex items-center justify-center rounded-full bg-gray-50 text-gray-400 hover:bg-gray-100 hover:text-gray-700 transition-colors">
-            <X className="h-4 w-4" strokeWidth={2.5} />
-          </button>
-        </div>
-        {children}
-        {footer && <div className="flex justify-end gap-3 mt-6">{footer}</div>}
-      </div>
-    </div>
+    <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
+      <DialogPortal>
+        <DialogOverlay className="bg-gray-900/40" />
+        <DialogPrimitive.Popup
+          data-slot="dialog-content"
+          className={cn(
+            'fixed top-1/2 left-1/2 z-50 w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 max-h-[90vh] overflow-y-auto rounded-xl bg-white p-6 text-sm text-gray-700 shadow-xl outline-none duration-150 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95',
+            SIZE[size],
+          )}
+        >
+          <div className="flex items-start justify-between gap-4 mb-5">
+            <DialogTitle className="text-base font-semibold leading-6 text-gray-900">{title}</DialogTitle>
+            <DialogPrimitive.Close render={<Button variant="ghost" size="icon-sm" aria-label="Tutup" className="-mr-2 -mt-1 text-gray-500" />}>
+              <X />
+            </DialogPrimitive.Close>
+          </div>
+          {children}
+          {footer && <div className="flex justify-end gap-2 mt-6">{footer}</div>}
+        </DialogPrimitive.Popup>
+      </DialogPortal>
+    </Dialog>
   );
 }

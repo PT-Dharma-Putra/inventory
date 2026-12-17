@@ -586,7 +586,7 @@ export default function UserManagementPage() {
             </tbody>
           </table>
         </div>
-        <Pagination page={page} pageSize={20} total={loaded?.total ?? 0} onPageChange={setPage} activeClass="bg-blue-500 text-white border-blue-500" />
+        <Pagination page={page} pageSize={20} total={loaded?.total ?? 0} onPageChange={setPage} />
       </div>
 
       {restoring && (

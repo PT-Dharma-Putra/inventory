@@ -1,0 +1,56 @@
+"use client";
+
+import { useEffect, useState } from 'react';
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
+  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
+
+type ConfirmOptions = {
+  title: string;
+  description?: string;
+  confirmLabel?: string;
+  cancelLabel?: string;
+  destructive?: boolean;
+};
+type Pending = ConfirmOptions & { resolve: (ok: boolean) => void };
+
+let show: ((p: Pending) => void) | null = null;
+
+// Pengganti window.confirm: `if (!(await confirmAction({ title: 'Hapus barang?', destructive: true }))) return;`
+// Butuh <ConfirmHost /> terpasang (root layout). Tanpa host, jatuh ke window.confirm.
+export function confirmAction(options: ConfirmOptions): Promise<boolean> {
+  if (!show) return Promise.resolve(window.confirm(options.description ? `${options.title}\n\n${options.description}` : options.title));
+  return new Promise((resolve) => show!({ ...options, resolve }));
+}
+
+export default function ConfirmHost() {
+  const [pending, setPending] = useState<Pending | null>(null);
+
+  useEffect(() => {
+    show = setPending;
+    return () => { show = null; };
+  }, []);
+
+  const close = (ok: boolean) => {
+    pending?.resolve(ok);
+    setPending(null);
+  };
+
+  return (
+    <AlertDialog open={pending !== null} onOpenChange={(open) => { if (!open) close(false); }}>
+      <AlertDialogContent className="bg-white p-6 shadow-xl">
+        <AlertDialogHeader>
+          <AlertDialogTitle className="text-base font-semibold text-gray-900">{pending?.title}</AlertDialogTitle>
+          {pending?.description && <AlertDialogDescription className="text-sm text-gray-600">{pending.description}</AlertDialogDescription>}
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel onClick={() => close(false)}>{pending?.cancelLabel ?? 'Batal'}</AlertDialogCancel>
+          <AlertDialogAction variant={pending?.destructive ? 'destructive' : 'default'} onClick={() => close(true)}>
+            {pending?.confirmLabel ?? 'Ya, lanjutkan'}
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  );
+}
