@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight, Image as ImageIcon, MessageSquare, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, MessageSquare, X } from "lucide-react";
 import { fileUrl } from "@/shared/lib/api-client";
 import { useApiData } from "@/shared/lib/use-api-data";
 import Pagination from "@/shared/components/Pagination";
@@ -146,10 +146,12 @@ export default function LaporanMasalah() {
                     <td className="px-5 py-4">
                       <div className="flex items-center gap-3 text-gray-400">
                         {r.screenshot && (
-                          <span title="Ada screenshot">
-                            <ImageIcon className="h-4 w-4" aria-hidden />
-                            <span className="sr-only">Ada screenshot</span>
-                          </span>
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            src={fileUrl(r.screenshot.thumb)}
+                            alt={`Screenshot laporan ${r.id}`}
+                            className="h-12 w-16 shrink-0 rounded-lg border border-gray-100 object-cover"
+                          />
                         )}
                         {r.itNote && (
                           <span className="text-indigo-500" title="Ada catatan IT">
