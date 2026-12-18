@@ -65,7 +65,7 @@ const FIELDS: Record<string, string> = {
   notes: "Catatan",
 };
 
-const tableLabel = (t: string) => TABLES[t] ?? t;
+export const tableLabel = (t: string) => TABLES[t] ?? t;
 // camelCase / snake_case key to "Sentence case" when it has no label.
 const fieldLabel = (k: string) =>
   FIELDS[k] ?? k.replace(/_/g, " ").replace(/([a-z])([A-Z])/g, "$1 $2").replace(/^./, (c) => c.toUpperCase());

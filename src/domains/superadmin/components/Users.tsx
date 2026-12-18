@@ -1,5 +1,6 @@
 "use client";
 
+import { useUrlFilter } from '@/shared/hooks/useUrlFilter';
 import { Button } from "@/components/ui/button";
 import { usePageSize } from '@/shared/lib/use-page-size';
 import React, { useState, useEffect } from "react";
@@ -71,7 +72,10 @@ export default function UserManagementPage() {
   const [showModal, setShowModal] = useState(false);
   const { detailNo: detailId, show: setDetailId } = useDetailParam();
   const [searchTerm, setSearchTerm] = useState("");
-  const [onlyIncomplete, setOnlyIncomplete] = useState(false);
+  // ?identity=incomplete (tautan dari dashboard Superadmin) langsung menyaring akun yang identitasnya belum lengkap.
+  const [identityParam, setIdentityParam] = useUrlFilter<'incomplete'>('identity', ['incomplete']);
+  const onlyIncomplete = identityParam === 'incomplete';
+  const setOnlyIncomplete = (on: boolean) => setIdentityParam(on ? 'incomplete' : '');
   const [showDeleted, setShowDeleted] = useState(false);
   // Pulihkan dialog, opened when the originals were taken by another account (409).
   const [restoring, setRestoring] = useState<UserAccount | null>(null);

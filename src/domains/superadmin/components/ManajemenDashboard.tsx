@@ -17,6 +17,7 @@ import type { ItemListRow } from "@/domains/inventory/types";
 import { ArrowRight } from "lucide-react";
 import { NAV_DIVISIONS, isNavVisible } from "@/domains/auth/nav";
 import { useAuthUser } from "@/domains/auth/user-context";
+import { tableLabel } from "./LogAktivitas";
 import { formatRupiahRingkas } from "@/shared/lib/format-rupiah";
 import { ICON_TONE } from "@/domains/auth/components/SidebarNav";
 import {
@@ -66,9 +67,19 @@ function PengajuanEdit() {
   );
 }
 
-export function LogTerbaru() {
+// Kode/nama barang dari isi log bila ada (nilai baru dulu, lalu lama).
+const recordName = (r: { newValues: unknown; oldValues: unknown }) => {
+  for (const v of [r.newValues, r.oldValues]) {
+    const o = v && typeof v === "object" ? (v as Record<string, unknown>) : null;
+    const s = o && (o.code || o.name || o.noTransaksi || o.username);
+    if (typeof s === "string" && s) return s;
+  }
+  return null;
+};
+
+export function LogTerbaru({ limit = 10 }: { limit?: number }) {
   const router = useRouter();
-  const { data, loading, error } = useApiData(() => listAuditLogs({ pageSize: 10 }), "mgmt-logs");
+  const { data, loading, error } = useApiData(() => listAuditLogs({ pageSize: limit }), `mgmt-logs-${limit}`);
   const rows = data?.rows ?? [];
   return (
     <QueueCard title="Aktivitas terbaru" href={LOG_PATH} loading={loading} error={error} hasRows={rows.length > 0} empty="Belum ada aktivitas.">
@@ -80,7 +91,7 @@ export function LogTerbaru() {
           { key: "at", label: "Waktu", className: "whitespace-nowrap", render: (r) => formatDateTime(r.createdAt) },
           { key: "user", label: "Pengguna", render: (r) => r.username ?? "Pengguna terhapus" },
           { key: "action", label: "Aksi", render: (r) => { const a = ACTIONS[r.action]; return a ? <StatusBadge tone={a.tone}>{a.label}</StatusBadge> : r.action; } },
-          { key: "table", label: "Data", render: (r) => <>{r.tableName} <span className="text-gray-400">#{r.recordId}</span></> },
+          { key: "table", label: "Data", render: (r) => <>{tableLabel(r.tableName)} <span className="text-gray-400">{recordName(r) ?? `#${r.recordId}`}</span></> },
         ]}
       />
     </QueueCard>

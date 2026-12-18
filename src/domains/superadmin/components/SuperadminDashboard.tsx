@@ -23,7 +23,7 @@ const LOG_PATH = "/dashboard/superadmin/log-aktivitas";
 // Aktivitas 7 hari dibaca paling banyak 5 halaman x 100 baris; lebih dari itu dihitung dari yang terbaru.
 const LOG_PAGES = 5;
 const LOG_PAGE_SIZE = 100;
-const NO_DIVISION = "Tanpa divisi";
+const NO_DIVISION = "Superadmin / tanpa divisi";
 
 const isoDaysAgo = (n: number) => {
   const d = new Date();
@@ -62,14 +62,17 @@ async function loadUsage() {
   }
   const cutoff = Date.now() - 30 * 86400000;
   const tidakAktif = users.filter((u) => !u.deactivatedAt && new Date(u.lastActiveAt ?? u.createdAt ?? 0).getTime() < cutoff).length;
+  const roleOf = new Map(users.map((u) => [u.username, u.roleName]));
   const lastActive = new Map(users.map((u) => [u.username, u.lastActiveAt]));
   const sorted = <K,>(m: Map<K, number>) => [...m].sort((a, b) => b[1] - a[1]);
+  // Akun tanpa divisi (superadmin/admin) selalu paling bawah.
+  const divisi = sorted(perDivisi).sort((a, b) => Number(a[0] === NO_DIVISION) - Number(b[0] === NO_DIVISION));
   return {
     sampled: logs.length,
     total: first.total,
     tidakAktif,
-    perDivisi: sorted(perDivisi).map(([label, value]) => ({ label, value })),
-    topUsers: sorted(perUser).slice(0, 5).map(([label, value]) => ({ label, value, sub: `${domainOf.get(label) ?? NO_DIVISION} · aktif ${relativeTime(lastActive.get(label)).toLowerCase()}` })),
+    perDivisi: divisi.map(([label, value]) => ({ label, value })),
+    topUsers: sorted(perUser).slice(0, 5).map(([label, value]) => ({ label, value, sub: `${domainOf.get(label) === undefined || domainOf.get(label) === NO_DIVISION ? roleOf.get(label) ?? "Superadmin" : domainOf.get(label)} · aktif ${relativeTime(lastActive.get(label)).toLowerCase()}` })),
   };
 }
 
@@ -80,8 +83,8 @@ function Bars({ rows }: { rows: { label: string; value: number; sub?: string }[]
   return (
     <ul className="space-y-2 p-4">
       {rows.map((r) => (
-        <li key={r.label} className="grid grid-cols-[8rem_1fr_3rem] items-center gap-3 text-sm">
-          <span className="truncate text-gray-700" title={r.sub ? `${r.label} (${r.sub})` : r.label}>{r.label}{r.sub && <span className="text-xs text-gray-400"> {r.sub}</span>}</span>
+        <li key={r.label} className="grid grid-cols-[10rem_1fr_3rem] items-center gap-3 text-sm">
+          <span className="text-gray-700"><span className="block break-words">{r.label}</span>{r.sub && <span className="block text-xs text-gray-400">{r.sub}</span>}</span>
           <div className="h-2 rounded bg-gray-100"><div className="h-2 rounded bg-primary" style={{ width: `${(r.value / max) * 100}%` }} /></div>
           <span className="text-right font-semibold text-gray-900">{fmt(r.value)}</span>
         </li>
@@ -96,6 +99,7 @@ function UsageCard({ title, usage, pick, empty }: { title: string; usage: Return
   return (
     <QueueCard title={title} href={LOG_PATH} loading={usage.loading} error={usage.error} hasRows={rows.length > 0} empty={empty}>
       <Bars rows={rows} />
+      {rows.length === 1 && rows[0].label === NO_DIVISION && <p className="px-4 pb-3 text-xs text-gray-500">Belum ada aktivitas divisi dalam 7 hari.</p>}
       {capped && <p className="px-4 pb-3 text-xs text-gray-500">Berdasarkan {fmt(usage.data!.sampled)} aktivitas terbaru dari {fmt(usage.data!.total)}.</p>}
     </QueueCard>
   );
@@ -130,35 +134,26 @@ function AlertRow({ a }: { a: Alert }) {
     : <div role="alert" className={`rounded-md border px-3 py-2 ${cls}`}>{body}</div>;
 }
 
-// Tier 1: hanya yang butuh tindakan; bila kosong cukup satu baris tenang.
-function NeedsAction({ alerts, settled }: { alerts: Alert[]; settled: boolean }) {
-  if (alerts.length === 0) {
-    return (
-      <p className="mb-(--section-gap) flex items-center gap-2 text-sm text-gray-600" aria-live="polite">
-        <span className={`h-2 w-2 rounded-full ${settled ? "bg-green-500" : "bg-gray-300"}`} />
-        {settled ? "Semua normal" : "Memeriksa..."}
-      </p>
-    );
-  }
+// Tier 1+2: satu kartu status; keadaan keseluruhan di kiri, fakta ringkas di kanan, tindakan di bawahnya.
+function StatusCard({ sys, alerts, settled }: { sys: SystemState; alerts: Alert[]; settled: boolean }) {
+  const red = alerts.some((a) => a.tone === "red");
+  const state = !settled ? { text: "Memeriksa...", dot: "bg-gray-300", cls: "text-gray-600" }
+    : red ? { text: "Ada gangguan", dot: "bg-red-500", cls: "text-red-700" }
+    : alerts.length ? { text: "Perlu perhatian", dot: "bg-amber-500", cls: "text-amber-700" }
+    : { text: "Semua normal", dot: "bg-green-500", cls: "text-green-700" };
+  const ok = sys.kind === "ok" ? sys.status : null;
   return (
-    <section className="mb-(--section-gap) space-y-2" aria-label="Perlu tindakan">
-      <h2 className="mb-2 text-sm font-semibold text-gray-900">Perlu tindakan</h2>
-      {alerts.map((a) => <AlertRow key={a.key} a={a} />)}
+    <section className="mb-(--section-gap) rounded-lg border border-gray-200 bg-white px-4 py-3" aria-label="Status sistem">
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1">
+        <p className={`flex items-center gap-2 text-sm font-semibold ${state.cls}`} aria-live="polite"><span className={`h-2 w-2 rounded-full ${state.dot}`} />{state.text}</p>
+        {ok && (
+          <p className="text-sm text-gray-600">
+            API {ok.api.status === "ok" ? "normal" : "bermasalah"} · Database {ok.database.status === "down" ? "tidak terhubung" : `${ok.database.latencyMs} ms`} · Uptime {uptime(ok.uptimeSeconds)} (sejak {dateId(ok.startedAt)})
+          </p>
+        )}
+      </div>
+      {alerts.length > 0 && <div className="mt-3 space-y-2" aria-label="Perlu tindakan">{alerts.map((a) => <AlertRow key={a.key} a={a} />)}</div>}
     </section>
-  );
-}
-
-// Tier 2: baris status ringkas.
-function HealthStrip({ sys }: { sys: SystemState }) {
-  if (sys.kind !== "ok") return null;
-  const { api, database, startedAt, uptimeSeconds } = sys.status;
-  const dot = database.status === "ok" ? "bg-green-500" : database.status === "slow" ? "bg-amber-500" : "bg-red-500";
-  return (
-    <div className="mb-(--section-gap) flex flex-wrap gap-x-6 gap-y-1 rounded-lg border border-gray-200 bg-white px-4 py-2.5 text-sm text-gray-700">
-      <span className="flex items-center gap-2"><span className="h-2 w-2 rounded-full bg-green-500" />API {api.status === "ok" ? "normal" : "bermasalah"}</span>
-      <span className="flex items-center gap-2"><span className={`h-2 w-2 rounded-full ${dot}`} />Database {database.status === "down" ? "tidak terhubung" : `${database.latencyMs} ms`}</span>
-      <span>Aktif {uptime(uptimeSeconds)} (sejak {dateId(startedAt)})</span>
-    </div>
   );
 }
 
@@ -196,7 +191,7 @@ function SystemInfo({ sys, counts }: { sys: SystemState; counts: { roles?: numbe
 }
 
 // Dashboard superadmin (pemilik sistem), berurutan menurut hierarki informasi:
-// 1) Perlu tindakan, 2) Kesehatan dan aktivitas, 3) Informasi sistem. Tiap blok dimuat sendiri.
+// 1) Status dan tindakan, 2) Aktivitas, 3) Informasi sistem. Tiap blok dimuat sendiri.
 export default function SuperadminDashboard() {
   const today = todayIso();
   const sys = useSystemStatus();
@@ -233,24 +228,21 @@ export default function SuperadminDashboard() {
     <div className="animate-in fade-in duration-500">
       <PageTitle title="Dashboard superadmin" description="Kondisi sistem: yang perlu ditindak, kesehatan dan aktivitas, lalu informasi sistem." />
 
-      <NeedsAction alerts={alerts} settled={settled} />
-
-      <h2 className="mb-2 text-sm font-semibold text-gray-900">Kesehatan dan aktivitas</h2>
-      <HealthStrip sys={sys} />
+      <StatusCard sys={sys} alerts={alerts} settled={settled} />
 
       <div className="mb-(--section-gap) grid grid-cols-1 gap-(--section-gap) sm:grid-cols-2 lg:grid-cols-4">
         <StatCard label="Pengguna aktif" value={active.data !== undefined ? fmt(active.data) : undefined} error={active.error} href={USERS_PATH} />
         <StatCard label="Aktivitas hari ini" value={logToday.data !== undefined ? fmt(logToday.data) : undefined} error={logToday.error} href={LOG_PATH} />
         <StatCard label="Tidak aktif > 30 hari" value={idle.data !== undefined ? fmt(idle.data) : undefined} error={idle.error} href={USERS_PATH} />
-        <StatCard label="Nonaktif / identitas belum lengkap" value={inactive.data !== undefined && incomplete.data !== undefined ? `${fmt(inactive.data)} / ${fmt(incomplete.data)}` : undefined} error={inactive.error || incomplete.error} href={USERS_PATH} />
+        <StatCard label="Akun nonaktif" value={inactive.data !== undefined ? fmt(inactive.data) : undefined} error={inactive.error} href={USERS_PATH} />
       </div>
 
-      <div className="mb-(--section-gap) grid grid-cols-1 gap-(--section-gap) lg:grid-cols-2">
+      <div className="mb-(--section-gap) grid grid-cols-1 items-start gap-(--section-gap) lg:grid-cols-2">
         <UsageCard title="Pemakaian per divisi (7 hari)" usage={usage} pick={(u) => u.perDivisi} empty="Belum ada aktivitas dalam 7 hari." />
         <UsageCard title="Pengguna paling aktif (7 hari)" usage={usage} pick={(u) => u.topUsers} empty="Belum ada aktivitas dalam 7 hari." />
       </div>
 
-      <div className="mb-(--section-gap) grid grid-cols-1 gap-(--section-gap) lg:grid-cols-2">
+      <div className="mb-(--section-gap) grid grid-cols-1 items-start gap-(--section-gap) lg:grid-cols-2">
         <QueueCard title="Kualitas data master" href={BARANG_PATH} loading={items.loading} error={items.error} hasRows empty="">
           <ul className="divide-y divide-gray-100">
             {quality.map((q) => {
@@ -264,9 +256,15 @@ export default function SuperadminDashboard() {
                 </li>
               );
             })}
+            <li>
+              <Link href={`${USERS_PATH}?identity=incomplete`} className="flex items-center justify-between px-4 py-2.5 text-sm hover:bg-gray-50">
+                <span className="text-gray-700">Pengguna identitas belum lengkap</span>
+                <span className={incomplete.data ? "font-semibold text-gray-900" : "text-gray-400"}>{incomplete.error ? "-" : fmt(incomplete.data ?? 0)}</span>
+              </Link>
+            </li>
           </ul>
         </QueueCard>
-        <LogTerbaru />
+        <LogTerbaru limit={5} />
       </div>
 
       <SystemInfo sys={sys} counts={{ roles: roles.data, domains: domains.data }} />
