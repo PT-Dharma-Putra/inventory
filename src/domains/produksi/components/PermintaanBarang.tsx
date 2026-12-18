@@ -14,6 +14,7 @@ import DetailSheet from '@/shared/components/DetailSheet';
 import { useDetailParam } from "@/shared/hooks/useDetailParam";
 import ScrollableTable, { STICKY_HEAD_CLASS } from '@/shared/components/ScrollableTable';
 import { cn } from '@/lib/utils';
+import SortableTh, { useSort } from '@/shared/components/SortableTh';
 import Pagination from '@/shared/components/Pagination';
 import StatusBadge from '@/shared/components/StatusBadge';
 import SelectionBanner from '@/shared/components/SelectionBanner';
@@ -47,10 +48,11 @@ function PermintaanBarangScreen() {
   const [actionError, setActionError] = useState('');
   const [search, setSearch] = useState('');
   const query = useDebouncedValue(search.trim());
-  const [page, setPage] = usePage(query);
+  const { sort, toggle, params: sortParams } = useSort();
+  const [page, setPage] = usePage(`${query}|${sort?.by}|${sort?.dir}`);
   const { data, loading, error, reload } = useApiData(
-    () => canView ? listMaterialRequests({ search: query || undefined, page, pageSize: pageSize }) : Promise.resolve(null),
-    `produksi-material-requests|${canView}|${query}|${page}`,
+    () => canView ? listMaterialRequests({ search: query || undefined, ...sortParams, page, pageSize: pageSize }) : Promise.resolve(null),
+    `produksi-material-requests|${canView}|${query}|${JSON.stringify(sortParams)}|${page}`,
     'Gagal memuat permintaan barang.',
   );
   useClampPage(page, data?.total ?? 0, pageSize, setPage);
@@ -74,7 +76,7 @@ function PermintaanBarangScreen() {
     setPrinting(true);
     setPrintNotice(null);
     try {
-      const chosen = selection.size > 0 ? selection.rows : await fetchAllPages((page, pageSize) => listMaterialRequests({ search: query || undefined, page, pageSize }));
+      const chosen = selection.size > 0 ? selection.rows : await fetchAllPages((page, pageSize) => listMaterialRequests({ search: query || undefined, ...sortParams, page, pageSize }));
       if (chosen.length === 0) {
         setPrintNotice({ error: false, text: 'Tidak ada permintaan barang untuk dicetak.' });
         return;
@@ -144,7 +146,7 @@ function PermintaanBarangScreen() {
               <thead className={`${STICKY_HEAD_CLASS} ${THEAD}`}><tr>
                 {canPrint && <th scope="col" {...at(0, TH, true)}><input type="checkbox" aria-label="Centang semua permintaan di halaman ini" checked={selection.allSelected(rows)} disabled={printing || loading || searchPending || !!error || rows.length === 0} onChange={() => { selection.toggleMany(rows); setPrintNotice(null); }} className="w-4 h-4 accent-primary" /></th>}
                 <th scope="col" {...at(o, cn(TH, 'px-1'), true)} />
-                {['SPK', 'Tanggal', 'Klien', 'Item Produksi', 'Group Tukang', 'Status'].map((label, k) => <th key={label} scope="col" {...at(o + 1 + k, TH, true)}>{label}</th>)}
+                {([['SPK', 'spk'], ['Tanggal', 'requestDate'], ['Klien', 'clientName'], ['Item Produksi', 'productionItem'], ['Group Tukang', 'toolGroup'], ['Status', 'status']] as const).map(([label, key], k) => <SortableTh key={label} label={label} sortKey={key} sort={sort} onSort={toggle} {...at(o + 1 + k, TH, true)} />)}
               </tr></thead>
               <tbody>
                 {loading ? <tr><td colSpan={canPrint ? 8 : 7} className={TD_EMPTY}>Memuat permintaan barang...</td></tr> : error ? null : !data?.rows.length ? <tr><td colSpan={canPrint ? 8 : 7} className={TD_EMPTY}>Belum ada permintaan barang.</td></tr> : data.rows.map((request, index) => {

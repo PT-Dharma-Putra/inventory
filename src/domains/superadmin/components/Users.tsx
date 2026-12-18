@@ -503,9 +503,8 @@ export default function UserManagementPage() {
       <ScrollableTable ariaLabel="Tabel user" reserve={80}>
         <DataTable
           stickyHeader
-          pinLeft={2}
+          pinLeft={1}
           columns={[
-            { key: "no", label: "No", width: "56px", className: "text-xs text-gray-500", render: (user) => (page - 1) * 20 + users.indexOf(user) + 1 },
             {
               key: "fullName",
               label: "Nama Lengkap",

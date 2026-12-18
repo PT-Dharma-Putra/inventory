@@ -3,7 +3,7 @@
 import DatePicker from '@/shared/components/DatePicker';
 import { monthStart, todayIso } from '@/domains/inventory/date';
 import { usePageSize } from '@/shared/lib/use-page-size';
-import { PIN_TINT, pin, TABLE, TD, TD_EMPTY, TH, THEAD, TR } from '@/shared/components/table-styles';
+import { PIN_TINT, pin, rowOpen, TABLE, TD, TD_EMPTY, TH, THEAD, TR } from '@/shared/components/table-styles';
 import ListToolbar from '@/shared/components/ListToolbar';
 import ScrollableTable, { STICKY_HEAD_CLASS } from '@/shared/components/ScrollableTable';
 import SelectAllCheckbox from '@/shared/components/SelectAllCheckbox';
@@ -23,6 +23,9 @@ import { cetakHtml } from '@/shared/lib/print-html';
 import { formatDate, formatDateTime } from '@/shared/lib/format-date';
 import SelectField from '@/shared/components/SelectField';
 import PageTitle from '@/shared/components/PageTitle';
+import DetailSheet from '@/shared/components/DetailSheet';
+import DetailFields from '@/shared/components/DetailFields';
+import { detailNav, useDetailParam } from '@/shared/hooks/useDetailParam';
 
 type TipeMutasi = 'Masuk' | 'Keluar';
 
@@ -74,6 +77,7 @@ export default function RekapMutasiBarang() {
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [exporting, setExporting] = useState(false);
   const [showFilter, setShowFilter] = useState(false);
+  const detail = useDetailParam();
 
   const filters = {
     tipe: filterTipe || undefined,
@@ -106,6 +110,7 @@ export default function RekapMutasiBarang() {
   // The location filter of /reports/mutations uses the location code, same as `code` in GET /locations.
   const lokasiOptions = (locations ?? []).map((l) => l.code).sort();
 
+  const { index: detailIndex, row: detailRow, prev, next } = detailNav(filteredData, (r) => r.id, detail.detailId);
   const checkedRows = filteredData.filter((item) => selectedIds.has(item.id));
   const allChecked = filteredData.length > 0 && checkedRows.length === filteredData.length;
 
@@ -287,7 +292,8 @@ export default function RekapMutasiBarang() {
             {filteredData.map((item) => (
               <tr
                 key={item.id}
-                className={cn(TR, 'group transition-colors', selectedIds.has(item.id) && PIN_TINT)}
+                {...rowOpen(() => detail.show(item.id))}
+                className={cn(TR, 'group transition-colors cursor-pointer', (selectedIds.has(item.id) || item.id === detail.detailId) && PIN_TINT)}
               >
                 <td {...at(0, cn(TD, 'text-center'))}>
                   <input
@@ -319,6 +325,28 @@ export default function RekapMutasiBarang() {
         </table>
       </ScrollableTable>
       <Pagination page={page} pageSize={pageSize} total={total} onPageChange={(next) => setPageState({ key: filterKey, page: next })} />
+
+      {detailRow && (
+        <DetailSheet
+          open
+          onOpenChange={(open) => { if (!open) detail.closeDetail(); }}
+          title={detailRow.namaItem}
+          subtitle={`${detailRow.tipe} · ${formatTanggalJam(detailRow.tanggal)}`}
+          position={{ index: detailIndex, total: filteredData.length }}
+          onPrev={prev ? () => detail.setDetail(prev.id) : undefined}
+          onNext={next ? () => detail.setDetail(next.id) : undefined}
+        >
+          <DetailFields items={[
+            ['Tanggal & jam', formatTanggalJam(detailRow.tanggal)],
+            ['Tipe', detailRow.tipe],
+            ['No. referensi SPK', detailRow.noReferensiSpk],
+            ['Kode barang', detailRow.kodeBarang],
+            ['Nama item', detailRow.namaItem],
+            ['Lokasi', detailRow.lokasi],
+            ['Qty mutasi', `${detailRow.tipe === 'Masuk' ? '+' : '−'} ${formatAngka(detailRow.qty)}`],
+          ]} />
+        </DetailSheet>
+      )}
     </div>
   );
 }

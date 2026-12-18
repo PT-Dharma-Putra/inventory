@@ -5,6 +5,11 @@ import { usePageSize } from '@/shared/lib/use-page-size';
 import React, { useState } from 'react';
 import { useCan } from '@/domains/auth/user-context';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { toast } from 'sonner';
+import { ExportExcellButton } from '@/shared/components/Tombol';
+import { exportToExcel } from '@/shared/lib/export-excel';
+import { fetchAllPagesResult } from '@/shared/lib/fetch-all';
 import { Plus } from 'lucide-react';
 import { alokasiBarangPath, buat_spk_internal_path, type StatusBarang } from '@/domains/ppic/data/spk-internal';
 import { listSpkInternal } from '@/domains/ppic/api';
@@ -26,6 +31,8 @@ export default function SpkInternalMutasiStokPPIC() {
   const pageSize = usePageSize();
   const canCreate = useCan('spk-internal.create');
   const canAllocate = useCan('spk-internal.allocate');
+  const router = useRouter();
+  const [exporting, setExporting] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [filterStatus, setFilterStatus] = useState<'' | StatusBarang>('');
 
@@ -41,6 +48,25 @@ export default function SpkInternalMutasiStokPPIC() {
   const rows = result?.rows ?? [];
   const total = result?.total ?? 0;
   const summary = result?.summary ?? { totalBuffer: 0, stockUnallocated: 0, dialokasikan: 0 };
+
+  // Ekspor mengambil semua baris yang lolos filter, bukan hanya halaman ini.
+  const handleExport = async () => {
+    setExporting(true);
+    try {
+      toast.info(`Menyiapkan ${total.toLocaleString('id-ID')} baris…`);
+      const all = (await fetchAllPagesResult((p, size) => listSpkInternal({ ...filters, page: p, pageSize: size }))).rows;
+      await exportToExcel({
+        filename: 'SPK_Internal.xlsx',
+        sheetName: 'SPK Internal',
+        headers: ['No. SPK Internal', 'SKU', 'Nama Barang', 'Periode Pembuatan', 'Total Stock', 'Total Stock Bisa Pakai', 'Status'],
+        rows: all.map((r) => [r.noSpk, r.sku, r.namaBarang, r.periode, r.totalStock, r.totalBisaPakai, r.status]),
+      });
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Gagal mengekspor SPK internal.');
+    } finally {
+      setExporting(false);
+    }
+  };
 
   const SUMMARY: [string, string][] = [
     ['Total Item Buffer Stock', `${summary.totalBuffer} pcs`],
@@ -75,6 +101,7 @@ export default function SpkInternalMutasiStokPPIC() {
         onSearchChange={setSearchQuery}
         placeholder="Cari kode barang"
         searchLabel="Cari kode barang"
+        actions={<ExportExcellButton onClick={() => void handleExport()} disabled={exporting || loading || rows.length === 0} />}
       >
         <SelectField
           aria-label="Status"
@@ -90,6 +117,7 @@ export default function SpkInternalMutasiStokPPIC() {
           className="min-w-240"
           pinLeft={1}
           pinRight={1}
+          onRowClick={canAllocate ? (item) => router.push(alokasiBarangPath(item.id)) : undefined}
           columns={[
             { key: 'noSpk', label: 'No. SPK Internal', width: '180px', className: 'font-medium text-gray-800' },
             { key: 'barang', label: 'SKU & Nama Barang', width: '260px', render: (item) => `${item.sku} - ${item.namaBarang}` },

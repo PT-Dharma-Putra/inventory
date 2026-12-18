@@ -6,6 +6,11 @@ import FilterChip from '@/shared/components/FilterChip';
 import { usePageSize } from '@/shared/lib/use-page-size';
 import React, { useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { toast } from 'sonner';
+import { useSort } from '@/shared/components/SortableTh';
+import { ExportExcellButton } from '@/shared/components/Tombol';
+import { exportToExcel } from '@/shared/lib/export-excel';
 import DataTable from '@/shared/components/DataTable';
 import { buttonVariants } from '@/components/ui/button';
 import { FilterToggle } from '@/domains/inventory/components/data-barang/DataBarangToolbar';
@@ -67,6 +72,9 @@ export function RekapPembelianReport({
   showFilters?: boolean;
 }) {
   const pageSize = usePageSize();
+  const router = useRouter();
+  const { sort, toggle, params: sortParams } = useSort();
+  const [exporting, setExporting] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [showFilter, setShowFilter] = useState(false);
   const [day, setDay] = useState('');
@@ -79,21 +87,25 @@ export function RekapPembelianReport({
   const range = toDateRange(day, month, year);
   const activeCount = [day, month, year, statusFilter, arrivalFilter].filter(Boolean).length;
   const search = searchQuery.trim();
-  const filterKey = JSON.stringify([search, range, statusFilter, arrivalFilter, apiStatus]);
+  const filterKey = JSON.stringify([search, range, statusFilter, arrivalFilter, apiStatus, sortParams]);
   const [page, setPage] = usePage(filterKey);
   // API tidak bisa menyaring kedatangan, dan status mentahnya beda dengan label tampilan,
   // jadi kedua filter itu memuat semua permintaan lalu disaring di sini.
   // shortcut: semua halaman dimuat; pindahkan ke query API bila datanya sudah ribuan.
   const localFilter = Boolean(statusFilter || arrivalFilter);
+  const loadAll = async () => {
+    let rows = await fetchAllPages((p, pageSize) => fetchPermintaanList({ page: p, pageSize, search, status: apiStatus || undefined, ...sortParams, ...range }));
+    if (statusFilter) rows = rows.filter((item) => item.status === statusFilter);
+    if (arrivalFilter) {
+      const pos = await fetchAllPages((p, pageSize) => listPurchaseOrders({ page: p, pageSize }));
+      rows = rows.filter((item) => kedatangan(pos.filter((po) => po.approvalRequestId === item.id)).label === arrivalFilter);
+    }
+    return rows;
+  };
   const { data: result, loading, error } = useApiData(
     async () => {
-      if (!localFilter) return fetchPermintaanList({ page, pageSize, search, status: apiStatus || undefined, ...range });
-      let rows = await fetchAllPages((p, pageSize) => fetchPermintaanList({ page: p, pageSize, search, status: apiStatus || undefined, ...range }));
-      if (statusFilter) rows = rows.filter((item) => item.status === statusFilter);
-      if (arrivalFilter) {
-        const pos = await fetchAllPages((p, pageSize) => listPurchaseOrders({ page: p, pageSize }));
-        rows = rows.filter((item) => kedatangan(pos.filter((po) => po.approvalRequestId === item.id)).label === arrivalFilter);
-      }
+      if (!localFilter) return fetchPermintaanList({ page, pageSize, search, status: apiStatus || undefined, ...sortParams, ...range });
+      const rows = await loadAll();
       return { rows, total: rows.length };
     },
     `${filterKey}|${localFilter ? 'all' : page}`,
@@ -102,6 +114,25 @@ export function RekapPembelianReport({
   const total = result?.total ?? 0;
   const filteredData = (localFilter ? result?.rows.slice((page - 1) * pageSize, page * pageSize) : result?.rows) ?? [];
   type PermintaanRow = (typeof filteredData)[number];
+
+  // Ekspor mengambil semua baris yang lolos filter, bukan hanya halaman ini.
+  const handleExport = async () => {
+    setExporting(true);
+    try {
+      toast.info(`Menyiapkan ${total.toLocaleString('id-ID')} baris…`);
+      const all = localFilter ? await loadAll() : await fetchAllPages((p, size) => fetchPermintaanList({ page: p, pageSize: size, search, status: apiStatus || undefined, ...sortParams, ...range }));
+      await exportToExcel({
+        filename: 'Rekap_Pembelian.xlsx',
+        sheetName: 'Rekap Pembelian',
+        headers: ['Tanggal', 'Divisi Pengajuan', 'Permintaan', 'Status', 'Catatan'],
+        rows: all.map((r) => [formatDate(r.tanggal), r.bagian.trim() || '-', r.barang.map((b) => `${b.namaBarang || '-'} (${b.qty ?? '-'} ${b.satuan || ''})`.trim()).join('; '), r.status, r.catatan ?? '']),
+      });
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Gagal mengekspor rekap pembelian.');
+    } finally {
+      setExporting(false);
+    }
+  };
 
   const idKey = filteredData.map((item) => item.id).join(',');
   const { data: kedatanganMap } = useApiData(
@@ -126,7 +157,10 @@ export function RekapPembelianReport({
           searchValue={searchQuery}
           onSearchChange={setSearchQuery}
           searchLabel="Cari pembelian"
-          actions={showFilters ? <FilterToggle open={showFilter} count={activeCount} onToggle={() => setShowFilter((v) => !v)} /> : undefined}
+          actions={<>
+            <ExportExcellButton onClick={() => void handleExport()} disabled={exporting || loading || filteredData.length === 0} />
+            {showFilters && <FilterToggle open={showFilter} count={activeCount} onToggle={() => setShowFilter((v) => !v)} />}
+          </>}
         >
           {apiStatus && <FilterChip label={`Status: ${STATUS_LABEL[apiStatus]}`} onClear={() => setApiStatus('')} />}
         </ListToolbar>
@@ -154,6 +188,9 @@ export function RekapPembelianReport({
             className={`table-fixed whitespace-nowrap ${splitRequestColumns ? 'min-w-[80rem]' : showKedatangan ? 'min-w-[60rem]' : 'min-w-[52rem]'}`}
             pinLeft={1}
             pinRight={1}
+            sort={sort}
+            onSort={toggle}
+            onRowClick={(item) => router.push(lihatPath(item.id))}
             // Tampilan ringkas (PPIC): barang dibuka di bawah baris. Tampilan terpisah sudah memuat daftar barang di kolomnya.
             expand={splitRequestColumns ? undefined : {
               canExpand: (item) => item.barang.length > 0,
@@ -168,14 +205,14 @@ export function RekapPembelianReport({
             loading={loading}
             empty={error ? <span className="text-red-500">{error}</span> : 'Data tidak ditemukan.'}
             columns={[
-              { key: 'tanggal', label: 'Tanggal', width: '130px', className: 'font-medium text-gray-800', render: (item) => formatDate(item.tanggal) },
+              { key: 'tanggal', label: 'Tanggal', sortKey: 'date', width: '130px', className: 'font-medium text-gray-800', render: (item) => formatDate(item.tanggal) },
               ...(splitRequestColumns ? [{ key: 'bagian', label: 'Divisi Pengajuan', width: '12%', className: 'whitespace-normal break-words', render: (item: PermintaanRow) => item.bagian.trim() || '-' }] : []),
               { key: 'detail', label: splitRequestColumns ? 'Detail Barang' : 'Permintaan', width: splitRequestColumns ? '24%' : '26%', className: 'whitespace-normal break-words', render: (item) => splitRequestColumns ? <>
                 <p className="mb-1 text-xs text-gray-500">{item.barang.length} barang</p>
                 <ListRingkas gap="space-y-1" items={item.barang.map((barang) => `${barang.namaBarang || '-'} — ${barang.qty ?? '-'} ${barang.satuan || '-'}`)} />
                 {item.catatan && <p className="mt-1 text-xs text-gray-500">{item.catatan}</p>}
               </> : item.permintaan },
-              { key: 'status', label: 'Status', width: splitRequestColumns ? '14%' : '26%', render: (item) => <StatusBadge tone={STATUS_TONE[item.statusApi]}>{item.status}</StatusBadge> },
+              { key: 'status', label: 'Status', sortKey: 'status', width: splitRequestColumns ? '14%' : '26%', render: (item) => <StatusBadge tone={STATUS_TONE[item.statusApi]}>{item.status}</StatusBadge> },
               ...(showKedatangan ? [{ key: 'kedatangan', label: 'Kedatangan', width: splitRequestColumns ? '18%' : '16%', render: (item: PermintaanRow) => {
                 const status = kedatangan(kedatanganMap?.get(item.id));
                 return <StatusBadge tone={status.tone}>{status.label}</StatusBadge>;

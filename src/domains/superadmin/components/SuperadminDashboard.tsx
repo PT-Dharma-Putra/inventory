@@ -7,11 +7,12 @@ import QueueCard from "@/shared/components/QueueCard";
 import StatCard from "@/shared/components/StatCard";
 import { useApiData } from "@/shared/lib/use-api-data";
 import { todayIso } from "@/domains/inventory/date";
-import { loadAllItems, countOutboundEditPending } from "@/shared/lib/dashboard-loaders";
+import { loadAllItems, countOutboundEditPending, useSystemStatus, type SystemState } from "@/shared/lib/dashboard-loaders";
 import { relativeTime } from "@/shared/lib/relative-time";
-import { Chip, LogTerbaru, fmt, type Stat } from "./ManajemenDashboard";
+import { LogTerbaru, fmt, type Stat } from "./ManajemenDashboard";
 import { listAuditLogs, listBugReports, listDomains, listRoles, listUsers } from "../api";
 import type { AuditLog } from "../types";
+import type { SystemStatus } from "../api";
 
 const EDIT_PATH = "/dashboard/superadmin/transaksi/pengajuan-edit-barang-keluar";
 const BUG_PATH = "/dashboard/superadmin/laporan-masalah";
@@ -100,9 +101,105 @@ function UsageCard({ title, usage, pick, empty }: { title: string; usage: Return
   );
 }
 
-// Dashboard superadmin (pemilik sistem): kesehatan sistem, akun, dan data master. Tiap blok dimuat sendiri.
+const EXPECTED_TZ = "Asia/Jakarta";
+const RESTART_MS = 10 * 60 * 1000;
+
+const dateId = (iso: string | null | undefined) => (iso ? new Date(iso).toLocaleString("id-ID", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "-");
+const short = (c: string | null | undefined) => (c ? c.slice(0, 7) : null);
+const bytes = (n: number) => (n < 1024 ** 2 ? `${fmt(Math.round(n / 1024))} KB` : n < 1024 ** 3 ? `${(n / 1024 ** 2).toFixed(1)} MB` : `${(n / 1024 ** 3).toFixed(2)} GB`);
+const uptime = (s: number) => (s < 3600 ? `${Math.max(1, Math.floor(s / 60))} menit` : s < 86400 ? `${Math.floor(s / 3600)} jam` : `${Math.floor(s / 86400)} hari ${Math.floor((s % 86400) / 3600)} jam`);
+
+const FE = { version: process.env.NEXT_PUBLIC_APP_VERSION || null, commit: process.env.NEXT_PUBLIC_GIT_COMMIT || null, builtAt: process.env.NEXT_PUBLIC_BUILD_TIME || null };
+
+// Hal yang benar-benar janggal pada sistem; kosong = tidak ada yang perlu disebut.
+function anomalies(s: SystemStatus): { restart: boolean; timezone: boolean; commit: boolean } {
+  return {
+    restart: s.uptimeSeconds * 1000 < RESTART_MS,
+    timezone: s.timezone.name !== EXPECTED_TZ,
+    commit: !!(FE.commit && s.version.commit && short(FE.commit) !== short(s.version.commit)),
+  };
+}
+
+type Alert = { key: string; text: string; href?: string; tone: "red" | "amber" };
+
+function AlertRow({ a }: { a: Alert }) {
+  const cls = a.tone === "red" ? "border-red-200 bg-red-50 text-red-800" : "border-amber-200 bg-amber-50 text-amber-900";
+  const body = <span className="text-sm font-semibold">{a.text}</span>;
+  return a.href
+    ? <Link href={a.href} className={`flex items-center justify-between rounded-md border px-3 py-2 hover:brightness-95 ${cls}`}>{body}<span className="text-sm">Buka</span></Link>
+    : <div role="alert" className={`rounded-md border px-3 py-2 ${cls}`}>{body}</div>;
+}
+
+// Tier 1: hanya yang butuh tindakan; bila kosong cukup satu baris tenang.
+function NeedsAction({ alerts, settled }: { alerts: Alert[]; settled: boolean }) {
+  if (alerts.length === 0) {
+    return (
+      <p className="mb-(--section-gap) flex items-center gap-2 text-sm text-gray-600" aria-live="polite">
+        <span className={`h-2 w-2 rounded-full ${settled ? "bg-green-500" : "bg-gray-300"}`} />
+        {settled ? "Semua normal" : "Memeriksa..."}
+      </p>
+    );
+  }
+  return (
+    <section className="mb-(--section-gap) space-y-2" aria-label="Perlu tindakan">
+      <h2 className="text-base font-semibold text-gray-900">Perlu tindakan</h2>
+      {alerts.map((a) => <AlertRow key={a.key} a={a} />)}
+    </section>
+  );
+}
+
+// Tier 2: baris status ringkas.
+function HealthStrip({ sys }: { sys: SystemState }) {
+  if (sys.kind !== "ok") return null;
+  const { api, database, startedAt, uptimeSeconds } = sys.status;
+  const dot = database.status === "ok" ? "bg-green-500" : database.status === "slow" ? "bg-amber-500" : "bg-red-500";
+  return (
+    <div className="mb-(--section-gap) flex flex-wrap gap-x-6 gap-y-1 rounded-lg border border-gray-200 bg-white px-4 py-2.5 text-sm text-gray-700">
+      <span className="flex items-center gap-2"><span className="h-2 w-2 rounded-full bg-green-500" />API {api.status === "ok" ? "normal" : "bermasalah"}</span>
+      <span className="flex items-center gap-2"><span className={`h-2 w-2 rounded-full ${dot}`} />Database {database.status === "down" ? "tidak terhubung" : `${database.latencyMs} ms`}</span>
+      <span>Aktif {uptime(uptimeSeconds)} (sejak {dateId(startedAt)})</span>
+    </div>
+  );
+}
+
+// Tier 3: referensi, kecil dan redup; keanehan saja yang diberi warna.
+function SystemInfo({ sys, counts }: { sys: SystemState; counts: { roles?: number; domains?: number } }) {
+  if (sys.kind !== "ok") return null;
+  const s = sys.status;
+  const an = anomalies(s);
+  const feCommit = short(FE.commit);
+  const beCommit = short(s.version.commit);
+  const rows: { label: string; value: string; warn?: string }[] = [
+    { label: "Versi FE", value: `${FE.version ?? "-"}${feCommit ? ` (${feCommit})` : ""}` },
+    { label: "Versi BE", value: `${s.version.be ?? "-"}${beCommit ? ` (${beCommit})` : ""}`, warn: an.commit ? "Commit FE dan BE berbeda" : undefined },
+    { label: "Waktu build", value: `FE ${dateId(FE.builtAt)} / BE ${dateId(s.version.builtAt)}` },
+    { label: "Node", value: s.node },
+    { label: "Waktu server", value: `${dateId(s.serverTime)} (${s.timezone.name})`, warn: an.timezone ? `Zona waktu bukan ${EXPECTED_TZ}` : undefined },
+    { label: "Uptime BE", value: uptime(s.uptimeSeconds), warn: an.restart ? "Baru restart" : undefined },
+    { label: "Migrasi terakhir", value: s.migration ? `${dateId(s.migration.createdAt)} (${s.migration.count} migrasi)` : "-" },
+    { label: "Penyimpanan foto", value: s.storage ? `${bytes(s.storage.uploadsBytes)}, ${fmt(s.storage.files)} berkas` : "-" },
+    { label: "Peran / divisi", value: `${counts.roles ?? "-"} / ${counts.domains ?? "-"}` },
+  ];
+  return (
+    <details className="mt-(--section-gap) text-xs text-gray-500">
+      <summary className="cursor-pointer select-none text-xs font-medium text-gray-500">Informasi sistem</summary>
+      <dl className="mt-2 grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1">
+        {rows.map((r) => (
+          <React.Fragment key={r.label}>
+            <dt>{r.label}</dt>
+            <dd className="text-gray-500">{r.value}{r.warn && <span className="ml-2 rounded bg-amber-100 px-1.5 py-0.5 font-medium text-amber-800">{r.warn}</span>}</dd>
+          </React.Fragment>
+        ))}
+      </dl>
+    </details>
+  );
+}
+
+// Dashboard superadmin (pemilik sistem), berurutan menurut hierarki informasi:
+// 1) Perlu tindakan, 2) Kesehatan dan aktivitas, 3) Informasi sistem. Tiap blok dimuat sendiri.
 export default function SuperadminDashboard() {
   const today = todayIso();
+  const sys = useSystemStatus();
   const edit = useApiData(countOutboundEditPending, "sa-edit");
   const bugOpen = useApiData(() => listBugReports({ status: "OPEN", pageSize: 1 }).then((r) => r.total), "sa-bug-open");
   const bugProses = useApiData(() => listBugReports({ status: "DIPROSES", pageSize: 1 }).then((r) => r.total), "sa-bug-proses");
@@ -115,17 +212,14 @@ export default function SuperadminDashboard() {
   const usage = useApiData(loadUsage, "sa-usage");
   const items = useApiData(loadAllItems, "sa-items");
 
-  const bug: Stat<number> = {
-    data: bugOpen.data === undefined || bugProses.data === undefined ? undefined : bugOpen.data + bugProses.data,
-    error: bugOpen.error || bugProses.error,
-  };
-  const chips: { label: string; stat: Stat<number>; href: string }[] = [
-    { label: "pengajuan edit barang keluar menunggu", stat: edit, href: `${EDIT_PATH}?status=PENDING` },
-    { label: "laporan masalah terbuka atau diproses", stat: bug, href: BUG_PATH },
-    { label: "pengguna identitasnya belum lengkap", stat: incomplete, href: USERS_PATH },
-    { label: "pengguna nonaktif", stat: inactive, href: USERS_PATH },
-    { label: "pengguna tidak aktif > 30 hari", stat: { data: usage.data?.tidakAktif, error: usage.error }, href: USERS_PATH },
-  ];
+  const bugCount = bugOpen.data === undefined || bugProses.data === undefined ? undefined : bugOpen.data + bugProses.data;
+  const alerts: Alert[] = [];
+  if (sys.kind === "unreachable") alerts.push({ key: "api", text: "Server tidak dapat dihubungi", tone: "red" });
+  if (sys.kind === "ok" && sys.status.database.status === "down") alerts.push({ key: "db", text: "Database tidak terhubung", tone: "red" });
+  if (sys.kind === "ok" && sys.status.database.status === "slow") alerts.push({ key: "db", text: `Database lambat (${sys.status.database.latencyMs} ms)`, tone: "amber" });
+  if (edit.data) alerts.push({ key: "edit", text: `${fmt(edit.data)} pengajuan edit barang keluar menunggu persetujuan`, href: `${EDIT_PATH}?status=PENDING`, tone: "amber" });
+  if (bugCount) alerts.push({ key: "bug", text: `${fmt(bugCount)} laporan masalah terbuka atau diproses`, href: BUG_PATH, tone: "amber" });
+  const settled = sys.kind !== "loading" && [edit, bugOpen, bugProses].every((r) => r.data !== undefined || r.error);
 
   const quality = [
     { label: "Barang tanpa kode", filter: "tanpa-kode", n: (l: NonNullable<typeof items.data>) => l.filter((i) => !i.code).length },
@@ -133,21 +227,22 @@ export default function SuperadminDashboard() {
     { label: "Barang tanpa stok minimum", filter: "tanpa-minimum", n: (l: NonNullable<typeof items.data>) => l.filter((i) => !i.minimumStock).length },
     { label: "Barang tanpa foto", filter: "tanpa-foto", n: (l: NonNullable<typeof items.data>) => l.filter((i) => !i.photo).length },
   ];
+  const idle: Stat<number> = { data: usage.data?.tidakAktif, error: usage.error };
 
   return (
     <div className="animate-in fade-in duration-500">
-      <PageTitle title="Dashboard superadmin" description="Kondisi sistem: yang perlu diurus, akun dan peran, pemakaian tiap divisi, dan kualitas data master." />
+      <PageTitle title="Dashboard superadmin" description="Kondisi sistem: yang perlu ditindak, kesehatan dan aktivitas, lalu informasi sistem." />
 
-      <section className="mb-(--section-gap) rounded-lg border border-gray-200 bg-white px-4 py-3">
-        <h2 className="text-sm font-semibold text-gray-900">Perlu diurus</h2>
-        <div className="mt-3 flex flex-wrap gap-2">{chips.map((c) => <Chip key={c.label} {...c} />)}</div>
-      </section>
+      <NeedsAction alerts={alerts} settled={settled} />
+
+      <h2 className="mb-2 text-sm font-semibold text-gray-700">Kesehatan dan aktivitas</h2>
+      <HealthStrip sys={sys} />
 
       <div className="mb-(--section-gap) grid grid-cols-1 gap-(--section-gap) sm:grid-cols-2 lg:grid-cols-4">
         <StatCard label="Pengguna aktif" value={active.data !== undefined ? fmt(active.data) : undefined} error={active.error} href={USERS_PATH} />
-        <StatCard label="Jumlah peran" value={roles.data !== undefined ? fmt(roles.data) : undefined} error={roles.error} href="/dashboard/superadmin/roles" />
         <StatCard label="Aktivitas hari ini" value={logToday.data !== undefined ? fmt(logToday.data) : undefined} error={logToday.error} href={LOG_PATH} />
-        <StatCard label="Jumlah divisi" value={domains.data !== undefined ? fmt(domains.data) : undefined} error={domains.error} />
+        <StatCard label="Tidak aktif > 30 hari" value={idle.data !== undefined ? fmt(idle.data) : undefined} error={idle.error} href={USERS_PATH} />
+        <StatCard label="Nonaktif / identitas belum lengkap" value={inactive.data !== undefined && incomplete.data !== undefined ? `${fmt(inactive.data)} / ${fmt(incomplete.data)}` : undefined} error={inactive.error || incomplete.error} href={USERS_PATH} />
       </div>
 
       <div className="mb-(--section-gap) grid grid-cols-1 gap-(--section-gap) lg:grid-cols-2">
@@ -173,6 +268,8 @@ export default function SuperadminDashboard() {
         </QueueCard>
         <LogTerbaru />
       </div>
+
+      <SystemInfo sys={sys} counts={{ roles: roles.data, domains: domains.data }} />
     </div>
   );
 }

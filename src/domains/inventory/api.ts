@@ -50,7 +50,7 @@ import type {
 } from "./types";
 import type { KartuStokData } from '@/domains/inventory/components/KartuStok';
 
-export const listChecklistDokubah = (params?: ListParams) =>
+export const listChecklistDokubah = (params?: ListParams & SortParams) =>
   apiClient.get<PaginatedResult<ChecklistDokubahRow>>(`/api/v1/checklist-dokubah${toQuery(params)}`);
 export const getChecklistDokubah = (dokubahId: number) =>
   apiClient.get<ChecklistDokubahDetail>(`/api/v1/checklist-dokubah/${dokubahId}`);
@@ -355,7 +355,7 @@ export function getRequestsReport(params?: RequestReportParams) {
 }
 
 // Material requests per SPK; their productionItem is the item/produk an SPK is worked on.
-export function listMaterialRequests(params?: { search?: string; page?: number; pageSize?: number }) {
+export function listMaterialRequests(params?: { search?: string; page?: number; pageSize?: number; sortBy?: string; sortDir?: 'asc' | 'desc' }) {
   return apiClient.get<RequestReport>(`/api/v1/material-requests${toQuery(params)}`);
 }
 

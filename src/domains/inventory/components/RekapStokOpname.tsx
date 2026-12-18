@@ -7,13 +7,13 @@ import { Loader2, Eye, AlertCircle, ClipboardList } from "lucide-react";
 import { listStockOpname } from "@/domains/inventory/api";
 import { useApiData } from "@/shared/lib/use-api-data";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import Pagination from "@/shared/components/Pagination";
 import SortableTh, { useSort } from "@/shared/components/SortableTh";
 import { formatDateTime } from "@/shared/lib/format-date";
 import StatusBadge from '@/shared/components/StatusBadge';
 import { cn } from '@/lib/utils';
-import { pin, TABLE, TD, TH, THEAD, TR } from '@/shared/components/table-styles';
+import { pin, rowOpen, TABLE, TD, TH, THEAD, TR } from '@/shared/components/table-styles';
 import ScrollableTable, { STICKY_HEAD_CLASS } from '@/shared/components/ScrollableTable';
 
 const W = { periode: 240, tanggal: 180, auditor: 160, aksi: 112 };
@@ -29,6 +29,7 @@ export default function RekapStokOpname() {
     const [searchQuery, setSearchQuery] = useState("");
     const [filterDate, setFilterDate] = useState<string>("");
     const pathname = usePathname();
+    const router = useRouter();
 
     // Stock opname is per month, so the date input narrows to that month and year.
     const filters = {
@@ -122,7 +123,7 @@ export default function RekapStokOpname() {
                             </tr>
                         ) : (
                             filteredData.map((item) => (
-                            <tr key={item.id} className={TR}>
+                            <tr key={item.id} {...rowOpen(() => router.push(`${pathname}/${item.id}`))} className={cn(TR, 'cursor-pointer')}>
                             <td {...at(0, cn(TD, 'font-medium text-gray-800'))}>Stok Opname {BULAN[item.month - 1]} {item.year}</td>
                             <td {...at(1, cn(TD, 'text-gray-600'))}>{formatDateTime(item.createdAt)}</td>
                             <td {...at(2, TD)}>

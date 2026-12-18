@@ -47,3 +47,19 @@ export function syncScrollEdges(root: HTMLElement, scroller: HTMLElement = root)
   root.toggleAttribute('data-sl', overflow > 2 && scroller.scrollLeft > 0);
   root.toggleAttribute('data-sr', overflow > 2 && scroller.scrollLeft + scroller.clientWidth < scroller.scrollWidth - 2);
 }
+
+// Props baris tabel manual yang membuka detail: klik atau Enter/Spasi saat baris terfokus. Kontrol di dalam baris (ROW_IGNORE) diabaikan.
+export function rowOpen(open: () => void) {
+  return {
+    tabIndex: 0,
+    onClick: (event: { currentTarget: Element; target: EventTarget }) => {
+      if (!event.currentTarget.contains(event.target as Node) || (event.target as Element).closest(ROW_IGNORE)) return;
+      open();
+    },
+    onKeyDown: (event: { key: string; target: EventTarget; currentTarget: Element; preventDefault: () => void }) => {
+      if (event.target !== event.currentTarget || (event.key !== 'Enter' && event.key !== ' ')) return;
+      event.preventDefault();
+      open();
+    },
+  };
+}

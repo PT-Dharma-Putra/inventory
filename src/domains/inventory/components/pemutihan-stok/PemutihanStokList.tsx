@@ -15,6 +15,7 @@ import ScrollableTable from '@/shared/components/ScrollableTable';
 import Pagination from '@/shared/components/Pagination';
 import StatusBadge from '@/shared/components/StatusBadge';
 import DataTable from '@/shared/components/DataTable';
+import SelectField from '@/shared/components/SelectField';
 import PageTitle from '@/shared/components/PageTitle';
 
 const BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
@@ -26,12 +27,13 @@ export function PemutihanStokList({ basePath, mode }: { basePath: string; mode: 
   const [search, setSearch] = useState('');
   const [month, setMonth] = useState('');
   const [year, setYear] = useState('');
+  const [status, setStatus] = useState<'' | StockReconciliationStatus>('');
   const [showFilter, setShowFilter] = useState(false);
   const [page, setPage] = useState(1);
   const pageSize = usePageSize();
-  const key = JSON.stringify([search, month, year, page]);
+  const key = JSON.stringify([search, month, year, status, page]);
   const { data, loading, error } = useApiData(
-    () => listStockReconciliations({ page, pageSize, search: search.trim() || undefined, month: month ? Number(month) : undefined, year: year ? Number(year) : undefined }),
+    () => listStockReconciliations({ page, pageSize, search: search.trim() || undefined, status: status || undefined, month: month ? Number(month) : undefined, year: year ? Number(year) : undefined }),
     key,
     'Gagal memuat data pemutihan stok.',
   );
@@ -52,6 +54,10 @@ export function PemutihanStokList({ basePath, mode }: { basePath: string; mode: 
           searchValue={search}
           onSearchChange={(value) => { setSearch(value); setPage(1); }}
           placeholder="Cari periode pemutihan..."
+          filters={mode === 'ppic' ? (
+            <SelectField aria-label="Status" className="w-40 h-9" value={status} onValueChange={(v) => { setStatus(v as '' | StockReconciliationStatus); setPage(1); }}
+              options={[{ value: '', label: 'Semua status' }, ...(Object.keys(STATUS_LABEL) as StockReconciliationStatus[]).map((k) => ({ value: k, label: STATUS_LABEL[k] }))]} />
+          ) : undefined}
           filter={<FilterToggle open={showFilter} count={[month, year].filter(Boolean).length} onToggle={() => setShowFilter((v) => !v)} />}
         />
         {showFilter && <DateFilter day="" month={month} year={year} onDayChange={() => undefined} onMonthChange={(v) => { setMonth(v); setPage(1); }} onYearChange={(v) => { setYear(v); setPage(1); }} onReset={() => { setMonth(''); setYear(''); setPage(1); }} showDay={false} />}

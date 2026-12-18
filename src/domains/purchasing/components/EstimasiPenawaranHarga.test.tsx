@@ -5,7 +5,7 @@ import { downloadBlob } from '@/shared/lib/download';
 import EstimasiPenawaranHarga from './EstimasiPenawaranHarga';
 
 vi.mock('@/shared/lib/download', () => ({ downloadBlob: vi.fn() }));
-vi.mock('next/navigation', () => ({ usePathname: () => '/dashboard/purchasing/transaksi/estimasi-penawaran-harga' }));
+vi.mock('next/navigation', () => ({ usePathname: () => '/dashboard/purchasing/transaksi/estimasi-penawaran-harga', useRouter: () => ({ push: vi.fn() }) }));
 
 describe('purchasing EstimasiPenawaranHarga export', () => {
   it('escapes fields and can export more than once', async () => {

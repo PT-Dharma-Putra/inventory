@@ -1,3 +1,6 @@
+import { useEffect, useState } from "react";
+import { ApiError } from "@/shared/lib/api-client";
+import { getSystemStatus, type SystemStatus } from "@/domains/superadmin/api";
 import { fetchAllPages } from "@/shared/lib/fetch-all";
 import { getInboundReport, getOutboundReport, getOutboundUsage, getRequestsReport, listItems, listOutboundEditRequests } from "@/domains/inventory/api";
 import { loadAllItems } from "@/domains/inventory/components/RealisasiSPK";
@@ -75,4 +78,30 @@ export async function loadAnggaran() {
     overbudget: rows.filter((r) => r.realisasi > r.anggaran).length,
     terbesar: [...rows].sort((a, b) => b.realisasi - a.realisasi).slice(0, 5),
   };
+}
+
+// Kondisi sistem untuk dashboard superadmin: segar tiap 60 detik dan saat jendela difokus (pola useNavBadges).
+// "missing" = BE lama tanpa endpoint (sembunyikan diam-diam); "unreachable" = BE tidak menjawab.
+export type SystemState =
+  | { kind: "loading" }
+  | { kind: "ok"; status: SystemStatus }
+  | { kind: "missing" }
+  | { kind: "unreachable" };
+
+export function useSystemStatus(): SystemState {
+  const [state, setState] = useState<SystemState>({ kind: "loading" });
+  useEffect(() => {
+    let alive = true;
+    const load = () => {
+      getSystemStatus().then(
+        (status) => alive && setState({ kind: "ok", status }),
+        (err) => alive && setState(err instanceof ApiError && err.status === 404 ? { kind: "missing" } : { kind: "unreachable" }),
+      );
+    };
+    load();
+    const timer = setInterval(load, 60_000);
+    window.addEventListener("focus", load);
+    return () => { alive = false; clearInterval(timer); window.removeEventListener("focus", load); };
+  }, []);
+  return state;
 }

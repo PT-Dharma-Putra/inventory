@@ -20,6 +20,7 @@ import Link from 'next/link';
 import { ChevronRight, Plus, CircleCheck, CircleX, Clock, FilePen } from 'lucide-react';
 import { buat_dokubah_path, editMaterialPath, type StatusDokubah, viewDokubahPath } from '@/domains/ppic/data/dokubah';
 import { getDokubah, listDokubah, statusToApi } from '@/domains/ppic/api';
+import SortableTh, { useSort } from '@/shared/components/SortableTh';
 import Pagination from '@/shared/components/Pagination';
 import RowActions from '@/shared/components/RowActions';
 import ActionIcon from '@/shared/components/ActionIcon';
@@ -75,12 +76,13 @@ export default function DokubahPPIC() {
     startDate: filterDari || undefined,
     endDate: filterSampai || undefined,
   };
-  const filterKey = JSON.stringify(filters);
+  const { sort, toggle, params: sortParams } = useSort();
+  const filterKey = JSON.stringify([filters, sortParams]);
   const [pageState, setPageState] = useState({ key: filterKey, page: 1 });
   const page = pageState.key === filterKey ? pageState.page : 1;
   const setPage = (next: number) => setPageState({ key: filterKey, page: next });
   const { data: result, loading, error } = useApiData(
-    () => listDokubah({ ...filters, page, pageSize }),
+    () => listDokubah({ ...filters, ...sortParams, page, pageSize }),
     `${filterKey}|${page}`,
     'Gagal memuat daftar Dokubah.',
   );
@@ -253,11 +255,11 @@ export default function DokubahPPIC() {
                 />
               </th>
               <th scope="col" {...at(1, cn(TH, 'px-1'), true)} />
-              <th scope="col" {...at(2, TH, true)}>No. SPK / Proyek</th>
-              <th scope="col" {...at(3, TH, true)}>Nama Client</th>
+              <SortableTh label="No. SPK / Proyek" sortKey="noSpk" sort={sort} onSort={toggle} {...at(2, TH, true)} />
+              <SortableTh label="Nama Client" sortKey="client" sort={sort} onSort={toggle} {...at(3, TH, true)} />
               <th scope="col" {...at(4, TH, true)}>Tanggal Mulai</th>
               <th scope="col" {...at(5, TH, true)}>Tanggal Selesai</th>
-              <th scope="col" {...at(6, TH, true)}>Status</th>
+              <SortableTh label="Status" sortKey="status" sort={sort} onSort={toggle} {...at(6, TH, true)} />
               <th scope="col" {...at(7, cn(TH, 'text-center'), true)}>Aksi</th>
             </tr>
           </thead>

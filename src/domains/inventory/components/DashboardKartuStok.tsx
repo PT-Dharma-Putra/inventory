@@ -3,6 +3,8 @@
 import React, { useState } from 'react';
 import { usePageSize } from '@/shared/lib/use-page-size';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import SortableTh, { useSort } from '@/shared/components/SortableTh';
 import { Printer, Eye } from 'lucide-react';
 import { getStockCard, listItems } from '@/domains/inventory/api';
 import type { ItemListRow } from '@/domains/inventory/types';
@@ -14,7 +16,7 @@ import { useDebouncedValue } from '@/shared/lib/use-debounced-value';
 import { ExportExcellButton } from '@/shared/components/Tombol';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { pin, PIN_TINT, TABLE, TD, TD_EMPTY, TH, THEAD, TR } from '@/shared/components/table-styles';
+import { pin, PIN_TINT, rowOpen, TABLE, TD, TD_EMPTY, TH, THEAD, TR } from '@/shared/components/table-styles';
 import ScrollableTable, { STICKY_HEAD_CLASS } from '@/shared/components/ScrollableTable';
 import DataBarangToolbar from './data-barang/DataBarangToolbar';
 
@@ -60,16 +62,18 @@ export default function KartuStok() {
   const pageSize = usePageSize();
   const [searchQuery, setSearchQuery] = useState("");
   const debouncedSearch = useDebouncedValue(searchQuery);
+  const router = useRouter();
+  const { sort, toggle, params: sortParams } = useSort();
   const [selected, setSelected] = useState<Map<number, ItemListRow>>(new Map());
   const [printError, setPrintError] = useState("");
 
-  const filterKey = JSON.stringify([debouncedSearch]);
+  const filterKey = JSON.stringify([debouncedSearch, sortParams]);
   const [pageState, setPageState] = useState({ key: filterKey, page: 1 });
   const page = pageState.key === filterKey ? pageState.page : 1;
   const setPage = (next: number) => setPageState({ key: filterKey, page: next });
 
   const { data: loaded, loading, error } = useApiData(
-    () => listItems({ page, pageSize: pageSize, search: debouncedSearch || undefined }),
+    () => listItems({ page, pageSize: pageSize, search: debouncedSearch || undefined, ...sortParams }),
     `${filterKey}|${page}`,
     "Gagal memuat data barang.",
   );
@@ -134,10 +138,10 @@ export default function KartuStok() {
                 <th scope="col" {...at(0, TH, true)}>
                   <input type="checkbox" checked={allChecked} onChange={toggleAll} disabled={rows.length === 0} aria-label="Centang semua" className={checkboxClass} />
                 </th>
-                <th scope="col" {...at(1, TH, true)}>Kode Barang</th>
+                <SortableTh label="Kode Barang" sortKey="code" sort={sort} onSort={toggle} {...at(1, TH, true)} />
                 <th scope="col" {...at(2, TH, true)}>Kode Bawaan</th>
-                <th scope="col" {...at(3, TH, true)}>Material</th>
-                <th scope="col" {...at(4, cn(TH, 'text-right'), true)}>Stok Saat Ini</th>
+                <SortableTh label="Material" sortKey="name" sort={sort} onSort={toggle} {...at(3, TH, true)} />
+                <SortableTh label="Stok Saat Ini" sortKey="stock" sort={sort} onSort={toggle} align="right" {...at(4, cn(TH, 'text-right'), true)} />
                 <th scope="col" {...at(5, cn(TH, 'text-right'), true)}>Masuk</th>
                 <th scope="col" {...at(6, cn(TH, 'text-right'), true)}>Keluar</th>
                 <th scope="col" {...at(7, cn(TH, 'text-center'), true)}>Aksi</th>
@@ -147,7 +151,7 @@ export default function KartuStok() {
               {loading && <tr><td colSpan={8} className={TD_EMPTY}>Memuat data...</td></tr>}
               {!loading && error && <tr><td colSpan={8} className="px-4 py-10 text-center text-red-500">{error}</td></tr>}
               {!loading && !error && rows.map((item) => (
-                <tr key={item.id} className={cn(TR, 'group', selected.has(item.id) && PIN_TINT)}>
+                <tr key={item.id} {...rowOpen(() => router.push(kartuStokPath(item.id)))} className={cn(TR, 'group cursor-pointer', selected.has(item.id) && PIN_TINT)}>
                   <td {...at(0, TD)}>
                     <input type="checkbox" checked={selected.has(item.id)} onChange={() => toggleOne(item)} aria-label={`Centang ${item.name}`} className={cn(checkboxClass, selected.size === 0 && REVEAL)} />
                   </td>

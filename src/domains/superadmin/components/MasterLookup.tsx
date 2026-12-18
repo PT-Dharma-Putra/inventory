@@ -121,7 +121,6 @@ export default function MasterLookup({ config }: { config: LookupConfig }) {
   const nameInput = "w-full min-w-48 border border-gray-200 rounded-lg py-1.5 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary";
 
   const columns: Column<ItemLookup>[] = [
-    { key: "no", label: "No", width: "56px", className: "text-gray-500", render: (r) => (page - 1) * pageSize + shown.indexOf(r) + 1 },
     {
       key: "name",
       label: singular,
@@ -196,7 +195,7 @@ export default function MasterLookup({ config }: { config: LookupConfig }) {
           rowKey={(r) => r.id}
           sort={sort}
           onSort={(by) => leaveRows(() => { toggle(by); setPage(1); })}
-          pinLeft={2}
+          pinLeft={1}
           loading={loading}
           empty={error ? <span className="text-red-500">{error}</span> : `Belum ada ${singular.toLowerCase()}.`}
           // Mode edit memakai kolom isian; klik baris membuka panel hanya di luar mode edit.

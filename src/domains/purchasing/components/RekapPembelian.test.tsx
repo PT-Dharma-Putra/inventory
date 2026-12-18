@@ -1,9 +1,11 @@
 import { pickOption } from '@/test/pick-option';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { fail, installFakeApi, paged, type FakeRequest } from '@/test/fake-api';
 import RekapPembelianPurchasing from '@/domains/purchasing/components/RekapPembelian';
 import RekapPembelianPpic from '@/domains/ppic/components/RekapPembelian';
+
+vi.mock('next/navigation', async () => (await import('@/test/next-navigation')).navMock('/dashboard/purchasing/laporan/rekap-pembelian'));
 
 const request = (id: number) => ({
   id, type: 'purchase-request', status: 'approved', currentStepOrder: 2, createdAt: '2026-01-01T00:00:00Z',

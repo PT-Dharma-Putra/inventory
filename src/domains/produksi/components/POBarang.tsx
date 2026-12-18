@@ -104,10 +104,9 @@ export default function RealisasiSPK() {
       <div className="overflow-x-auto">
         <DataTable<{ po: PurchaseOrder; line: PurchaseOrderLine }>
           className="min-w-300"
-          pinLeft={2}
+          pinLeft={1}
           pinRight={1}
           columns={[
-            { key: "no", label: "No", width: "56px", className: "text-gray-500", render: (r) => (page - 1) * pageSize + rows.indexOf(r) + 1 },
             { key: "nomorPo", label: "Nomor PO", width: "150px", className: "font-medium text-gray-800", render: ({ po }) => po.nomorPo },
             { key: "tanggal", label: "Tanggal", sortKey: "date", render: ({ po }) => formatDate(po.tanggalPo) },
             { key: "noSpk", label: "No SPK", render: ({ line }) => line.noSpk || "-" },

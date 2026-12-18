@@ -1,6 +1,22 @@
+import { execSync } from "node:child_process";
 import type { NextConfig } from "next";
 
+const gitCommit = () => {
+  if (process.env.GIT_COMMIT) return process.env.GIT_COMMIT;
+  try {
+    return execSync("git rev-parse HEAD", { stdio: ["ignore", "pipe", "ignore"] }).toString().trim();
+  } catch {
+    return "";
+  }
+};
+
 const nextConfig: NextConfig = {
+  // Shown in the superadmin dashboard "Informasi sistem".
+  env: {
+    NEXT_PUBLIC_APP_VERSION: process.env.npm_package_version ?? "",
+    NEXT_PUBLIC_GIT_COMMIT: gitCommit(),
+    NEXT_PUBLIC_BUILD_TIME: new Date().toISOString(),
+  },
   /* config options here */
   // module.exports = {
   //   allowedDevOrigins: ['192.168.1.158']

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import DataTable from "@/shared/components/DataTable";
+import { useSort } from "@/shared/components/SortableTh";
 import { usePageSize } from '@/shared/lib/use-page-size';
 import Pagination from "@/shared/components/Pagination";
 import { getTrackingSpk, listTrackingSpk } from "@/domains/ppic/api";
@@ -20,6 +21,8 @@ type Proyek = {
   namaProyek: string;
   noSpk: string;
   spkMasuk: string;
+  // yyyy-MM-dd untuk urutan; tidak ikut dicari.
+  tanggal: string;
 };
 
 // Isi panel detail: produk SPK dari tracking, dimuat saat panel dibuka.
@@ -50,8 +53,9 @@ export default function DaftarProyekPage() {
   const debouncedSearch = useDebouncedValue(searchTerm);
   const detail = useDetailParam();
   const pageSize = usePageSize();
+  const { sort, toggle } = useSort();
   // Search or page size change resets to page 1.
-  const [currentPage, setCurrentPage] = usePage(`${debouncedSearch}|${pageSize}`);
+  const [currentPage, setCurrentPage] = usePage(`${debouncedSearch}|${pageSize}|${sort?.by}|${sort?.dir}`);
 
   // The whole list is fetched once and searched on the client, so every column counts.
   const { data: spkList, loading, error } = useApiData(
@@ -65,13 +69,19 @@ export default function DaftarProyekPage() {
     noSpk: spk.noSpk,
     // shown as is from tracking, "-" when it has no date
     spkMasuk: formatDate(spk.tanggalMasuk),
+    tanggal: spk.tanggalMasuk ?? "",
   }));
 
   // Pencarian mencakup semua kolom yang tampil, termasuk SPK Masuk yang sudah diformat.
   const query = debouncedSearch.trim().toLowerCase();
-  const filteredData = dataProyek.filter((item) =>
-    Object.values(item).some((value) => value.toLowerCase().includes(query))
+  const found = dataProyek.filter((item) =>
+    [item.client, item.namaProyek, item.noSpk, item.spkMasuk].some((value) => value.toLowerCase().includes(query))
   );
+  // Seluruh daftar ada di klien, jadi urutan berlaku untuk semua halaman.
+  const sortField = sort?.by === "spkMasuk" ? "tanggal" : (sort?.by as "client" | "namaProyek" | "noSpk" | undefined);
+  const filteredData = sort && sortField
+    ? [...found].sort((a, b) => a[sortField].localeCompare(b[sortField], "id", { numeric: true }) * (sort.dir === "asc" ? 1 : -1))
+    : found;
 
   // Logika Pagination Data
   const startIndex = (currentPage - 1) * pageSize;
@@ -96,11 +106,13 @@ export default function DaftarProyekPage() {
       <div className="overflow-x-auto">
         <DataTable<Proyek>
           columns={[
-            { key: "client", label: "Client" },
-            { key: "namaProyek", label: "Nama proyek", grow: true },
-            { key: "noSpk", label: "No. SPK", className: "font-medium text-gray-800" },
-            { key: "spkMasuk", label: "SPK masuk" },
+            { key: "client", label: "Client", sortKey: "client" },
+            { key: "namaProyek", label: "Nama proyek", sortKey: "namaProyek", grow: true },
+            { key: "noSpk", label: "No. SPK", sortKey: "noSpk", className: "font-medium text-gray-800" },
+            { key: "spkMasuk", label: "SPK masuk", sortKey: "spkMasuk" },
           ]}
+          sort={sort}
+          onSort={toggle}
           rows={error ? [] : paginatedData}
           rowKey={(item) => item.noSpk}
           onRowClick={(item) => detail.openDetail(item.noSpk)}

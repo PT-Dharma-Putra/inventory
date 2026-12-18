@@ -107,3 +107,21 @@ export function listAuditLogs(params?: AuditLogParams) {
 export function listAuditTables() {
   return apiClient.get<string[]>("/api/v1/audit-logs/tables");
 }
+
+export interface SystemStatus {
+  api: { status: "ok" };
+  database: { status: "ok" | "slow" | "down"; latencyMs: number | null };
+  version: { be: string | null; commit: string | null; builtAt: string | null };
+  uptimeSeconds: number;
+  startedAt: string;
+  node: string;
+  serverTime: string;
+  timezone: { name: string; env: string | null };
+  migration: { latest: string | null; createdAt: string | null; count: number } | null;
+  storage: { uploadsBytes: number; files: number } | null;
+}
+
+// Superadmin only. An older BE answers 404.
+export function getSystemStatus() {
+  return apiClient.get<SystemStatus>("/api/v1/superadmin/system");
+}

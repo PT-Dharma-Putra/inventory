@@ -5,7 +5,7 @@ import { exportDaftarExcel, printDaftarPdf } from '@/domains/inventory/export/st
 import type { ItemListRow } from '../types';
 import DashboardKartuStok from './DashboardKartuStok';
 
-vi.mock('next/navigation', () => ({ usePathname: () => '/dashboard/gudang/laporan/kartu-stok' }));
+vi.mock('next/navigation', () => ({ usePathname: () => '/dashboard/gudang/laporan/kartu-stok', useRouter: () => ({ push: vi.fn() }) }));
 vi.mock('@/domains/inventory/export/stok', () => ({ exportDaftarExcel: vi.fn(), printDaftarPdf: vi.fn(async () => {}) }));
 
 const item = (id: number, name: string): ItemListRow => ({

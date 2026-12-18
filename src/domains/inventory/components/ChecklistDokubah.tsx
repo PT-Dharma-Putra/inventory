@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { usePageSize } from '@/shared/lib/use-page-size';
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { useSort } from "@/shared/components/SortableTh";
 import ScrollableTable from "@/shared/components/ScrollableTable";
 import DataBarangToolbar from "./data-barang/DataBarangToolbar";
 import Pagination from "@/shared/components/Pagination";
@@ -17,13 +18,15 @@ import PageTitle from '@/shared/components/PageTitle';
 export default function CeklistDokubahPage() {
   const pageSize = usePageSize();
   const pathname = usePathname();
+  const router = useRouter();
+  const { sort, toggle, params: sortParams } = useSort();
   const [query, setQuery] = useState("");
   const debouncedQuery = useDebouncedValue(query.trim());
   const [page, setPage] = useState(1);
 
   const { data: loaded } = useApiData(
-    () => listChecklistDokubah({ page, pageSize: pageSize, search: debouncedQuery || undefined }),
-    `${debouncedQuery}|${page}`,
+    () => listChecklistDokubah({ page, pageSize: pageSize, search: debouncedQuery || undefined, ...sortParams }),
+    `${debouncedQuery}|${JSON.stringify(sortParams)}|${page}`,
     "Gagal memuat data checklist Dokubah.",
   );
   const pageRows = loaded?.rows ?? [];
@@ -46,13 +49,15 @@ export default function CeklistDokubahPage() {
             stickyHeader
             pinLeft={1}
             pinRight={1}
+            sort={sort}
+            onSort={(key) => { toggle(key); setPage(1); }}
+            onRowClick={(row) => router.push(`${pathname}/${row.dokubahId}`)}
             rows={pageRows}
             rowKey={(row) => row.dokubahId}
             empty="Data checklist Dokubah tidak ditemukan."
             columns={[
-              { key: 'no', label: 'No.', width: '56px', render: (row) => `${(page - 1) * pageSize + pageRows.indexOf(row) + 1}.` },
-              { key: 'kodeDokubah', label: 'Kode Dokubah', width: '180px', render: (row) => <span className="font-medium text-gray-800">{row.kodeDokubah}</span> },
-              { key: 'namaClient', label: 'Nama Client', render: (row) => <span className="text-gray-900">{row.namaClient}</span> },
+              { key: 'kodeDokubah', label: 'Kode Dokubah', sortKey: 'noSpk', width: '180px', render: (row) => <span className="font-medium text-gray-800">{row.kodeDokubah}</span> },
+              { key: 'namaClient', label: 'Nama Client', sortKey: 'client', render: (row) => <span className="text-gray-900">{row.namaClient}</span> },
               { key: 'namaItem', label: 'Nama Item/Proyek', render: (row) => row.namaItem },
               { key: 'action', label: 'Aksi', align: 'center', width: '96px', render: (row) => (
                 // Membuka halaman Checklist Dokubah: [alamat halaman ini]/[id]

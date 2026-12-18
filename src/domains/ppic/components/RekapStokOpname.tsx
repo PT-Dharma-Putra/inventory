@@ -1,6 +1,6 @@
 "use client";
 
-import { PIN_TINT, pin, TABLE, TD, TD_EMPTY, TH, THEAD, TR } from '@/shared/components/table-styles';
+import { PIN_TINT, pin, rowOpen, TABLE, TD, TD_EMPTY, TH, THEAD, TR } from '@/shared/components/table-styles';
 import { usePageSize } from '@/shared/lib/use-page-size';
 import ScrollableTable, { STICKY_HEAD_CLASS } from '@/shared/components/ScrollableTable';
 import SelectAllCheckbox from '@/shared/components/SelectAllCheckbox';
@@ -17,6 +17,10 @@ import { cetakHtml } from '@/shared/lib/print-html';
 import { formatDate, formatDateTime } from '@/shared/lib/format-date';
 import SelectField from '@/shared/components/SelectField';
 import PageTitle from '@/shared/components/PageTitle';
+import ListToolbar from '@/shared/components/ListToolbar';
+import DetailSheet from '@/shared/components/DetailSheet';
+import DetailFields from '@/shared/components/DetailFields';
+import { detailNav, useDetailParam } from '@/shared/hooks/useDetailParam';
 
 type TipeMutasi = 'Masuk' | 'Keluar';
 
@@ -48,6 +52,8 @@ export default function RekapStokOpnameMutasiStok() {
   // State periode dipindah ke atas karena ringkasan mengikutinya
   const [filterPeriode, setFilterPeriode] = useState('');
   const [exporting, setExporting] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const detail = useDetailParam();
 
   // ponytail: no period-list endpoint, so offer the last 24 months
   const periodeOptions = Array.from({ length: 24 }, (_, i) => {
@@ -55,16 +61,18 @@ export default function RekapStokOpnameMutasiStok() {
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
   });
 
-  const [pageState, setPageState] = useState({ key: filterPeriode, page: 1 });
-  const page = pageState.key === filterPeriode ? pageState.page : 1;
+  const search = searchQuery.trim() || undefined;
+  const listKey = `${filterPeriode}|${search ?? ''}`;
+  const [pageState, setPageState] = useState({ key: listKey, page: 1 });
+  const page = pageState.key === listKey ? pageState.page : 1;
   const { data: result, loading, error } = useApiData(
     () => {
-      if (!filterPeriode) return listMutations({ page, pageSize });
+      if (!filterPeriode) return listMutations({ page, pageSize, search });
       const [y, m] = filterPeriode.split('-').map(Number);
       const last = new Date(y, m, 0).getDate();
-      return listMutations({ page, pageSize, startDate: `${filterPeriode}-01`, endDate: `${filterPeriode}-${String(last).padStart(2, '0')}` });
+      return listMutations({ page, pageSize, search, startDate: `${filterPeriode}-01`, endDate: `${filterPeriode}-${String(last).padStart(2, '0')}` });
     },
-    `${filterPeriode}|${page}`,
+    `${listKey}|${page}`,
     'Gagal memuat rekap mutasi stok.',
   );
   const filteredData: MutasiBarang[] = result?.rows ?? [];
@@ -81,6 +89,7 @@ export default function RekapStokOpnameMutasiStok() {
 
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
 
+  const { index: detailIndex, row: detailRow, prev, next } = detailNav(filteredData, (r) => r.id, detail.detailId);
   const checkedRows = filteredData.filter((item) => selectedIds.has(item.id));
   const allChecked = filteredData.length > 0 && checkedRows.length === filteredData.length;
 
@@ -193,7 +202,16 @@ export default function RekapStokOpnameMutasiStok() {
         ))}
       </dl>
 
-      <div className="px-4 py-3 border-b border-gray-100 flex flex-wrap items-center justify-between gap-3">
+      <ListToolbar
+        searchValue={searchQuery}
+        onSearchChange={setSearchQuery}
+        placeholder="Cari data mutasi..."
+        searchLabel="Cari data mutasi"
+        actions={<>
+          <ExportExcellButton iconOnly onClick={handleExportExcel} disabled={exporting || loading || filteredData.length === 0} />
+          <PrintPdfButton iconOnly onClick={handlePrintPdf} disabled={loading || filteredData.length === 0} />
+        </>}
+      >
         <SelectField
           aria-label="Periode"
           className="w-56 h-9"
@@ -201,11 +219,7 @@ export default function RekapStokOpnameMutasiStok() {
           onValueChange={setFilterPeriode}
           options={[{ value: '', label: 'Semua Periode' }, ...periodeOptions.map((p) => ({ value: p, label: formatPeriode(p) }))]}
         />
-        <div className="flex items-center gap-1 print:hidden">
-          <ExportExcellButton iconOnly onClick={handleExportExcel} disabled={exporting || loading || filteredData.length === 0} />
-          <PrintPdfButton iconOnly onClick={handlePrintPdf} disabled={loading || filteredData.length === 0} />
-        </div>
-      </div>
+      </ListToolbar>
 
       <ScrollableTable ariaLabel="Tabel mutasi barang" reserve={112}>
         <table className={`${TABLE} whitespace-nowrap`}>
@@ -233,7 +247,8 @@ export default function RekapStokOpnameMutasiStok() {
             {filteredData.map((item) => (
               <tr
                 key={item.id}
-                className={cn(TR, 'group transition-colors', selectedIds.has(item.id) && PIN_TINT)}
+                {...rowOpen(() => detail.show(item.id))}
+                className={cn(TR, 'group transition-colors cursor-pointer', (selectedIds.has(item.id) || item.id === detail.detailId) && PIN_TINT)}
               >
                 <td {...at(0, cn(TD, 'text-center'))}>
                   <input
@@ -264,7 +279,28 @@ export default function RekapStokOpnameMutasiStok() {
           </tbody>
         </table>
       </ScrollableTable>
-      <Pagination page={page} pageSize={pageSize} total={total} onPageChange={(next) => setPageState({ key: filterPeriode, page: next })} />
+      <Pagination page={page} pageSize={pageSize} total={total} onPageChange={(next) => setPageState({ key: listKey, page: next })} />
+
+      {detailRow && (
+        <DetailSheet
+          open
+          onOpenChange={(open) => { if (!open) detail.closeDetail(); }}
+          title={detailRow.namaItem}
+          subtitle={`${detailRow.tipe} · ${formatTanggalJam(detailRow.tanggal)}`}
+          position={{ index: detailIndex, total: filteredData.length }}
+          onPrev={prev ? () => detail.setDetail(prev.id) : undefined}
+          onNext={next ? () => detail.setDetail(next.id) : undefined}
+        >
+          <DetailFields items={[
+            ['Tanggal & jam', formatTanggalJam(detailRow.tanggal)],
+            ['Tipe', detailRow.tipe],
+            ['No. referensi SPK', detailRow.noReferensiSpk],
+            ['Kode barang', detailRow.kodeBarang],
+            ['Nama item', detailRow.namaItem],
+            ['Qty mutasi', `${detailRow.tipe === 'Masuk' ? '+' : '−'} ${formatAngka(detailRow.qty)}`],
+          ]} />
+        </DetailSheet>
+      )}
     </div>
   );
 }

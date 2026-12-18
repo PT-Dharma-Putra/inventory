@@ -2,7 +2,6 @@
 
 import DataTable from '@/shared/components/DataTable';
 import { useUrlFilter } from '@/shared/hooks/useUrlFilter';
-import FilterChip from '@/shared/components/FilterChip';
 import { usePageSize } from '@/shared/lib/use-page-size';
 import { Button } from '@/components/ui/button';
 import React, { useState } from 'react';
@@ -19,6 +18,7 @@ import { useDetailParam } from "@/shared/hooks/useDetailParam";
 import DateFilter from '@/shared/components/DateFilter';
 import StatusBadge, { type BadgeTone } from '@/shared/components/StatusBadge';
 import Pagination from '@/shared/components/Pagination';
+import { useSort } from '@/shared/components/SortableTh';
 import ActionMenu from '@/shared/components/ActionMenu';
 import ActionIcon from '@/shared/components/ActionIcon';
 import AksiPersetujuanPembelian from './AksiPersetujuanPembelian';
@@ -29,7 +29,12 @@ import { gudang_permintaan_pembelian_path } from '@/domains/inventory/permintaan
 import { usePoPermintaan } from '@/domains/purchasing/use-po-permintaan';
 import { formatDate } from '@/shared/lib/format-date';
 import ListToolbar from '@/shared/components/ListToolbar';
+import { toast } from 'sonner';
+import { ExportExcellButton } from '@/shared/components/Tombol';
+import { exportToExcel } from '@/shared/lib/export-excel';
+import { fetchAllPages } from '@/shared/lib/fetch-all';
 import PageTitle from '@/shared/components/PageTitle';
+import SelectField from '@/shared/components/SelectField';
 
 const STATUS_LABEL: Record<ApprovalStatus, { label: string; tone: BadgeTone }> = {
   pending: { label: 'Menunggu', tone: 'amber' },
@@ -77,6 +82,7 @@ export function DaftarPermintaanPembelian({ basePath = permintaan_pembelian_path
   const canApprove = useCan('purchase-request.approve');
   const [printingId, setPrintingId] = useState<number | null>(null);
   const [printError, setPrintError] = useState('');
+  const [exporting, setExporting] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [filterDay, setFilterDay] = useState("");
   const [filterMonth, setFilterMonth] = useState("");
@@ -88,13 +94,14 @@ export function DaftarPermintaanPembelian({ basePath = permintaan_pembelian_path
   const { detailNo: detailId, show: setDetailId } = useDetailParam();
 
   const dateRange = toDateRange(filterDay, filterMonth, filterYear);
+  const { sort, toggle, params: sortParams } = useSort();
 
-  const filterKey = JSON.stringify([searchQuery, dateRange, statusFilter]);
+  const filterKey = JSON.stringify([searchQuery, dateRange, statusFilter, sortParams]);
   const [pageState, setPageState] = useState({ key: filterKey, page: 1 });
   const page = pageState.key === filterKey ? pageState.page : 1;
   const setPage = (next: number) => setPageState({ key: filterKey, page: next });
   const { data: result, loading, error, reload } = useApiData(
-    () => listApprovals({ page, pageSize, type: 'purchase-request', search: searchQuery.trim() || undefined, status: statusFilter || undefined, ...dateRange }),
+    () => listApprovals({ page, pageSize, type: 'purchase-request', search: searchQuery.trim() || undefined, status: statusFilter || undefined, ...sortParams, ...dateRange }),
     `${filterKey}|${page}`,
     'Gagal memuat permintaan pembelian.',
   );
@@ -102,6 +109,32 @@ export function DaftarPermintaanPembelian({ basePath = permintaan_pembelian_path
   const total = result?.total ?? 0;
 
   const filteredData = rows;
+
+  // Ekspor mengambil semua baris yang lolos filter, bukan hanya halaman ini.
+  const handleExport = async () => {
+    setExporting(true);
+    try {
+      toast.info(`Menyiapkan ${total.toLocaleString('id-ID')} baris…`);
+      const all = await fetchAllPages((p, size) => listApprovals({ page: p, pageSize: size, type: 'purchase-request', search: searchQuery.trim() || undefined, status: statusFilter || undefined, ...sortParams, ...dateRange }));
+      await exportToExcel({
+        filename: 'Permintaan_Pembelian.xlsx',
+        sheetName: 'Permintaan Pembelian',
+        headers: ['Tanggal', 'Bagian', 'Nama Pengaju', 'Proyek / Client', 'Rincian', 'Status'],
+        rows: all.map((r) => [
+          formatDate(r.payload?.tanggalPengajuan ?? r.createdAt),
+          r.payload?.bagian?.trim() || '-',
+          r.payload?.namaPemohon?.trim() || '-',
+          projectNames(r).join(', ') || '-',
+          (r.payload?.items ?? []).map((b) => `${b.namaBarang || '-'} (${b.qty ?? '-'} ${b.satuan || ''})`.trim()).join('; '),
+          statusPermintaan(r).label,
+        ]),
+      });
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Gagal mengekspor permintaan pembelian.');
+    } finally {
+      setExporting(false);
+    }
+  };
   const detailIndex = detailId === null ? -1 : rows.findIndex((r) => r.id === detailId);
   const detail = detailIndex >= 0 ? rows[detailIndex] : null;
   const isGudang = basePath === gudang_permintaan_pembelian_path;
@@ -178,6 +211,7 @@ export function DaftarPermintaanPembelian({ basePath = permintaan_pembelian_path
         searchValue={searchQuery}
         onSearchChange={setSearchQuery}
         placeholder="Cari rincian permintaan..."
+        actions={<ExportExcellButton onClick={() => void handleExport()} disabled={exporting || loading || rows.length === 0} />}
       >
           <DateFilter
             className="flex flex-wrap items-center gap-2"
@@ -185,7 +219,13 @@ export function DaftarPermintaanPembelian({ basePath = permintaan_pembelian_path
             onDayChange={setFilterDay} onMonthChange={setFilterMonth} onYearChange={setFilterYear}
             onReset={() => { setFilterDay(''); setFilterMonth(''); setFilterYear(''); }}
           />
-          {statusFilter && <FilterChip label={`Status: ${STATUS_LABEL[statusFilter].label}`} onClear={() => setStatusFilter('')} />}
+          <SelectField
+            aria-label="Status"
+            className="w-44 h-9"
+            value={statusFilter}
+            onValueChange={(v) => setStatusFilter(v as ApprovalStatus | '')}
+            options={[{ value: '', label: 'Semua status' }, ...(Object.keys(STATUS_LABEL) as ApprovalStatus[]).map((k) => ({ value: k, label: STATUS_LABEL[k].label }))]}
+          />
       </ListToolbar>
 
       {printError && <p role="alert" className="px-4 pt-4 text-sm text-red-600">{printError}</p>}
@@ -195,10 +235,12 @@ export function DaftarPermintaanPembelian({ basePath = permintaan_pembelian_path
           className="min-w-250"
           pinLeft={1}
           pinRight={1}
+          sort={sort}
+          onSort={toggle}
           onRowClick={(item) => setDetailId(item.id)}
           rowClassName={(item) => item.id === detailId ? 'bg-primary-tint [--pin-bg:var(--primary-tint)] shadow-[inset_3px_0_0_var(--primary)]' : undefined}
           columns={[
-            { key: 'tanggal', label: 'Tanggal', width: '120px', className: 'whitespace-nowrap font-medium text-gray-800', render: (item) => formatDate(item.payload?.tanggalPengajuan ?? item.createdAt) },
+            { key: 'tanggal', label: 'Tanggal', sortKey: 'date', width: '120px', className: 'whitespace-nowrap font-medium text-gray-800', render: (item) => formatDate(item.payload?.tanggalPengajuan ?? item.createdAt) },
             { key: 'bagian', label: 'Bagian / Sub Bagian', width: '160px', className: 'whitespace-normal wrap-break-word', render: (item) => item.payload?.bagian?.trim() || '-' },
             { key: 'pemohon', label: 'Nama Pengaju', width: '150px', className: 'whitespace-normal wrap-break-word', render: (item) => item.payload?.namaPemohon?.trim() || '-' },
             { key: 'proyek', label: 'Proyek / Client', width: '180px', className: 'whitespace-normal wrap-break-word', render: (item) => projectNames(item).length ? <ul className="space-y-1">{projectNames(item).map((name) => <li key={name}>{name}</li>)}</ul> : '-' },
@@ -208,7 +250,7 @@ export function DaftarPermintaanPembelian({ basePath = permintaan_pembelian_path
                 <ListRingkas items={(item.payload?.items ?? []).map((barang) => renderBarang(item, barang))} />
               </div>
             ) },
-            { key: 'status', label: 'Status Permintaan', width: '150px', render: (item) => <StatusBadge tone={statusPermintaan(item).tone}>{statusPermintaan(item).label}</StatusBadge> },
+            { key: 'status', label: 'Status Permintaan', sortKey: 'status', width: '150px', render: (item) => <StatusBadge tone={statusPermintaan(item).tone}>{statusPermintaan(item).label}</StatusBadge> },
             { key: 'aksi', label: 'Aksi', width: '72px', align: 'center', render: (item) => (
               <div className="flex justify-center">
                 <BatalkanPermintaan id={item.id} onDone={reload} renderTrigger={(openCancel) => (

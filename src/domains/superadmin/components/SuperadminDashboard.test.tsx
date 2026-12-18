@@ -23,9 +23,18 @@ describe("Dashboard superadmin", () => {
       "GET /api/v1/items": paged([{ id: 1, name: "Triplex", code: null, locationId: null, stock: 1, unit: "pcs", price: 1 }]),
     });
     render(withUser(<SuperadminDashboard />, [], true));
-    expect(screen.getByText("Perlu diurus")).toBeTruthy();
+    expect(screen.getByText("Memeriksa...")).toBeTruthy();
     expect((await screen.findAllByText("PPIC")).length).toBeGreaterThan(0);
     expect(screen.getAllByText("Gudang").length).toBeGreaterThan(0);
     expect(await screen.findByText("Barang tanpa kode")).toBeTruthy();
+  });
+
+  it("menampilkan peringatan database lambat dan informasi sistem; tanpa endpoint, bagian itu hilang", async () => {
+    const sys = { api: { status: "ok" }, database: { status: "slow", latencyMs: 900 }, version: { be: "1.2.3", commit: "abcdef123", builtAt: null }, uptimeSeconds: 60, startedAt: "2026-12-18T01:00:00Z", node: "v22", serverTime: "2026-12-18T01:01:00Z", timezone: { name: "UTC", env: null }, migration: null, storage: { uploadsBytes: 2048, files: 2 } };
+    installFakeApi({ "GET /api/v1/superadmin/system": sys });
+    render(withUser(<SuperadminDashboard />, [], true));
+    expect(await screen.findByText("Database lambat (900 ms)")).toBeTruthy();
+    expect(screen.getByText("Baru restart")).toBeTruthy();
+    expect(screen.getByText("Informasi sistem")).toBeTruthy();
   });
 });

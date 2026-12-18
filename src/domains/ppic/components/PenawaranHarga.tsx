@@ -9,6 +9,7 @@ import { useCan } from '@/domains/auth/user-context';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { Plus } from 'lucide-react';
+import type { PenawaranApiStatus } from '@/domains/ppic/types';
 import { createPenawaran, listPenawaran } from '@/domains/ppic/api';
 import { estimasiPenawaranPath, penawaranBasePath, STATUS_UI } from '@/domains/ppic/data/penawaran-harga';
 import { ApiError } from '@/shared/lib/api-client';
@@ -18,6 +19,7 @@ import Pagination from '@/shared/components/Pagination';
 import { useApiData } from '@/shared/lib/use-api-data';
 import PageTitle from '@/shared/components/PageTitle';
 import ListToolbar from '@/shared/components/ListToolbar';
+import SelectField from '@/shared/components/SelectField';
 
 const actionButtonClass = 'w-14 py-1 text-sm font-medium text-center rounded-md transition-colors';
 
@@ -27,11 +29,12 @@ export default function PenawaranHargaPPIC() {
   const router = useRouter();
   const base = penawaranBasePath(usePathname());
   const [searchQuery, setSearchQuery] = useState('');
-  const filterKey = searchQuery.trim();
+  const [status, setStatus] = useState<'' | PenawaranApiStatus>('');
+  const filterKey = `${searchQuery.trim()}|${status}`;
   const [pageState, setPageState] = useState({ key: filterKey, page: 1 });
   const page = pageState.key === filterKey ? pageState.page : 1;
   const { data: result, loading, error } = useApiData(
-    () => listPenawaran({ search: filterKey || undefined, page, pageSize }),
+    () => listPenawaran({ search: searchQuery.trim() || undefined, status: status || undefined, page, pageSize }),
     `${filterKey}|${page}`,
     'Gagal memuat penawaran harga.',
   );
@@ -89,7 +92,15 @@ export default function PenawaranHargaPPIC() {
         onSearchChange={setSearchQuery}
         placeholder="Cari No Order, Client, atau Projek"
         searchLabel="Cari penawaran harga"
-      />
+      >
+        <SelectField
+          aria-label="Status"
+          className="w-40 h-9"
+          value={status}
+          onValueChange={(v) => setStatus(v as '' | PenawaranApiStatus)}
+          options={[{ value: '', label: 'Semua status' }, ...(Object.keys(STATUS_UI) as PenawaranApiStatus[]).map((k) => ({ value: k, label: STATUS_UI[k] }))]}
+        />
+      </ListToolbar>
 
       <div className="overflow-x-auto">
         <DataTable

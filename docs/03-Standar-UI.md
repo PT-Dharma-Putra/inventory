@@ -41,7 +41,7 @@ Catatan ini menjelaskan standar tampilan frontend seperti yang sudah dibangun: k
 - `/dashboard` tidak punya isi: meneruskan ke `landingPath(user)` (`src/domains/auth/nav.ts`), yang juga dipakai setelah login (`dashboardPathFor`). Tanpa akses ke divisi mana pun, `/dashboard` menampilkan pesan "Akun Anda belum punya akses...".
 - Aturan: superadmin (pemilik sistem) selalu ke dashboard-nya sendiri, `/dashboard/superadmin`, apa pun divisi terakhirnya; pengguna lain ke divisi terakhir yang dibuka bila masih boleh, bila belum ada ke divisi pertama yang terlihat. Divisi terakhir disimpan layout di `localStorage` `navDivision:<userId>` (kunci yang sama dengan pemilih divisi sidebar) setiap kali path berada di bawah sebuah divisi. Menu "Dashboard" superadmin menuju `/dashboard/superadmin`; memilih divisi di pemilih "Lihat sebagai" membuka dashboard divisi itu (Manajemen ke `/dashboard/manajemen`).
 - Setiap divisi punya dashboard kerja di `/dashboard/<divisi>`: kartu angka datar (`StatCard`, tautan ke daftar terkait) dan satu tabel antrean (`QueueCard` + `DataTable`, "Lihat semua" ke daftar penuh). Kartu yang angkanya tidak punya endpoint tidak ditampilkan. Manajemen adalah divisi pengguna (bukan pemilik sistem): `/dashboard/manajemen` satu ringkasan seluruh perusahaan, dari atas: baris "Perlu perhatian" (total dan chip tautan per sumber: pengajuan edit barang keluar, permintaan material, permintaan pembelian menunggu purchasing / perlu revisi, disetujui belum PO, laporan masalah terbuka, barang di bawah stok minimum dan stok kosong); baris KPI (barang masuk dan keluar hari ini, PO bulan ini beserta grand total, nilai stok, realisasi SPK); kartu ringkasan per divisi (ikon sesuai warna divisi, 2-3 angka, tautan "Buka" ke dashboard divisi); tabel "Stok kritis" (10 barang di bawah minimum atau kosong, baris membuka Data barang `?detail=`) dan "Aktivitas terbaru" berdampingan; lalu tabel pengajuan edit yang menunggu. Tiap blok dimuat sendiri dengan status muat/gagal sendiri; realisasi SPK (berat) baru dimuat setelah daftar barang selesai dan memakai ulang daftar itu. Pemuat data dibagi dengan dashboard divisi lewat `src/shared/lib/dashboard-loaders.ts`. Keuangan: realisasi SPK, nilai stok, permintaan menunggu. Produksi: total barang dan PO barang per status; Permintaan barang ikut setelah fitur itu dihidupkan.
-- Dashboard superadmin (`/dashboard/superadmin`, `SuperadminDashboard`) untuk pemilik sistem, bukan ringkasan bisnis. Dari atas: "Perlu diurus" (chip: pengajuan edit barang keluar menunggu, laporan masalah terbuka atau diproses, pengguna dengan identitas belum lengkap, pengguna nonaktif); kartu pengguna aktif, jumlah peran, aktivitas hari ini, jumlah divisi; "Pemakaian per divisi (7 hari)" dan "Pengguna paling aktif (7 hari)" (batang `div`, dari log aktivitas; pengguna dipetakan ke divisi lewat peran; dibaca paling banyak 500 aktivitas terbaru dan diberi catatan bila terpotong); "Kualitas data master" (barang tanpa kode, lokasi, stok minimum, foto; tiap baris menuju Data barang) dan "Aktivitas terbaru". Tiap blok dimuat sendiri. Blok kualitas supplier belum ada karena daftar supplier tidak punya kontak yang bisa disaring.
+- Dashboard superadmin (`/dashboard/superadmin`, `SuperadminDashboard`) untuk pemilik sistem, bukan ringkasan bisnis, disusun menurut hierarki informasi; bobot huruf dan warna mengikuti tingkat. Tingkat 1 "Perlu tindakan" (paling atas, merah/amber, tiap baris bertaut): server tidak terjangkau, database mati atau lambat (> 500 ms), pengajuan edit barang keluar menunggu, laporan masalah terbuka atau diproses. Bila kosong hanya satu baris kecil "Semua normal" berbintik hijau, bukan kotak kosong. Tingkat 2 "Kesehatan dan aktivitas": baris status (API, latensi database, uptime "sejak <tanggal>"), kartu pengguna aktif, aktivitas hari ini, tidak aktif > 30 hari, nonaktif / identitas belum lengkap; "Pemakaian per divisi (7 hari)" dan "Pengguna paling aktif (7 hari)" (dari log aktivitas, paling banyak 500 aktivitas terbaru); "Kualitas data master" (barang tanpa kode, lokasi, stok minimum, foto) dan "Aktivitas terbaru". Tingkat 3 "Informasi sistem" (paling bawah, `<details>` tertutup, `text-xs text-gray-500`): versi FE dan BE beserta commit pendek, waktu build, Node, waktu server dan zona, uptime, migrasi terakhir, penyimpanan foto, jumlah peran dan divisi. Hanya keanehan yang diberi warna amber: BE baru restart (< 10 menit), zona waktu server bukan Asia/Jakarta, commit FE dan BE berbeda. Kondisi sistem (`GET /superadmin/system`, `useSystemStatus`) disegarkan tiap 60 detik dan saat jendela difokus; bila BE menjawab 404 bagian kesehatan dan informasi sistem disembunyikan. Versi FE datang dari `NEXT_PUBLIC_APP_VERSION`, `NEXT_PUBLIC_GIT_COMMIT`, `NEXT_PUBLIC_BUILD_TIME` (diisi `next.config.ts`). Tiap blok dimuat sendiri. Blok kualitas supplier belum ada karena daftar supplier tidak punya kontak yang bisa disaring.
 
 ### Menu tersembunyi
 
@@ -81,7 +81,7 @@ Entri `hidden: true` di `nav.ts` tidak tampil di menu, tetapi routenya tetap ada
 
 ### Filter dari URL
 
-Tautan dashboard memakai query ini; daftar membacanya saat dibuka (`useUrlFilter`), menampilkan `FilterChip`, dan memperbarui URL saat filter diubah.
+Tautan dashboard memakai query ini; daftar membacanya saat dibuka (`useUrlFilter`), menampilkan `FilterChip` (Daftar permintaan pembelian PPIC menampilkannya di dropdown Status), dan memperbarui URL saat filter diubah.
 
 | Daftar | Query |
 |---|---|
@@ -146,9 +146,61 @@ Semua berkas ada di `src/shared/components` kecuali disebut lain.
 | `Sheet` (`src/components/ui/sheet.tsx`) | Panel samping, mis. di `LaporanMasalah`. |
 | `PageTitle` (`PageTitle.tsx`) | Mendaftarkan judul, deskripsi, `notice`, dan `actions` halaman; layout menggambarnya sebagai header halaman (`PageHeader`). Di luar layout (mis. di test) ia menggambar header yang sama sendiri. |
 | `DetailSheet` | Panel detail di kanan untuk satu record, dengan prev/next dan footer aksi. Dibuka lewat `useDetailParam` (`?detail=`). |
+| `DetailFields` | Pasangan label/nilai dua kolom untuk isi `DetailSheet`; nilai kosong tampil "-". |
 | `ListToolbar` | Baris toolbar halaman daftar: cari, filter inline, aksi di kanan, dan bar pilihan (`selection`) yang menggantikan toolbar saat ada baris terpilih. |
 | `PrintPdfButton`, `ExportExcellButton` (`Tombol.tsx`) | Tombol `outline` bertulisan: Cetak dan "Ekspor" (`aria-label` "Ekspor Excel"). Prop `iconOnly` tidak lagi menyembunyikan teks. |
 | `Notice` | Pemberitahuan dengan `tone` `info`, `warning`, atau `error`. Bentuknya `rounded-lg border`, ikon, judul `font-semibold`, isi `text-sm`. `dismissKey` membuatnya bisa ditutup dan ditutupnya diingat di `localStorage` (`notice:<key>`); `error` tidak bisa ditutup. `NoticeInfoButton` (lewat `notice` pada `PageTitle`) menampilkannya lagi. |
+
+### Fitur per daftar
+
+Tiap daftar punya fitur sesuai tipenya. Semua daftar: cari (`ListToolbar`), urut di kolom utama, paginasi, buka detail (`DetailSheet` lewat `useDetailParam`, atau halaman detail yang sudah ada), kolom pengenal beku bila tabel lebar, kerapatan (`DensityControl`), dan keyboard (panah memilih baris, Enter membuka detail). Daftar transaksi menambah filter tanggal (bawaan bulan berjalan, kecuali daftar yang memuat item menunggu), filter status bila ada statusnya, baris lipat bila dokumen punya baris isi, dan cetak dokumen bila cetakannya ada. Laporan dan rekap menambah filter tanggal, ekspor Excel, dan cetak PDF. Data master menambah impor/ekspor dan mode edit bila ada. Antrean persetujuan menyetujui/menolak di dalam `DetailSheet`. Centang dan bar aksi massal hanya ada bila ada aksi massal (termasuk ekspor/cetak baris terpilih).
+
+Arti sel: ✓ ada; – tidak ada atau tidak berlaku; "BE" = belum ada karena API-nya belum menerima parameter itu (cari/urut di server hanya dikirim bila API menerimanya). Kolom Detail: S = `DetailSheet`, H = halaman detail, M = modal.
+
+| Halaman | Tipe | Cari | Urut | Paginasi | Detail | Tanggal | Status | Ekspor | Cetak | Lipat | Beku | Massal |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Barang masuk | Transaksi | ✓ | ✓ | ✓ | S | ✓ | – | ✓ | ✓ | – | ✓ | ✓ |
+| Barang keluar | Transaksi | ✓ | ✓ | ✓ | S | ✓ | – | – | ✓ | ✓ | ✓ | – |
+| Stock opname | Transaksi | ✓ | ✓ | ✓ | H | ✓ | ✓ | ✓ | – | ✓ | ✓ | ✓ |
+| Pemutihan stok | Transaksi | ✓ | BE | ✓ | H | ✓ | ✓ (PPIC) | – | – | ✓ | ✓ | – |
+| Daftar permintaan pembelian | Antrean persetujuan | ✓ | ✓ | ✓ | S | ✓ | ✓ | ✓ | ✓ (per baris) | – | ✓ | – |
+| Dokubah | Transaksi | ✓ | ✓ | ✓ | H | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| SPK internal | Transaksi | ✓ | BE | ✓ | H | – | ✓ | ✓ | – | – | ✓ | – |
+| Penawaran harga (PPIC) | Transaksi | ✓ | BE | ✓ | H | – | ✓ | – | – | – | ✓ | – |
+| Penawaran harga (Purchasing) | Transaksi | ✓ | BE | ✓ | H | – | ✓ | ✓ (CSV) | – | – | ✓ | – |
+| PO barang (Purchasing) | Transaksi | ✓ | ✓ | ✓ | S | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Permintaan barang (Produksi) | Transaksi | ✓ | ✓ | ✓ | S | – | – | – | ✓ | ✓ | ✓ | ✓ |
+| Checklist dokubah | Transaksi | ✓ | ✓ | ✓ | H | – | – | – | – | – | ✓ | – |
+| Pengajuan edit barang keluar | Antrean persetujuan | BE | BE | ✓ | S (setuju/tolak) | – | ✓ | – | – | – | – | – |
+| Daftar proyek | Master | ✓ | ✓ (klien) | ✓ (klien) | S | – | – | – | – | – | – | – |
+| Data barang (semua divisi) | Master | ✓ | ✓ | ✓ | S | – | – | ✓ | – | – | ✓ | ✓ (kecuali Produksi) |
+| Data lokasi | Master | ✓ | ✓ | ✓ | S | – | – | – | – | – | ✓ | – |
+| Data supplier | Master | ✓ | ✓ | ✓ | S | – | – | – | – | – | ✓ | – |
+| Kategori, Satuan | Master | ✓ | ✓ | ✓ | S | – | – | – | – | – | ✓ | – |
+| Users | Master | ✓ | ✓ | ✓ | S | – | ✓ | – | – | – | ✓ | – |
+| Laporan barang masuk | Laporan | ✓ | ✓ | ✓ | S | ✓ | – | ✓ | ✓ | – | ✓ | – |
+| Laporan barang keluar | Laporan | ✓ | ✓ | ✓ | S | ✓ | – | ✓ | ✓ | – | ✓ | – |
+| Rekap permintaan | Laporan | ✓ | ✓ | ✓ | S | ✓ | ✓ | ✓ | ✓ | – | ✓ | – |
+| Realisasi SPK | Laporan | ✓ | ✓ | ✓ | H | ✓ | – | ✓ | ✓ | – | ✓ | ✓ (ekspor/cetak) |
+| Kartu stok | Laporan | ✓ | ✓ | ✓ | H | – (di halaman detail) | – | ✓ | ✓ | – | ✓ | ✓ (ekspor/cetak) |
+| Rekap stock opname (Gudang) | Laporan | ✓ | ✓ | ✓ | H | ✓ | – | – | – | – | ✓ | – |
+| Rekap mutasi barang (PPIC) | Laporan | ✓ | BE | ✓ | S | ✓ | ✓ (tipe) | ✓ | ✓ | – | ✓ | ✓ (ekspor/cetak) |
+| Rekap stock opname dan mutasi stok (PPIC) | Laporan | ✓ | BE | ✓ | S | ✓ (periode) | – | ✓ | ✓ | – | ✓ | ✓ (ekspor/cetak) |
+| Rekap dokubah | Laporan | ✓ | ✓ | ✓ | H | ✓ | ✓ | ✓ | ✓ | – | ✓ | ✓ (ekspor/cetak) |
+| Rekap pembelian | Laporan | ✓ | ✓ | ✓ | H | ✓ | ✓ | ✓ | – | ✓ (PPIC) | ✓ | – |
+| PO barang (Produksi, PPIC) | Laporan | ✓ | ✓ | ✓ | S | ✓ | ✓ | ✓ | – | – | ✓ | – |
+| Riwayat edit barang keluar | Laporan | BE | BE | ✓ | M | – | – | – | – | – | – | – |
+| Log aktivitas | Laporan | BE | BE | ✓ | S | ✓ | ✓ (aksi) | – | – | – | – | – |
+| Laporan masalah | Antrean | BE | BE | ✓ | S | – | ✓ | – | – | – | – | – |
+| Notifikasi | Umpan (bukan tabel) | – | – | ✓ | – | – | ✓ (belum dibaca) | – | – | – | – | – |
+
+Catatan:
+
+- "BE": Pemutihan stok, SPK internal, Penawaran harga, Rekap mutasi, dan Rekap stock opname mutasi belum punya parameter urut di API. Pengajuan dan Riwayat edit barang keluar belum menerima cari maupun urut. Log aktivitas dan Laporan masalah belum menerima cari, dan urutnya hanya waktu (Log aktivitas) atau tidak ada (Laporan masalah). Kolom ini tidak diurut di klien karena daftarnya berpaginasi di server dan urut satu halaman menyesatkan.
+- Daftar yang dimuat utuh dan dipaginasi di klien (Daftar proyek, Data barang) diurut di klien untuk seluruh daftar.
+- Daftar tanpa filter tanggal karena API-nya tidak menerimanya: SPK internal, Penawaran harga, Checklist dokubah, Permintaan barang (aktif hanya bila fitur dihidupkan).
+- Roles bukan daftar (matriks izin per peran), jadi tidak ada di tabel. Dashboard memakai `QueueCard` dengan tautan ke daftar penuh.
+- Tabel manual yang membuka detail memakai `rowOpen(open)` (`table-styles.ts`): klik atau Enter pada baris, dengan kontrol di dalam baris diabaikan. Isi `DetailSheet` yang hanya berupa pasangan label/nilai memakai `DetailFields` (`src/shared/components/DetailFields.tsx`).
 
 ### Pencarian cepat dan scan di mana saja
 
