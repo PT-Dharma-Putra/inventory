@@ -51,12 +51,14 @@ type Props = {
   pinRight?: boolean;
   // Ruang di bawah tabel (px) untuk baris total; lihat ScrollableTable.
   bottomReserve?: number;
+  // Aktifkan pilih kolom dan tarik lebar kolom; samakan dengan `tableId` pada DataBarangToolbar.
+  tableId?: string;
 };
 
 const W = { check: 40, foto: 72, aksi: 72, kolom: 160 };
 
 // Tabel Data Barang: kolom Foto, kolom per peran, dan Aksi. Kolom centang hanya bila `selection` diisi.
-export default function DataBarangTable({ rows, loading, columns, sort, onSort, photo, selection, rowActions, onRowClick, rowClassName, tbodyClassName, pinLeft = 0, pinRight = false, bottomReserve }: Props) {
+export default function DataBarangTable({ rows, loading, columns, sort, onSort, photo, selection, rowActions, onRowClick, rowClassName, tbodyClassName, pinLeft = 0, pinRight = false, bottomReserve, tableId }: Props) {
   const f = photo ? 1 : 0;
   const widths = [
     ...(selection ? [W.check] : []), ...(photo ? [W.foto] : []), ...columns.map((c) => c.width ?? W.kolom), ...(rowActions ? [W.aksi] : []),
@@ -74,7 +76,7 @@ export default function DataBarangTable({ rows, loading, columns, sort, onSort, 
   const ALIGN = { left: '', right: 'text-right tabular-nums', center: 'text-center' };
   const colSpan = columns.length + f + Number(!!selection) + Number(!!rowActions);
   return (
-    <ScrollableTable ariaLabel="Tabel Data Barang" reserve={bottomReserve}>
+    <ScrollableTable ariaLabel="Tabel Data Barang" reserve={bottomReserve} tableId={tableId}>
       <table className={cn(TABLE, 'whitespace-nowrap')}>
         <thead className={`${STICKY_HEAD_CLASS} ${THEAD}`}>
           <tr>

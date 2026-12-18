@@ -147,7 +147,7 @@ export default function DataBarangGudang() {
       />
 
       <div className="list-card">
-        <DataBarangToolbar
+        <DataBarangToolbar tableId="inventory.data-barang"
           searchValue={d.searchQuery}
           onSearchChange={d.setSearchQuery}
           filters={<BarangFilterPanel value={d.filters} onChange={d.setFilters} categories={d.categories} units={d.units} suppliers={d.suppliers} locations={d.locations} />}
@@ -181,7 +181,7 @@ export default function DataBarangGudang() {
           <div className="mx-4 mt-4 p-3 bg-red-50 text-red-600 text-sm rounded-lg">{d.error || printError}</div>
         )}
 
-        <DataBarangTable
+        <DataBarangTable tableId="inventory.data-barang"
           rows={d.pageRows}
           loading={d.loading}
           columns={columns}

@@ -524,6 +524,345 @@
         ]
       }
     },
+    "/api/v1/superadmin/system": {
+      "get": {
+        "tags": [
+          "Superadmin"
+        ],
+        "summary": "System status",
+        "description": "Superadmin only. Always 200: a failed database check reports database.status = down (slow when SELECT 1 takes over 500 ms). storage and migration are null when they cannot be read. Photo storage walk is capped at 20000 entries.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "System status",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "api": {
+                          "type": "object",
+                          "properties": {
+                            "status": {
+                              "type": "string",
+                              "enum": [
+                                "ok"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "status"
+                          ]
+                        },
+                        "database": {
+                          "type": "object",
+                          "properties": {
+                            "status": {
+                              "type": "string",
+                              "enum": [
+                                "ok",
+                                "slow",
+                                "down"
+                              ]
+                            },
+                            "latencyMs": {
+                              "type": "number",
+                              "nullable": true
+                            }
+                          },
+                          "required": [
+                            "status",
+                            "latencyMs"
+                          ]
+                        },
+                        "version": {
+                          "type": "object",
+                          "properties": {
+                            "be": {
+                              "type": "string",
+                              "nullable": true
+                            },
+                            "commit": {
+                              "type": "string",
+                              "nullable": true
+                            },
+                            "builtAt": {
+                              "type": "string",
+                              "nullable": true
+                            }
+                          },
+                          "required": [
+                            "be",
+                            "commit",
+                            "builtAt"
+                          ]
+                        },
+                        "uptimeSeconds": {
+                          "type": "number"
+                        },
+                        "startedAt": {
+                          "type": "string"
+                        },
+                        "node": {
+                          "type": "string"
+                        },
+                        "serverTime": {
+                          "type": "string"
+                        },
+                        "timezone": {
+                          "type": "object",
+                          "properties": {
+                            "name": {
+                              "type": "string"
+                            },
+                            "env": {
+                              "type": "string",
+                              "nullable": true
+                            }
+                          },
+                          "required": [
+                            "name",
+                            "env"
+                          ]
+                        },
+                        "migration": {
+                          "type": "object",
+                          "nullable": true,
+                          "properties": {
+                            "latest": {
+                              "type": "string",
+                              "nullable": true
+                            },
+                            "createdAt": {
+                              "type": "string",
+                              "nullable": true
+                            },
+                            "count": {
+                              "type": "number"
+                            }
+                          },
+                          "required": [
+                            "latest",
+                            "createdAt",
+                            "count"
+                          ]
+                        },
+                        "storage": {
+                          "type": "object",
+                          "nullable": true,
+                          "properties": {
+                            "uploadsBytes": {
+                              "type": "number"
+                            },
+                            "files": {
+                              "type": "number"
+                            }
+                          },
+                          "required": [
+                            "uploadsBytes",
+                            "files"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "api",
+                        "database",
+                        "version",
+                        "uptimeSeconds",
+                        "startedAt",
+                        "node",
+                        "serverTime",
+                        "timezone",
+                        "migration",
+                        "storage"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "message",
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        false
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "description": "Value of X-Request-Id for this request, or a generated one when the caller did not send it"
+                    },
+                    "errors": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "message"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid access token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        false
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "description": "Value of X-Request-Id for this request, or a generated one when the caller did not send it"
+                    },
+                    "errors": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "message"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Authenticated, but not authorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        false
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "description": "Value of X-Request-Id for this request, or a generated one when the caller did not send it"
+                    },
+                    "errors": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "message"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        false
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "description": "Value of X-Request-Id for this request, or a generated one when the caller did not send it"
+                    },
+                    "errors": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "message"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/XRequestId"
+          }
+        ]
+      }
+    },
     "/api/v1/superadmin/permissions": {
       "get": {
         "tags": [
@@ -3102,6 +3441,10 @@
                                 "type": "string",
                                 "nullable": true
                               },
+                              "lastActiveAt": {
+                                "type": "string",
+                                "nullable": true
+                              },
                               "createdAt": {
                                 "type": "string",
                                 "nullable": true
@@ -3386,6 +3729,10 @@
                           "type": "string"
                         },
                         "deactivatedAt": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "lastActiveAt": {
                           "type": "string",
                           "nullable": true
                         },
@@ -3703,6 +4050,10 @@
                           "type": "string"
                         },
                         "deactivatedAt": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "lastActiveAt": {
                           "type": "string",
                           "nullable": true
                         },
@@ -23256,6 +23607,339 @@
             }
           }
         }
+      },
+      "delete": {
+        "tags": [
+          "Item"
+        ],
+        "summary": "Remove an item's photo",
+        "description": "Needs item.upload-photo. Deletes the thumb and display files and clears the photo columns. 404 when the item does not exist or has no photo.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "example": "1"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "$ref": "#/components/parameters/XRequestId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Photo removed, the full item (photo is null)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "number"
+                        },
+                        "code": {
+                          "type": "string",
+                          "description": "Internal code, category prefix + number (LEM001), generated on create, never changes",
+                          "example": "LEM001"
+                        },
+                        "externalCode": {
+                          "type": "string",
+                          "nullable": true,
+                          "description": "The code the item was imported with, shown under the name only"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "detail": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "category": {
+                          "type": "string"
+                        },
+                        "unit": {
+                          "type": "string"
+                        },
+                        "price": {
+                          "type": "number"
+                        },
+                        "priceUpdatedAt": {
+                          "type": "string",
+                          "nullable": true,
+                          "description": "Last time the price was set; null until then"
+                        },
+                        "stock": {
+                          "type": "number",
+                          "description": "Up to three decimals"
+                        },
+                        "stockValue": {
+                          "type": "number",
+                          "description": "Rupiah value of the stock still on hand: remainingQty × unitPrice summed over the item's FIFO cost layers (see /items/{id}/receipts). Stock without a layer counts as 0. Only on GET /items and GET /items/{id}",
+                          "example": 3700000
+                        },
+                        "minimumStock": {
+                          "type": "number",
+                          "nullable": true,
+                          "description": "Restock threshold, up to three decimals; null when not set"
+                        },
+                        "locationId": {
+                          "type": "number",
+                          "nullable": true
+                        },
+                        "supplierId": {
+                          "type": "number",
+                          "nullable": true,
+                          "description": "Primary supplier, null when cleared"
+                        },
+                        "suppliers": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "number"
+                              },
+                              "name": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "name"
+                            ]
+                          },
+                          "description": "All mapped suppliers, including the legacy primary mapping"
+                        },
+                        "photo": {
+                          "type": "object",
+                          "nullable": true,
+                          "properties": {
+                            "thumb": {
+                              "type": "string",
+                              "example": "/uploads/items/<uuid>-thumb.webp"
+                            },
+                            "display": {
+                              "type": "string",
+                              "example": "/uploads/items/<uuid>-display.webp"
+                            }
+                          },
+                          "required": [
+                            "thumb",
+                            "display"
+                          ],
+                          "description": "Relative URLs under /uploads (WebP), null when no photo"
+                        },
+                        "createdAt": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "updatedAt": {
+                          "type": "string",
+                          "nullable": true
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "code",
+                        "externalCode",
+                        "name",
+                        "detail",
+                        "category",
+                        "unit",
+                        "price",
+                        "priceUpdatedAt",
+                        "stock",
+                        "minimumStock",
+                        "locationId",
+                        "supplierId",
+                        "suppliers",
+                        "photo",
+                        "createdAt",
+                        "updatedAt"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "message",
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        false
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "description": "Value of X-Request-Id for this request, or a generated one when the caller did not send it"
+                    },
+                    "errors": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "message"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid access token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        false
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "description": "Value of X-Request-Id for this request, or a generated one when the caller did not send it"
+                    },
+                    "errors": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "message"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Authenticated, but not authorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        false
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "description": "Value of X-Request-Id for this request, or a generated one when the caller did not send it"
+                    },
+                    "errors": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "message"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        false
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "description": "Value of X-Request-Id for this request, or a generated one when the caller did not send it"
+                    },
+                    "errors": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "message"
+                  ]
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/v1/items/photos/bulk": {
@@ -27416,6 +28100,10 @@
                                       "USED"
                                     ]
                                   },
+                                  "reason": {
+                                    "type": "string",
+                                    "nullable": true
+                                  },
                                   "requestedBy": {
                                     "type": "number"
                                   },
@@ -27439,6 +28127,7 @@
                                   "id",
                                   "outboundId",
                                   "status",
+                                  "reason",
                                   "requestedBy",
                                   "requestedAt",
                                   "reviewedBy",
@@ -27908,6 +28597,10 @@
                                 "USED"
                               ]
                             },
+                            "reason": {
+                              "type": "string",
+                              "nullable": true
+                            },
                             "requestedBy": {
                               "type": "number"
                             },
@@ -27931,6 +28624,7 @@
                             "id",
                             "outboundId",
                             "status",
+                            "reason",
                             "requestedBy",
                             "requestedAt",
                             "reviewedBy",
@@ -28584,6 +29278,10 @@
                                 "USED"
                               ]
                             },
+                            "reason": {
+                              "type": "string",
+                              "nullable": true
+                            },
                             "requestedBy": {
                               "type": "number"
                             },
@@ -28607,6 +29305,7 @@
                             "id",
                             "outboundId",
                             "status",
+                            "reason",
                             "requestedBy",
                             "requestedAt",
                             "reviewedBy",
@@ -29049,6 +29748,10 @@
                                 "USED"
                               ]
                             },
+                            "reason": {
+                              "type": "string",
+                              "nullable": true
+                            },
                             "requestedBy": {
                               "type": "number"
                             },
@@ -29072,6 +29775,7 @@
                             "id",
                             "outboundId",
                             "status",
+                            "reason",
                             "requestedBy",
                             "requestedAt",
                             "reviewedBy",
@@ -29633,6 +30337,10 @@
                                       "USED"
                                     ]
                                   },
+                                  "reason": {
+                                    "type": "string",
+                                    "nullable": true
+                                  },
                                   "requestedBy": {
                                     "type": "number"
                                   },
@@ -29656,6 +30364,7 @@
                                   "id",
                                   "outboundId",
                                   "status",
+                                  "reason",
                                   "requestedBy",
                                   "requestedAt",
                                   "reviewedBy",
@@ -29949,7 +30658,7 @@
           "Outbound"
         ],
         "summary": "Ask a reviewer to allow one edit of an outbound transaction",
-        "description": "Needs outbound.update. Creates a PENDING request by the caller. Allowed within 24 hours of recording. One request per transaction, whatever its status: a second one is 409, including after a rejection. Returns the outbound transaction with its editRequest.",
+        "description": "Needs outbound.update. Creates a PENDING request by the caller. The body is optional; reason (max 500, trimmed, empty becomes null) is shown to the reviewer. Allowed within 24 hours of recording. One request per transaction, whatever its status: a second one is 409, including after a rejection. Returns the outbound transaction with its editRequest.",
         "security": [
           {
             "bearerAuth": []
@@ -29969,6 +30678,22 @@
             "$ref": "#/components/parameters/XRequestId"
           }
         ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "reason": {
+                    "type": "string",
+                    "nullable": true,
+                    "maxLength": 500
+                  }
+                }
+              }
+            }
+          }
+        },
         "responses": {
           "201": {
             "description": "Request created",
@@ -30077,6 +30802,10 @@
                                 "USED"
                               ]
                             },
+                            "reason": {
+                              "type": "string",
+                              "nullable": true
+                            },
                             "requestedBy": {
                               "type": "number"
                             },
@@ -30100,6 +30829,7 @@
                             "id",
                             "outboundId",
                             "status",
+                            "reason",
                             "requestedBy",
                             "requestedAt",
                             "reviewedBy",
@@ -30502,6 +31232,10 @@
                                 "USED"
                               ]
                             },
+                            "reason": {
+                              "type": "string",
+                              "nullable": true
+                            },
                             "requestedBy": {
                               "type": "number"
                             },
@@ -30525,6 +31259,7 @@
                             "id",
                             "outboundId",
                             "status",
+                            "reason",
                             "requestedBy",
                             "requestedAt",
                             "reviewedBy",
@@ -30927,6 +31662,10 @@
                                 "USED"
                               ]
                             },
+                            "reason": {
+                              "type": "string",
+                              "nullable": true
+                            },
                             "requestedBy": {
                               "type": "number"
                             },
@@ -30950,6 +31689,7 @@
                             "id",
                             "outboundId",
                             "status",
+                            "reason",
                             "requestedBy",
                             "requestedAt",
                             "reviewedBy",
@@ -31371,6 +32111,10 @@
                                 "USED"
                               ]
                             },
+                            "reason": {
+                              "type": "string",
+                              "nullable": true
+                            },
                             "requestedBy": {
                               "type": "number"
                             },
@@ -31394,6 +32138,7 @@
                             "id",
                             "outboundId",
                             "status",
+                            "reason",
                             "requestedBy",
                             "requestedAt",
                             "reviewedBy",
@@ -31724,6 +32469,10 @@
                             "USED"
                           ]
                         },
+                        "reason": {
+                          "type": "string",
+                          "nullable": true
+                        },
                         "requestedBy": {
                           "type": "number"
                         },
@@ -32014,6 +32763,7 @@
                         "id",
                         "outboundId",
                         "status",
+                        "reason",
                         "requestedBy",
                         "requestedAt",
                         "reviewedBy",
@@ -46717,6 +47467,10 @@
                                       "USED"
                                     ]
                                   },
+                                  "reason": {
+                                    "type": "string",
+                                    "nullable": true
+                                  },
                                   "requestedBy": {
                                     "type": "number"
                                   },
@@ -46740,6 +47494,7 @@
                                   "id",
                                   "outboundId",
                                   "status",
+                                  "reason",
                                   "requestedBy",
                                   "requestedAt",
                                   "reviewedBy",
@@ -47161,6 +47916,10 @@
                                 "USED"
                               ]
                             },
+                            "reason": {
+                              "type": "string",
+                              "nullable": true
+                            },
                             "requestedBy": {
                               "type": "number"
                             },
@@ -47184,6 +47943,7 @@
                             "id",
                             "outboundId",
                             "status",
+                            "reason",
                             "requestedBy",
                             "requestedAt",
                             "reviewedBy",

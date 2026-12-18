@@ -36,15 +36,14 @@ describe('Laporan Barang Keluar', () => {
     });
     render(<LaporanBarangKeluar />);
     await screen.findAllByText('SPK-1');
-    expect(screen.getByText('2 Transaksi')).toBeTruthy();
-    expect(screen.queryByText('20 Transaksi')).toBeNull();
+    expect(screen.getByText('Total transaksi').nextElementSibling!.textContent).toBe('2'); // total terfilter, bukan summary global (20)
     fireEvent.click(screen.getByTitle('Cetak'));
     await waitFor(() => expect(print.cetakHtml).toHaveBeenCalled());
     const html = (print.cetakHtml.mock.calls[0] as unknown as [string])[0];
     expect(html).toContain('2 Transaksi / 12 Qty');
   });
 
-  it('memuat semua halaman dan nomor baris tetap lanjut', async () => {
+  it('cetak memuat semua halaman sesuai permintaan', async () => {
     installFakeApi({
       'GET /api/v1/reports/outbound': (req: { query: URLSearchParams }) => ({
         rows: req.query.get('page') === '2' ? [keluar(101, [5])] : [keluar(1, [3, 4])],
@@ -56,10 +55,7 @@ describe('Laporan Barang Keluar', () => {
     });
     render(<LaporanBarangKeluar />);
     await screen.findAllByText('SPK-1');
-    expect(await screen.findAllByText('SPK-101')).not.toBeNull();
-    expect(screen.queryByText('Selanjutnya')).toBeNull();
-    // nomor lanjut di seluruh data, bukan mulai dari 1 lagi di tiap halaman
-    expect(screen.getByText('SPK-101', { selector: 'td' }).closest('tr')!.textContent).toContain('2');
+    expect(screen.queryByText('SPK-101')).toBeNull(); // tabel hanya menampilkan halaman server saat ini
     fireEvent.click(screen.getByTitle('Cetak'));
     await waitFor(() => expect(print.cetakHtml).toHaveBeenCalled());
     const html = (print.cetakHtml.mock.calls[0] as unknown as [string])[0];
@@ -88,7 +84,7 @@ describe('Laporan Barang Masuk', () => {
     expect(html).not.toContain('999 Qty');
   });
 
-  it('memuat dan mencetak baris dari halaman berikutnya', async () => {
+  it('cetak memuat baris dari halaman berikutnya', async () => {
     installFakeApi({
       'GET /api/v1/reports/inbound': (req: { query: URLSearchParams }) => ({
         rows: req.query.get('page') === '2' ? [masuk(101, 'SUPPLIER', 5)] : [masuk(1, 'SUPPLIER', 10)],
@@ -101,8 +97,7 @@ describe('Laporan Barang Masuk', () => {
     });
     render(<LaporanBarangMasuk />);
     await screen.findByText('PO-1');
-    expect(await screen.findByText('PO-101')).not.toBeNull();
-    expect(screen.queryByText('Selanjutnya')).toBeNull();
+    expect(screen.queryByText('PO-101')).toBeNull();
     fireEvent.click(screen.getByTitle('Cetak'));
     await waitFor(() => expect(print.cetakHtml).toHaveBeenCalled());
     const html = (print.cetakHtml.mock.calls[0] as unknown as [string])[0];

@@ -201,7 +201,7 @@ export default function POBarang() {
       />
 
       <div className="list-card">
-        <ListToolbar
+        <ListToolbar tableId="purchasing.po-barang"
           searchValue={searchQuery}
           onSearchChange={setSearchQuery}
           searchLabel="Cari PO Barang"
@@ -246,7 +246,7 @@ export default function POBarang() {
         />
         {printNotice && <p role={printNotice.error ? 'alert' : 'status'} className={`mx-4 my-3 rounded-lg p-3 text-sm ${printNotice.error ? 'bg-red-50 text-red-600' : 'bg-green-50 text-green-700'}`}>{printNotice.text}</p>}
 
-        <ScrollableTable ariaLabel="Tabel PO barang" reserve={112}>
+        <ScrollableTable tableId="purchasing.po-barang" ariaLabel="Tabel PO barang" reserve={112}>
           <table className={cn(TABLE, 'whitespace-nowrap')}>
             <thead className={`${STICKY_HEAD_CLASS} ${THEAD}`}>
               <tr>

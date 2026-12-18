@@ -6,6 +6,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 import type { Sort } from './SortableTh';
+import ColumnPrefs from './ColumnPrefs';
 import { CELL_CLAMP, CELL_NUMBER, PIN_ZEBRA, pin, ROW_IGNORE, syncScrollEdges, TD, TD_EMPTY, TH, THEAD, TR } from './table-styles';
 
 export type Column<T> = {
@@ -44,6 +45,8 @@ type Props<T> = {
   /** Bekukan N kolom terakhir di kanan. */
   pinRight?: number;
   className?: string;
+  /** Aktifkan pilih kolom dan tarik lebar kolom (lihat ColumnPrefs); pasangkan dengan `tableId` pada ListToolbar. */
+  tableId?: string;
   /**
    * Baris yang bisa dibuka (daftar dokumen dengan baris isi): kolom chevron sempit ditambahkan di kiri,
    * klik baris membuka/menutup `render(row)` di bawahnya, dan baris yang tidak bisa dibuka tetap memanggil onRowClick.
@@ -60,7 +63,7 @@ const JUSTIFY = { left: 'justify-start', right: 'justify-end', center: 'justify-
 // skeleton saat memuat, pesan kosong. Pagination dan pencarian tetap di halaman pemanggil.
 export default function DataTable<T>({
   columns: baseColumns, rows, rowKey, onRowClick, sort = null, onSort, loading = false,
-  empty = 'Belum ada data.', stickyHeader = false, rowClassName, pinLeft: basePinLeft = 0, pinRight = 0, className, expand,
+  empty = 'Belum ada data.', stickyHeader = false, rowClassName, pinLeft: basePinLeft = 0, pinRight = 0, className, expand, tableId,
 }: Props<T>) {
   const [open, setOpen] = React.useState<Set<React.Key>>(() => new Set());
   const can = (row: T) => !!expand && (expand.canExpand?.(row) ?? true);
@@ -195,6 +198,6 @@ export default function DataTable<T>({
       </TableBody>
     </Table>
   );
-  if (!pinned) return table;
-  return <div ref={wrapRef} onScrollCapture={sync}>{table}</div>;
+  if (!pinned && !tableId) return table;
+  return <div ref={wrapRef} onScrollCapture={pinned ? sync : undefined}>{table}{tableId && <ColumnPrefs tableId={tableId} rootRef={wrapRef} />}</div>;
 }

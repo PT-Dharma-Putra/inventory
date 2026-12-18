@@ -111,6 +111,15 @@ Tautan dashboard memakai query ini; daftar membacanya saat dibuka (`useUrlFilter
 - Yang dibekukan hanya kolom pengenal: centang dan nama (atau nomor transaksi). Kolom Aksi di kanan hanya dipakai bila ada aksi per baris yang tidak ada di panel detail.
 - Bayangan tepi beku muncul hanya bila tabel benar-benar bisa digeser (lebih lebar dari areanya) dan belum mentok di tepi itu (`syncScrollEdges`).
 
+### Kolom: pilih dan lebar
+
+- Opt-in per tabel lewat `tableId` (mis. `inventory.data-barang`) pada toolbar (`ListToolbar`, `DataBarangToolbar`, `BarangKeluarToolbar`) dan tabelnya (`DataTable`, `DataBarangTable`, `ScrollableTable`). Tombol "Kolom" (ikon Columns3) membuka popover berisi centang per kolom dan "Tampilkan semua".
+- Tidak bisa disembunyikan: kolom tanpa label (centang, chevron), kolom beku, kolom "Aksi", dan kolom berlabel pertama (pengenal).
+- Tarik tepi kanan header untuk mengubah lebar (minimum 64px); klik ganda mengembalikannya. Kolom beku ikut bisa ditarik, offsetnya mengikuti lebar terkini.
+- Tersimpan per pengguna dan tabel di `localStorage`: `cols:<userId>:<tableId>` (label kolom yang disembunyikan) dan `colw:<userId>:<tableId>` (lebar). Logika di `shared/lib/table-prefs.ts` dan `shared/components/ColumnPrefs.tsx` (CSS per indeks kolom pada tabel utama).
+- Ekspor dan cetak tidak terpengaruh: selalu memuat semua kolom.
+- Sudah aktif di Data barang (semua divisi), Barang Masuk, Barang Keluar, Laporan Barang Masuk/Keluar, Rekap Permintaan, PO Barang, Users, dan Supplier.
+
 ### Baris yang bisa dibuka dan DetailSheet
 
 - Daftar transaksi dengan banyak baris isi (mis. Barang Keluar): klik baris membuka atau menutup rincian barangnya; panel `DetailSheet` dibuka dari nomor transaksi. Transaksi satu baris tidak punya yang dibuka, jadi klik barisnya langsung membuka `DetailSheet`.

@@ -25,7 +25,9 @@ describe("dashboard pages", () => {
   it("every page re-exports an existing module", () => {
     const bad = reexportPages.filter((f) => {
       // The whole file must be one re-export (AGENTS.md); a wrapper component does not count.
-      const m = readFileSync(f, "utf8").trim().match(/^export\s*\{\s*default\s*\}\s*from\s*["']@\/([^"']+)["'];?$/);
+      const code = readFileSync(f, "utf8").replace(/^\s*\/\/.*$/gm, "").trim();
+      if (/\bredirect\(/.test(code)) return false; // halaman redirect rute lama
+      const m = code.match(/^export\s*\{\s*default\s*\}\s*from\s*["']@\/([^"']+)["'];?$/);
       if (!m) return true;
       const base = join(SRC, m[1]);
       return !["", ".tsx", ".ts", "/index.tsx", "/index.ts"].some((e) => existsSync(base + e) && statSync(base + e).isFile());

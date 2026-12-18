@@ -276,7 +276,7 @@ export default function LaporanBarangMasuk() {
       </div>
 
       <div className="list-card">
-        <ListToolbar
+        <ListToolbar tableId="inventory.laporan-barang-masuk"
   searchValue={searchQuery}
   onSearchChange={setSearchQuery}
   placeholder="Cari No. PO / SJ / SKU..."
@@ -314,7 +314,7 @@ export default function LaporanBarangMasuk() {
           </div>
         )}
 
-        <ScrollableTable ariaLabel="Tabel rekap barang masuk" reserve={40}>
+        <ScrollableTable tableId="inventory.laporan-barang-masuk" ariaLabel="Tabel rekap barang masuk" reserve={40}>
         <table className={cn(TABLE, 'whitespace-nowrap')}>
           <thead className={`${STICKY_HEAD_CLASS} ${THEAD}`}>
             <tr>

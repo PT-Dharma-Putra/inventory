@@ -54,7 +54,7 @@ function DataBarangList() {
         actions={<ExportExcellButton iconOnly onClick={handleExport} disabled={d.loading || dataBarang.length === 0} />}
       />
 
-      <ListToolbar
+      <ListToolbar tableId="produksi.data-barang"
         searchValue={d.searchQuery}
         onSearchChange={d.setSearchQuery}
         placeholder="Cari kode atau nama barang..."
@@ -64,7 +64,7 @@ function DataBarangList() {
 
       {d.error && <div className="mx-4 mt-4 p-3 bg-red-50 text-red-600 text-sm rounded-lg">{d.error}</div>}
 
-      <DataBarangTable
+      <DataBarangTable tableId="produksi.data-barang"
         rows={d.pageRows}
         loading={d.loading}
         columns={columns}

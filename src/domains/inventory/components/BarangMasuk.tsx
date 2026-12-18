@@ -239,7 +239,7 @@ export default function BarangMasukGudang() {
       )}
 
       <div className="list-card">
-        <DataBarangToolbar
+        <DataBarangToolbar tableId="inventory.barang-masuk"
           searchValue={searchQuery}
           onSearchChange={setSearchQuery}
           placeholder="Cari kode, nama barang, atau supplier..."
@@ -267,7 +267,7 @@ export default function BarangMasukGudang() {
 
         <SelectionBanner count={selection.size} onClear={selection.clear} className="mx-4" selectAll={{ total, onSelectAll: selectAllResults, busy: selectingAll }} />
 
-        <ScrollableTable ariaLabel="Tabel barang masuk" reserve={40}>
+        <ScrollableTable tableId="inventory.barang-masuk" ariaLabel="Tabel barang masuk" reserve={40}>
           <table className={cn(TABLE, 'whitespace-nowrap')}>
             <thead className={`${STICKY_HEAD_CLASS} ${THEAD}`}>
               <tr>

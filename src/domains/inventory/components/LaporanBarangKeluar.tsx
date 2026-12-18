@@ -3,7 +3,7 @@
 import DatePicker from '@/shared/components/DatePicker';
 import { escapeHtml } from '@/shared/lib/escape-html';
 import React, { useState } from 'react';
-import { Loader2, AlertCircle, PackageMinus, Layers, Inbox } from 'lucide-react';
+import { Loader2, AlertCircle, PackageMinus, Inbox } from 'lucide-react';
 import { monthStart, todayIso } from '@/domains/inventory/date';
 import { cancelOutbound, exportOutboundReport, getOutboundReport } from '@/domains/inventory/api';
 import BatalkanTransaksi, { BadgeDibatalkan, InfoPembatalan } from './BatalkanTransaksi';
@@ -25,7 +25,7 @@ import { formatDate } from '@/shared/lib/format-date';
 import { cn } from '@/lib/utils';
 import { pin, PIN_TINT, ROW_IGNORE, TABLE, TD, TH, THEAD, TR } from '@/shared/components/table-styles';
 
-const W = { spk: 170, barang: 260, penerima: 260, tanggal: 140, jumlah: 110 };
+const W = { spk: 230, barang: 260, penerima: 260, tanggal: 140, jumlah: 110 };
 import SelectField from '@/shared/components/SelectField';
 import PageTitle from '@/shared/components/PageTitle';
 import ListToolbar from '@/shared/components/ListToolbar';
@@ -186,7 +186,6 @@ export default function LaporanBarangKeluar() {
     // report.summary ignores the recipient filter, report.total follows every filter, so the card uses total.
     const totalTransaksi = report?.total ?? 0;
     // The table shows one row per item line, the API returns one row per transaction.
-    const totalQty = qtyOf(rows);
     const tableRows = toTableRows(rows);
 
     const detail = useDetailParam();
@@ -215,30 +214,19 @@ export default function LaporanBarangKeluar() {
                         <PackageMinus className="w-5 h-5" />
                     </div>
                     <div className="min-w-0">
-                        <p className="text-xs font-semibold text-gray-500">Total Barang Keluar</p>
-                        <p className="text-lg font-bold text-gray-900 mt-0.5 tabular-nums">{totalTransaksi.toLocaleString('id-ID')} Transaksi</p>
-                        <p className="text-xs text-gray-400 mt-0.5">Sesuai filter yang aktif</p>
-                    </div>
-                </div>
-
-                <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center shrink-0">
-                        <Layers className="w-5 h-5" />
-                    </div>
-                    <div className="min-w-0">
-                        <p className="text-xs font-semibold text-gray-500">Volume Keluar (halaman ini)</p>
-                        <p className="text-lg font-bold text-gray-900 mt-0.5 tabular-nums">{totalQty.toLocaleString('id-ID')} Qty</p>
-                        <p className="text-xs text-gray-400 mt-0.5">Qty transaksi pada halaman yang tampil</p>
+                        <p className="text-xs font-semibold text-gray-500">Total transaksi</p>
+                        <p className="text-lg font-bold text-gray-900 mt-0.5 tabular-nums">{totalTransaksi.toLocaleString('id-ID')}</p>
+                        <p className="text-xs text-gray-400 mt-0.5">{tableRows.length.toLocaleString('id-ID')} baris barang di halaman ini</p>
                     </div>
                 </div>
             </div>
 
             <div className="flex flex-col">
-                <ListToolbar
+                <ListToolbar tableId="inventory.laporan-barang-keluar"
   searchValue={searchQuery}
   onSearchChange={setSearchQuery}
-  placeholder="Cari Client, SPK, Item, atau Penerima"
-  searchLabel="Cari Client, SPK, Item, atau Penerima"
+  placeholder="Cari SPK, client, barang"
+  searchLabel="Cari SPK, client, barang"
   className="print:hidden"
   
 >
@@ -261,7 +249,7 @@ export default function LaporanBarangKeluar() {
 
                         <div>
                             <div className="flex items-center gap-2">
-                                <span className="text-xs text-gray-500">Periode Tanggal</span>
+                                <span className="text-xs text-gray-500">Periode</span>
                                 <DatePicker aria-label="Dari tanggal" value={startDate} onChange={setStartDate} />
                                 <span className="text-xs text-gray-400 font-medium">s/d</span>
                                 <DatePicker aria-label="Sampai tanggal" value={endDate} onChange={setEndDate} />
@@ -276,7 +264,7 @@ export default function LaporanBarangKeluar() {
                     </div>
                 )}
 
-                <ScrollableTable ariaLabel="Tabel rekap barang keluar" reserve={40}>
+                <ScrollableTable tableId="inventory.laporan-barang-keluar" ariaLabel="Tabel rekap barang keluar" reserve={40}>
                 <table className={cn(TABLE, 'whitespace-nowrap')}>
                     <thead className={`${STICKY_HEAD_CLASS} ${THEAD}`}>
                         <tr>
@@ -335,7 +323,7 @@ export default function LaporanBarangKeluar() {
                                         detail.openDetail(trx.id);
                                     }}
                                 >
-                                    <td {...at(0, cn(TD, 'font-mono font-medium text-primary'))}>{trx.spk}{firstLine && <span className="block"><BadgeDibatalkan row={trx} /></span>}</td>
+                                    <td title={trx.spk} {...at(0, cn(TD, 'overflow-hidden text-ellipsis font-mono font-medium text-primary'))}>{trx.spk}{firstLine && <span className="block"><BadgeDibatalkan row={trx} /></span>}</td>
                                     <td {...at(1, TD)}>
                                         <span className="font-medium text-gray-800">{line.itemName}</span>
                                         <span className="block text-xs font-mono text-gray-400 mt-0.5">

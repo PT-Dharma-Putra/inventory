@@ -15,11 +15,13 @@ type Props = {
   bulkActions?: ReactNode;
   filter?: ReactNode;
   placeholder?: string;
+  /** Tombol Kolom untuk DataBarangTable ber-`tableId` yang sama. */
+  tableId?: string;
 };
 
-export default function DataBarangToolbar({ searchValue, onSearchChange, filters, selection, trailing, bulkActions, filter, placeholder = "Cari kode atau nama barang..." }: Props) {
+export default function DataBarangToolbar({ searchValue, onSearchChange, filters, selection, trailing, bulkActions, filter, placeholder = "Cari kode atau nama barang...", tableId }: Props) {
   return (
-    <ListToolbar searchValue={searchValue} onSearchChange={onSearchChange} placeholder={placeholder} actions={<>{bulkActions}{filter}{trailing}</>} selection={selection}>
+    <ListToolbar searchValue={searchValue} onSearchChange={onSearchChange} placeholder={placeholder} actions={<>{bulkActions}{filter}{trailing}</>} selection={selection} tableId={tableId}>
       {filters}
     </ListToolbar>
   );

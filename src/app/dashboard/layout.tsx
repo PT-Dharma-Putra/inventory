@@ -17,6 +17,7 @@ import NotificationBell from '@/domains/notification/components/NotificationBell
 import TextSizeControl, { applyStoredTextSize, resetTextSize } from '@/shared/components/TextSizeControl';
 import CommandPalette, { CommandPaletteButton } from '@/shared/components/CommandPalette';
 import { setPageSizeUser } from '@/shared/lib/use-page-size';
+import { setTablePrefsUser } from '@/shared/lib/table-prefs';
 import GlobalScan from '@/domains/auth/global-scan';
 import { useRowArrowNav } from '@/shared/hooks/useRowArrowNav';
 import DensityControl, { applyStoredDensity, resetDensity } from '@/shared/components/DensityControl';
@@ -53,6 +54,7 @@ export default function DashboardLayout({
   useEffect(() => {
     if (user) {
       setPageSizeUser(user.id);
+      setTablePrefsUser(user.id);
       applyStoredTextSize(user.id);
       applyStoredDensity(user.id);
     }

@@ -1054,7 +1054,10 @@ describe('BarangKeluar edit', () => {
     await screen.findAllByText('Klien 1');
     expect(screen.queryByLabelText('Edit barang keluar 1 Triplex')).toBeNull();
     const button = screen.getByRole('button', { name: 'Ajukan edit barang keluar 1' });
-    fireEvent.click(button); fireEvent.click(button);
+    fireEvent.click(button);
+    const modal = screen.getByRole('dialog');
+    const submit = within(modal).getByRole('button', { name: 'Ajukan' });
+    fireEvent.click(submit); fireEvent.click(submit);
     expect(await screen.findByText('Menunggu persetujuan')).toBeTruthy();
     expect(api.calls('POST /api/v1/outbound/1/edit-request')).toHaveLength(1);
     expect(screen.queryByRole('button', { name: 'Ajukan edit barang keluar 1' })).toBeNull();

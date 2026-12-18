@@ -1,6 +1,7 @@
 "use client";
 
 import { syncScrollEdges } from './table-styles';
+import ColumnPrefs from './ColumnPrefs';
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 
 // Header sticky dipasang di <thead> tiap layar, bersama class ini dan background opaque.
@@ -20,12 +21,14 @@ type Props = {
   ariaLabel?: string;
   // Ruang (px) di bawah tabel untuk footer dan jarak; default untuk halaman berkartu.
   reserve?: number;
+  // Aktifkan pilih kolom dan tarik lebar kolom (lihat ColumnPrefs); pasangkan dengan `tableId` pada toolbar.
+  tableId?: string;
 };
 
 // Area scroll untuk tabel panjang: header sticky, tinggi mengikuti sisa layar user
 // (diukur dari posisi tabel saat ini), supaya baris yang muat sebanyak mungkin
 // tanpa mendorong footer keluar layar.
-export default function ScrollableTable({ children, className = '', ariaLabel, reserve = BOTTOM_RESERVE_PX }: Props) {
+export default function ScrollableTable({ children, className = '', ariaLabel, reserve = BOTTOM_RESERVE_PX, tableId }: Props) {
   const ref = useRef<HTMLDivElement>(null);
   const [maxHeight, setMaxHeight] = useState(FALLBACK_MAX_HEIGHT);
 
@@ -77,6 +80,7 @@ export default function ScrollableTable({ children, className = '', ariaLabel, r
       style={{ '--table-max-h': maxHeight } as CSSProperties}
     >
       {children}
+      {tableId && <ColumnPrefs tableId={tableId} rootRef={ref} />}
     </div>
   );
 }

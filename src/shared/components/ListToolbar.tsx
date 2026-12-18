@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Search, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import ColumnChooser from './ColumnChooser';
 
 const SEARCH_INPUT = 'block h-9 w-full rounded-lg border border-gray-200 bg-white py-1.5 pl-10 pr-3 leading-5 placeholder-gray-400 transition-all focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 sm:text-sm';
 
@@ -21,11 +22,13 @@ type Props = {
     /** Daftar berpaginasi di server: tawarkan "Pilih semua N hasil" selama jumlah terpilih masih di bawah total; `onSelectAll` mengambil semua id saat diklik. */
     selectAll?: { total: number; onSelectAll: () => void; busy?: boolean };
   };
+  /** Tampilkan tombol Kolom untuk tabel ber-`tableId` yang sama. */
+  tableId?: string;
   className?: string;
 };
 
 // Baris toolbar halaman daftar, melebar penuh: cari di kiri, filter, lalu aksi di kanan.
-export default function ListToolbar({ searchValue = '', onSearchChange, placeholder = 'Cari', searchLabel, children, actions, selection, className }: Props) {
+export default function ListToolbar({ searchValue = '', onSearchChange, placeholder = 'Cari', searchLabel, children, actions, selection, tableId, className }: Props) {
   const wrap = cn('flex flex-wrap items-center gap-2 px-4 py-2 border-b border-gray-200 lg:flex-nowrap', className);
   if (selection && selection.count > 0) {
     return (
@@ -67,7 +70,7 @@ export default function ListToolbar({ searchValue = '', onSearchChange, placehol
         </div>
       )}
       {children}
-      {actions && <div className="ml-auto flex shrink-0 flex-wrap items-center gap-2 lg:flex-nowrap">{actions}</div>}
+      {(actions || tableId) && <div className="ml-auto flex shrink-0 flex-wrap items-center gap-2 lg:flex-nowrap">{tableId && <ColumnChooser tableId={tableId} />}{actions}</div>}
     </div>
   );
 }

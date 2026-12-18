@@ -91,7 +91,7 @@ export default function DataBarangPurchasing() {
       />
 
       <div className="list-card">
-        <DataBarangToolbar
+        <DataBarangToolbar tableId="purchasing.data-barang"
           searchValue={d.searchQuery}
           onSearchChange={d.setSearchQuery}
           filters={<BarangFilterPanel value={d.filters} onChange={d.setFilters} categories={d.categories} units={d.units} suppliers={d.suppliers} locations={d.locations} />}
@@ -116,7 +116,7 @@ export default function DataBarangPurchasing() {
           </div>
         )}
 
-        <DataBarangTable
+        <DataBarangTable tableId="purchasing.data-barang"
           rows={displayedItems.slice((d.page - 1) * d.pageSize, d.page * d.pageSize)}
           loading={d.loading}
           columns={columns}

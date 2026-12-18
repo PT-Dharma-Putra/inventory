@@ -186,7 +186,7 @@ export default function RekapPermintaan(){
             <PageTitle title="Rekap permintaan" description="Kelola pengajuan permintaan pengeluaran bahan &amp; barang dari gudang." />
 
             <div className="flex flex-col">
-                <ListToolbar
+                <ListToolbar tableId="inventory.rekap-permintaan"
   searchValue={searchQuery}
   onSearchChange={setSearchQuery}
   placeholder="Cari SPK, Proyek, Tukang"
@@ -234,7 +234,7 @@ export default function RekapPermintaan(){
                     </div>
                 )}
 
-                <ScrollableTable ariaLabel="Tabel rekap permintaan" reserve={96}>
+                <ScrollableTable tableId="inventory.rekap-permintaan" ariaLabel="Tabel rekap permintaan" reserve={96}>
                     <table className={cn(TABLE, 'whitespace-nowrap')}>
                         <thead className={`${STICKY_HEAD_CLASS} ${THEAD}`}>
                             <tr>

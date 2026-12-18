@@ -78,7 +78,7 @@ export default function RealisasiSPK() {
         actions={<ExportExcellButton iconOnly onClick={handleExport} disabled={rows.length === 0} />}
       />
 
-      <ListToolbar
+      <ListToolbar tableId="produksi.po-barang"
         searchValue={searchQuery}
         onSearchChange={setSearchQuery}
         placeholder="Cari PO"
@@ -103,6 +103,7 @@ export default function RealisasiSPK() {
 
       <div className="overflow-x-auto">
         <DataTable<{ po: PurchaseOrder; line: PurchaseOrderLine }>
+          tableId="produksi.po-barang"
           className="min-w-300"
           pinLeft={1}
           pinRight={1}

@@ -3,6 +3,7 @@ import { FileUp, Filter, Plus, Printer, Search } from "lucide-react";
 import DateFilter from "@/shared/components/DateFilter";
 import type { ModeKeluar } from "./types";
 import { Button } from '@/components/ui/button';
+import ColumnChooser from '@/shared/components/ColumnChooser';
 
 type Props = {
   searchQuery: string;
@@ -27,6 +28,7 @@ type Props = {
   onMonthChange: (value: string) => void;
   onYearChange: (value: string) => void;
   onResetFilter: () => void;
+  tableId?: string;
 };
 
 export default function BarangKeluarToolbar(p: Props) {
@@ -57,6 +59,7 @@ export default function BarangKeluarToolbar(p: Props) {
         </div>
 
         <div className="flex flex-wrap items-center gap-2 w-full lg:w-auto lg:justify-end">
+          {p.tableId && <ColumnChooser tableId={p.tableId} />}
           <Button type="button" variant="outline" size="lg" onClick={p.onPrint} disabled={p.printDisabled}>
             <Printer className="w-4 h-4" />
             <span>{p.printing ? "Menyiapkan cetak..." : "Cetak"}</span>

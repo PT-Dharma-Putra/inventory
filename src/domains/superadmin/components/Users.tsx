@@ -472,7 +472,7 @@ export default function UserManagementPage() {
         ) : undefined}
       />
 
-      <ListToolbar
+      <ListToolbar tableId="superadmin.users"
         searchValue={searchTerm}
         onSearchChange={(v) => { setSearchTerm(v); setPage(1); }}
         placeholder="Cari nama, username, email, atau role..."
@@ -504,7 +504,7 @@ export default function UserManagementPage() {
       )}
 
       {/* Users Table */}
-      <ScrollableTable ariaLabel="Tabel user" reserve={80}>
+      <ScrollableTable tableId="superadmin.users" ariaLabel="Tabel user" reserve={80}>
         <DataTable
           stickyHeader
           pinLeft={1}

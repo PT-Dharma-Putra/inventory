@@ -331,7 +331,7 @@ export default function DataBarangGudang() {
       />
 
       <div className="list-card">
-        <DataBarangToolbar
+        <DataBarangToolbar tableId="superadmin.data-barang"
           searchValue={d.searchQuery}
           onSearchChange={d.setSearchQuery}
           filters={<>
@@ -401,7 +401,7 @@ export default function DataBarangGudang() {
         )}
 
         {/* Table Container */}
-        <DataBarangTable
+        <DataBarangTable tableId="superadmin.data-barang"
           rows={d.pageRows}
           loading={d.loading}
           columns={columns}

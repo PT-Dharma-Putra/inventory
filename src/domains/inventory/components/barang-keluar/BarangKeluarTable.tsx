@@ -69,7 +69,7 @@ export default function BarangKeluarTable({
   };
 
   return (
-    <ScrollableTable ariaLabel="Tabel barang keluar" reserve={112}>
+    <ScrollableTable tableId="inventory.barang-keluar" ariaLabel="Tabel barang keluar" reserve={112}>
       <table className={cn(TABLE, 'whitespace-nowrap')}>
         <thead className={`${STICKY_HEAD_CLASS} ${THEAD}`}>
           <tr>

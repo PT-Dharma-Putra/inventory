@@ -144,7 +144,7 @@ export default function DataSupplierScreen({ detailHref }: DataSupplierProps) {
       />
 
       <div className="list-card">
-        <ListToolbar
+        <ListToolbar tableId="purchasing.data-supplier"
           searchValue={searchTerm}
           onSearchChange={setSearchTerm}
           placeholder="Cari supplier, npwp, atau kode..."
@@ -170,6 +170,7 @@ export default function DataSupplierScreen({ detailHref }: DataSupplierProps) {
 
         <div className="overflow-x-auto">
           <DataTable<Supplier>
+            tableId="purchasing.data-supplier"
             className="min-w-250 whitespace-nowrap"
             pinLeft={1}
             rows={dataSupplier}

@@ -85,6 +85,7 @@ export default function BarangKeluarGudang() {
 
       <div className="list-card">
         <BarangKeluarToolbar
+          tableId="inventory.barang-keluar"
           searchQuery={list.searchQuery}
           onSearch={list.setSearchQuery}
           printing={list.printing}
