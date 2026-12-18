@@ -36,7 +36,7 @@ export default function DateFilter({ day, month, year, onDayChange, onMonthChang
 
       {((showDay && day) || month || year) && (
         <button type="button" onClick={onReset} className="text-xs text-orange-600 font-bold hover:underline ml-1">
-          Reset
+          Semua tanggal
         </button>
       )}
     </div>

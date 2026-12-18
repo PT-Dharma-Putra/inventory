@@ -113,9 +113,13 @@ export default function SearchableSelect({ value, onChange, options, groups, pla
     onSearch?.(v);
   };
 
+  const diamSaatFokus = useRef(false);
   useEffect(() => {
     if (!autoFocus) return;
+    // Fokus otomatis saat modal dibuka: kursor siap, daftar baru terbuka saat mengetik, klik, atau panah bawah.
+    diamSaatFokus.current = true;
     inputRef.current?.focus();
+    diamSaatFokus.current = false;
     wrapRef.current?.scrollIntoView?.({ block: 'nearest' });
   }, [autoFocus]);
 
@@ -196,7 +200,7 @@ export default function SearchableSelect({ value, onChange, options, groups, pla
           onFocus={(e) => {
             setFocused(true);
             fokusBaru.current = true;
-            buka();
+            if (!diamSaatFokus.current) buka();
             e.currentTarget.select();
           }}
           onBlur={() => {

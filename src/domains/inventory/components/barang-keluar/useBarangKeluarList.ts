@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { exportOutboundReport, listOutbound } from "@/domains/inventory/api";
 import { OUTBOUND_EDIT_NOTIFICATION_TYPES, type Notification } from "@/domains/notification/types";
-import { toDateRange } from "@/domains/inventory/date";
+import { currentMonthFilter, toDateRange } from "@/domains/inventory/date";
 import type { OutboundRow } from "@/domains/inventory/types";
 import { useSort } from "@/shared/components/SortableTh";
 import { ApiError } from "@/shared/lib/api-client";
@@ -11,35 +11,37 @@ import { useClampPage, usePage } from "@/shared/lib/use-page";
 import { fetchAllPagesResult } from "@/shared/lib/fetch-all";
 import { exportToExcel } from "@/shared/lib/export-excel";
 import { useSelection } from "@/shared/lib/use-selection";
+import { usePageSize } from "@/shared/lib/use-page-size";
+import { toast } from "sonner";
 import { cetakTransaksi } from "./cetak";
 import { formatDate } from "@/shared/lib/format-date";
 
-export const PAGE_SIZE = 20;
 
 // Daftar transaksi: cari, filter tanggal, urut, pilihan baris, cetak, dan ekspor.
 // Tabel memuat satu halaman dari server; cari dikirim sebagai `search`, dan cetak/ekspor mengambil semua yang cocok.
 export function useBarangKeluarList({ setActionError }: { setActionError: (message: string) => void }) {
+  const pageSize = usePageSize();
   const [searchQuery, setSearchQuery] = useState("");
   const debouncedSearch = useDebouncedValue(searchQuery).trim();
   const search = debouncedSearch || undefined;
   const { sort, toggle, params: sortParams } = useSort();
   const [showFilter, setShowFilter] = useState(false);
   const [filterDay, setFilterDay] = useState("");
-  const [filterMonth, setFilterMonth] = useState("");
-  const [filterYear, setFilterYear] = useState("");
+  const [filterMonth, setFilterMonth] = useState(() => currentMonthFilter().month);
+  const [filterYear, setFilterYear] = useState(() => currentMonthFilter().year);
   const dateRange = toDateRange(filterDay, filterMonth, filterYear);
 
   // Pencarian, filter tanggal, atau urutan berubah: kembali ke halaman 1.
   const filterKey = JSON.stringify([search, filterDay, filterMonth, filterYear, sortParams]);
   const [page, setPage] = usePage(filterKey);
   const { data: result, loading, error, reload } = useApiData(
-    () => listOutbound({ page, pageSize: PAGE_SIZE, search, ...dateRange, ...sortParams }),
+    () => listOutbound({ page, pageSize, search, ...dateRange, ...sortParams }),
     `${filterKey}|${page}`,
     "Gagal memuat data barang keluar.",
   );
   const rows = result?.rows ?? [];
   const total = result?.total ?? 0;
-  useClampPage(page, total, PAGE_SIZE, setPage);
+  useClampPage(page, total, pageSize, setPage);
 
   // Persetujuan edit masuk saat tab kembali aktif, atau saat bel notifikasi menerima notifikasi edit baru.
   useEffect(() => {
@@ -63,8 +65,29 @@ export function useBarangKeluarList({ setActionError }: { setActionError: (messa
   const toggleAllSelected = () => selection.toggleMany(rows);
 
   // Semua transaksi yang cocok dengan pencarian dan filter, lintas halaman (untuk cetak dan ekspor).
-  const fetchAllFiltered = async () =>
+  const fetchAllFiltered = async () => {
+    const toastId = toast.loading(`Menyiapkan ${total.toLocaleString("id-ID")} baris…`);
+    try {
+      return await fetchAllRows();
+    } finally {
+      toast.dismiss(toastId);
+    }
+  };
+  const fetchAllRows = async () =>
     (await fetchAllPagesResult((p, pageSize) => listOutbound({ page: p, pageSize, search, ...dateRange, ...sortParams }))).rows;
+
+  const [selectingAll, setSelectingAll] = useState(false);
+  const selectAllResults = async () => {
+    setSelectingAll(true);
+    try {
+      const all = await fetchAllFiltered();
+      selection.setMap((prev) => { const next = new Map(prev); all.forEach((r) => next.set(r.id, r)); return next; });
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : "Gagal mengambil semua hasil.");
+    } finally {
+      setSelectingAll(false);
+    }
+  };
 
   const [printing, setPrinting] = useState(false);
   const printSelected = async () => {
@@ -122,9 +145,9 @@ export function useBarangKeluarList({ setActionError }: { setActionError: (messa
     searchQuery, setSearchQuery,
     sort, toggle,
     showFilter, setShowFilter,
-    rows, total, page, setPage, pageSize: PAGE_SIZE, loading, error, reload,
+    rows, total, page, setPage, pageSize, loading, error, reload,
     filterDay, setFilterDay, filterMonth, setFilterMonth, filterYear, setFilterYear, resetDateFilter,
-    selectedCount: selection.size, isSelected: selection.isSelected, allChecked, toggleSelected, toggleAllSelected, clearSelection: selection.clear,
+    selectedCount: selection.size, isSelected: selection.isSelected, allChecked, toggleSelected, toggleAllSelected, clearSelection: selection.clear, selectAllResults, selectingAll,
     printing, printSelected,
     downloading, downloadError, handleDownload,
   };

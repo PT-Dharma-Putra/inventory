@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from 'react';
+import { usePageSize } from '@/shared/lib/use-page-size';
 import { usePathname, useRouter } from 'next/navigation';
 import { AlertCircle, AlertTriangle, FolderKanban, Inbox, Loader2, Wallet } from 'lucide-react';
 import { formatRupiah } from '@/domains/ppic/data/dokubah';
@@ -27,7 +28,6 @@ const W = { check: 40, spk: 170, client: 280, angka: 150, status: 130 };
 import Notice from "@/shared/components/Notice";
 import PageTitle from '@/shared/components/PageTitle';
 
-const PAGE_SIZE = 20;
 const checkboxClass = 'w-4 h-4 accent-primary rounded cursor-pointer disabled:cursor-not-allowed';
 
 const statusBadge = (s: StatusRealisasi | null) => s === null ? <span className="text-gray-400">-</span> : (
@@ -42,6 +42,7 @@ export default function RealisasiSpk() {
 
 // rowHref: when given, rows are clickable and open the detail page.
 export function RealisasiSpkReport({ rowHref }: { rowHref?: (id: string) => string }) {
+  const pageSize = usePageSize();
   const router = useRouter();
   const [searchQuery, setSearchQuery] = useState('');
   const debouncedSearch = useDebouncedValue(searchQuery);
@@ -61,7 +62,7 @@ export function RealisasiSpkReport({ rowHref }: { rowHref?: (id: string) => stri
   const range = toDateRange(filterDay, filterMonth, filterYear);
   const { data: semua, loading, error } = useApiData(
     () => loadRealisasiList(range),
-    `realisasi-outbound|${JSON.stringify(range)}`,
+    `realisasi-outbound|${JSON.stringify(range)}|all`,
     'Gagal memuat realisasi Dokubah.',
   );
   const q = debouncedSearch.trim().toLowerCase();
@@ -75,7 +76,7 @@ export function RealisasiSpkReport({ rowHref }: { rowHref?: (id: string) => stri
     });
   const total = filtered.length;
   const [page, setPage] = usePage(`${JSON.stringify(range)}|${q}|${sortParams.sortBy ?? ''}${sortParams.sortDir ?? ''}`);
-  const rows = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const rows = filtered.slice((page - 1) * pageSize, page * pageSize);
 
   // Ringkasan atas semua SPK yang cocok dengan pencarian dan filter, bukan hanya halaman ini
   const realisasiTotal = filtered.reduce((s, r) => s + r.realisasi, 0);
@@ -125,7 +126,7 @@ export function RealisasiSpkReport({ rowHref }: { rowHref?: (id: string) => stri
   );
 
   return (
-    <div className="-m-4 md:-m-6 flex flex-col animate-in fade-in duration-500">
+    <div className="flex flex-col animate-in fade-in duration-500">
       <PageTitle title="Realisasi SPK" description="Ringkasan realisasi biaya dan pemakaian material per SPK." notice={{ dismissKey: "realisasi-spk-sumber", title: "Sumber data realisasi" }}
         actions={<>
           <ExportExcellButton iconOnly onClick={handleExcel} disabled={exporting || loading || total === 0} />
@@ -133,7 +134,7 @@ export function RealisasiSpkReport({ rowHref }: { rowHref?: (id: string) => stri
         </>}
       />
 
-      <Notice tone="warning" title="Sumber data realisasi" dismissKey="realisasi-spk-sumber" className="mx-6 mt-4">{SUMBER_DATA_NOTICE}</Notice>
+      <Notice tone="warning" title="Sumber data realisasi" dismissKey="realisasi-spk-sumber" className="mb-4">{SUMBER_DATA_NOTICE}</Notice>
 
       {/* Ringkasan global */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 px-6 py-4 border-b border-gray-100">
@@ -145,7 +146,7 @@ export function RealisasiSpkReport({ rowHref }: { rowHref?: (id: string) => stri
           <p className="text-lg font-bold text-gray-400 mt-0.5">-</p>, 'Butuh anggaran dokubah')}
       </div>
 
-      <div className="flex flex-col">
+      <div className="list-card">
         <DataBarangToolbar
           searchValue={searchQuery}
           onSearchChange={setSearchQuery}
@@ -168,7 +169,7 @@ export function RealisasiSpkReport({ rowHref }: { rowHref?: (id: string) => stri
           />
         )}
         {exportError && (
-          <div role="alert" className="mx-6 mt-4 p-3 bg-red-50 border border-red-100 text-red-600 text-sm rounded-lg flex items-center gap-2">
+          <div role="alert" className="mx-4 mt-4 p-3 bg-red-50 border border-red-100 text-red-600 text-sm rounded-lg flex items-center gap-2">
             <AlertCircle className="w-4 h-4 shrink-0" />
             <span>{exportError}</span>
           </div>
@@ -218,7 +219,7 @@ export function RealisasiSpkReport({ rowHref }: { rowHref?: (id: string) => stri
               ))}
               {rows.length === 0 && (
                 <tr>
-                  <td colSpan={7} className="px-6 py-12 text-center">
+                  <td colSpan={7} className="px-4 py-12 text-center">
                     {loading ? (
                       <div className="flex items-center justify-center gap-2.5 text-gray-500">
                         <Loader2 className="w-5 h-5 animate-spin text-primary" />
@@ -244,7 +245,7 @@ export function RealisasiSpkReport({ rowHref }: { rowHref?: (id: string) => stri
             </tbody>
           </table>
         </ScrollableTable>
-        <Pagination page={page} pageSize={PAGE_SIZE} total={total} onPageChange={setPage} />
+        <Pagination page={page} pageSize={pageSize} total={total} onPageChange={setPage} />
       </div>
     </div>
   );

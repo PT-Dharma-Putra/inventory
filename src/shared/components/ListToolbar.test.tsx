@@ -25,4 +25,16 @@ describe('ListToolbar', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Hapus pilihan' }));
     expect(onClear).toHaveBeenCalled();
   });
+
+  it('menghapus pencarian lewat tombol ✕ dan menawarkan pilih semua hasil', () => {
+    const onSearch = vi.fn();
+    const onSelectAll = vi.fn();
+    const { rerender } = render(<ListToolbar searchValue="kayu" onSearchChange={onSearch} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Hapus pencarian' }));
+    expect(onSearch).toHaveBeenCalledWith('');
+    rerender(<ListToolbar searchValue="" onSearchChange={onSearch} selection={{ count: 20, onClear: vi.fn(), actions: null, selectAll: { total: 56, onSelectAll } }} />);
+    expect(screen.queryByRole('button', { name: 'Hapus pencarian' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /Pilih semua 56 hasil/ }));
+    expect(onSelectAll).toHaveBeenCalled();
+  });
 });

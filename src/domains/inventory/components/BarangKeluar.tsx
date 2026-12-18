@@ -7,7 +7,6 @@ import { useAuthUser, useCan } from "@/domains/auth/user-context";
 import type { OutboundRow } from "@/domains/inventory/types";
 import { useItemSearch } from "@/domains/inventory/use-item-search";
 import Pagination from "@/shared/components/Pagination";
-import TableFooter from "@/shared/components/TableFooter";
 import SelectionBanner from "@/shared/components/SelectionBanner";
 import RiwayatEditBarangKeluar from "./RiwayatEditBarangKeluar";
 import BarangKeluarTable from "./barang-keluar/BarangKeluarTable";
@@ -54,18 +53,18 @@ export default function BarangKeluarGudang() {
   });
 
   return (
-    <div className="-m-4 md:-m-6 flex flex-col animate-in fade-in duration-500">
+    <div className="flex flex-col animate-in fade-in duration-500">
       {historyId !== null && <RiwayatEditBarangKeluar id={historyId} onClose={() => setHistoryId(null)} />}
       <PageTitle title="Data barang keluar" notice={{ dismissKey: "barang-keluar-edit", title: "Edit perlu persetujuan superadmin" }} />
 
-      <Notice tone="warning" title="Edit perlu persetujuan superadmin" dismissKey="barang-keluar-edit" className="mx-6 mt-4">
+      <Notice tone="warning" title="Edit perlu persetujuan superadmin" dismissKey="barang-keluar-edit" className="mb-4">
         Ajukan edit ke superadmin maksimal 24 jam sejak transaksi dicatat. Setelah disetujui, transaksi hanya dapat diedit satu kali dan semua perubahan tersimpan di riwayat edit.
       </Notice>
 
       {actionError && (
         <div
           role="alert"
-          className="mx-6 mt-4 flex items-center justify-between gap-3 p-3 bg-red-50 text-red-600 text-sm rounded-lg"
+          className="mb-4 flex items-center justify-between gap-3 p-3 bg-red-50 text-red-600 text-sm rounded-lg"
         >
           <span>{actionError}</span>
           <button type="button" onClick={() => setActionError("")} aria-label="Tutup pesan aksi">
@@ -75,12 +74,12 @@ export default function BarangKeluarGudang() {
       )}
 
       {list.downloadError && (
-        <p role="alert" className="mx-6 mt-4 text-sm text-red-600">
+        <p role="alert" className="mb-4 text-sm text-red-600">
           {list.downloadError}
         </p>
       )}
 
-      <div className="flex flex-col">
+      <div className="list-card">
         <BarangKeluarToolbar
           searchQuery={list.searchQuery}
           onSearch={list.setSearchQuery}
@@ -106,7 +105,7 @@ export default function BarangKeluarGudang() {
           onResetFilter={list.resetDateFilter}
         />
 
-        <SelectionBanner count={list.selectedCount} onClear={list.clearSelection} className="mx-6" />
+        <SelectionBanner count={list.selectedCount} onClear={list.clearSelection} className="mx-4" selectAll={{ total: list.total, onSelectAll: list.selectAllResults, busy: list.selectingAll }} />
 
         <BarangKeluarTable
           rows={list.rows}
@@ -146,7 +145,6 @@ export default function BarangKeluarGudang() {
 
         <Pagination page={list.page} pageSize={list.pageSize} total={list.total} onPageChange={list.setPage} />
 
-        <TableFooter total={list.total} unit="transaksi" className="px-6 py-2 border-t border-gray-100" />
       </div>
 
       {form.isOpen && <BarangKeluarFormModal mode="create" f={form} itemSearch={itemSearch} onBack={() => { if (form.saving) return; form.close(); setPilihJenis(true); }} />}

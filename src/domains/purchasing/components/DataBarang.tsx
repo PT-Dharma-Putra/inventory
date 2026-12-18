@@ -9,9 +9,9 @@ import Link from 'next/link';
 import { downloadCsv } from '@/shared/lib/csv';
 import { useCan } from '@/domains/auth/user-context';
 import { ExportExcellButton } from '@/shared/components/Tombol';
-import TableFooter from '@/shared/components/TableFooter';
+import Pagination from '@/shared/components/Pagination';
 import BarangFilterPanel from '@/domains/inventory/components/BarangFilterPanel';
-import { useDataBarang } from '@/domains/inventory/components/data-barang/useDataBarang';
+import { useDataBarang, useItemDetail } from '@/domains/inventory/components/data-barang/useDataBarang';
 import DataBarangTable, { type BarangColumn, KategoriBadge, StokCell } from '@/domains/inventory/components/data-barang/DataBarangTable';
 import DataBarangToolbar from '@/domains/inventory/components/data-barang/DataBarangToolbar';
 import BulkSupplierAction, { type SupplierMappingResult } from '@/domains/inventory/components/data-barang/BulkSupplierAction';
@@ -20,11 +20,11 @@ import { buttonVariants } from '@/components/ui/button';
 import DetailSheet from '@/shared/components/DetailSheet';
 import { useDetailParam } from "@/shared/hooks/useDetailParam";
 import { PIN_HOVER } from '@/shared/components/table-styles';
-import { fileUrl } from '@/shared/lib/api-client';
 import PageTitle from '@/shared/components/PageTitle';
 
 export default function DataBarangPurchasing() {
   const canView = useCan('item.view');
+  const canUploadPhoto = useCan('item.upload-photo');
   // PUT /items/:id/suppliers membutuhkan item.update + item.set-supplier.
   const canUpdateItem = useCan('item.update');
   const canSetSupplier = useCan('item.set-supplier');
@@ -39,7 +39,8 @@ export default function DataBarangPurchasing() {
   // Barang yang detailnya terbuka di panel kanan (dari baris daftar, tanpa panggilan API baru).
   const { detailNo: detailId, show: setDetailId } = useDetailParam();
   const detailIndex = detailId === null ? -1 : displayedItems.findIndex((it) => it.id === detailId);
-  const detailItem = detailIndex >= 0 ? displayedItems[detailIndex] : null;
+  const fetchedItem = useItemDetail(detailId, dataBarang);
+  const detailItem = detailIndex >= 0 ? displayedItems[detailIndex] : fetchedItem;
 
   const handleSupplierFinished = (result: SupplierMappingResult) => {
     const failedIds = new Set(result.failed.map((f) => f.id));
@@ -83,13 +84,13 @@ export default function DataBarangPurchasing() {
   ];
 
   return (
-    <div className="-m-4 md:-m-6 flex flex-col animate-in fade-in duration-500">
+    <div className="flex flex-col animate-in fade-in duration-500">
       <StockNotificationDetail />
       <PageTitle title="Data barang" description="Kelola master data barang, material, dan stok inventaris Purchasing."
         actions={<ExportExcellButton iconOnly onClick={handleExportCSV} disabled={d.loading || dataBarang.length === 0} />}
       />
 
-      <div className="flex flex-col">
+      <div className="list-card">
         <DataBarangToolbar
           searchValue={d.searchQuery}
           onSearchChange={d.setSearchQuery}
@@ -97,25 +98,26 @@ export default function DataBarangPurchasing() {
           selection={{
             count: selected.size,
             onClear: clearSelection,
+            selectAll: { total, onSelectAll: d.selectAllResults },
             actions: <BulkSupplierAction selected={selected} suppliers={d.suppliers} canAssignSupplier={canAssignSupplier} onFinished={handleSupplierFinished} />,
           }}
         />
 
         {error && (
-          <div className="mx-6 mt-4 p-3 bg-red-50 text-red-600 text-sm rounded-lg">{error}</div>
+          <div className="mx-4 mt-4 p-3 bg-red-50 text-red-600 text-sm rounded-lg">{error}</div>
         )}
 
         {supplierNotice && (
           <div
             role="status"
-            className={`mx-6 mt-4 p-3 text-sm rounded-lg ${supplierNotice.failed ? 'bg-amber-50 text-amber-700' : 'bg-green-50 text-green-700'}`}
+            className={`mx-4 mt-4 p-3 text-sm rounded-lg ${supplierNotice.failed ? 'bg-amber-50 text-amber-700' : 'bg-green-50 text-green-700'}`}
           >
             {supplierNotice.text}
           </div>
         )}
 
         <DataBarangTable
-          rows={displayedItems}
+          rows={displayedItems.slice((d.page - 1) * d.pageSize, d.page * d.pageSize)}
           loading={d.loading}
           columns={columns}
           sort={d.sort}
@@ -134,7 +136,7 @@ export default function DataBarangPurchasing() {
           bottomReserve={40}
           tbodyClassName="divide-y divide-gray-50"
         />
-        <TableFooter total={total} unit="barang" className="px-6 py-2" />
+        <Pagination page={d.page} pageSize={d.pageSize} total={total} onPageChange={d.setPage} />
       </div>
 
       {detailItem && (
@@ -145,7 +147,7 @@ export default function DataBarangPurchasing() {
           subtitle={detailItem.code ?? 'Belum ada kode'}
           position={{ index: detailIndex, total: displayedItems.length }}
           onPrev={detailIndex > 0 ? () => setDetailId(displayedItems[detailIndex - 1].id) : undefined}
-          onNext={detailIndex < displayedItems.length - 1 ? () => setDetailId(displayedItems[detailIndex + 1].id) : undefined}
+          onNext={detailIndex >= 0 && detailIndex < displayedItems.length - 1 ? () => setDetailId(displayedItems[detailIndex + 1].id) : undefined}
           footer={canView && (
             <div className="flex justify-end">
               <Link href={`/dashboard/purchasing/master/data-barang/${detailItem.id}`} aria-label={`Detail supplier ${detailItem.name}`} className={buttonVariants({ size: 'sm' })}>
@@ -154,11 +156,7 @@ export default function DataBarangPurchasing() {
             </div>
           )}
         >
-          <ItemPhotoPanel item={detailItem} />
-          {detailItem.photo && (
-            // eslint-disable-next-line @next/next/no-img-element -- foto dilayani oleh host API, bukan aset Next
-            <img src={fileUrl(detailItem.photo.display)} alt={`Foto ${detailItem.name}`} className="mb-4 max-h-64 w-full rounded-lg border border-gray-200 bg-gray-50 object-contain" />
-          )}
+          <ItemPhotoPanel item={detailItem} canUpload={canUploadPhoto} onChanged={reload} />
           <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-3 text-sm">
             {([
               ['Nama barang', detailItem.name],

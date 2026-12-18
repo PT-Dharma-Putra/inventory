@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { usePageSize } from '@/shared/lib/use-page-size';
 import { MessageSquareWarning, RefreshCw } from "lucide-react";
 import { useApiData } from "@/shared/lib/use-api-data";
 import DataTable from "@/shared/components/DataTable";
@@ -13,21 +14,21 @@ import LaporMasalahModal from "./LaporMasalahModal";
 import { formatDateTime } from "@/shared/lib/format-date";
 import PageTitle from '@/shared/components/PageTitle';
 
-const PAGE_SIZE = 20;
 const COLUMNS = ["Waktu", "Deskripsi", "Screenshot", "Status", "Catatan IT"];
 
 export default function LaporanMasalahSaya() {
+  const pageSize = usePageSize();
   const [page, setPage] = useState(1);
   const [open, setOpen] = useState(false);
   const [success, setSuccess] = useState("");
   const { data, loading, error, reload } = useApiData(
-    () => listMyBugReports({ page, pageSize: PAGE_SIZE }),
+    () => listMyBugReports({ page, pageSize: pageSize }),
     `laporan-saya|${page}`,
     "Gagal memuat laporan.",
   );
 
   return (
-    <div className="-m-4 md:-m-6 flex flex-col animate-in fade-in duration-500">
+    <div className="list-card animate-in fade-in duration-500">
       <PageTitle title="Laporan masalah" description="Riwayat laporan masalah Anda dan tanggapan dari tim IT."
         actions={
           <Button
@@ -44,7 +45,7 @@ export default function LaporanMasalahSaya() {
         }
       />
 
-      <div className="flex items-center justify-between gap-4 border-b border-gray-100 px-6 py-3">
+      <div className="flex items-center justify-between gap-4 border-b border-gray-100 px-4 py-3">
         {success ? (
           <p role="status" className="text-sm text-green-700">
             {success}
@@ -82,7 +83,7 @@ export default function LaporanMasalahSaya() {
             empty={error ? <span role="alert" className="text-red-600">{error}</span> : "Belum ada laporan"}
           />
         </div>
-        <Pagination page={page} total={data?.total ?? 0} pageSize={PAGE_SIZE} onPageChange={setPage} />
+        <Pagination page={page} total={data?.total ?? 0} pageSize={pageSize} onPageChange={setPage} />
 
       {open && (
         <LaporMasalahModal

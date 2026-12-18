@@ -16,7 +16,7 @@ function items(over: Partial<ActionMenuItem> = {}): ActionMenuItem[] {
 
 describe("ActionMenu", () => {
   it("shows an icon-only trigger and labelled items", () => {
-    render(<ActionMenu label="Aksi Supplier" iconOnly items={[{ key: "edit", label: "Edit", icon: <Pencil />, onClick: vi.fn() }]} />);
+    render(<ActionMenu label="Aksi Supplier" iconOnly items={[{ key: "edit", label: "Edit", icon: <Pencil />, onClick: vi.fn() }, EXTRA]} />);
     const trigger = screen.getByRole("button", { name: "Aksi Supplier" });
     expect(trigger.textContent).toBe("");
     expect(trigger.querySelector("svg")).not.toBeNull();
@@ -25,6 +25,16 @@ describe("ActionMenu", () => {
     const item = screen.getByRole("menuitem", { name: "Edit" });
     expect(item.querySelector("svg")).not.toBeNull();
     expect(item.textContent).toBe("Edit");
+  });
+
+  it("renders a single iconOnly action as a small icon button labelled with the action", () => {
+    const onClick = vi.fn();
+    render(<ActionMenu label="Aksi Supplier" iconOnly items={[{ key: "edit", label: "Edit", icon: <Pencil />, onClick }]} />);
+    const button = screen.getByRole("button", { name: "Edit" });
+    expect(button.getAttribute("title")).toBe("Edit");
+    expect(button.textContent).toBe("");
+    fireEvent.click(button);
+    expect(onClick).toHaveBeenCalled();
   });
 
   it("keeps navigation actions as links and closes the menu when selected", () => {

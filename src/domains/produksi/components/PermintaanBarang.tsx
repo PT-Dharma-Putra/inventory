@@ -1,6 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
+import { usePageSize } from '@/shared/lib/use-page-size';
 import React, { useRef, useState } from 'react';
 import { ChevronRight } from 'lucide-react';
 import { LazyLineTable } from '@/shared/components/LineTable';
@@ -30,7 +31,6 @@ import { formatDate } from '@/shared/lib/format-date';
 import PageTitle from '@/shared/components/PageTitle';
 import ListToolbar from '@/shared/components/ListToolbar';
 
-const PAGE_SIZE = 20;
 
 export default function PermintaanBarang() {
   if (!PERMINTAAN_BARANG_ENABLED) redirect('/dashboard/produksi');
@@ -38,6 +38,7 @@ export default function PermintaanBarang() {
 }
 
 function PermintaanBarangScreen() {
+  const pageSize = usePageSize();
   const canView = useCan('material-request.view');
   const canCreate = useCan('material-request.create');
   const canPrint = PERMINTAAN_BARANG_PRINT_ENABLED && canView;
@@ -48,11 +49,11 @@ function PermintaanBarangScreen() {
   const query = useDebouncedValue(search.trim());
   const [page, setPage] = usePage(query);
   const { data, loading, error, reload } = useApiData(
-    () => canView ? listMaterialRequests({ search: query || undefined, page, pageSize: PAGE_SIZE }) : Promise.resolve(null),
+    () => canView ? listMaterialRequests({ search: query || undefined, page, pageSize: pageSize }) : Promise.resolve(null),
     `produksi-material-requests|${canView}|${query}|${page}`,
     'Gagal memuat permintaan barang.',
   );
-  useClampPage(page, data?.total ?? 0, PAGE_SIZE, setPage);
+  useClampPage(page, data?.total ?? 0, pageSize, setPage);
   const { detailNo: detailId, show: setDetailId } = useDetailParam();
   const detail = useApiData(
     () => canView && detailId !== null ? getMaterialRequest(detailId) : Promise.resolve(null),
@@ -120,12 +121,12 @@ function PermintaanBarangScreen() {
   const reveal = selection.size === 0 && 'opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100';
 
   return (
-    <div className="-m-4 md:-m-6 flex flex-col animate-in fade-in duration-500">
+    <div className="list-card animate-in fade-in duration-500">
       <PageTitle title="Permintaan barang" description="Permintaan bahan dan barang dari gudang untuk produksi."
         actions={canCreate ? <Button type="button" onClick={() => { setNotice(''); setActionError(''); setShowForm(true); }} className="font-semibold">Buat Permintaan</Button> : undefined}
       />
-      {notice && <p role="status" className="mx-6 mt-4 p-3 rounded-lg bg-green-50 text-green-700 text-sm">{notice}</p>}
-      {actionError && <p role="alert" className="mx-6 mt-4 text-sm text-red-600">{actionError}</p>}
+      {notice && <p role="status" className="mx-4 mt-4 p-3 rounded-lg bg-green-50 text-green-700 text-sm">{notice}</p>}
+      {actionError && <p role="alert" className="mx-4 mt-4 text-sm text-red-600">{actionError}</p>}
       {!canView ? <p role="alert" className="m-6 text-sm text-gray-600">Anda tidak memiliki izin untuk melihat permintaan barang.</p> : (
         <div className="flex flex-col">
           <ListToolbar
@@ -136,8 +137,8 @@ function PermintaanBarangScreen() {
             actions={canPrint ? <PrintPdfButton onClick={() => void handlePrint()} disabled={printing || (selection.size === 0 && (loading || !!error || searchPending || rows.length === 0))} label={printing ? 'Menyiapkan cetak...' : 'Cetak'} /> : undefined}
           />
           {canPrint && <SelectionBanner count={selection.size} unit="permintaan" disabled={printing} onClear={() => { selection.clear(); setPrintNotice(null); }} />}
-          {canPrint && printNotice && <p role={printNotice.error ? 'alert' : 'status'} className={`mx-6 my-4 p-3 rounded-lg text-sm ${printNotice.error ? 'bg-red-50 text-red-600' : 'bg-green-50 text-green-700'}`}>{printNotice.text}</p>}
-          {error && <div role="alert" className="px-6 py-3 text-sm text-red-600">{error} <button type="button" onClick={reload} className="underline">Coba lagi</button></div>}
+          {canPrint && printNotice && <p role={printNotice.error ? 'alert' : 'status'} className={`mx-4 my-4 p-3 rounded-lg text-sm ${printNotice.error ? 'bg-red-50 text-red-600' : 'bg-green-50 text-green-700'}`}>{printNotice.text}</p>}
+          {error && <div role="alert" className="px-4 py-3 text-sm text-red-600">{error} <button type="button" onClick={reload} className="underline">Coba lagi</button></div>}
           <ScrollableTable ariaLabel="Tabel permintaan barang" reserve={112}>
             <table className={`${TABLE} whitespace-nowrap`}>
               <thead className={`${STICKY_HEAD_CLASS} ${THEAD}`}><tr>
@@ -202,7 +203,7 @@ function PermintaanBarangScreen() {
               </tbody>
             </table>
           </ScrollableTable>
-          <Pagination page={page} pageSize={PAGE_SIZE} total={data?.total ?? 0} onPageChange={setPage} />
+          <Pagination page={page} pageSize={pageSize} total={data?.total ?? 0} onPageChange={setPage} />
         </div>
       )}
       {canView && detailId !== null && (

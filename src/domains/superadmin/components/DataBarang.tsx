@@ -8,23 +8,24 @@ import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
 import { useAuthUser, useCan } from '@/domains/auth/user-context';
 import { useEffect, useRef, useState, type ChangeEvent } from 'react';
-import { Images, Trash2, Truck } from 'lucide-react';
+import { Images, Trash2, Truck, X } from 'lucide-react';
 import { adjustItemStock, assignItemLocation, deleteItem, updateItem } from '@/domains/inventory/api';
 import type { ItemListRow, UpdateItemInput } from '@/domains/inventory/types';
 import { ApiError } from '@/shared/lib/api-client';
 import { randomId } from '@/shared/lib/random-id';
 import { ExportExcellButton } from '@/shared/components/Tombol';
-import TableFooter from '@/shared/components/TableFooter';
+import Pagination from '@/shared/components/Pagination';
 import { ImportExcelButton, addReferenceColumns } from '@/shared/components/ImportExcelButton';
 import ImportBarangMapping from './ImportBarangMapping';
 const BulkPhotoModal = dynamic(() => import('@/domains/inventory/components/BulkPhotoModal'), { ssr: false });
 import BarangFilterPanel, { countActiveFilters } from '@/domains/inventory/components/BarangFilterPanel';
 import EditModeBar, { useBatchEdit } from '@/shared/components/EditModeBar';
 import { kodeKategoriNotice, type CodeChange } from '@/domains/inventory/item-code-notice';
-import { useDataBarang } from '@/domains/inventory/components/data-barang/useDataBarang';
+import { ITEM_PRESETS, useDataBarang, useItemDetail } from '@/domains/inventory/components/data-barang/useDataBarang';
 import DataBarangTable, { type BarangColumn, HargaCell, KategoriBadge, StokCell } from '@/domains/inventory/components/data-barang/DataBarangTable';
 import DataBarangToolbar from '@/domains/inventory/components/data-barang/DataBarangToolbar';
 import { useBulkSupplierAction, type SupplierMappingResult } from '@/domains/inventory/components/data-barang/useBulkSupplierAction';
+import SelectField from '@/shared/components/SelectField';
 import DetailSheet from '@/shared/components/DetailSheet';
 import { useDetailParam } from "@/shared/hooks/useDetailParam";
 import { Button } from '@/components/ui/button';
@@ -158,7 +159,7 @@ export default function DataBarangGudang() {
   const [deletingAll, setDeletingAll] = useState('');
   const handleHapusSemua = async () => {
     const scope = debouncedSearch || countActiveFilters(filters) ? ' sesuai pencarian/filter' : '';
-    if (window.prompt(`Hapus SEMUA ${total} barang${scope}? Tindakan ini tidak bisa dibatalkan. Ketik HAPUS SEMUA untuk lanjut.`) !== 'HAPUS SEMUA') return;
+    if (!(await confirmAction({ title: `Hapus semua ${total} barang${scope}?`, description: 'Tindakan ini tidak bisa dibatalkan.', confirmLabel: 'Hapus semua', destructive: true, typeToConfirm: 'HAPUS' }))) return;
     setActionError('');
     setImportNote('');
     let deleted = 0;
@@ -246,7 +247,7 @@ export default function DataBarangGudang() {
     }
   };
 
-  const setF = (item: ItemListRow, key: string, original: string) => (e: ChangeEvent<HTMLInputElement | HTMLSelectElement>) => edit.set(item.id, key, e.target.value, original);
+  const setF = (item: ItemListRow, key: string, original: string) => (e: ChangeEvent<HTMLInputElement>) => edit.set(item.id, key, e.target.value, original);
 
   const columns: BarangColumn[] = [
     { label: 'Nama Barang', sortKey: 'name', width: 260, cell: (item) => (
@@ -265,9 +266,8 @@ export default function DataBarangGudang() {
     { label: 'Satuan', tdClassName: 'px-6 py-4 text-gray-600', cell: (item) => item.unit },
     { label: 'Kategori', sortKey: 'category', cell: (item) => (
       edit.editing && canUpdate ? (
-        <select aria-label={`Kategori ${item.name}`} className={cellInput} value={edit.value(item.id, 'category', item.category)} onChange={setF(item, 'category', item.category)}>
-          {[...new Set([item.category, ...categories])].map((c) => <option key={c} value={c}>{c}</option>)}
-        </select>
+        <SelectField aria-label={`Kategori ${item.name}`} className={cellInput} value={edit.value(item.id, 'category', item.category)} onValueChange={(v) => edit.set(item.id, 'category', v, item.category)}
+          options={[...new Set([item.category, ...categories])].map((c) => ({ value: c, label: c }))} />
       ) : (
         <KategoriBadge category={item.category} />
       )
@@ -281,10 +281,8 @@ export default function DataBarangGudang() {
     // Lokasi: dipilih langsung di barisnya
     { label: 'Lokasi', sortKey: 'locationCode', cell: (item) => (
       edit.editing && canAssign ? (
-        <select aria-label={`Lokasi ${item.name}`} className={cellInput} value={edit.value(item.id, 'locationId', idText(item.locationId))} onChange={setF(item, 'locationId', idText(item.locationId))}>
-          {item.locationId === null && <option value="">Belum ada lokasi</option>}
-          {locations.map((loc) => <option key={loc.id} value={loc.id} title={loc.description ?? undefined}>{loc.description ? `${loc.code} · ${loc.description}` : loc.code}</option>)}
-        </select>
+        <SelectField aria-label={`Lokasi ${item.name}`} className={cellInput} placeholder="Belum ada lokasi" value={edit.value(item.id, 'locationId', idText(item.locationId))} onValueChange={(v) => edit.set(item.id, 'locationId', v, idText(item.locationId))}
+          options={locations.map((loc) => ({ value: String(loc.id), label: loc.description ? `${loc.code} · ${loc.description}` : loc.code }))} />
       ) : (
         <span className="inline-flex items-center gap-1 text-gray-600 font-medium">
           <div className="w-1.5 h-1.5 rounded-full bg-primary"></div>
@@ -296,11 +294,12 @@ export default function DataBarangGudang() {
 
   // Barang yang detailnya terbuka di panel kanan (diambil dari baris daftar, tanpa panggilan API baru).
   const detailIndex = detailId === null ? -1 : dataBarang.findIndex((it) => it.id === detailId);
-  const detailItem = detailIndex >= 0 ? dataBarang[detailIndex] : null;
+  const fetchedItem = useItemDetail(detailId, dataBarang);
+  const detailItem = detailIndex >= 0 ? dataBarang[detailIndex] : fetchedItem;
   const showFooter = canAdjust || canDelete || canView;
 
   return (
-    <div className="-m-4 md:-m-6 flex flex-col animate-in fade-in duration-500">
+    <div className="flex flex-col animate-in fade-in duration-500">
       <StockNotificationDetail />
       {supplierAction.modal}
       <PageTitle title="Data barang" description="Kelola master data barang dan lokasi inventaris gudang."
@@ -331,14 +330,22 @@ export default function DataBarangGudang() {
         </>}
       />
 
-      <div className="flex flex-col">
+      <div className="list-card">
         <DataBarangToolbar
           searchValue={d.searchQuery}
           onSearchChange={d.setSearchQuery}
-          filters={<BarangFilterPanel value={d.filters} onChange={d.setFilters} categories={categories} units={units} suppliers={suppliers} locations={locations} />}
+          filters={<>
+            <BarangFilterPanel value={d.filters} onChange={d.setFilters} categories={categories} units={units} suppliers={suppliers} locations={locations} />
+            {d.preset && (
+              <button type="button" onClick={d.clearPreset} aria-label={`Hapus filter ${ITEM_PRESETS[d.preset].label}`} className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-primary-tint px-3 text-sm font-medium text-primary">
+                {ITEM_PRESETS[d.preset].label} <X className="size-3.5" />
+              </button>
+            )}
+          </>}
           selection={{
             count: selected.size,
             onClear: clearSelection,
+            selectAll: { total, onSelectAll: d.selectAllResults },
             actions: <>
               {canAssignSupplier && (
                 <Button type="button" variant="outline" size="lg" onClick={supplierAction.open}>
@@ -376,26 +383,26 @@ export default function DataBarangGudang() {
           />
         )}
 
-        {importNote && <div className="mx-6 mt-4 p-3 bg-green-50 text-green-700 text-sm rounded-lg">{importNote}</div>}
+        {importNote && <div className="mx-4 mt-4 p-3 bg-green-50 text-green-700 text-sm rounded-lg">{importNote}</div>}
 
         {supplierNotice && (
           <div
             role="status"
-            className={`mx-6 mt-4 p-3 text-sm rounded-lg ${supplierNotice.failed ? 'bg-amber-50 text-amber-700' : 'bg-green-50 text-green-700'}`}
+            className={`mx-4 mt-4 p-3 text-sm rounded-lg ${supplierNotice.failed ? 'bg-amber-50 text-amber-700' : 'bg-green-50 text-green-700'}`}
           >
             {supplierNotice.text}
           </div>
         )}
 
-        {deletingAll && <div role="status" className="mx-6 mt-4 p-3 bg-amber-50 text-amber-700 text-sm rounded-lg">{deletingAll}</div>}
+        {deletingAll && <div role="status" className="mx-4 mt-4 p-3 bg-amber-50 text-amber-700 text-sm rounded-lg">{deletingAll}</div>}
 
         {(d.error || actionError) && (
-          <div className="mx-6 mt-4 p-3 bg-red-50 text-red-600 text-sm rounded-lg">{d.error || actionError}</div>
+          <div className="mx-4 mt-4 p-3 bg-red-50 text-red-600 text-sm rounded-lg">{d.error || actionError}</div>
         )}
 
         {/* Table Container */}
         <DataBarangTable
-          rows={dataBarang}
+          rows={d.pageRows}
           loading={d.loading}
           columns={columns}
           sort={d.sort}
@@ -417,7 +424,7 @@ export default function DataBarangGudang() {
           tbodyClassName="divide-y divide-gray-50"
         />
 
-        <TableFooter total={total} unit="barang" className="px-6 py-2" />
+        <Pagination page={d.page} pageSize={d.pageSize} total={total} onPageChange={d.setPage} />
       </div>
 
       {detailItem && (
@@ -428,7 +435,7 @@ export default function DataBarangGudang() {
           subtitle={detailItem.code ?? 'Belum ada kode'}
           position={{ index: detailIndex, total: dataBarang.length }}
           onPrev={detailIndex > 0 ? () => setDetailId(dataBarang[detailIndex - 1].id) : undefined}
-          onNext={detailIndex < dataBarang.length - 1 ? () => setDetailId(dataBarang[detailIndex + 1].id) : undefined}
+          onNext={detailIndex >= 0 && detailIndex < dataBarang.length - 1 ? () => setDetailId(dataBarang[detailIndex + 1].id) : undefined}
           footer={showFooter ? (
             <div className="flex flex-wrap items-center justify-end gap-2">
               {canDelete && (
@@ -449,7 +456,7 @@ export default function DataBarangGudang() {
             </div>
           ) : undefined}
         >
-          <ItemPhotoPanel item={detailItem} />
+          <ItemPhotoPanel item={detailItem} canUpload={canUploadPhoto} onChanged={reload} />
           <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-3 text-sm">
             {([
               ['Nama barang', detailItem.name],

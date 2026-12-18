@@ -26,6 +26,7 @@ import { cetakFormPermintaanPembelian, penyetujuPermintaanPembelian } from '@/do
 import { formatDate } from '@/shared/lib/format-date';
 import Notice from "@/shared/components/Notice";
 import PageTitle from '@/shared/components/PageTitle';
+import { useDirty, useUnsavedChanges } from '@/shared/hooks/useUnsavedChanges';
 
 const kolomWajib = (r: Row, gudang: boolean) => [r.namaBarang, r.qty, r.satuan, r.proyek, ...(perluKategori(r, gudang) ? [r.kategori] : [])];
 
@@ -45,6 +46,9 @@ export default function TambahPermintaanPembelianPPIC({ permintaan, basePath = p
     const rows = (permintaan?.barang ?? []).map((b) => ({ ...emptyRow, ...b, noSpk: b.noSpk ?? "", supplier: isGudang ? "" : b.supplier ?? "", keterangan: b.keterangan ?? "", tanggal: b.tanggal ?? "", dikirimTanggal: b.deadlineTanggal ?? "", qty: String(b.qty) }));
     return rows.length > 0 ? rows : [{ ...emptyRow }];
   });
+  // Stok diisi otomatis dari master, jadi tidak dihitung sebagai perubahan pengguna.
+  const { dirty, markSaved } = useDirty({ header, rows: tableData.map(({ stok: _stok, ...row }) => row) });
+  useUnsavedChanges(dirty);
   const submitting = useRef(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -192,6 +196,7 @@ export default function TambahPermintaanPembelianPPIC({ permintaan, basePath = p
       if (permintaan && editing) await editPurchaseRequest(permintaan.id, payload);
       else if (permintaan) await resubmitApproval(permintaan.id, payload);
       else await createPurchaseRequest(payload);
+      markSaved();
       router.push(basePath);
     } catch (err) {
       if (err instanceof ApiError && err.errors) {

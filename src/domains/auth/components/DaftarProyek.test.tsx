@@ -1,8 +1,7 @@
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { installFakeApi } from '@/test/fake-api';
 import DaftarProyekPage from './DaftarProyek';
-import { pickOption } from "@/test/pick-option";
 
 vi.mock('next/navigation', async () => (await import('@/test/next-navigation')).navMock('/dashboard/daftar-proyek'));
 
@@ -13,6 +12,8 @@ const rowCount = () => screen.getAllByRole('row').length - 1; // minus header ro
 const footer = () => screen.getByText(/Menampilkan/).textContent;
 
 describe('DaftarProyek', () => {
+  beforeEach(() => localStorage.clear());
+
   it('shows the SPK masuk date from tracking, and "-" when it is missing', async () => {
     installFakeApi({
       'GET /api/v1/tracking/spk': [
@@ -47,7 +48,7 @@ describe('DaftarProyek', () => {
     render(<DaftarProyekPage />);
     await screen.findByText('SPK-1');
     expect(rowCount()).toBe(20);
-    expect(footer()).toContain('dari 120 data');
+    expect(footer()).toContain('dari 120');
     fireEvent.click(screen.getByRole('button', { name: 'Selanjutnya' }));
     expect(screen.getByText('SPK-21')).toBeTruthy();
   });
@@ -59,12 +60,12 @@ describe('DaftarProyek', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Selanjutnya' }));
     expect(screen.getByRole('button', { name: '2' }).getAttribute('aria-current')).toBe('page');
 
-    await pickOption('Baris per halaman', '50');
+    fireEvent.change(screen.getByRole('combobox', { name: 'Baris per halaman' }), { target: { value: '50' } });
     expect(rowCount()).toBe(50);
-    expect(footer()).toContain('dari 120 data');
+    expect(footer()).toContain('dari 120');
     expect(screen.getByRole('button', { name: '1' }).getAttribute('aria-current')).toBe('page');
 
-    await pickOption('Baris per halaman', '100');
+    fireEvent.change(screen.getByRole('combobox', { name: 'Baris per halaman' }), { target: { value: '100' } });
     expect(rowCount()).toBe(100);
   });
 
@@ -98,7 +99,7 @@ describe('DaftarProyek', () => {
 
     fireEvent.change(screen.getByRole('textbox'), { target: { value: '' } });
     await waitFor(() => expect(rowCount()).toBe(20));
-    expect(footer()).toContain('dari 120 data');
+    expect(footer()).toContain('dari 120');
     expect(api.calls('GET /api/v1/tracking/spk')).toHaveLength(1);
   });
 

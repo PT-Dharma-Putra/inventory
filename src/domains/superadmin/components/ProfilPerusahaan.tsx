@@ -2,6 +2,7 @@
 
 import { Button } from "@/components/ui/button";
 import { useState, type FormEvent } from "react";
+import { useDirty, useUnsavedChanges } from "@/shared/hooks/useUnsavedChanges";
 import { getCompanyProfile, listUsers, updateCompanyProfile } from "@/domains/superadmin/api";
 import type { CompanyProfile } from "@/domains/superadmin/types";
 import { ApiError } from "@/shared/lib/api-client";
@@ -51,6 +52,8 @@ function ProfilForm({ profile, users, usersError, onSaved }: {
   const [directorTitle, setDirectorTitle] = useState(profile.directorTitle);
   // A deleted PIC is not offered in the list, so the field starts empty and the user picks again.
   const [poPicUserId, setPoPicUserId] = useState(profile.poPic && !profile.poPic.inactive ? String(profile.poPic.userId) : "");
+  const { dirty, markSaved } = useDirty({ directorName, directorTitle, poPicUserId });
+  useUnsavedChanges(dirty);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
@@ -74,6 +77,7 @@ function ProfilForm({ profile, users, usersError, onSaved }: {
         poPicUserId: poPicUserId ? Number(poPicUserId) : null,
       });
       onSaved(next);
+      markSaved();
       setNotice("Profil perusahaan tersimpan.");
     } catch (err) {
       if (err instanceof ApiError && err.errors && !Array.isArray(err.errors)) setFieldErrors(err.errors);

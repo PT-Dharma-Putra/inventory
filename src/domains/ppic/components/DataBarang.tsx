@@ -14,15 +14,14 @@ import { createItem, deleteItem, updateItem } from '@/domains/inventory/api';
 import type { ItemListRow } from '@/domains/inventory/types';
 import { downloadCsv } from '@/shared/lib/csv';
 import { ApiError } from '@/shared/lib/api-client';
-import TableFooter from '@/shared/components/TableFooter';
-import ItemPhoto from '@/domains/inventory/components/ItemPhoto';
+import Pagination from '@/shared/components/Pagination';
 import DetailSheet from '@/shared/components/DetailSheet';
 import { useDetailParam } from "@/shared/hooks/useDetailParam";
 import { PIN_HOVER } from '@/shared/components/table-styles';
 import BarangFilterPanel from '@/domains/inventory/components/BarangFilterPanel';
 import { ExportExcellButton } from '@/shared/components/Tombol';
 import { kodeKategoriNotice } from '@/domains/inventory/item-code-notice';
-import { useDataBarang } from '@/domains/inventory/components/data-barang/useDataBarang';
+import { useDataBarang, useItemDetail } from '@/domains/inventory/components/data-barang/useDataBarang';
 import DataBarangTable, { type BarangColumn, HargaCell, KategoriBadge, StokCell } from '@/domains/inventory/components/data-barang/DataBarangTable';
 import DataBarangToolbar from '@/domains/inventory/components/data-barang/DataBarangToolbar';
 import ItemFormModal, { type ItemForm } from '@/domains/inventory/components/data-barang/modals/ItemFormModal';
@@ -50,7 +49,8 @@ export default function DataBarangPPIC() {
   // Barang yang detailnya terbuka di panel kanan (diambil dari baris daftar, tanpa panggilan API baru).
   const { detailNo: detailId, show: setDetailId } = useDetailParam();
   const detailIndex = detailId === null ? -1 : dataBarang.findIndex((it) => it.id === detailId);
-  const detailItem = detailIndex >= 0 ? dataBarang[detailIndex] : null;
+  const fetchedItem = useItemDetail(detailId, dataBarang);
+  const detailItem = detailIndex >= 0 ? dataBarang[detailIndex] : fetchedItem;
 
   const [bulkOpen, setBulkOpen] = useState(false);
   const [bulkUploaded, setBulkUploaded] = useState(false); // centangan dikosongkan hanya bila sudah ada upload
@@ -148,7 +148,7 @@ export default function DataBarangPPIC() {
   ];
 
   return (
-    <div className="-m-4 md:-m-6 flex flex-col animate-in fade-in duration-500">
+    <div className="flex flex-col animate-in fade-in duration-500">
       <StockNotificationDetail />
       <PageTitle
         title="Data barang"
@@ -164,7 +164,7 @@ export default function DataBarangPPIC() {
         </>}
       />
 
-      <div className="flex flex-col">
+      <div className="list-card">
         <DataBarangToolbar
           searchValue={d.searchQuery}
           onSearchChange={d.setSearchQuery}
@@ -172,6 +172,7 @@ export default function DataBarangPPIC() {
           selection={{
             count: selected.size,
             onClear: clearSelection,
+            selectAll: { total, onSelectAll: d.selectAllResults },
             actions: <>
               {canUpdate && (
                 <Button type="button" variant="outline" size="lg" onClick={() => setBulkStokOpen(true)}>
@@ -189,14 +190,14 @@ export default function DataBarangPPIC() {
           }}
         />
 
-        {notice && <div className="mx-6 mt-4 p-3 bg-green-50 text-green-700 text-sm rounded-lg">{notice}</div>}
+        {notice && <div className="mx-4 mt-4 p-3 bg-green-50 text-green-700 text-sm rounded-lg">{notice}</div>}
 
         {error && (
-          <div className="mx-6 mt-4 p-3 bg-red-50 text-red-600 text-sm rounded-lg">{error}</div>
+          <div className="mx-4 mt-4 p-3 bg-red-50 text-red-600 text-sm rounded-lg">{error}</div>
         )}
 
         <DataBarangTable
-          rows={dataBarang}
+          rows={d.pageRows}
           loading={d.loading}
           columns={columns}
           sort={d.sort}
@@ -215,7 +216,7 @@ export default function DataBarangPPIC() {
           bottomReserve={40}
           tbodyClassName="divide-y divide-gray-50"
         />
-        <TableFooter total={total} unit="barang" className="px-6 py-2" />
+        <Pagination page={d.page} pageSize={d.pageSize} total={total} onPageChange={d.setPage} />
       </div>
 
       {detailItem && (
@@ -226,7 +227,7 @@ export default function DataBarangPPIC() {
           subtitle={detailItem.code ?? 'Belum ada kode'}
           position={{ index: detailIndex, total: dataBarang.length }}
           onPrev={detailIndex > 0 ? () => setDetailId(dataBarang[detailIndex - 1].id) : undefined}
-          onNext={detailIndex < dataBarang.length - 1 ? () => setDetailId(dataBarang[detailIndex + 1].id) : undefined}
+          onNext={detailIndex >= 0 && detailIndex < dataBarang.length - 1 ? () => setDetailId(dataBarang[detailIndex + 1].id) : undefined}
           footer={(canUpdate || canDelete) ? (
             <div className="flex flex-wrap items-center justify-end gap-2">
               {canDelete && (
@@ -242,8 +243,7 @@ export default function DataBarangPPIC() {
             </div>
           ) : undefined}
         >
-          <ItemPhotoPanel item={detailItem} />
-          <div className="mb-4"><ItemPhoto item={detailItem} canUpload={canUploadPhoto} onUploaded={reload} /></div>
+          <ItemPhotoPanel item={detailItem} canUpload={canUploadPhoto} onChanged={reload} />
           <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-3 text-sm">
             {([
               ['Nama barang', detailItem.name],

@@ -23,8 +23,12 @@ const row = (id: number, status: string, over: Record<string, unknown> = {}) => 
   ...over,
 });
 
+// Menu ⋯ dengan satu aksi tampil langsung sebagai tombol ikon (aria-label = nama aksi); item di bawah dicari di menu atau sebagai tombol.
+const actionItem = (name: string) => screen.queryByRole('menuitem', { name }) ?? screen.queryByRole('button', { name });
+const getAction = (name: string) => actionItem(name) ?? screen.getByRole('menuitem', { name });
 const openActions = async (id = 1) => {
-  const trigger = await screen.findByRole('button', { name: `Aksi permintaan ${id}` });
+  const trigger = await screen.findByRole('button', { name: `Aksi permintaan ${id}` }, { timeout: 1500 }).catch(() => null);
+  if (!trigger) return document.body;
   if (trigger.getAttribute('aria-expanded') !== 'true') {
     fireEvent.mouseDown(trigger);
     fireEvent.click(trigger);
@@ -44,10 +48,10 @@ describe.each([
     const api = installFakeApi({ 'GET /api/v1/approvals': paged([request]), 'GET /api/v1/approvals/1': { request, actions: [approval] } });
     render(withUser(<Component />, ['purchase-request.create']));
     await openActions();
-    const button = screen.getByRole('menuitem', { name: 'Cetak' });
+    const button = getAction('Cetak');
     fireEvent.click(button);
     await openActions();
-    expect(screen.getByRole('menuitem', { name: 'Mencetak...' }).getAttribute('aria-disabled')).toBe('true');
+    expect(getAction('Mencetak...').getAttribute('aria-disabled')).toBe('true');
     await waitFor(() => expect(cetak.cetakLaporan).toHaveBeenCalledTimes(1));
     const [title, html, options] = cetak.cetakLaporan.mock.calls[0] as unknown as [string, string, { meta: string[] }];
     expect(title).toBe('Form Permintaan Pembelian Bahan Baku');
@@ -60,10 +64,10 @@ describe.each([
     expect(options.meta.join(' ')).toContain('Budi');
     expect(options.meta.join(' ')).toContain('2026-03-05');
     expect(api.calls('POST /api/v1/purchase-requests')).toHaveLength(0);
-    expect(screen.getByRole('menuitem', { name: 'Edit' }).getAttribute('href')).toBe(`${basePath}/1/edit`);
+    expect(getAction('Edit').getAttribute('href')).toBe(`${basePath}/1/edit`);
     await act(async () => { finishPrint(); });
-    await waitFor(() => expect(screen.getByRole('menuitem', { name: 'Cetak' })).not.toBeNull());
-    expect(screen.getByRole('menuitem', { name: 'Cetak' }).getAttribute('aria-disabled')).toBe(null);
+    await waitFor(() => expect(getAction('Cetak')).not.toBeNull());
+    expect(getAction('Cetak').getAttribute('aria-disabled')).toBe(null);
   });
 
   it('menampilkan kegagalan cetak dan mengaktifkan kembali tombol', async () => {
@@ -71,17 +75,17 @@ describe.each([
     installFakeApi({ 'GET /api/v1/approvals': paged([row(1, 'approved')]), 'GET /api/v1/approvals/1': { request: row(1, 'approved'), actions: [] } });
     render(withUser(<Component />, ['approval.view']));
     await openActions();
-    fireEvent.click(screen.getByRole('menuitem', { name: 'Cetak' }));
+    fireEvent.click(getAction('Cetak'));
     expect((await screen.findByRole('alert')).textContent).toBe('Gagal membuka cetak');
     await openActions();
-    expect(screen.getByRole('menuitem', { name: 'Cetak' }).getAttribute('aria-disabled')).toBe(null);
+    expect(getAction('Cetak').getAttribute('aria-disabled')).toBe(null);
   });
 
   it('menonaktifkan cetak jika payload tidak tersedia', async () => {
     installFakeApi({ 'GET /api/v1/approvals': paged([row(1, 'pending', { payload: null })]) });
     render(withUser(<Component />, ['approval.view']));
     await openActions();
-    const button = screen.getByRole('menuitem', { name: 'Cetak' });
+    const button = getAction('Cetak');
     expect(button.getAttribute('aria-disabled')).toBe('true');
     fireEvent.click(button);
     expect(cetak.cetakLaporan).not.toHaveBeenCalled();
@@ -92,7 +96,7 @@ describe.each([
     render(withUser(<Component />, []));
     await screen.findByText('Triplex — 5 Lbr');
     await openActions();
-    expect(screen.queryByRole('menuitem', { name: 'Cetak' })).toBeNull();
+    expect(actionItem('Cetak')).toBeNull();
   });
 });
 
@@ -101,14 +105,14 @@ describe('Daftar permintaan Gudang tanpa cetak', () => {
     installFakeApi({ 'GET /api/v1/approvals': paged([row(1, 'pending')]) });
     render(withUser(<PermintaanPembelianGudang />, [permission]));
     await openActions();
-    expect(screen.queryByRole('menuitem', { name: 'Cetak' })).toBeNull();
-    fireEvent.click(screen.getByRole('menuitem', { name: 'Detail' }));
+    expect(actionItem('Cetak')).toBeNull();
+    fireEvent.click(getAction('Detail'));
     expect(screen.getByText('Tanggal Pengajuan')).not.toBeNull();
     expect(screen.queryByRole('button', { name: 'Cetak' })).toBeNull();
     expect(cetak.cetakLaporan).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: 'Tutup' }));
     await openActions();
-    expect(screen.queryByRole('menuitem', { name: 'Cetak' })).toBeNull();
+    expect(actionItem('Cetak')).toBeNull();
   });
 });
 
@@ -117,7 +121,8 @@ describe('Qty Beli pada detail permintaan Gudang', () => {
   const po = (id: number, status: string, barang: { lineIndex?: number; jumlah: number }[]) => ({ id, approvalRequestId: 1, status, barang });
   const openDetail = async (id = 1) => {
     await openActions(id);
-    fireEvent.click(screen.getByRole('menuitem', { name: 'Detail' }));
+    const single = screen.queryAllByRole('button', { name: 'Detail' });
+    fireEvent.click(single.length > 0 ? single[id - 1] ?? single[0] : getAction('Detail'));
     return screen.getByRole('columnheader', { name: 'Qty Beli' }).closest('table')!;
   };
 
@@ -208,7 +213,7 @@ describe('Qty Beli pada detail permintaan Gudang', () => {
     const api = installFakeApi({ 'GET /api/v1/approvals': paged([row(1, 'approved')]) });
     render(withUser(<DaftarPermintaanPembelianPPIC />, permissions));
     await openActions();
-    fireEvent.click(screen.getByRole('menuitem', { name: 'Detail' }));
+    fireEvent.click(getAction('Detail'));
     expect(screen.getByText('Tanggal Pengajuan')).not.toBeNull();
     expect(screen.queryByRole('columnheader', { name: 'Qty Beli' })).toBeNull();
     expect(api.calls('GET /api/v1/purchase-orders')).toHaveLength(0);
@@ -345,10 +350,10 @@ describe('permissions', () => {
     installFakeApi({ 'GET /api/v1/approvals': paged([row(1, 'pending')]) });
     render(withUser(<DaftarPermintaanPembelianPPIC />, ['approval.view']));
     await openActions();
-    expect(screen.getByRole('menuitem', { name: 'Detail' })).not.toBeNull();
+    expect(getAction('Detail')).not.toBeNull();
     expect(screen.queryByText('Ajukan Permintaan Pembelian')).toBeNull();
-    expect(screen.queryByRole('menuitem', { name: 'Edit' })).toBeNull();
-    expect(screen.queryByRole('menuitem', { name: 'Batalkan' })).toBeNull();
+    expect(actionItem('Edit')).toBeNull();
+    expect(actionItem('Batalkan')).toBeNull();
   });
 
   it.each([
@@ -358,7 +363,7 @@ describe('permissions', () => {
     installFakeApi({ 'GET /api/v1/approvals': paged([row(1, 'pending')]) });
     render(withUser(<DaftarPermintaanPembelianPPIC />, perms, isSuperadmin));
     await openActions();
-    expect(screen.getByRole('menuitem', { name: 'Detail' })).not.toBeNull();
+    expect(getAction('Detail')).not.toBeNull();
     expect(screen.getByText('Ajukan Permintaan Pembelian')).toBeTruthy();
   });
 });
@@ -414,7 +419,7 @@ describe('purchase status and edit links', () => {
     render(withUser(<DaftarPermintaanPembelianPPIC />, ['approval.view']));
     await screen.findByText('Disetujui');
     await openActions();
-    fireEvent.click(screen.getByRole('menuitem', { name: 'Detail' }));
+    fireEvent.click(getAction('Detail'));
     expect(screen.getByText('Status').parentElement!.textContent).toBe('StatusDisetujui');
   });
 
@@ -430,11 +435,11 @@ describe('purchase status and edit links', () => {
     expect(screen.getByText('Sudah dibeli')).toBeTruthy();
     await openActions();
     expect(screen.getAllByRole('menuitem', { name: 'Edit' })).toHaveLength(1);
-    expect(screen.getByRole('menuitem', { name: 'Edit' }).getAttribute('href')).toBe('/dashboard/gudang/transaksi/permintaan-pembelian/1/edit');
-    for (const id of [2, 3]) {
-      const menu = await openActions(id);
-      expect(within(menu).queryByRole('menuitem', { name: 'Edit' })).toBeNull();
-    }
+    expect(getAction('Edit').getAttribute('href')).toBe('/dashboard/gudang/transaksi/permintaan-pembelian/1/edit');
+    // Baris 2 dan 3 tidak boleh diedit: hanya Detail, tampil sebagai tombol ikon tanpa menu.
+    expect(screen.queryByRole('button', { name: 'Aksi permintaan 2' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Aksi permintaan 3' })).toBeNull();
+    expect(screen.getAllByRole('button', { name: 'Detail' })).toHaveLength(2);
     expect(screen.getByText('Ajukan Permintaan Pembelian').closest('a')?.getAttribute('href')).toBe('/dashboard/gudang/transaksi/permintaan-pembelian/tambah');
     expect(screen.queryByRole('button', { name: 'Tambah' })).toBeNull();
   });
@@ -443,7 +448,7 @@ describe('purchase status and edit links', () => {
     installFakeApi({ 'GET /api/v1/approvals': paged([row(9, 'pending', { requestedBy: 42 })]) });
     render(withUser(<DaftarPermintaanPembelianPPIC />, ['purchase-request.create']));
     await openActions(9);
-    expect(screen.queryByRole('menuitem', { name: 'Edit' })).toBeNull();
+    expect(actionItem('Edit')).toBeNull();
   });
 });
 
@@ -470,7 +475,7 @@ describe('Batalkan', () => {
     });
     render(withUser(<DaftarPermintaanPembelianPPIC />, perms));
     await openActions();
-    fireEvent.click(screen.getByRole('menuitem', { name: 'Batalkan' }));
+    fireEvent.click(getAction('Batalkan'));
     fireEvent.change(screen.getByLabelText(/Alasan pembatalan/), { target: { value: 'Salah input' } });
     fireEvent.click(screen.getByRole('button', { name: 'Batalkan Permintaan' }));
     await waitFor(() => expect(api.calls('POST /api/v1/approvals/1/cancel')).toHaveLength(1));
@@ -486,7 +491,7 @@ describe('Batalkan', () => {
     });
     render(withUser(<DaftarPermintaanPembelianPPIC />, perms));
     await openActions();
-    fireEvent.click(screen.getByRole('menuitem', { name: 'Batalkan' }));
+    fireEvent.click(getAction('Batalkan'));
     fireEvent.click(screen.getByRole('button', { name: 'Batalkan Permintaan' }));
     expect((await screen.findByRole('alert')).textContent).toContain('Sudah diproses');
     expect(screen.getByRole('dialog')).toBeTruthy();
@@ -497,8 +502,8 @@ describe('Batalkan', () => {
     render(withUser(<DaftarPermintaanPembelianPPIC />, perms));
     expect(await screen.findAllByText('Dibatalkan')).toHaveLength(1);
     await openActions();
-    expect(screen.queryByRole('menuitem', { name: 'Batalkan' })).toBeNull();
-    expect(screen.queryByRole('menuitem', { name: 'Edit' })).toBeNull();
+    expect(actionItem('Batalkan')).toBeNull();
+    expect(actionItem('Edit')).toBeNull();
   });
 });
 
@@ -582,9 +587,9 @@ describe.each([
     expect(screen.getByRole('button', { name: 'Aksi permintaan 1' }).textContent).toBe('');
     await openActions();
     for (const action of screen.getAllByRole('menuitem')) expect(action.querySelector('svg')).not.toBeNull();
-    expect(screen.getByRole('menuitem', { name: 'Detail' }).querySelector('.lucide-eye.text-blue-600')).not.toBeNull();
-    expect(screen.getByRole('menuitem', { name: 'Edit' }).querySelector('.lucide-pencil.text-amber-600')).not.toBeNull();
-    expect(screen.getByRole('menuitem', { name: 'Edit' }).getAttribute('href')).toBe(`${basePath}/1/edit`);
+    expect(getAction('Detail').querySelector('.lucide-eye.text-blue-600')).not.toBeNull();
+    expect(getAction('Edit').querySelector('.lucide-pencil.text-amber-600')).not.toBeNull();
+    expect(getAction('Edit').getAttribute('href')).toBe(`${basePath}/1/edit`);
     expect(screen.getByRole('link', { name: 'Ajukan Permintaan Pembelian' }).getAttribute('href')).toBe(`${basePath}/tambah`);
     expect(api.calls('GET /api/v1/approvals')).toHaveLength(1);
   });
@@ -607,13 +612,13 @@ describe.each([
     installFakeApi({ 'GET /api/v1/approvals': paged([row(1, 'approved', { payload })]) });
     render(withUser(<Component />, ['approval.view']));
     await openActions();
-    expect(screen.getByRole('menuitem', { name: 'Detail' })).not.toBeNull();
+    expect(getAction('Detail')).not.toBeNull();
     const cells = within(screen.getAllByRole('row')[1]).getAllByRole('cell');
     expect(cells[1].textContent).toBe('-');
     expect(cells[2].textContent).toBe('-');
     expect(cells[3].textContent).toBe('-');
     if (payload && 'items' in payload) expect(cells[4].textContent).toContain('Paku — 0 Kg');
-    expect(screen.queryByRole('menuitem', { name: 'Edit' })).toBeNull();
+    expect(actionItem('Edit')).toBeNull();
     expect(screen.queryByRole('link', { name: 'Ajukan Permintaan Pembelian' })).toBeNull();
   });
 });

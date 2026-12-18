@@ -10,7 +10,10 @@ export const PIN_HOVER = 'hover:bg-primary/5 hover:[--pin-bg:color-mix(in_srgb,v
 export const PIN_ACTIVE = 'bg-primary/5 [--pin-bg:color-mix(in_srgb,var(--primary)_5%,white)]';
 export const PIN_TINT = 'bg-primary-tint [--pin-bg:var(--primary-tint)]';
 export const PIN_ZEBRA = 'bg-gray-50/60 [--pin-bg:color-mix(in_srgb,#f9fafb_60%,white)]';
-export const TR = `border-b border-gray-100 ${PIN_HOVER}`;
+// Fokus baris (keyboard, atau fokus yang dikembalikan saat panel detail ditutup): warna seperti hover + garis aksen di sel pertama.
+// Bukan outline, karena outline <tr> tertutup sel kolom beku dan tampak terpotong.
+export const ROW_FOCUS = 'outline-none focus-visible:bg-primary/5 focus-visible:[--pin-bg:color-mix(in_srgb,var(--primary)_5%,white)] focus-visible:[&>td:first-child]:shadow-[inset_2px_0_0_var(--primary)]';
+export const TR = `border-b border-gray-100 ${PIN_HOVER} ${ROW_FOCUS}`;
 // Klik pada kontrol ini di dalam baris tidak dihitung sebagai klik baris.
 export const ROW_IGNORE = 'a, button, input, select, textarea, label, [role=checkbox], [role=menuitem], summary, [data-row-click-ignore]';
 // Sel ringkas untuk tabel di modal dan baris sub item.

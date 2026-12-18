@@ -1,6 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
+import { usePageSize } from '@/shared/lib/use-page-size';
 import React, { useState, useEffect } from "react";
 import {
   Users, UserPlus, ShieldCheck,
@@ -13,6 +14,7 @@ import {
 } from "@/domains/superadmin/api";
 import type { Domain, Position, Role, UserAccount } from "@/domains/superadmin/types";
 import { ApiError } from "@/shared/lib/api-client";
+import FormModal from "@/shared/components/FormModal";
 import Modal from "@/shared/components/Modal";
 import SelectField from "@/shared/components/SelectField";
 import { FORM_ERROR, FORM_FOOTER, INPUT, LABEL } from "@/shared/components/form-styles";
@@ -28,6 +30,7 @@ import ScrollableTable from "@/shared/components/ScrollableTable";
 import DetailSheet from "@/shared/components/DetailSheet";
 import { useDetailParam } from "@/shared/hooks/useDetailParam";
 import { formatDateTime } from "@/shared/lib/format-date";
+import { lastActiveTitle, relativeTime } from '@/shared/lib/relative-time';
 import PageTitle from '@/shared/components/PageTitle';
 
 
@@ -55,6 +58,7 @@ const isIdentityIncomplete = (user: UserAccount) =>
 const DELETE_NOTE = "User tidak bisa login lagi dan disembunyikan dari daftar. Riwayat approval dan transaksinya tetap tersimpan. Username dan email bisa dipakai akun baru.";
 
 export default function UserManagementPage() {
+  const pageSize = usePageSize();
   const canCreate = useCan("user.create");
   const canUpdate = useCan("user.update");
   const canDelete = useCan("user.delete");
@@ -96,7 +100,7 @@ export default function UserManagementPage() {
     () => listUsers({
       search: searchTerm || undefined,
       page,
-      pageSize: 20,
+      pageSize,
       status: showDeleted ? "all" : undefined,
       identity: onlyIncomplete ? "incomplete" : undefined,
       ...sortParams,
@@ -454,7 +458,7 @@ export default function UserManagementPage() {
   const closeThen = (action: (user: UserAccount) => void) => (user: UserAccount) => { setDetailId(null); action(user); };
 
   return (
-    <div className="-m-4 md:-m-6 flex flex-col animate-in fade-in duration-500">
+    <div className="list-card animate-in fade-in duration-500">
       <PageTitle title="Kelola data user" description="Manajemen akun pengguna dan hak akses sistem."
         actions={canCreate ? (
           <Button onClick={handleMulaiTambah} className="h-9 font-semibold">
@@ -492,7 +496,7 @@ export default function UserManagementPage() {
       </ListToolbar>
 
       {loadError && (
-        <div className="mx-6 mt-4 p-3 bg-red-50 border border-red-100 text-red-600 text-sm rounded-lg">{loadError}</div>
+        <div className="mx-4 mt-4 p-3 bg-red-50 border border-red-100 text-red-600 text-sm rounded-lg">{loadError}</div>
       )}
 
       {/* Users Table */}
@@ -563,6 +567,7 @@ export default function UserManagementPage() {
                 </>
               ),
             },
+            { key: "lastActiveAt", label: "Terakhir aktif", width: "140px", className: "text-xs text-gray-500", render: (user) => <span title={lastActiveTitle(user.lastActiveAt)}>{relativeTime(user.lastActiveAt)}</span> },
             { key: "createdAt", label: "Dibuat", sortKey: "createdAt", width: "160px", className: "text-xs text-gray-500", render: (user) => formatDateTime(user.createdAt) },
           ]}
           rows={users}
@@ -575,7 +580,7 @@ export default function UserManagementPage() {
           empty="Tidak ada data user ditemukan."
         />
       </ScrollableTable>
-      <Pagination page={page} pageSize={20} total={loaded?.total ?? 0} onPageChange={setPage} />
+      <Pagination page={page} pageSize={pageSize} total={loaded?.total ?? 0} onPageChange={setPage} />
 
       {detail && (
         <DetailSheet
@@ -681,11 +686,12 @@ export default function UserManagementPage() {
 
       {/* Add/Edit Modal */}
       {showModal && (
-        <Modal
+        <FormModal
           title={editingId ? "Edit User" : "Tambah User Baru"}
           size="md"
+          dirtyValue={formData}
           onClose={() => setShowModal(false)}
-        >
+        >{(requestClose) => (
           <form onSubmit={handleSubmit} noValidate>
             <fieldset disabled={saving} className="min-w-0 border-0 p-0 m-0 space-y-4">
               <div>
@@ -914,12 +920,12 @@ export default function UserManagementPage() {
                 </div>
               )}
               <div className={FORM_FOOTER}>
-                <Button type="button" variant="outline" onClick={() => setShowModal(false)}>Batal</Button>
+                <Button type="button" variant="outline" onClick={requestClose}>Batal</Button>
                 <Button type="submit">{saving ? "Menyimpan..." : "Simpan Akun User"}</Button>
               </div>
             </fieldset>
           </form>
-        </Modal>
+        )}</FormModal>
       )}
     </div>
   );

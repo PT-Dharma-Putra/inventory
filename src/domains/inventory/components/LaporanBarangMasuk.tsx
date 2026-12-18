@@ -10,12 +10,15 @@ import { displayDateTime, monthStart, todayIso } from '@/domains/inventory/date'
 import { cetakHtml } from '@/shared/lib/print-html';
 import { cancelInbound, exportInboundReport, getInboundReport } from '@/domains/inventory/api';
 import BatalkanTransaksi, { BadgeDibatalkan, InfoPembatalan } from './BatalkanTransaksi';
-import type { InboundReport, InboundRow, InboundSource } from '@/domains/inventory/types';
+import type { InboundRow, InboundSource } from '@/domains/inventory/types';
 import { ApiError } from '@/shared/lib/api-client';
 import { useApiData } from '@/shared/lib/use-api-data';
 import { fetchAllPagesResult } from '@/shared/lib/fetch-all';
 import ScrollableTable, { STICKY_HEAD_CLASS } from '@/shared/components/ScrollableTable';
-import TableFooter from '@/shared/components/TableFooter';
+import Pagination from '@/shared/components/Pagination';
+import { usePageSize } from '@/shared/lib/use-page-size';
+import { useClampPage, usePage } from '@/shared/lib/use-page';
+import { toast } from 'sonner';
 import StatusBadge from '@/shared/components/StatusBadge';
 import { QC_STATUS } from '@/domains/inventory/status';
 import { ExportExcellButton, PrintPdfButton } from '@/shared/components/Tombol';
@@ -79,16 +82,20 @@ export default function LaporanBarangMasuk() {
 
   const filterKey = JSON.stringify([filters, sortParams]);
 
+  // Satu halaman dari server; ringkasan datang dari server untuk seluruh hasil terfilter. Cetak mengambil semua baris saat diklik.
+  const pageSize = usePageSize();
+  const [page, setPage] = usePage(filterKey);
   const {
     data: report,
     loading,
     error,
     reload,
   } = useApiData(
-    () => fetchAllPagesResult<InboundRow, Pick<InboundReport, 'summary' | 'filteredSummary'>>((page, pageSize) => getInboundReport({ ...filters, ...sortParams, page, pageSize })),
-    `${filterKey}|all`,
+    () => getInboundReport({ ...filters, ...sortParams, page, pageSize }),
+    `${filterKey}|${page}`,
     'Gagal memuat laporan barang masuk.',
   );
+  useClampPage(page, report?.total ?? 0, pageSize, setPage);
 
   const handleExport = async () => {
     setExporting(true);
@@ -104,6 +111,15 @@ export default function LaporanBarangMasuk() {
 
   const handlePrintPdf = async () => {
     setActionError('');
+    const toastId = toast.loading(`Menyiapkan ${(report?.total ?? 0).toLocaleString('id-ID')} baris…`);
+    let rows: InboundRow[];
+    try {
+      rows = (await fetchAllPagesResult((p, size) => getInboundReport({ ...filters, ...sortParams, page: p, pageSize: size }))).rows;
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Gagal menyiapkan cetak.', { id: toastId });
+      return;
+    }
+    toast.dismiss(toastId);
 
     const sumberText = !showSourceFilter || filterSumber === 'ALL' ? 'Semua Sumber' : SUMBER_LABEL[filterSumber];
     const periodeText = `${startDate ? formatDate(startDate) : '-'} s/d ${endDate ? formatDate(endDate) : '-'}`;
@@ -194,9 +210,9 @@ export default function LaporanBarangMasuk() {
   };
 
   const rows = report?.rows ?? [];
-  const summary = report?.first.summary ?? emptySummary;
+  const summary = report?.summary ?? emptySummary;
   // the total card follows the source filter like the table; the other cards stay per category
-  const totalSummary = report?.first.filteredSummary ?? summary;
+  const totalSummary = report?.filteredSummary ?? summary;
 
   const detail = useDetailParam();
   const nav = detailNav(rows, (r) => r.id, detail.detailId);
@@ -210,7 +226,7 @@ export default function LaporanBarangMasuk() {
   const at = (i: number, cls = '', head = false) => ({ className: cn(cls, P(i, head).className), style: P(i, head).style });
 
   return (
-    <div className="-m-4 md:-m-6 flex flex-col animate-in fade-in duration-500">
+    <div className="flex flex-col animate-in fade-in duration-500">
       <PageTitle title="Rekap barang masuk" description="Arsip pencatatan riwayat penerimaan fisik barang dari supplier dan hasil produksi."
       actions={<>
           <ExportExcellButton iconOnly onClick={handleExport} disabled={exporting || loading || rows.length === 0} />
@@ -259,7 +275,7 @@ export default function LaporanBarangMasuk() {
         </div>
       </div>
 
-      <div className="flex flex-col">
+      <div className="list-card">
         <ListToolbar
   searchValue={searchQuery}
   onSearchChange={setSearchQuery}
@@ -292,7 +308,7 @@ export default function LaporanBarangMasuk() {
           </ListToolbar>
 
         {actionError && (
-          <div role="alert" className="mx-6 mt-4 p-3 rounded-lg bg-red-50 border border-red-100 text-sm text-red-600 flex items-center gap-2">
+          <div role="alert" className="mx-4 mt-4 p-3 rounded-lg bg-red-50 border border-red-100 text-sm text-red-600 flex items-center gap-2">
             <AlertCircle className="w-4 h-4 shrink-0" />
             <span>{actionError}</span>
           </div>
@@ -399,7 +415,7 @@ export default function LaporanBarangMasuk() {
         </table>
         </ScrollableTable>
 
-        <TableFooter total={report?.total ?? rows.length} unit="transaksi" className="px-6 py-2" />
+        <Pagination page={page} pageSize={pageSize} total={report?.total ?? 0} onPageChange={setPage} />
       </div>
 
       {selectedDetail && (

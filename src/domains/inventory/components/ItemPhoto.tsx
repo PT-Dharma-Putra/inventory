@@ -1,10 +1,11 @@
 "use client";
 
 import React, { useRef, useState } from 'react';
-import { Eye, ImageOff, ImagePlus, Loader2, Pencil, X } from 'lucide-react';
+import { Eye, ImageOff, ImagePlus, Loader2, Pencil, Trash2, X } from 'lucide-react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
-import { uploadItemPhoto } from '@/domains/inventory/api';
+import { deleteItemPhoto, uploadItemPhoto } from '@/domains/inventory/api';
 import { ApiError, fileUrl } from '@/shared/lib/api-client';
+import { confirmAction } from '@/shared/components/ConfirmHost';
 
 export const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 export const PHOTO_MAX_BYTES = 10 * 1024 * 1024;
@@ -56,6 +57,20 @@ export default function ItemPhoto({ item, canUpload = false, onUploaded }: Props
     }
   };
 
+  const handleDelete = async () => {
+    if (!(await confirmAction({ title: 'Hapus foto?', description: `Foto ${item.name} akan dihapus.`, confirmLabel: 'Hapus', destructive: true }))) return;
+    setUploading(true);
+    setError('');
+    try {
+      await deleteItemPhoto(item.id);
+      onUploaded?.();
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : 'Gagal menghapus foto.');
+    } finally {
+      setUploading(false);
+    }
+  };
+
   const pickFile = () => inputRef.current?.click();
   const thumb = src ? (
     // eslint-disable-next-line @next/next/no-img-element -- foto dilayani oleh host API, bukan aset Next
@@ -68,10 +83,11 @@ export default function ItemPhoto({ item, canUpload = false, onUploaded }: Props
       {/* Kosong + boleh upload: klik = tambah foto. Ada foto + boleh upload: klik = menu Lihat/Ganti. Tanpa izin: klik = lihat. */}
       {src && canUpload ? (
         <DropdownMenu>
-          <DropdownMenuTrigger aria-label={`Foto ${item.name}: lihat atau ganti`} style={THUMB} className={`${box} hover:ring-2 hover:ring-primary/40`}>{thumb}</DropdownMenuTrigger>
+          <DropdownMenuTrigger aria-label={`Foto ${item.name}: lihat, ganti, atau hapus`} style={THUMB} className={`${box} hover:ring-2 hover:ring-primary/40`}>{thumb}</DropdownMenuTrigger>
           <DropdownMenuContent align="start">
             <DropdownMenuItem onClick={() => setPreview(true)}><Eye className="w-4 h-4" />Lihat foto</DropdownMenuItem>
             <DropdownMenuItem onClick={pickFile} disabled={uploading}><Pencil className="w-4 h-4" />Ganti foto</DropdownMenuItem>
+            <DropdownMenuItem onClick={handleDelete} disabled={uploading} className="text-red-600 focus:text-red-600"><Trash2 className="w-4 h-4" />Hapus foto</DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       ) : src ? (
@@ -100,15 +116,62 @@ export default function ItemPhoto({ item, canUpload = false, onUploaded }: Props
   );
 }
 
-// Foto besar di bagian atas panel detail barang; kosong tampil sebagai kotak "Belum ada foto".
-export function ItemPhotoPanel({ item }: Pick<Props, 'item'>) {
+// Foto besar di panel detail barang. Dengan izin upload: tombol Tambah/Ganti/Hapus foto di bawahnya.
+export function ItemPhotoPanel({ item, canUpload = false, onChanged }: Pick<Props, 'item' | 'canUpload'> & { onChanged?: () => void }) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
   const src = item.photo ? fileUrl(item.photo.display) : null;
-  return src ? (
-    // eslint-disable-next-line @next/next/no-img-element -- foto dilayani oleh host API, bukan aset Next
-    <img src={src} alt={`Foto ${item.name}`} className="mb-4 max-h-64 w-full rounded-lg border border-gray-200 bg-gray-50 object-contain" />
-  ) : (
-    <div className="mb-4 flex h-32 w-full flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-gray-200 bg-gray-50 text-xs text-gray-400">
-      <ImageOff className="h-6 w-6" aria-hidden="true" />Belum ada foto
+  const run = async (job: () => Promise<unknown>, fallback: string) => {
+    setBusy(true);
+    setError('');
+    try {
+      await job();
+      onChanged?.();
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : fallback);
+    } finally {
+      setBusy(false);
+    }
+  };
+  const onFile = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    const invalid = photoError(file);
+    if (invalid) return setError(invalid);
+    void run(() => uploadItemPhoto(item.id, file), 'Gagal mengunggah foto.');
+  };
+  const remove = async () => {
+    if (!(await confirmAction({ title: 'Hapus foto?', description: `Foto ${item.name} akan dihapus.`, confirmLabel: 'Hapus', destructive: true }))) return;
+    void run(() => deleteItemPhoto(item.id), 'Gagal menghapus foto.');
+  };
+  return (
+    <div className="mb-4">
+      {src ? (
+        // eslint-disable-next-line @next/next/no-img-element -- foto dilayani oleh host API, bukan aset Next
+        <img src={src} alt={`Foto ${item.name}`} className="max-h-64 w-full rounded-lg border border-gray-200 bg-gray-50 object-contain" />
+      ) : canUpload ? (
+        <button type="button" onClick={() => inputRef.current?.click()} disabled={busy} className="flex h-32 w-full flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-gray-300 bg-gray-50 text-xs text-gray-500 hover:border-primary hover:text-primary">
+          {busy ? <Loader2 className="h-6 w-6 animate-spin" /> : <ImagePlus className="h-6 w-6" aria-hidden="true" />}Tambah foto
+        </button>
+      ) : (
+        <div className="flex h-32 w-full flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-gray-200 bg-gray-50 text-xs text-gray-400">
+          <ImageOff className="h-6 w-6" aria-hidden="true" />Belum ada foto
+        </div>
+      )}
+      {canUpload && src && (
+        <div className="mt-2 flex gap-2">
+          <button type="button" onClick={() => inputRef.current?.click()} disabled={busy} className="inline-flex h-8 items-center gap-1.5 rounded-md border border-gray-200 px-2.5 text-xs text-gray-700 hover:bg-gray-50">
+            {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Pencil className="h-3.5 w-3.5" />}Ganti foto
+          </button>
+          <button type="button" onClick={remove} disabled={busy} className="inline-flex h-8 items-center gap-1.5 rounded-md border border-gray-200 px-2.5 text-xs text-red-600 hover:bg-red-50">
+            <Trash2 className="h-3.5 w-3.5" />Hapus foto
+          </button>
+        </div>
+      )}
+      {canUpload && <input ref={inputRef} type="file" accept={PHOTO_TYPES.join(',')} className="hidden" aria-label={`Upload foto ${item.name}`} onChange={onFile} />}
+      {error && <p role="alert" className="mt-1 text-xs text-red-600">{error}</p>}
     </div>
   );
 }

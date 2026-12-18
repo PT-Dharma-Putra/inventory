@@ -1,6 +1,7 @@
 "use client";
 
 import { PIN_TINT, pin, TABLE, TD, TD_EMPTY, TH, THEAD, TR } from '@/shared/components/table-styles';
+import { usePageSize } from '@/shared/lib/use-page-size';
 import ScrollableTable, { STICKY_HEAD_CLASS } from '@/shared/components/ScrollableTable';
 import SelectAllCheckbox from '@/shared/components/SelectAllCheckbox';
 import { PrintPdfButton } from '@/shared/components/Tombol';
@@ -43,6 +44,7 @@ const formatPeriode = (periode: string) => {
 };
 
 export default function RekapStokOpnameMutasiStok() {
+  const pageSize = usePageSize();
   // State periode dipindah ke atas karena ringkasan mengikutinya
   const [filterPeriode, setFilterPeriode] = useState('');
   const [exporting, setExporting] = useState(false);
@@ -57,10 +59,10 @@ export default function RekapStokOpnameMutasiStok() {
   const page = pageState.key === filterPeriode ? pageState.page : 1;
   const { data: result, loading, error } = useApiData(
     () => {
-      if (!filterPeriode) return listMutations({ page, pageSize: 20 });
+      if (!filterPeriode) return listMutations({ page, pageSize });
       const [y, m] = filterPeriode.split('-').map(Number);
       const last = new Date(y, m, 0).getDate();
-      return listMutations({ page, pageSize: 20, startDate: `${filterPeriode}-01`, endDate: `${filterPeriode}-${String(last).padStart(2, '0')}` });
+      return listMutations({ page, pageSize, startDate: `${filterPeriode}-01`, endDate: `${filterPeriode}-${String(last).padStart(2, '0')}` });
     },
     `${filterPeriode}|${page}`,
     'Gagal memuat rekap mutasi stok.',
@@ -178,20 +180,20 @@ export default function RekapStokOpnameMutasiStok() {
   const reveal = checkedRows.length === 0 && 'opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100';
 
   return (
-    <div className="-m-4 md:-m-6 flex flex-col animate-in fade-in duration-500">
+    <div className="list-card animate-in fade-in duration-500">
       <PageTitle title="Rekap stok opname &amp; mutasi stok" />
 
-      {summaryError && <p role="alert" className="mx-6 mt-4 p-3 bg-red-50 text-red-600 text-sm rounded-lg">{summaryError}</p>}
+      {summaryError && <p role="alert" className="mx-4 mt-4 p-3 bg-red-50 text-red-600 text-sm rounded-lg">{summaryError}</p>}
       <dl className="grid grid-cols-1 md:grid-cols-3 gap-px bg-gray-100 border-b border-gray-100">
         {SUMMARY.map(([label, value]) => (
-          <div key={label} className="bg-white px-6 py-3">
+          <div key={label} className="bg-white px-4 py-3">
             <dt className="text-sm text-gray-500">{label}</dt>
             <dd className="text-base font-bold text-gray-900">{value}</dd>
           </div>
         ))}
       </dl>
 
-      <div className="px-6 py-3 border-b border-gray-100 flex flex-wrap items-center justify-between gap-3">
+      <div className="px-4 py-3 border-b border-gray-100 flex flex-wrap items-center justify-between gap-3">
         <SelectField
           aria-label="Periode"
           className="w-56 h-9"
@@ -262,7 +264,7 @@ export default function RekapStokOpnameMutasiStok() {
           </tbody>
         </table>
       </ScrollableTable>
-      <Pagination page={page} pageSize={20} total={total} onPageChange={(next) => setPageState({ key: filterPeriode, page: next })} />
+      <Pagination page={page} pageSize={pageSize} total={total} onPageChange={(next) => setPageState({ key: filterPeriode, page: next })} />
     </div>
   );
 }

@@ -4,6 +4,7 @@ import { TABLE, THEAD, TH, TD_COMPACT, TD_EMPTY } from "@/shared/components/tabl
 import { Button } from "@/components/ui/button";
 import { useState } from 'react';
 import Modal from '@/shared/components/Modal';
+import SelectField from '@/shared/components/SelectField';
 import { importItems } from '@/domains/inventory/api';
 import type { MasterDataImportRow } from '@/domains/inventory/components/data-barang/modals/ImportMasterData';
 
@@ -99,10 +100,8 @@ export default function ImportBarangMapping({ rows, options, canSetSupplier = tr
           </div>
           <div className="flex flex-wrap items-center gap-2">
             {fields.map(([key, label, opt]) => (
-              <select key={key} aria-label={`${label} massal`} value={bulk[key]} onChange={(e) => setBulk((b) => ({ ...b, [key]: e.target.value }))} className={selectClass}>
-                <option value="">{label} (tidak diubah)</option>
-                {[...new Set(options[opt])].map((o) => <option key={o} value={o}>{o}</option>)}
-              </select>
+              <SelectField key={key} aria-label={`${label} massal`} className="min-w-40" value={bulk[key]} onValueChange={(v) => setBulk((b) => ({ ...b, [key]: v }))}
+                options={[{ value: '', label: `${label} (tidak diubah)` }, ...[...new Set(options[opt])].map((o) => ({ value: o, label: o }))]} />
             ))}
             <Button variant="secondary" type="button" onClick={apply} disabled={selected.size === 0} className="font-semibold bg-gray-800 text-white hover:bg-gray-700">Terapkan ke yang dipilih</Button>
           </div>
@@ -126,10 +125,10 @@ export default function ImportBarangMapping({ rows, options, canSetSupplier = tr
                   <td className={TD_COMPACT}>{rows[i].stock}</td>
                   {fields.map(([k, label, opt]) => (
                     <td key={k} className="px-1 py-1">
-                      <select aria-label={`${label} ${rows[i].name}`} value={maps[i][k]} onChange={(e) => setCell(i, k, e.target.value)} onKeyDown={(e) => fillDown(e, pos, k)} className={`${selectClass} w-full min-w-32 text-xs focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary`}>
-                        <option value="">-</option>
-                        {[...new Set(options[opt])].map((o) => <option key={o} value={o}>{o}</option>)}
-                      </select>
+                      <div onKeyDown={(e) => fillDown(e, pos, k)}>
+                        <SelectField aria-label={`${label} ${rows[i].name}`} className="w-full min-w-32 text-xs" value={maps[i][k]} onValueChange={(v) => setCell(i, k, v)}
+                          options={[{ value: '', label: '-' }, ...[...new Set(options[opt])].map((o) => ({ value: o, label: o }))]} />
+                      </div>
                     </td>
                   ))}
                 </tr>

@@ -1,6 +1,7 @@
 "use client";
 
 import DatePicker from '@/shared/components/DatePicker';
+import { usePageSize } from '@/shared/lib/use-page-size';
 import { LazyLineTable } from '@/shared/components/LineTable';
 import { PIN_TINT, PIN_ZEBRA, pin, ROW_IGNORE, TABLE, TD, TD_EMPTY, TH, THEAD, TR } from '@/shared/components/table-styles';
 import ListToolbar from '@/shared/components/ListToolbar';
@@ -49,6 +50,7 @@ const checkboxClass = 'w-4 h-4 accent-primary cursor-pointer disabled:cursor-not
 const orangeButtonClass = 'flex items-center justify-center gap-2 px-5 h-9 bg-primary text-white font-semibold rounded-lg hover:bg-primary/90 transition-all text-sm disabled:opacity-50 disabled:cursor-not-allowed';
 
 export default function DokubahPPIC() {
+  const pageSize = usePageSize();
   const canCreate = useCan('dokubah.create');
   const canUpdate = useCan('dokubah.update');
   const [searchQuery, setSearchQuery] = useState('');
@@ -78,7 +80,7 @@ export default function DokubahPPIC() {
   const page = pageState.key === filterKey ? pageState.page : 1;
   const setPage = (next: number) => setPageState({ key: filterKey, page: next });
   const { data: result, loading, error } = useApiData(
-    () => listDokubah({ ...filters, page, pageSize: 20 }),
+    () => listDokubah({ ...filters, page, pageSize }),
     `${filterKey}|${page}`,
     'Gagal memuat daftar Dokubah.',
   );
@@ -179,7 +181,7 @@ export default function DokubahPPIC() {
   const reveal = checkedRows.length === 0 && 'opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100';
 
   return (
-    <div className="-m-4 md:-m-6 flex flex-col animate-in fade-in duration-500">
+    <div className="list-card animate-in fade-in duration-500">
       <PageTitle title="Dokubah" description="Pengajuan dan pemantauan dokumen perubahan (Dokubah) per SPK / proyek."
         actions={canCreate ? (
           <Link href={buat_dokubah_path} className={orangeButtonClass}>
@@ -207,7 +209,7 @@ export default function DokubahPPIC() {
       />
 
       {showFilter && (
-        <div className="flex flex-wrap items-end gap-4 px-6 py-3 border-b border-gray-100">
+        <div className="flex flex-wrap items-end gap-4 px-4 py-3 border-b border-gray-100">
           <div>
             <label className={LABEL}>Status</label>
             <SelectField
@@ -343,7 +345,7 @@ export default function DokubahPPIC() {
           </tbody>
         </table>
       </ScrollableTable>
-      <Pagination page={page} pageSize={20} total={total} onPageChange={setPage} />
+      <Pagination page={page} pageSize={pageSize} total={total} onPageChange={setPage} />
     </div>
   );
 }

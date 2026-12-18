@@ -1,5 +1,5 @@
 import type { FormEvent } from 'react';
-import Modal from '@/shared/components/Modal';
+import FormModal from '@/shared/components/FormModal';
 import SelectField from '@/shared/components/SelectField';
 import { Button } from '@/components/ui/button';
 import { FORM_ERROR, FORM_FOOTER, INPUT, LABEL } from '@/shared/components/form-styles';
@@ -21,7 +21,7 @@ type Props = {
 export default function ItemFormModal({ form, setForm, units, categories, error, saving, onSave, onCancel }: Props) {
   const submit = (e: FormEvent) => { e.preventDefault(); onSave(); };
   return (
-    <Modal title="Data barang" onClose={() => { if (!saving) onCancel(); }} size="md">
+    <FormModal title="Data barang" dirtyValue={form} onClose={() => { if (!saving) onCancel(); }} size="md">{(requestClose) => (
       <form onSubmit={submit} noValidate>
         <fieldset disabled={saving} className="min-w-0 border-0 p-0 m-0">
           <div className="space-y-4">
@@ -54,11 +54,11 @@ export default function ItemFormModal({ form, setForm, units, categories, error,
           {error && <div role="alert" className={`${FORM_ERROR} mt-4 mb-0`}>{error}</div>}
 
           <div className={`${FORM_FOOTER} mt-6`}>
-            <Button type="button" onClick={onCancel} variant="outline">Batal</Button>
+            <Button type="button" onClick={requestClose} variant="outline">Batal</Button>
             <Button type="submit" disabled={saving}>{saving ? 'Menyimpan...' : 'Simpan'}</Button>
           </div>
         </fieldset>
       </form>
-    </Modal>
+    )}</FormModal>
   );
 }

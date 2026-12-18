@@ -2,7 +2,7 @@ import { fetchAllPages } from "@/shared/lib/fetch-all";
 import { getInboundReport, getOutboundReport, getOutboundUsage, getRequestsReport, listItems, listOutboundEditRequests } from "@/domains/inventory/api";
 import { loadAllItems } from "@/domains/inventory/components/RealisasiSPK";
 import type { ItemListRow } from "@/domains/inventory/types";
-import { listApprovals } from "@/domains/ppic/api";
+import { listApprovals, listDokubahRows } from "@/domains/ppic/api";
 import { PURCHASING_STEP } from "@/domains/ppic/data/pembelian";
 import type { ApprovalStatus } from "@/domains/ppic/types";
 import { listPurchaseOrders } from "@/domains/purchasing/api";
@@ -59,5 +59,20 @@ export async function loadKeuangan(preloaded?: ItemListRow[]) {
     totalRealisasi: spk.reduce((s, r) => s + r.realisasi, 0),
     nilaiStok: items.reduce((s, i) => s + (i.stockValue ?? i.stock * (i.price ?? 0)), 0),
     terbesar: spk.sort((a, b) => b.realisasi - a.realisasi).slice(0, 5),
+  };
+}
+
+// Anggaran (per Dokubah yang disetujui) dibanding realisasi nilai; SPK tanpa Dokubah tidak punya anggaran.
+export async function loadAnggaran() {
+  const rows = (await fetchAllPages((page, pageSize) => listDokubahRows({ status: "APPROVED", page, pageSize })))
+    .map((d) => ({ spk: d.noSpk, client: d.client, anggaran: d.totalAnggaran, realisasi: d.totalRealisasiNilai ?? 0 }));
+  const totalAnggaran = rows.reduce((s, r) => s + r.anggaran, 0);
+  const totalRealisasi = rows.reduce((s, r) => s + r.realisasi, 0);
+  return {
+    totalAnggaran,
+    totalRealisasi,
+    sisa: totalAnggaran - totalRealisasi,
+    overbudget: rows.filter((r) => r.realisasi > r.anggaran).length,
+    terbesar: [...rows].sort((a, b) => b.realisasi - a.realisasi).slice(0, 5),
   };
 }

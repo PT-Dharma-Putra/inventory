@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { usePageSize } from '@/shared/lib/use-page-size';
 import { useCan } from "@/domains/auth/user-context";
 import { toDateRange } from "@/domains/inventory/date";
 import { formatAngka } from "@/domains/ppic/data/dokubah";
@@ -25,11 +26,11 @@ import { formatDate } from "@/shared/lib/format-date";
 import ListToolbar from '@/shared/components/ListToolbar';
 import PageTitle from '@/shared/components/PageTitle';
 
-const PAGE_SIZE = 20;
 const HEADERS = ["No", "Tanggal", "Nomor PO", "No SPK", "Kode Barang", "Nama Barang", "Satuan", "Qty PO", "Diterima", "Sisa", "Supplier", "Status"];
 
 // Barang yang di-PO, hanya lihat. Paginasi mengikuti PO; satu PO bisa berisi beberapa baris barang.
 export default function RealisasiSPK() {
+  const pageSize = usePageSize();
   const canView = useCan("purchase-order.view");
   const [searchQuery, setSearchQuery] = useState("");
   const search = useDebouncedValue(searchQuery.trim());
@@ -46,7 +47,7 @@ export default function RealisasiSPK() {
   const { data, loading, error } = useApiData(
     async () => {
       if (!canView) return { rows: [], total: 0 };
-      const list = await listPurchaseOrders({ page, pageSize: PAGE_SIZE, search: search || undefined, ...sortParams, ...range });
+      const list = await listPurchaseOrders({ page, pageSize: pageSize, search: search || undefined, ...sortParams, ...range });
       // Daftar PO tidak membawa baris barang, jadi detail diambil per PO.
       const orders = await mapConcurrent(list.rows, 4, (po) => getPurchaseOrder(po.id));
       return {
@@ -72,7 +73,7 @@ export default function RealisasiSPK() {
   const nav = detailNav(rows, lineId, detail.detailId);
 
   return (
-    <div className="-m-4 md:-m-6 flex flex-col animate-in fade-in duration-500">
+    <div className="list-card animate-in fade-in duration-500">
       <PageTitle title="PO barang" description="Barang yang dipesan lewat PO beserta jumlah yang sudah diterima gudang."
         actions={<ExportExcellButton iconOnly onClick={handleExport} disabled={rows.length === 0} />}
       />
@@ -97,8 +98,8 @@ export default function RealisasiSPK() {
         />
       )}
 
-      {!canView && <p role="alert" className="mx-6 mt-4 text-sm text-gray-500">Anda tidak memiliki izin untuk melihat PO Barang.</p>}
-      {error && <p role="alert" className="mx-6 mt-4 p-3 bg-red-50 text-red-600 text-sm rounded-lg">{error}</p>}
+      {!canView && <p role="alert" className="mx-4 mt-4 text-sm text-gray-500">Anda tidak memiliki izin untuk melihat PO Barang.</p>}
+      {error && <p role="alert" className="mx-4 mt-4 p-3 bg-red-50 text-red-600 text-sm rounded-lg">{error}</p>}
 
       <div className="overflow-x-auto">
         <DataTable<{ po: PurchaseOrder; line: PurchaseOrderLine }>
@@ -106,7 +107,7 @@ export default function RealisasiSPK() {
           pinLeft={2}
           pinRight={1}
           columns={[
-            { key: "no", label: "No", width: "56px", className: "text-gray-500", render: (r) => (page - 1) * PAGE_SIZE + rows.indexOf(r) + 1 },
+            { key: "no", label: "No", width: "56px", className: "text-gray-500", render: (r) => (page - 1) * pageSize + rows.indexOf(r) + 1 },
             { key: "nomorPo", label: "Nomor PO", width: "150px", className: "font-medium text-gray-800", render: ({ po }) => po.nomorPo },
             { key: "tanggal", label: "Tanggal", sortKey: "date", render: ({ po }) => formatDate(po.tanggalPo) },
             { key: "noSpk", label: "No SPK", render: ({ line }) => line.noSpk || "-" },
@@ -139,7 +140,7 @@ export default function RealisasiSPK() {
           onClose={detail.closeDetail}
         />
       )}
-      <Pagination page={page} pageSize={PAGE_SIZE} total={data?.total ?? 0} onPageChange={setPage} />
+      <Pagination page={page} pageSize={pageSize} total={data?.total ?? 0} onPageChange={setPage} />
     </div>
   );
 }

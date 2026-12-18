@@ -143,7 +143,7 @@ function StokKritis({ items }: { items: ReturnType<typeof useApiData<ItemListRow
     .sort((a, b) => (a.stock - (a.minimumStock ?? 0)) - (b.stock - (b.minimumStock ?? 0)))
     .slice(0, 10);
   return (
-    <QueueCard title="Stok kritis" href={BARANG_PATH} loading={items.loading} error={items.error} hasRows={rows.length > 0} empty="Tidak ada barang di bawah stok minimum.">
+    <QueueCard title="Stok kritis" href={`${BARANG_PATH}?filter=di-bawah-minimum`} loading={items.loading} error={items.error} hasRows={rows.length > 0} empty="Tidak ada barang di bawah stok minimum.">
       <DataTable
         rows={rows}
         rowKey={(r) => r.id}
@@ -193,14 +193,14 @@ export default function ManajemenDashboard() {
 
       <Attention
         chips={[
-          { label: "pengajuan edit barang keluar", stat: s(edit), href: EDIT_PATH },
+          { label: "pengajuan edit barang keluar", stat: s(edit), href: `${EDIT_PATH}?status=PENDING` },
           { label: "permintaan material menunggu", stat: s(req), href: "/dashboard/gudang/laporan/rekap-permintaan?status=PENDING" },
-          { label: "permintaan pembelian menunggu purchasing", stat: s(prSiap), href: REKAP_PEMBELIAN_PATH },
-          { label: "permintaan pembelian perlu revisi", stat: s(prRevisi), href: PEMBELIAN_PATH },
-          { label: "disetujui, belum dibuat PO", stat: s(belumPo), href: REKAP_PEMBELIAN_PATH },
-          { label: "laporan masalah terbuka", stat: s(bug), href: "/dashboard/superadmin/laporan-masalah" },
-          { label: "barang di bawah stok minimum", stat: rendah, href: BARANG_PATH },
-          { label: "barang stok kosong", stat: kosong, href: BARANG_PATH },
+          { label: "permintaan pembelian menunggu purchasing", stat: s(prSiap), href: `${REKAP_PEMBELIAN_PATH}?status=pending` },
+          { label: "permintaan pembelian perlu revisi", stat: s(prRevisi), href: `${PEMBELIAN_PATH}?status=revision_requested` },
+          { label: "disetujui, belum dibuat PO", stat: s(belumPo), href: `${REKAP_PEMBELIAN_PATH}?status=approved` },
+          { label: "laporan masalah terbuka", stat: s(bug), href: "/dashboard/superadmin/laporan-masalah?status=OPEN" },
+          { label: "barang di bawah stok minimum", stat: rendah, href: `${BARANG_PATH}?filter=di-bawah-minimum` },
+          { label: "barang stok kosong", stat: kosong, href: `${BARANG_PATH}?filter=stok-kosong` },
         ]}
       />
 

@@ -1,33 +1,45 @@
 "use client";
 
 import React from 'react';
+import { PAGE_SIZES, setPageSize } from '@/shared/lib/use-page-size';
 
 interface Props {
   page: number;
+  /** Ukuran halaman yang dipakai untuk memanggil API; ambil dari `usePageSize()`. */
   pageSize: number;
   total: number;
   onPageChange: (page: number) => void;
+  className?: string;
 }
 
-const base = 'px-3 py-1 border rounded-md font-medium transition-colors';
+const btn = 'h-8 min-w-8 rounded-md border px-2 text-sm font-medium transition-colors';
 
-// Server-side pagination footer: pass the `page`/`pageSize` sent to the API and the `total` it returned.
-export default function Pagination({ page, pageSize, total, onPageChange }: Props) {
-  // Warna aktif mengikuti --primary divisi (globals.css).
-  const activeColor = 'bg-primary text-primary-foreground border-primary';
+// Footer seragam di dalam kotak daftar: "Menampilkan 1–20 dari 56", ukuran halaman (diingat per pengguna), dan tombol halaman.
+export default function Pagination({ page, pageSize, total, onPageChange, className = '' }: Props) {
   const lastPage = Math.max(1, Math.ceil(total / pageSize));
   const from = total === 0 ? 0 : (page - 1) * pageSize + 1;
   const to = Math.min(page * pageSize, total);
   const pages = Array.from(new Set([1, page - 1, page, page + 1, lastPage])).filter((p) => p >= 1 && p <= lastPage).sort((a, b) => a - b);
+  const num = (n: number) => n.toLocaleString('id-ID');
 
   return (
-    <div className="p-4 border-t border-gray-100 bg-gray-50/50 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-gray-500">
-      <div>
-        Menampilkan <span className="font-semibold text-gray-900">{from}</span> sampai <span className="font-semibold text-gray-900">{to}</span> dari{' '}
-        <span className="font-semibold text-gray-900">{total}</span> data
+    <div className={`flex flex-col items-center justify-between gap-3 border-t border-gray-200 px-4 py-2.5 text-sm text-gray-500 sm:flex-row print:hidden ${className}`}>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+        <span>Menampilkan <span className="font-medium text-gray-900">{num(from)}–{num(to)}</span> dari <span className="font-medium text-gray-900">{num(total)}</span></span>
+        <label className="flex items-center gap-1.5">
+          Per halaman
+          <select
+            aria-label="Baris per halaman"
+            value={pageSize}
+            onChange={(e) => { setPageSize(Number(e.target.value)); onPageChange(1); }}
+            className="h-8 rounded-md border border-gray-200 bg-white px-1.5 text-sm text-gray-700"
+          >
+            {[...new Set([...PAGE_SIZES, pageSize])].sort((a, b) => a - b).map((n) => <option key={n} value={n}>{n}</option>)}
+          </select>
+        </label>
       </div>
       <nav aria-label="Halaman" className="flex flex-wrap items-center gap-1">
-        <button type="button" disabled={page <= 1} onClick={() => onPageChange(page - 1)} className={`${base} border-gray-200 text-gray-600 hover:bg-white disabled:text-gray-300 disabled:cursor-not-allowed`}>
+        <button type="button" disabled={page <= 1} onClick={() => onPageChange(page - 1)} className={`${btn} border-gray-200 text-gray-600 hover:bg-gray-50 disabled:cursor-not-allowed disabled:text-gray-300`}>
           Sebelumnya
         </button>
         {pages.map((p, i) => (
@@ -37,13 +49,13 @@ export default function Pagination({ page, pageSize, total, onPageChange }: Prop
               type="button"
               aria-current={p === page ? 'page' : undefined}
               onClick={() => onPageChange(p)}
-              className={`${base} ${p === page ? activeColor : 'border-gray-200 text-gray-600 hover:bg-white'}`}
+              className={`${btn} ${p === page ? 'border-primary bg-primary text-primary-foreground' : 'border-gray-200 text-gray-600 hover:bg-gray-50'}`}
             >
               {p}
             </button>
           </React.Fragment>
         ))}
-        <button type="button" disabled={page >= lastPage} onClick={() => onPageChange(page + 1)} className={`${base} border-gray-200 text-gray-600 hover:bg-white disabled:text-gray-300 disabled:cursor-not-allowed`}>
+        <button type="button" disabled={page >= lastPage} onClick={() => onPageChange(page + 1)} className={`${btn} border-gray-200 text-gray-600 hover:bg-gray-50 disabled:cursor-not-allowed disabled:text-gray-300`}>
           Selanjutnya
         </button>
       </nav>

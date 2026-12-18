@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from 'react';
+import { usePageSize } from '@/shared/lib/use-page-size';
 import Link from 'next/link';
 import { Printer, Eye } from 'lucide-react';
 import { getStockCard, listItems } from '@/domains/inventory/api';
@@ -22,7 +23,6 @@ const REVEAL = 'opacity-0 group-hover:opacity-100 group-focus-within:opacity-100
 const W = { check: 40, kode: 150, bawaan: 140, material: 260, stok: 130, masuk: 100, keluar: 100, aksi: 150 };
 import PageTitle from '@/shared/components/PageTitle';
 
-const PAGE_SIZE = 20;
 const checkboxClass = 'w-4 h-4 accent-primary cursor-pointer disabled:cursor-not-allowed';
 
 type PinProps = { className?: string; style?: React.CSSProperties };
@@ -57,6 +57,7 @@ function StockMovementCells({ itemId, pinMasuk, pinKeluar }: { itemId: number; p
 }
 
 export default function KartuStok() {
+  const pageSize = usePageSize();
   const [searchQuery, setSearchQuery] = useState("");
   const debouncedSearch = useDebouncedValue(searchQuery);
   const [selected, setSelected] = useState<Map<number, ItemListRow>>(new Map());
@@ -68,7 +69,7 @@ export default function KartuStok() {
   const setPage = (next: number) => setPageState({ key: filterKey, page: next });
 
   const { data: loaded, loading, error } = useApiData(
-    () => listItems({ page, pageSize: PAGE_SIZE, search: debouncedSearch || undefined }),
+    () => listItems({ page, pageSize: pageSize, search: debouncedSearch || undefined }),
     `${filterKey}|${page}`,
     "Gagal memuat data barang.",
   );
@@ -103,10 +104,10 @@ export default function KartuStok() {
   const at = (i: number, cls = '', head = false) => ({ className: cn(cls, P(i, head).className), style: P(i, head).style });
 
   return (
-    <div className="-m-4 md:-m-6 flex flex-col animate-in fade-in duration-500">
+    <div className="flex flex-col animate-in fade-in duration-500">
       <PageTitle title="Kartu stok" description="Riwayat masuk dan keluar tiap barang, terisi otomatis dari transaksi." />
 
-      <div className="flex flex-col">
+      <div className="list-card">
         <DataBarangToolbar
           searchValue={searchQuery}
           onSearchChange={setSearchQuery}
@@ -124,7 +125,7 @@ export default function KartuStok() {
           </>}
         />
 
-        {printError && <p role="alert" className="px-6 py-2 text-sm text-red-600 border-b border-gray-100">{printError}</p>}
+        {printError && <p role="alert" className="px-4 py-2 text-sm text-red-600 border-b border-gray-100">{printError}</p>}
 
         <ScrollableTable ariaLabel="Tabel kartu stok" reserve={96}>
           <table className={cn(TABLE, 'whitespace-nowrap')}>
@@ -144,7 +145,7 @@ export default function KartuStok() {
             </thead>
             <tbody>
               {loading && <tr><td colSpan={8} className={TD_EMPTY}>Memuat data...</td></tr>}
-              {!loading && error && <tr><td colSpan={8} className="px-6 py-10 text-center text-red-500">{error}</td></tr>}
+              {!loading && error && <tr><td colSpan={8} className="px-4 py-10 text-center text-red-500">{error}</td></tr>}
               {!loading && !error && rows.map((item) => (
                 <tr key={item.id} className={cn(TR, 'group', selected.has(item.id) && PIN_TINT)}>
                   <td {...at(0, TD)}>
@@ -168,13 +169,13 @@ export default function KartuStok() {
                 </tr>
               ))}
               {!loading && !error && rows.length === 0 && (
-                <tr><td colSpan={8} className="px-6 py-10 text-center text-gray-400 italic">Barang tidak ditemukan.</td></tr>
+                <tr><td colSpan={8} className="px-4 py-10 text-center text-gray-400 italic">Barang tidak ditemukan.</td></tr>
               )}
             </tbody>
           </table>
         </ScrollableTable>
 
-        <Pagination page={page} pageSize={PAGE_SIZE} total={total} onPageChange={setPage} />
+        <Pagination page={page} pageSize={pageSize} total={total} onPageChange={setPage} />
       </div>
     </div>
   );

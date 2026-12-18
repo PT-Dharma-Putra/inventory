@@ -1,19 +1,18 @@
 "use client"
 
 import { useCan } from "@/domains/auth/user-context";
+import { usePageSize } from '@/shared/lib/use-page-size';
 import { listPenawaran } from "@/domains/ppic/api";
 import { estimasiPenawaranPath, penawaranBasePath, STATUS_UI } from "@/domains/ppic/data/penawaran-harga";
 import { countActiveFilters, emptyBarangFilters } from "@/domains/inventory/components/BarangFilterPanel";
 import DataTable from "@/shared/components/DataTable";
 import { buttonVariants } from "@/components/ui/button";
 import { FilterToggle } from "@/domains/inventory/components/data-barang/DataBarangToolbar";
-import TableFooter from "@/shared/components/TableFooter";
 import DateFilter from "@/shared/components/DateFilter";
 import Pagination from "@/shared/components/Pagination";
 import { ExportExcellButton } from "@/shared/components/Tombol";
 import { downloadCsv } from "@/shared/lib/csv";
 import { useApiData } from "@/shared/lib/use-api-data";
-import { Plus } from "lucide-react"
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
@@ -23,7 +22,7 @@ import PageTitle from '@/shared/components/PageTitle';
 
 
 export default function EstimasiPenawaranHarga() {
-    const canCreate = useCan("penawaran-harga.create");
+  const pageSize = usePageSize();
     const [searchQuery, setSearchQuery] = useState('');
     const [showFilter, setShowFilter] = useState(false);
     const [filters] = useState(emptyBarangFilters);
@@ -37,7 +36,7 @@ export default function EstimasiPenawaranHarga() {
     const setPage = (next: number) => setPageState({ key: filterKey, page: next });
 
     const { data: result, loading, error } = useApiData(
-        () => listPenawaran({ page, pageSize: 20, search: filterKey || undefined }),
+        () => listPenawaran({ page, pageSize, search: filterKey || undefined }),
         `${filterKey}|${page}`,
         'Gagal memuat penawaran harga.',
     );
@@ -51,20 +50,12 @@ export default function EstimasiPenawaranHarga() {
     };
     const activeFilters = countActiveFilters(filters);
     return (
-        <div className="-m-4 md:-m-6 flex flex-col animate-in fade-in duration-500">
+        <div className="list-card animate-in fade-in duration-500">
             <PageTitle
                 title="Estimasi penawaran harga pembelian"
                 actions={<>
                     <ExportExcellButton iconOnly onClick={handleExportCSV} disabled={loading || filteredData.length === 0} />
-                    {canCreate && (
-                        <Link
-                            href="/dashboard/purchasing/transaksi/penawaran-harga/baru"
-                            className={buttonVariants()}
-                        >
-                            <Plus className="w-4 h-4" />
-                            Buat Penawaran Baru
-                        </Link>
-                    )}
+                    {/* tersembunyi: tombol "Buat Penawaran Baru" ke /penawaran-harga/baru belum ada isinya (belum diimplementasikan) */}
                 </>}
             />
 
@@ -78,7 +69,7 @@ export default function EstimasiPenawaranHarga() {
 
                 {showFilter && (
                     <DateFilter
-                        className="flex flex-wrap items-center gap-2 px-6 py-3 border-b border-gray-100 bg-white"
+                        className="flex flex-wrap items-center gap-2 px-4 py-3 border-b border-gray-100 bg-white"
                         day={filterDay}
                         month={filterMonth}
                         year={filterYear}
@@ -90,7 +81,7 @@ export default function EstimasiPenawaranHarga() {
                 )}
 
                 {error && (
-                    <div className="mx-6 mt-4 p-3 bg-red-50 text-red-600 text-sm rounded-lg">{error}</div>
+                    <div className="mx-4 mt-4 p-3 bg-red-50 text-red-600 text-sm rounded-lg">{error}</div>
                 )}
 
                 <div className="overflow-x-auto">
@@ -114,8 +105,7 @@ export default function EstimasiPenawaranHarga() {
                         ]}
                     />
                 </div>
-                <Pagination page={page} pageSize={20} total={total} onPageChange={setPage} />
-                <TableFooter total={total} unit="penawaran" className="px-6 py-2" />
+                <Pagination page={page} pageSize={pageSize} total={total} onPageChange={setPage} />
             </div>
         </div>
     )

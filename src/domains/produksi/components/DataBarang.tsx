@@ -3,13 +3,13 @@
 import { useCan } from "@/domains/auth/user-context";
 import BarangFilterPanel from "@/domains/inventory/components/BarangFilterPanel";
 import DataBarangTable, { type BarangColumn, KategoriBadge, StokCell } from "@/domains/inventory/components/data-barang/DataBarangTable";
-import { useDataBarang } from "@/domains/inventory/components/data-barang/useDataBarang";
+import { useDataBarang, useItemDetail } from "@/domains/inventory/components/data-barang/useDataBarang";
 import { downloadCsv } from "@/shared/lib/csv";
 import { detailNav, useDetailParam } from "@/shared/hooks/useDetailParam";
 import { ExportExcellButton } from "@/shared/components/Tombol";
 import ListToolbar from '@/shared/components/ListToolbar';
 import PageTitle from "@/shared/components/PageTitle";
-import TableFooter from "@/shared/components/TableFooter";
+import Pagination from '@/shared/components/Pagination';
 import { PIN_HOVER } from "@/shared/components/table-styles";
 import DetailBarangSheet from "./DetailBarangSheet";
 
@@ -25,6 +25,8 @@ function DataBarangList() {
   const { dataBarang, total, locationCode, supplierName } = d;
   const detail = useDetailParam();
   const nav = detailNav(dataBarang, (item) => item.id, detail.detailId);
+  const fetchedItem = useItemDetail(detail.detailNo, dataBarang);
+  const openItem = nav.row ?? fetchedItem;
 
   const handleExport = () => {
     const rows: unknown[][] = [["No", "Kode Barang", "Nama Barang", "Supplier", "Jumlah Stok", "Satuan", "Kategori", "Lokasi"]];
@@ -47,7 +49,7 @@ function DataBarangList() {
   ];
 
   return (
-    <div className="-m-4 md:-m-6 flex flex-col animate-in fade-in duration-500">
+    <div className="list-card animate-in fade-in duration-500">
       <PageTitle title="Data barang" description="Lihat data barang, stok, dan lokasi inventaris."
         actions={<ExportExcellButton iconOnly onClick={handleExport} disabled={d.loading || dataBarang.length === 0} />}
       />
@@ -60,10 +62,10 @@ function DataBarangList() {
         <BarangFilterPanel value={d.filters} onChange={d.setFilters} categories={d.categories} units={d.units} suppliers={d.suppliers} locations={d.locations} />
       </ListToolbar>
 
-      {d.error && <div className="mx-6 mt-4 p-3 bg-red-50 text-red-600 text-sm rounded-lg">{d.error}</div>}
+      {d.error && <div className="mx-4 mt-4 p-3 bg-red-50 text-red-600 text-sm rounded-lg">{d.error}</div>}
 
       <DataBarangTable
-        rows={dataBarang}
+        rows={d.pageRows}
         loading={d.loading}
         columns={columns}
         sort={d.sort}
@@ -74,11 +76,11 @@ function DataBarangList() {
         bottomReserve={40}
         tbodyClassName="divide-y divide-gray-50"
       />
-      <TableFooter total={total} unit="barang" className="px-6 py-2" />
+      <Pagination page={d.page} pageSize={d.pageSize} total={total} onPageChange={d.setPage} />
 
-      {nav.row && (
+      {openItem && (
         <DetailBarangSheet
-          item={nav.row}
+          item={openItem}
           position={{ index: nav.index, total: dataBarang.length }}
           onPrev={nav.prev ? () => detail.setDetail(nav.prev!.id) : undefined}
           onNext={nav.next ? () => detail.setDetail(nav.next!.id) : undefined}

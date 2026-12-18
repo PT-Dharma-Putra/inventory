@@ -26,7 +26,7 @@ Catatan ini menjelaskan standar tampilan frontend seperti yang sudah dibangun: k
 - Header halaman (content-header) digambar layout di luar area gulir, tepat di bawah top bar (layar `h-dvh`, hanya area isi yang menggulir, jadi gulir otomatis Next.js tidak bisa menyorong header ke bawah bar) dari `<PageTitle title description notice actions />` (`px-6 pt-4 pb-2`, tanpa border; toolbar langsung di bawahnya dengan jarak 8 px). Judul adalah satu-satunya `<h1>` (`text-xl font-semibold text-gray-900`); deskripsi di bawahnya `text-sm text-gray-500`, tampil langsung (tanpa popover). Bila halaman memberi `notice` dan pemberitahuannya sudah ditutup, tombol teks "Tampilkan panduan" muncul di samping deskripsi. Slot `actions` di kanan memuat aksi tingkat halaman. Semua tombol bertulisan dan bergaya `outline`: Impor, Ekspor (tidak ada tombol hanya-ikon); aksi utama (Tambah/Buat) paling kanan dengan varian `default`. Tanpa `PageTitle`, judulnya nama menu di sidebar. `document.title` menjadi `<judul> · DPSA Sys`.
 - Deskripsi halaman tidak ditulis sebagai paragraf. Ia tampil di tombol ⓘ di samping judul (popover). `notice` (`dismissKey` dan `title` dari `Notice` halaman) menambah tombol ⓘ kedua yang menampilkan kembali pemberitahuan yang sudah ditutup.
 - Tombol buka-tutup sidebar ada di baris logo sidebar (ikon « atau »), setinggi header supaya garisnya sejajar. Ctrl+B atau Cmd+B juga membukanya, kecuali saat mengetik. Pilihan disimpan di `localStorage` (`sidebarOpen`). Di desktop, sidebar yang ditutup menjadi rail ikon selebar `w-14` dengan tooltip (`title`); di layar kecil sidebar berupa drawer.
-- Area isi berlatar putih. Halaman daftar memakai `-m-4 md:-m-6` untuk melebar penuh; halaman form dan dashboard tetap berpadding dan boleh memakai kartu.
+- Area isi berlatar abu-abu (`bg-gray-50`) dengan padding `p-4 md:p-6`; header halaman ada di atas latar yang sama. Halaman daftar menaruh isinya dalam satu kotak `list-card` (lihat Halaman daftar); halaman form dan dashboard memakai kartu putih sendiri.
 
 ### Sidebar
 
@@ -58,17 +58,39 @@ Entri `hidden: true` di `nav.ts` tidak tampil di menu, tetapi routenya tetap ada
 | `/dashboard/ppic/laporan/rekap-mutasi` | Mutasi barang | Halaman jalan, belum dipakai pengguna |
 | `/dashboard/ppic/laporan/rekap-stock` | Stock opname & mutasi stok | Halaman jalan, belum dipakai pengguna |
 | `/dashboard/purchasing/transaksi/penawaran-harga` | Penawaran harga / SPH | Halaman jalan, belum dipakai pengguna |
+| `/dashboard/purchasing/transaksi/penawaran-harga/baru` | Buat penawaran harga baru | Halaman masih kosong (belum diimplementasikan); tombol masuknya disembunyikan |
 | `/dashboard/keuangan/laporan/rekap-permintaan` | Permintaan | Halaman jalan, belum dipakai pengguna |
 | `/dashboard/produksi/transaksi/permintaan-barang` | Permintaan barang | Flag `PERMINTAAN_BARANG_ENABLED` mati |
 
 ### Halaman daftar
 
-- Tanpa kartu: tidak ada kotak putih berborder di atas latar abu-abu. Toolbar di atas tabel (`px-6 py-3`, `border-b`), tabel melebar penuh, baris total di bawah tabel.
-- Baris toolbar memakai `ListToolbar` (`src/shared/components/ListToolbar.tsx`): `flex flex-wrap items-center gap-2 px-6 py-2 border-b`. Kiri: kolom cari `h-9` berikon (`searchValue`, `onSearchChange`, `placeholder`, `searchLabel`), lalu filter sebagai `children`. Kanan (`actions`): hanya "Mode edit" (kalimat biasa) dan menu lain bila ada. Aksi tingkat halaman (Impor, Ekspor, Tambah) ada di `actions` pada `PageTitle`. Semua tombol dan kolom toolbar setinggi `h-9`. `DataBarangToolbar` membungkusnya untuk daftar barang.
+- Kotak: tiap daftar di layar adalah satu wadah `list-card` (utilitas di `globals.css`: `rounded-lg border border-gray-200 bg-white`, `overflow-clip` supaya header sticky tetap jalan). Di dalamnya, dari atas: toolbar (`border-b`), tabel, lalu footer paginasi (`border-t`). Pemberitahuan, ringkasan, dan galat halaman ada di luar kotak (di atas latar abu-abu) bila halaman punya wadah dalam; halaman tanpa wadah dalam menjadikan akarnya `list-card`. Padding halaman datang dari area isi, jadi tidak ada margin negatif. Kolom `grow` (atau kolom teks pertama yang tidak dibekukan) diberi `w-full` supaya tabel selalu mengisi lebar kotak.
+- Baris toolbar memakai `ListToolbar` (`src/shared/components/ListToolbar.tsx`): `flex flex-wrap items-center gap-2 px-4 py-2 border-b`. Kolom cari menampilkan tombol ✕ (`aria-label` "Hapus pencarian") bila berisi. Kiri: kolom cari `h-9` berikon (`searchValue`, `onSearchChange`, `placeholder`, `searchLabel`), lalu filter sebagai `children`. Kanan (`actions`): hanya "Mode edit" (kalimat biasa) dan menu lain bila ada. Aksi tingkat halaman (Impor, Ekspor, Tambah) ada di `actions` pada `PageTitle`. Semua tombol dan kolom toolbar setinggi `h-9`. `DataBarangToolbar` membungkusnya untuk daftar barang.
 - Filter berupa tombol dropdown yang selalu tampil (`SelectField` dengan `prefix`), tanpa tombol ikon corong. Filter aktif menampilkan nilainya di label ("Kategori: Lembaran") dengan ✕ untuk menghapusnya; filter ya/tidak (Stok kosong) berupa tombol toggle `aria-pressed`. "Reset filter" muncul bila ada yang aktif. Daftar barang memakai `BarangFilterPanel` untuk ini.
 - Aksi massal lewat prop `selection` pada `ListToolbar`: `{ count, onClear, actions }`. Selama `count` 0 tidak ada tombol aksi massal. Begitu ada baris terpilih, toolbar diganti bar pilihan: "N dipilih", tombol ✕ "Hapus pilihan", lalu `actions` sebagai tombol `outline` bertulisan (Cetak label QR, Atur lokasi, Edit supplier, Atur stok minimum, Pasang foto massal). Bila lebih dari empat, aksi yang jarang dipakai masuk menu ⋯ (`ActionMenu`).
 - Tabel mengisi sisa tinggi layar (`ScrollableTable`, prop `reserve` untuk ruang baris total) dengan header sticky.
 - Centang baris tersembunyi sampai baris di-hover atau difokus; selalu tampil di layar sentuh, dan semua tampil begitu ada yang terpilih. Centang header selalu tampil.
+
+### Pemuatan data dan paginasi
+
+- Daftar transaksi dan laporan (Barang masuk, Barang keluar, Laporan barang masuk/keluar, Stock opname, Pemutihan, PO, Permintaan, Dokubah, SPK, Rekap, Log aktivitas, Notifikasi) berpaginasi di server: hanya halaman yang tampil dimuat (`page`, `pageSize`, `search`, tanggal, sortir), kembali ke halaman 1 saat cari, filter, atau sortir berubah. Filter tanggal daftar transaksi dan laporan bawaannya bulan berjalan; "Semua tanggal" mengosongkannya. Daftar antrean persetujuan (Daftar permintaan pembelian, Dokubah) tidak diberi bawaan bulan supaya yang masih menunggu tidak tersembunyi.
+- Daftar master (Data barang semua divisi, Proyek, Detail supplier) dimuat utuh dan dipaginasi di klien (`useClientPage`); prev/next di `DetailSheet` berjalan di seluruh hasil. Master yang sudah berpaginasi di server (Users, Supplier, Data lokasi, Kategori/Satuan) tetap begitu.
+- Cetak, ekspor, dan "Pilih semua hasil" mengambil semua baris terfilter saat tombolnya diklik (`fetchAllPagesResult`) dengan toast "Menyiapkan N baris…", jadi keluarannya tetap lengkap. Ringkasan di kartu laporan datang dari server untuk seluruh hasil terfilter, kecuali "Volume keluar" di Laporan barang keluar yang hanya menjumlah halaman yang tampil.
+- Pilihan baris (`useSelection`) memakai id dan bertahan lintas halaman. Centang header memilih satu halaman; bar pilihan lalu menawarkan "Pilih semua N hasil" (toolbar: `selection.selectAll`; `SelectionBanner`: prop `selectAll`).
+- `?detail=<id>` di Data barang yang id-nya tidak ada di baris termuat (terfilter, Ctrl+K, scan) diambil lewat `GET /items/:id` (`useItemDetail`) dan sheet tetap terbuka.
+
+### Filter dari URL
+
+Tautan dashboard memakai query ini; daftar membacanya saat dibuka (`useUrlFilter`), menampilkan `FilterChip`, dan memperbarui URL saat filter diubah.
+
+| Daftar | Query |
+|---|---|
+| Daftar permintaan pembelian (PPIC) | `?status=pending`, `revision_requested`, `approved`, `rejected`, `cancelled` |
+| Rekap pembelian | `?status=` seperti di atas |
+| PO barang (Purchasing) | `?status=DRAFT`, `ISSUED`, `PARTIALLY_RECEIVED`, `RECEIVED`, `CANCELLED` |
+| Pengajuan edit barang keluar | `?status=PENDING`, `APPROVED`, `REJECTED`, `USED` (bawaan `PENDING`; `?status=` kosong = semua) |
+| Laporan masalah | `?status=OPEN`, `DIPROSES`, `SELESAI` (bawaan `OPEN`) |
+| Data barang (semua divisi, dipakai Superadmin) | `?filter=tanpa-kode`, `tanpa-lokasi`, `tanpa-minimum`, `tanpa-foto`, `stok-kosong`, `di-bawah-minimum` |
 
 ### Kolom beku
 
@@ -107,10 +129,14 @@ Semua berkas ada di `src/shared/components` kecuali disebut lain.
 | Komponen | Fungsi |
 |---|---|
 | `Modal` | Dialog di atas shadcn `dialog`. Fokus terkunci, Esc menutup modal paling atas, klik di luar tidak menutup. Prop `title`, `size` (`sm`, `md`, `lg`, `xl`), dan `footer`. |
-| `confirmAction` (`ConfirmHost.tsx`) | Pengganti `window.confirm`: `await confirmAction({ title, description, destructive })` mengembalikan `boolean`. `ConfirmHost` dipasang sekali di root layout. |
+| `confirmAction` (`ConfirmHost.tsx`) | Pengganti `window.confirm`: `await confirmAction({ title, description, destructive, confirmLabel, cancelLabel, typeToConfirm })` mengembalikan `boolean`. `typeToConfirm` (mis. `'HAPUS'`) mewajibkan pengguna mengetik teks itu sebelum tombol lanjut aktif, dipakai untuk aksi massal yang tidak bisa dibatalkan. `ConfirmHost` dipasang sekali di root layout. |
+| `FormModal` | `Modal` untuk form: menutupnya (X, Esc, atau tombol Batal lewat `requestClose`) meminta konfirmasi bila isian berubah. Prop `dirtyValue` = nilai form yang dipantau; simpan sukses menutup lewat `onClose` tanpa konfirmasi. |
+| `useUnsavedChanges(dirty)` (`src/shared/hooks/useUnsavedChanges.ts`) | Penjaga perubahan belum disimpan untuk halaman form: prompt browser saat reload/tutup tab, dan dialog "Perubahan belum disimpan. Tinggalkan halaman?" (Tinggalkan / Tetap di sini) saat klik tautan internal (sidebar, breadcrumb) atau Back. Hook pendamping: `useDirty(nilaiForm, ready)` (dirty = beda dari nilai awal; `markSaved()` setelah simpan berhasil) dan `useGuardedClose`. |
 | toast | `toast` dari `sonner`. `Toaster` ada di `src/components/ui/sonner.tsx` dan dipasang di `src/app/layout.tsx`. Dipakai untuk hasil aksi, bukan untuk error validasi form. |
 | `StatusBadge` | Badge status dengan `tone`: `green`, `amber`, `blue`, `red`, atau `gray`. |
-| `DataTable` | Tabel daftar standar. Kolom punya `sortKey` untuk sortir di server. Prop `onRowClick(row)`: baris `cursor-pointer` dan `tabIndex` 0, Enter atau Spasi membuka, klik pada kontrol di dalam baris (`ROW_IGNORE`: tautan, tombol, input, centang) diabaikan. Juga `loading` (skeleton), `empty`, `stickyHeader`, dan `rowClassName`. Pagination dan pencarian tetap di halaman. |
+| `DataTable` | Tabel daftar standar. Kolom punya `sortKey` untuk sortir di server. Prop `onRowClick(row)`: baris `cursor-pointer` dan `tabIndex` 0, Enter atau Spasi membuka, klik pada kontrol di dalam baris (`ROW_IGNORE`: tautan, tombol, input, centang) diabaikan. Juga `loading` (skeleton), `empty`, `stickyHeader`, dan `rowClassName`. Paginasi dan pencarian tetap di halaman. |
+| `Pagination` | Footer seragam di dalam kotak: "Menampilkan 1–20 dari 56", pilihan baris per halaman 20/50/100, dan tombol halaman. Ukuran diingat per pengguna di `localStorage` (`pageSize:<userId>`) lewat `usePageSize()` (`src/shared/lib/use-page-size.ts`); mengubahnya kembali ke halaman 1 dan `useApiData` memuat ulang karena ukuran ikut kuncinya. Pemanggil memakai `pageSize` dari hook itu untuk API atau `useClientPage`. |
+| `FilterChip` | Penanda filter aktif yang datang dari URL, dengan ✕ untuk menghapusnya. |
 | `table-styles.ts` | Konstanta kelas untuk tabel manual: `TABLE`, `THEAD`, `TH`, `TD`, `TR`, `TD_COMPACT`, `TD_EMPTY`, `CELL_CLAMP`, `CELL_NUMBER`. Tinggi baris dan padding sel mengikuti `--row-h` dan `--cell-x`. |
 | `form-styles.ts` | Konstanta kelas form: `LABEL`, `INPUT`, `TEXTAREA`, `FIELD_GRID`, `FIELD_ERROR`, `FORM_ERROR`, `FORM_FOOTER`, serta `LINE_*` untuk tabel baris dokumen. |
 | `DatePicker` | Pemilih tanggal berbasis `calendar` dan `popover`. Nilainya string `yyyy-MM-dd`. |
@@ -137,6 +163,17 @@ Semua berkas ada di `src/shared/components` kecuali disebut lain.
 - Header tabel semua `font-medium text-gray-500`, tanpa huruf kapital semua dan tanpa kelas tebal per kolom. Hanya kolom yang sedang diurutkan memakai `text-gray-900 font-semibold` dengan panah. Badge kategori netral (`bg-gray-100 text-gray-700`), teks apa adanya.
 - Ukuran dalam `rem`, jadi semuanya ikut pilihan ukuran teks pengguna.
 
+### Ubah cepat di sel tabel
+
+Kolom yang sering diubah satu per satu (misalnya Lokasi di Data barang Gudang) bisa diubah langsung dari selnya, tanpa membuka DetailSheet:
+
+- Sel berupa tombol. Ikon pensil abu-abu kecil (`Pencil`, `h-3.5`) selalu tampil di samping nilai, supaya pengguna tahu sel itu bisa diubah.
+- Saat kursor di atas sel: garis putus-putus, latar `primary-tint`, pensil oranye, dan tooltip "Klik untuk mengubah ...".
+- Nilai kosong tampil sebagai ajakan oranye "+ Atur ...", bukan tanda strip.
+- Klik memanggil `stopPropagation`, jadi tidak ikut membuka DetailSheet baris.
+- Tanpa izin, sel berupa teks biasa tanpa pensil.
+- Aksi yang sama tetap ada di footer DetailSheet dan, untuk banyak baris, di bar pilihan.
+
 ### Keadaan baris tabel
 
 | Keadaan | Kelas |
@@ -162,6 +199,9 @@ Semua berkas ada di `src/shared/components` kecuali disebut lain.
 - Galat form tampil di `FORM_ERROR` dengan `role="alert"` tepat di atas footer. Galat per kolom memakai `FIELD_ERROR`.
 - Form baris dokumen: pilih barang, isi qty, lalu Enter menambah baris baru.
 - Dokumen dengan banyak baris (mis. permintaan pembelian) menampilkan modal pratinjau sebelum disimpan. Jika server menolak saat konfirmasi, modal tetap terbuka dan galatnya tampil di dalam modal.
+- Halaman form dengan banyak isian memanggil `useUnsavedChanges`, dan modal berisi form memakai `FormModal`, supaya isian yang belum disimpan tidak hilang tanpa konfirmasi. Setelah simpan berhasil, panggil `markSaved()` sebelum berpindah halaman.
+- Label dan chip info ditulis tanpa titik dua di belakangnya ("No. Transaksi", bukan "No. Transaksi :").
+- Menu ⋯ per baris yang hanya punya satu aksi tampil sebagai tombol ikon kecil dengan tooltip dan `aria-label` sama dengan nama aksi.
 - Blok tanda tangan hanya muncul saat cetak (`hidden print:grid`).
 
 ### Aturan teks

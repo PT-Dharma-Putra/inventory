@@ -8,6 +8,7 @@ import StatCard from "@/shared/components/StatCard";
 import { useApiData } from "@/shared/lib/use-api-data";
 import { todayIso } from "@/domains/inventory/date";
 import { loadAllItems, countOutboundEditPending } from "@/shared/lib/dashboard-loaders";
+import { relativeTime } from "@/shared/lib/relative-time";
 import { Chip, LogTerbaru, fmt, type Stat } from "./ManajemenDashboard";
 import { listAuditLogs, listBugReports, listDomains, listRoles, listUsers } from "../api";
 import type { AuditLog } from "../types";
@@ -58,12 +59,16 @@ async function loadUsage() {
     perDivisi.set(div, (perDivisi.get(div) ?? 0) + 1);
     perUser.set(l.username, (perUser.get(l.username) ?? 0) + 1);
   }
+  const cutoff = Date.now() - 30 * 86400000;
+  const tidakAktif = users.filter((u) => !u.deactivatedAt && new Date(u.lastActiveAt ?? u.createdAt ?? 0).getTime() < cutoff).length;
+  const lastActive = new Map(users.map((u) => [u.username, u.lastActiveAt]));
   const sorted = <K,>(m: Map<K, number>) => [...m].sort((a, b) => b[1] - a[1]);
   return {
     sampled: logs.length,
     total: first.total,
+    tidakAktif,
     perDivisi: sorted(perDivisi).map(([label, value]) => ({ label, value })),
-    topUsers: sorted(perUser).slice(0, 5).map(([label, value]) => ({ label, value, sub: domainOf.get(label) ?? NO_DIVISION })),
+    topUsers: sorted(perUser).slice(0, 5).map(([label, value]) => ({ label, value, sub: `${domainOf.get(label) ?? NO_DIVISION} · aktif ${relativeTime(lastActive.get(label)).toLowerCase()}` })),
   };
 }
 
@@ -115,17 +120,18 @@ export default function SuperadminDashboard() {
     error: bugOpen.error || bugProses.error,
   };
   const chips: { label: string; stat: Stat<number>; href: string }[] = [
-    { label: "pengajuan edit barang keluar menunggu", stat: edit, href: EDIT_PATH },
+    { label: "pengajuan edit barang keluar menunggu", stat: edit, href: `${EDIT_PATH}?status=PENDING` },
     { label: "laporan masalah terbuka atau diproses", stat: bug, href: BUG_PATH },
     { label: "pengguna identitasnya belum lengkap", stat: incomplete, href: USERS_PATH },
     { label: "pengguna nonaktif", stat: inactive, href: USERS_PATH },
+    { label: "pengguna tidak aktif > 30 hari", stat: { data: usage.data?.tidakAktif, error: usage.error }, href: USERS_PATH },
   ];
 
   const quality = [
-    { label: "Barang tanpa kode", n: (l: NonNullable<typeof items.data>) => l.filter((i) => !i.code).length },
-    { label: "Barang tanpa lokasi", n: (l: NonNullable<typeof items.data>) => l.filter((i) => i.locationId == null).length },
-    { label: "Barang tanpa stok minimum", n: (l: NonNullable<typeof items.data>) => l.filter((i) => !i.minimumStock).length },
-    { label: "Barang tanpa foto", n: (l: NonNullable<typeof items.data>) => l.filter((i) => !i.photo).length },
+    { label: "Barang tanpa kode", filter: "tanpa-kode", n: (l: NonNullable<typeof items.data>) => l.filter((i) => !i.code).length },
+    { label: "Barang tanpa lokasi", filter: "tanpa-lokasi", n: (l: NonNullable<typeof items.data>) => l.filter((i) => i.locationId == null).length },
+    { label: "Barang tanpa stok minimum", filter: "tanpa-minimum", n: (l: NonNullable<typeof items.data>) => l.filter((i) => !i.minimumStock).length },
+    { label: "Barang tanpa foto", filter: "tanpa-foto", n: (l: NonNullable<typeof items.data>) => l.filter((i) => !i.photo).length },
   ];
 
   return (
@@ -156,7 +162,7 @@ export default function SuperadminDashboard() {
               const n = items.data && q.n(items.data);
               return (
                 <li key={q.label}>
-                  <Link href={BARANG_PATH} className="flex items-center justify-between px-4 py-2.5 text-sm hover:bg-gray-50">
+                  <Link href={`${BARANG_PATH}?filter=${q.filter}`} className="flex items-center justify-between px-4 py-2.5 text-sm hover:bg-gray-50">
                     <span className="text-gray-700">{q.label}</span>
                     <span className={n ? "font-semibold text-gray-900" : "text-gray-400"}>{fmt(n ?? 0)}</span>
                   </Link>

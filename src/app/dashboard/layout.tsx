@@ -16,7 +16,9 @@ import { AuthUserProvider } from '@/domains/auth/user-context';
 import NotificationBell from '@/domains/notification/components/NotificationBell';
 import TextSizeControl, { applyStoredTextSize, resetTextSize } from '@/shared/components/TextSizeControl';
 import CommandPalette, { CommandPaletteButton } from '@/shared/components/CommandPalette';
+import { setPageSizeUser } from '@/shared/lib/use-page-size';
 import GlobalScan from '@/domains/auth/global-scan';
+import { useRowArrowNav } from '@/shared/hooks/useRowArrowNav';
 import DensityControl, { applyStoredDensity, resetDensity } from '@/shared/components/DensityControl';
 
 export default function DashboardLayout({
@@ -40,6 +42,7 @@ export default function DashboardLayout({
     }
   });
 
+  useRowArrowNav();
   useEffect(() => {
     refreshSession()
       .then(setUser)
@@ -49,6 +52,7 @@ export default function DashboardLayout({
 
   useEffect(() => {
     if (user) {
+      setPageSizeUser(user.id);
       applyStoredTextSize(user.id);
       applyStoredDensity(user.id);
     }
@@ -162,7 +166,7 @@ export default function DashboardLayout({
       )}
 
       {/* Main Content */}
-      <main className="flex-1 flex flex-col min-w-0 min-h-0 bg-white">
+      <main className="flex-1 flex flex-col min-w-0 min-h-0 bg-gray-50">
         {/* Header for Mobile/Desktop */}
         <header className="h-12 bg-white/90 backdrop-blur-md border-b border-gray-100 flex items-center justify-between gap-4 px-4 md:px-6 z-20 shrink-0">
           <div className="flex min-w-0 items-center gap-2">

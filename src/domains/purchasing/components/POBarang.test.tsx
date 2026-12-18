@@ -71,9 +71,10 @@ describe('purchasing POBarang', () => {
     const btn = screen.getByRole('button', { name: /Ekspor Excel/ });
     fireEvent.click(btn);
     fireEvent.click(btn);
+    // Ekspor mengambil semua baris terfilter saat diklik, jadi unduhannya muncul setelah fetch.
+    await waitFor(() => expect(vi.mocked(downloadBlob).mock.calls).toHaveLength(2));
     const calls = vi.mocked(downloadBlob).mock.calls;
-    expect(calls).toHaveLength(2);
-    expect(calls[0][1]).toBe('PO_Barang_halaman-1.csv');
+    expect(calls[0][1]).toBe('PO_Barang.csv');
     const [head, row] = (await (calls[0][0] as Blob).text()).split('\r\n');
     expect(head).toBe('"No","Tanggal","Nomor PO","Supplier","Status"');
     expect(row).toBe('"1","2026-05-01","PO-1","Supplier ""besar"", Jakarta","Diterbitkan"');

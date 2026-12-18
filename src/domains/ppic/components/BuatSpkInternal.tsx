@@ -2,6 +2,7 @@
 
 import { Button, buttonVariants } from '@/components/ui/button';
 import { useRef, useEffect, useState } from 'react';
+import { useDirty, useUnsavedChanges } from '@/shared/hooks/useUnsavedChanges';
 import { useCan } from '@/domains/auth/user-context';
 import NoPermission from './NoPermission';
 import { useRouter } from 'next/navigation';
@@ -51,6 +52,8 @@ export default function BuatSpkInternalPPIC() {
   const { items, onSearch: searchItems, error: itemError } = useItemSearch();
   const [dipilih, setDipilih] = useState<Record<number, ItemListRow>>({});
   const [rows, setRows] = useState<BarangRow[]>(() => Array.from({ length: JUMLAH_BARIS_AWAL }, (_, i) => createRow(i + 1)));
+  const { dirty, markSaved } = useDirty({ form, rows });
+  useUnsavedChanges(dirty);
   const tbodyRef = useRef<HTMLTableSectionElement>(null);
   const fokusSetelahTambah = useRef(false);
 
@@ -131,6 +134,7 @@ export default function BuatSpkInternalPPIC() {
     setFormError('');
     try {
       await createSpkInternal({ tanggalTerbit, tujuanProduksi, spkKlienInduk, penanggungJawab, targetSelesai, catatan: catatan.trim() || undefined, lines });
+      markSaved();
       router.replace(spk_internal_path);
     } catch (err) {
       setFormError(err instanceof ApiError ? err.message : 'Gagal menyimpan SPK Internal.');

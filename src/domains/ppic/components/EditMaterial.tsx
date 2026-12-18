@@ -3,6 +3,7 @@
 import { FORM_ERROR, FORM_FOOTER, LINE_CELL, LINE_INPUT, LINE_TABLE, LINE_TD, LINE_TD_READONLY, LINE_TH, LINE_THEAD, LINE_WRAP } from '@/shared/components/form-styles';
 import { Button, buttonVariants } from '@/components/ui/button';
 import React, { useState } from 'react';
+import { useDirty, useUnsavedChanges } from '@/shared/hooks/useUnsavedChanges';
 import { useCan } from '@/domains/auth/user-context';
 import NoPermission from './NoPermission';
 import Link from 'next/link';
@@ -71,6 +72,8 @@ function EditMaterialForm({ dokubah, message }: { dokubah?: DokubahItem; message
   const [showError, setShowError] = useState(false);
   const [saveError, setSaveError] = useState('');
   const [saving, setSaving] = useState(false);
+  const { dirty, markSaved } = useDirty(draft, !!dokubah);
+  useUnsavedChanges(dirty);
 
   const searchParams = useSearchParams();
   const from = searchParams.get('from');
@@ -143,6 +146,7 @@ function EditMaterialForm({ dokubah, message }: { dokubah?: DokubahItem; message
           keterangan: b.keterangan.trim(),
         })),
       );
+      markSaved();
       router.replace(viewDokubahPath(dokubah.id));
     } catch (err) {
       setSaveError(err instanceof ApiError ? err.message : 'Gagal menyimpan material.');

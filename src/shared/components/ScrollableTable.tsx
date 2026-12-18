@@ -9,6 +9,8 @@ export const STICKY_HEAD_CLASS = 'sticky top-0 z-10';
 // Ruang di bawah tabel untuk footer dan jarak; sisanya dipakai area scroll.
 const BOTTOM_RESERVE_PX = 96;
 const MIN_HEIGHT_PX = 200;
+// Bantalan halaman di bawah kotak daftar (padding konten + garis kotak).
+const FRAME_PX = 28;
 // Dipakai sebelum posisi tabel terukur (render pertama), lalu diganti angka hasil ukur.
 const FALLBACK_MAX_HEIGHT = 'calc(100dvh - 20rem)';
 
@@ -33,7 +35,7 @@ export default function ScrollableTable({ children, className = '', ariaLabel, r
 
     const compute = () => {
       const top = Math.max(0, el.getBoundingClientRect().top);
-      const available = window.innerHeight - top - reserve;
+      const available = window.innerHeight - top - reserve - FRAME_PX;
       setMaxHeight(`${Math.max(MIN_HEIGHT_PX, available)}px`);
     };
 

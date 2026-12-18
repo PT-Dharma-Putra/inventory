@@ -2,6 +2,7 @@
 
 import { Button } from "@/components/ui/button";
 import { useState, type FormEvent } from "react";
+import { useUnsavedChanges } from "@/shared/hooks/useUnsavedChanges";
 import { KeyRound, ShieldCheck, Trash2 } from "lucide-react";
 import { createRole, deleteRole, listDomains, listPermissions, listRoles, updateRole, updateRolePermissions } from "@/domains/superadmin/api";
 import type { Permission, Role } from "@/domains/superadmin/types";
@@ -61,6 +62,7 @@ export default function RolesPage() {
   const dirty = !!selected && !selected.isSuperadmin && sortIds(draft).join() !== sortIds(selected.permissionIds).join();
   const roleDirty = !!selected && !selected.isSuperadmin &&
     (editName.trim() !== selected.name || editDomain !== toDomainValue(selected.domainId));
+  useUnsavedChanges(dirty || roleDirty || !!newName.trim());
   const domainOptions = [{ value: "", label: "Tanpa divisi" }, ...domains.map((d) => ({ value: String(d.id), label: d.name }))];
   const loadError = actionError || rolesError || permError || domainsError;
 
@@ -154,16 +156,16 @@ export default function RolesPage() {
   };
 
   return (
-    <div className="-m-4 md:-m-6 flex flex-col animate-in fade-in duration-500">
+    <div className="list-card animate-in fade-in duration-500">
       <PageTitle title="Kelola role" description="Atur permission yang dimiliki tiap role." />
 
       {loadError && (
-        <div className="mx-6 mb-4 p-3 bg-red-50 border border-red-100 text-red-600 text-sm rounded-lg">{loadError}</div>
+        <div className="mx-4 mb-4 p-3 bg-red-50 border border-red-100 text-red-600 text-sm rounded-lg">{loadError}</div>
       )}
 
       <div className="grid grid-cols-1 md:grid-cols-3 border-t border-gray-100">
         {/* Role list */}
-        <div className="border-b md:border-b-0 md:border-r border-gray-100 px-6 py-4 space-y-1 h-fit">
+        <div className="border-b md:border-b-0 md:border-r border-gray-100 px-4 py-4 space-y-1 h-fit">
           {rolesLoading && roles.length === 0 && <p className="px-3 py-6 text-center text-sm text-gray-400">Memuat data...</p>}
           {!rolesLoading && roles.length === 0 && <p className="px-3 py-6 text-center text-sm text-gray-400">Belum ada role.</p>}
           {roles.map((role) => (
@@ -218,7 +220,7 @@ export default function RolesPage() {
         </div>
 
         {/* Permission panel */}
-        <div className="md:col-span-2 px-6 py-4">
+        <div className="md:col-span-2 px-4 py-4">
           {!selected && (
             <p className="py-12 text-center text-sm text-gray-400">Pilih role di sebelah kiri untuk melihat permission-nya.</p>
           )}

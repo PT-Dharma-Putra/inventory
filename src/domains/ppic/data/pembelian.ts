@@ -76,8 +76,8 @@ export const toPermintaan = (req: ApprovalRequest): PermintaanPembelian => {
   };
 };
 
-export const fetchPermintaanList = async ({ page = 1, pageSize = 20, search = '', sortBy, sortDir, startDate, endDate }: { page?: number; pageSize?: number; search?: string; sortBy?: string; sortDir?: 'asc' | 'desc'; startDate?: string; endDate?: string } = {}) => {
-  const res = await listApprovals({ page, pageSize, type: 'purchase-request', search: search.trim() || undefined, sortBy, sortDir, startDate, endDate });
+export const fetchPermintaanList = async ({ page = 1, pageSize = 20, search = '', sortBy, sortDir, startDate, endDate, status }: { status?: ApprovalStatus; page?: number; pageSize?: number; search?: string; sortBy?: string; sortDir?: 'asc' | 'desc'; startDate?: string; endDate?: string } = {}) => {
+  const res = await listApprovals({ page, pageSize, type: 'purchase-request', search: search.trim() || undefined, status, sortBy, sortDir, startDate, endDate });
   return { rows: res.rows.map(toPermintaan), total: res.total };
 };
 

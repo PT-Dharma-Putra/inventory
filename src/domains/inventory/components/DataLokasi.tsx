@@ -1,6 +1,7 @@
 "use client";
 
 import { useAuthUser, useCan } from '@/domains/auth/user-context';
+import { usePageSize } from '@/shared/lib/use-page-size';
 import React, { useState } from 'react';
 import { Plus } from 'lucide-react';
 import { createLocation, deleteLocation, importLocationData, listLocations, updateLocation } from '../api';
@@ -10,6 +11,7 @@ import ScrollableTable, { STICKY_HEAD_CLASS } from '@/shared/components/Scrollab
 import DetailSheet from '@/shared/components/DetailSheet';
 import { useDetailParam } from "@/shared/hooks/useDetailParam";
 import DataBarangToolbar from './data-barang/DataBarangToolbar';
+import FormModal from '@/shared/components/FormModal';
 import Modal from '@/shared/components/Modal';
 import { confirmAction } from '@/shared/components/ConfirmHost';
 import SortableTh, { useSort } from '@/shared/components/SortableTh';
@@ -88,7 +90,7 @@ export function DataLokasi() {
   const [pendingLeave, setPendingLeave] = useState<(() => void) | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [page, setPage] = useState(1);
-  const pageSize = 20;
+  const pageSize = usePageSize();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isBatchOpen, setIsBatchOpen] = useState(false);
   const [modalData, setModalData] = useState(emptyModal);
@@ -218,7 +220,7 @@ export function DataLokasi() {
   const sel = "w-full border border-gray-200 rounded-lg py-1.5 px-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary";
 
   return (
-    <div className="-m-4 md:-m-6 flex flex-col animate-in fade-in duration-500">
+    <div className="flex flex-col animate-in fade-in duration-500">
       <PageTitle
         title="Data lokasi"
         description="Kelola kode lokasi rak penyimpanan beserta keterangannya."
@@ -258,7 +260,7 @@ export function DataLokasi() {
         </>}
       />
 
-      <div className="flex flex-col">
+      <div className="list-card">
         <DataBarangToolbar
           searchValue={searchQuery}
           onSearchChange={(query) => leaveRows(() => { setSearchQuery(query); setPage(1); })}
@@ -266,14 +268,14 @@ export function DataLokasi() {
         />
 
         {notice && (
-          <div className="mx-6 mt-4 p-3 bg-green-50 text-green-700 text-sm rounded-lg flex items-start justify-between gap-3">
+          <div className="mx-4 mt-4 p-3 bg-green-50 text-green-700 text-sm rounded-lg flex items-start justify-between gap-3">
             <span>{notice}</span>
             <button type="button" onClick={() => setNotice(null)} aria-label="Tutup notifikasi" className="font-bold leading-none text-green-700 hover:text-green-900">×</button>
           </div>
         )}
 
         {error && !isModalOpen && (
-          <div className="mx-6 mt-4 p-3 bg-red-50 border border-red-100 text-red-600 text-sm rounded-lg font-medium transition-all duration-300 animate-in fade-in slide-in-from-top-1">{error}</div>
+          <div className="mx-4 mt-4 p-3 bg-red-50 border border-red-100 text-red-600 text-sm rounded-lg font-medium transition-all duration-300 animate-in fade-in slide-in-from-top-1">{error}</div>
         )}
 
         <ScrollableTable ariaLabel="Tabel data lokasi" reserve={96}>
@@ -435,7 +437,7 @@ export function DataLokasi() {
       )}
 
       {isModalOpen && (
-        <Modal title="Tambah data lokasi" onClose={() => { if (!saving) closeModal(); }}>
+        <FormModal title="Tambah data lokasi" dirtyValue={modalData} onClose={() => { if (!saving) closeModal(); }}>{(requestClose) => (
           <form onSubmit={(e) => { e.preventDefault(); void handleSimpan(); }} noValidate>
           <fieldset disabled={saving} className="min-w-0 border-0 p-0 m-0">
           <div className="mb-4">
@@ -484,14 +486,14 @@ export function DataLokasi() {
           )}
 
           <div className={FORM_FOOTER}>
-            <Button type="button" variant="outline" onClick={closeModal}>Batal</Button>
+            <Button type="button" variant="outline" onClick={requestClose}>Batal</Button>
             <Button type="submit" disabled={saving}>
               {saving ? "Menyimpan..." : "Simpan"}
             </Button>
           </div>
           </fieldset>
           </form>
-        </Modal>
+        )}</FormModal>
       )}
     </div>
   );

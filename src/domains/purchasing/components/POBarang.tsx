@@ -1,6 +1,9 @@
 "use client";
 
 import React, { useRef, useState } from 'react';
+import { useUrlFilter } from '@/shared/hooks/useUrlFilter';
+import FilterChip from '@/shared/components/FilterChip';
+import { usePageSize } from '@/shared/lib/use-page-size';
 import Link from 'next/link';
 import { ChevronRight, Printer } from 'lucide-react';
 import { Button, buttonVariants } from '@/components/ui/button';
@@ -10,7 +13,6 @@ import ScrollableTable, { STICKY_HEAD_CLASS } from '@/shared/components/Scrollab
 import SelectAllCheckbox from '@/shared/components/SelectAllCheckbox';
 import DetailSheet from '@/shared/components/DetailSheet';
 import { useDetailParam } from "@/shared/hooks/useDetailParam";
-import TableFooter from '@/shared/components/TableFooter';
 import { FilterToggle } from '@/domains/inventory/components/data-barang/DataBarangToolbar';
 import { formatAngka, formatRupiah } from '@/domains/ppic/data/dokubah';
 import { cn } from '@/lib/utils';
@@ -18,6 +20,8 @@ import ActionIcon from '@/shared/components/ActionIcon';
 import { downloadCsv } from '@/shared/lib/csv';
 import { useApiData } from '@/shared/lib/use-api-data';
 import { usePage } from '@/shared/lib/use-page';
+import { toast } from 'sonner';
+import { fetchAllPagesResult } from '@/shared/lib/fetch-all';
 import { getPurchaseOrder, listPurchaseOrders } from '@/domains/purchasing/api';
 import { toDateRange } from '@/domains/inventory/date';
 import { detailPoPath, editPoPath, lihatPermintaanPoPath } from '@/domains/purchasing/data/pembelian';
@@ -100,6 +104,7 @@ function PoSheetBody({ po }: { po: Omit<PurchaseOrder, 'barang'> }) {
 }
 
 export default function POBarang() {
+  const pageSize = usePageSize();
   const canView = useCan('purchase-order.view');
   const canUpdate = useCan('purchase-order.update');
   const canReview = useCan('purchase-request.approve');
@@ -110,12 +115,14 @@ export default function POBarang() {
   const [filterDay, setFilterDay] = useState("");
   const [filterMonth, setFilterMonth] = useState("");
   const [filterYear, setFilterYear] = useState("");
+  // ?status=<PurchaseOrderStatus> dari kartu dashboard.
+  const [statusFilter, setStatusFilter] = useUrlFilter<PurchaseOrderStatus>('status', Object.keys(PO_STATUS_LABEL));
   const range = toDateRange(filterDay, filterMonth, filterYear);
   const activeCount = [filterDay, filterMonth, filterYear].filter(Boolean).length;
-  const [page, setPage] = usePage(`${filterKey}|${JSON.stringify(sortParams)}|${JSON.stringify(range)}`);
+  const [page, setPage] = usePage(`${filterKey}|${JSON.stringify(sortParams)}|${JSON.stringify(range)}|${statusFilter}`);
   const { data: result, loading, error } = useApiData(
-    () => canView ? listPurchaseOrders({ page, pageSize: 20, search: filterKey || undefined, ...sortParams, ...range }) : Promise.resolve({ rows: [], total: 0, page, pageSize: 20 }),
-    `purchase-orders|${canView}|${filterKey}|${JSON.stringify(sortParams)}|${JSON.stringify(range)}|${page}`,
+    () => canView ? listPurchaseOrders({ page, pageSize, search: filterKey || undefined, status: statusFilter || undefined, ...sortParams, ...range }) : Promise.resolve({ rows: [], total: 0, page, pageSize }),
+    `purchase-orders|${canView}|${filterKey}|${JSON.stringify(sortParams)}|${JSON.stringify(range)}|${statusFilter}|${page}`,
     'Gagal memuat PO Barang.',
   );
   const filteredData = result?.rows ?? [];
@@ -160,10 +167,18 @@ export default function POBarang() {
     }
   };
 
-  const handleExportCSV = () => {
-    const rows: unknown[][] = [['No', 'Tanggal', 'Nomor PO', 'Supplier', 'Status']];
-    filteredData.forEach((item, index) => rows.push([(page - 1) * 20 + index + 1, item.tanggalPo.slice(0, 10), item.nomorPo, item.supplierName, PO_STATUS_LABEL[item.status] ?? item.status]));
-    downloadCsv(`PO_Barang_halaman-${page}.csv`, rows);
+  // Ekspor mengambil semua PO terfilter saat diklik, bukan hanya halaman yang tampil.
+  const handleExportCSV = async () => {
+    const toastId = toast.loading(`Menyiapkan ${total.toLocaleString('id-ID')} baris…`);
+    try {
+      const all = (await fetchAllPagesResult((p, size) => listPurchaseOrders({ page: p, pageSize: size, search: filterKey || undefined, status: statusFilter || undefined, ...sortParams, ...range }))).rows;
+      const rows: unknown[][] = [['No', 'Tanggal', 'Nomor PO', 'Supplier', 'Status']];
+      all.forEach((item, index) => rows.push([index + 1, item.tanggalPo.slice(0, 10), item.nomorPo, item.supplierName, PO_STATUS_LABEL[item.status] ?? item.status]));
+      downloadCsv('PO_Barang.csv', rows);
+      toast.dismiss(toastId);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Gagal mengekspor PO.', { id: toastId });
+    }
   };
 
   const at = (i: number, cls = '', headCell = false) => {
@@ -180,12 +195,12 @@ export default function POBarang() {
   });
 
   return (
-    <div className="-m-4 md:-m-6 flex flex-col animate-in fade-in duration-500">
+    <div className="flex flex-col animate-in fade-in duration-500">
       <PageTitle title="PO barang" description="Kelola pemesanan pembelian barang."
         actions={<ExportExcellButton iconOnly onClick={handleExportCSV} disabled={loading || filteredData.length === 0} />}
       />
 
-      <div className="flex flex-col">
+      <div className="list-card">
         <ListToolbar
           searchValue={searchQuery}
           onSearchChange={setSearchQuery}
@@ -199,11 +214,13 @@ export default function POBarang() {
             )}
             <FilterToggle open={showFilter} count={activeCount} onToggle={() => setShowFilter((v) => !v)} />
           </>}
-        />
+        >
+          {statusFilter && <FilterChip label={`Status: ${PO_STATUS_LABEL[statusFilter]}`} onClear={() => setStatusFilter('')} />}
+        </ListToolbar>
 
         {showFilter && (
           <DateFilter
-            className="flex flex-wrap items-center gap-2 px-6 py-3 border-b border-gray-100 bg-white"
+            className="flex flex-wrap items-center gap-2 px-4 py-3 border-b border-gray-100 bg-white"
             day={filterDay}
             month={filterMonth}
             year={filterYear}
@@ -214,10 +231,10 @@ export default function POBarang() {
           />
         )}
 
-        {!canView && <p role="alert" className="mx-6 mt-4 text-sm text-gray-500">Anda tidak memiliki izin untuk melihat PO Barang.</p>}
+        {!canView && <p role="alert" className="mx-4 mt-4 text-sm text-gray-500">Anda tidak memiliki izin untuk melihat PO Barang.</p>}
 
         {error && (
-          <div className="mx-6 mt-4 p-3 bg-red-50 text-red-600 text-sm rounded-lg">{error}</div>
+          <div className="mx-4 mt-4 p-3 bg-red-50 text-red-600 text-sm rounded-lg">{error}</div>
         )}
 
         <SelectionBanner
@@ -227,7 +244,7 @@ export default function POBarang() {
           disabled={printing}
           onClear={() => { selection.clear(); setPrintNotice(null); }}
         />
-        {printNotice && <p role={printNotice.error ? 'alert' : 'status'} className={`mx-6 my-3 rounded-lg p-3 text-sm ${printNotice.error ? 'bg-red-50 text-red-600' : 'bg-green-50 text-green-700'}`}>{printNotice.text}</p>}
+        {printNotice && <p role={printNotice.error ? 'alert' : 'status'} className={`mx-4 my-3 rounded-lg p-3 text-sm ${printNotice.error ? 'bg-red-50 text-red-600' : 'bg-green-50 text-green-700'}`}>{printNotice.text}</p>}
 
         <ScrollableTable ariaLabel="Tabel PO barang" reserve={112}>
           <table className={cn(TABLE, 'whitespace-nowrap')}>
@@ -326,8 +343,7 @@ export default function POBarang() {
             </tbody>
           </table>
         </ScrollableTable>
-        <Pagination page={page} pageSize={20} total={total} onPageChange={setPage} />
-        <TableFooter total={total} unit="PO" className="px-6 py-2" />
+        <Pagination page={page} pageSize={pageSize} total={total} onPageChange={setPage} />
       </div>
 
       {detail && (

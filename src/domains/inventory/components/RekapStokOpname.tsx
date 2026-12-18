@@ -1,6 +1,7 @@
 "use client";
 
 import DatePicker from '@/shared/components/DatePicker';
+import { usePageSize } from '@/shared/lib/use-page-size';
 import React, { useState } from "react";
 import { Loader2, Eye, AlertCircle, ClipboardList } from "lucide-react";
 import { listStockOpname } from "@/domains/inventory/api";
@@ -19,11 +20,11 @@ const W = { periode: 240, tanggal: 180, auditor: 160, aksi: 112 };
 import PageTitle from '@/shared/components/PageTitle';
 import ListToolbar from '@/shared/components/ListToolbar';
 
-const PAGE_SIZE = 20;
 
 const BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 
 export default function RekapStokOpname() {
+  const pageSize = usePageSize();
 
     const [searchQuery, setSearchQuery] = useState("");
     const [filterDate, setFilterDate] = useState<string>("");
@@ -44,7 +45,7 @@ export default function RekapStokOpname() {
     const setPage = (next: number) => setPageState({ key: filterKey, page: next });
 
     const { data: report, loading: isLoading, error: errorMessage } = useApiData(
-        () => listStockOpname({ ...filters, ...sortParams, page, pageSize: PAGE_SIZE }),
+        () => listStockOpname({ ...filters, ...sortParams, page, pageSize: pageSize }),
         `${filterKey}|${page}`,
         "Gagal memuat rekap stok opname.",
     );
@@ -55,7 +56,7 @@ export default function RekapStokOpname() {
     const at = (i: number, cls = '', head = false) => ({ className: cn(cls, P(i, head).className), style: P(i, head).style });
 
     return (
-        <div className="-m-4 md:-m-6 flex flex-col animate-in fade-in duration-500">
+        <div className="list-card animate-in fade-in duration-500">
             <PageTitle title="Rekap stok opname" description="Monitor dan kelola jumlah barang sistem dan fisik." />
 
             <div className="flex flex-col">
@@ -143,7 +144,7 @@ export default function RekapStokOpname() {
                     </table>
                 </ScrollableTable>
 
-                <Pagination page={page} pageSize={PAGE_SIZE} total={report?.total ?? 0} onPageChange={setPage} />
+                <Pagination page={page} pageSize={pageSize} total={report?.total ?? 0} onPageChange={setPage} />
             </div>
         </div>
     )

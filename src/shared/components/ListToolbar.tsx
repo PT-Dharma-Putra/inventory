@@ -16,17 +16,26 @@ type Props = {
   /** Tombol di kanan (ekspor, filter, tambah data). */
   actions?: ReactNode;
   /** Pilihan baris: saat count > 0, toolbar diganti bar pilihan ("N dipilih", tombol hapus pilihan, lalu `actions`). */
-  selection?: { count: number; onClear: () => void; actions: ReactNode };
+  selection?: {
+    count: number; onClear: () => void; actions: ReactNode;
+    /** Daftar berpaginasi di server: tawarkan "Pilih semua N hasil" selama jumlah terpilih masih di bawah total; `onSelectAll` mengambil semua id saat diklik. */
+    selectAll?: { total: number; onSelectAll: () => void; busy?: boolean };
+  };
   className?: string;
 };
 
 // Baris toolbar halaman daftar, melebar penuh: cari di kiri, filter, lalu aksi di kanan.
 export default function ListToolbar({ searchValue = '', onSearchChange, placeholder = 'Cari', searchLabel, children, actions, selection, className }: Props) {
-  const wrap = cn('flex flex-wrap items-center gap-2 px-6 py-2 border-b border-gray-100 lg:flex-nowrap', className);
+  const wrap = cn('flex flex-wrap items-center gap-2 px-4 py-2 border-b border-gray-200 lg:flex-nowrap', className);
   if (selection && selection.count > 0) {
     return (
       <div role="status" className={cn(wrap, 'bg-primary-tint')}>
         <span className="text-sm font-medium text-gray-900">{selection.count.toLocaleString('id-ID')} dipilih</span>
+        {selection.selectAll && selection.count < selection.selectAll.total && (
+          <button type="button" onClick={selection.selectAll.onSelectAll} disabled={selection.selectAll.busy} className="text-sm font-medium text-primary underline-offset-2 hover:underline disabled:opacity-50">
+            · {selection.selectAll.busy ? 'Mengambil…' : `Pilih semua ${selection.selectAll.total.toLocaleString('id-ID')} hasil`}
+          </button>
+        )}
         <button type="button" onClick={selection.onClear} aria-label="Hapus pilihan" title="Hapus pilihan" className="inline-flex size-9 items-center justify-center rounded-lg text-gray-600 hover:bg-white/70">
           <X className="size-4" />
         </button>
@@ -48,8 +57,13 @@ export default function ListToolbar({ searchValue = '', onSearchChange, placehol
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder={placeholder}
             aria-label={searchLabel}
-            className={SEARCH_INPUT}
+            className={cn(SEARCH_INPUT, searchValue && 'pr-9')}
           />
+          {searchValue && (
+            <button type="button" onClick={() => onSearchChange('')} aria-label="Hapus pencarian" className="absolute inset-y-0 right-0 flex w-9 items-center justify-center text-gray-400 hover:text-gray-700">
+              <X className="size-4" />
+            </button>
+          )}
         </div>
       )}
       {children}

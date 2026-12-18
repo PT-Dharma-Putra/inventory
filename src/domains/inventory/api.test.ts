@@ -24,6 +24,7 @@ const rows: Row[] = [
   ['cancelInbound', [8, 'salah input'], 'POST /api/v1/inbound/8/cancel', {}, { reason: 'salah input' }],
   // Multipart body (FormData) is not parsed by the fake API; ItemPhoto.test checks its contents.
   ['uploadItemPhoto', [1, new File(['x'], 'a.png', { type: 'image/png' })], 'POST /api/v1/items/1/photo', {}, undefined],
+  ['deleteItemPhoto', [1], 'DELETE /api/v1/items/1/photo', {}, undefined],
   ['uploadItemPhotosBulk', [[{ itemId: 1, file: new File(['x'], 'a.png', { type: 'image/png' }) }]], 'POST /api/v1/items/photos/bulk', {}, undefined],
   ['listItemCategories', [],'GET /api/v1/items/categories', {}, undefined],
   ['listItemUnits', [], 'GET /api/v1/items/units', {}, undefined],

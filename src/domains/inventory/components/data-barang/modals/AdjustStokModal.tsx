@@ -1,5 +1,5 @@
 import type { FormEvent } from 'react';
-import Modal from '@/shared/components/Modal';
+import FormModal from '@/shared/components/FormModal';
 import { decimalOnlyMax } from '@/shared/lib/input';
 import type { ItemListRow } from '@/domains/inventory/types';
 import { Button } from '@/components/ui/button';
@@ -21,7 +21,7 @@ type Props = {
 export default function AdjustStokModal({ item, delta, setDelta, reason, setReason, error, saving, onSave, onClose }: Props) {
   const submit = (e: FormEvent) => { e.preventDefault(); onSave(); };
   return (
-    <Modal title={`Sesuaikan stok · ${item.name}`} onClose={() => { if (!saving) onClose(); }}>
+    <FormModal title={`Sesuaikan stok · ${item.name}`} dirtyValue={{ delta, reason }} onClose={() => { if (!saving) onClose(); }}>{(requestClose) => (
       <form onSubmit={submit} noValidate>
         <fieldset disabled={saving} className="min-w-0 border-0 p-0 m-0">
           <p className="text-sm text-gray-500 mb-4">
@@ -61,11 +61,11 @@ export default function AdjustStokModal({ item, delta, setDelta, reason, setReas
           {error && <div role="alert" className={`${FORM_ERROR} mt-4 mb-0`}>{error}</div>}
 
           <div className={`${FORM_FOOTER} mt-6`}>
-            <Button type="button" variant="outline" onClick={onClose}>Batal</Button>
+            <Button type="button" variant="outline" onClick={requestClose}>Batal</Button>
             <Button type="submit" disabled={saving}>{saving ? 'Menyimpan...' : 'Simpan'}</Button>
           </div>
         </fieldset>
       </form>
-    </Modal>
+    )}</FormModal>
   );
 }

@@ -6,18 +6,17 @@ import StockNotificationDetail from '@/domains/inventory/components/data-barang/
 import StokMinimumCell from '@/domains/inventory/components/data-barang/StokMinimumCell';
 import { useState } from 'react';
 import { useCan } from '@/domains/auth/user-context';
-import { Plus, QrCode } from 'lucide-react';
+import { Pencil, Plus, QrCode } from 'lucide-react';
 import { assignItemLocation, bulkAssignItemLocation } from '@/domains/inventory/api';
 import type { ItemListRow } from '@/domains/inventory/types';
 import { ApiError } from '@/shared/lib/api-client';
 import { downloadCsv } from '@/shared/lib/csv';
 import { ExportExcellButton } from '@/shared/components/Tombol';
-import { fileUrl } from '@/shared/lib/api-client';
-import TableFooter from '@/shared/components/TableFooter';
+import Pagination from '@/shared/components/Pagination';
 import PrintQrModal from './data-barang/PrintQrModal';
 import BarangFilterPanel from './BarangFilterPanel';
-import { useDataBarang } from './data-barang/useDataBarang';
-import DataBarangTable, { type BarangColumn, StokCell } from './data-barang/DataBarangTable';
+import { useDataBarang, useItemDetail } from './data-barang/useDataBarang';
+import DataBarangTable, { type BarangColumn, KategoriBadge, StokCell } from './data-barang/DataBarangTable';
 import DataBarangToolbar from './data-barang/DataBarangToolbar';
 import { LokasiBulkModal, LokasiModal } from './data-barang/modals/LokasiModal';
 import { Button } from '@/components/ui/button';
@@ -28,6 +27,7 @@ import PageTitle from '@/shared/components/PageTitle';
 
 export default function DataBarangGudang() {
   const canAssign = useCan('item.assign-location');
+  const canUploadPhoto = useCan('item.upload-photo');
   const d = useDataBarang();
   const { dataBarang, total, selected, setSelected, clearSelection, supplierName, locationCode, reload } = d;
 
@@ -44,11 +44,12 @@ export default function DataBarangGudang() {
   // Barang yang detailnya terbuka di panel kanan (diambil dari baris daftar, tanpa panggilan API baru).
   const { detailNo: detailId, show: setDetailId } = useDetailParam();
   const detailIndex = detailId === null ? -1 : dataBarang.findIndex((it) => it.id === detailId);
-  const detailItem = detailIndex >= 0 ? dataBarang[detailIndex] : null;
+  const fetchedItem = useItemDetail(detailId, dataBarang);
+  const detailItem = detailIndex >= 0 ? dataBarang[detailIndex] : fetchedItem;
 
   const openAssignModal = (item: ItemListRow) => {
     setActiveItem(item);
-    setModalLocationId("");
+    setModalLocationId(item.locationId === null ? "" : String(item.locationId));
     setModalError("");
     setIsModalOpen(true);
   };
@@ -116,23 +117,36 @@ export default function DataBarangGudang() {
     // Stok minimum hanya diatur PPIC dan Superadmin.
     { label: 'Stok Minimum', align: 'right', cell: (item) => <StokMinimumCell item={item} onSaved={reload} readOnly /> },
     { label: 'Satuan', tdClassName: 'text-gray-600', cell: (item) => item.unit },
-    { label: 'Kategori', sortKey: 'category', tdClassName: 'text-gray-600', cell: (item) => item.category || '-' },
-    { label: 'Lokasi', sortKey: 'locationCode', grow: true, cell: (item) => (
-      <span className="inline-flex items-center gap-1 text-gray-600 font-medium">
-        <div className="w-1.5 h-1.5 rounded-full bg-primary"></div>
-        {locationCode(item.locationId)}
-      </span>
-    ) },
+    { label: 'Kategori', sortKey: 'category', cell: (item) => <KategoriBadge category={item.category} /> },
+    { label: 'Lokasi', sortKey: 'locationCode', grow: true, cell: (item) => {
+      const label = (
+        <span className="inline-flex items-center gap-1 text-gray-600 font-medium">
+          <span className="w-1.5 h-1.5 rounded-full bg-primary" />
+          {locationCode(item.locationId)}
+        </span>
+      );
+      if (!canAssign) return label;
+      // Atur lokasi langsung dari tabel, tanpa membuka panel detail.
+      return (
+        <button type="button" onClick={(e) => { e.stopPropagation(); openAssignModal(item); }}
+          aria-label={`${item.locationId === null ? 'Tambah' : 'Ubah'} lokasi ${item.name}`}
+          title="Klik untuk mengubah lokasi" className="group -mx-1.5 rounded border border-dashed border-transparent px-1.5 py-0.5 hover:border-primary/40 hover:bg-primary-tint hover:text-primary">
+          {item.locationId === null
+            ? <span className="inline-flex items-center gap-1 text-primary font-medium"><Plus className="h-3.5 w-3.5" />Atur lokasi</span>
+            : <span className="inline-flex items-center gap-1.5">{label}<Pencil aria-hidden className="h-3.5 w-3.5 text-gray-400 group-hover:text-primary" /></span>}
+        </button>
+      );
+    } },
   ];
 
   return (
-    <div className="-m-4 md:-m-6 flex flex-col animate-in fade-in duration-500">
+    <div className="flex flex-col animate-in fade-in duration-500">
       <StockNotificationDetail />
       <PageTitle title="Data barang" description="Kelola master data barang dan lokasi inventaris gudang."
         actions={<ExportExcellButton iconOnly onClick={handleExportExcel} disabled={d.loading || dataBarang.length === 0} />}
       />
 
-      <div className="flex flex-col">
+      <div className="list-card">
         <DataBarangToolbar
           searchValue={d.searchQuery}
           onSearchChange={d.setSearchQuery}
@@ -140,6 +154,7 @@ export default function DataBarangGudang() {
           selection={{
             count: selected.size,
             onClear: clearSelection,
+            selectAll: { total, onSelectAll: d.selectAllResults },
             actions: <>
               <Button type="button" variant="outline" size="lg" onClick={() => setQrItems(selectedPrintable)} disabled={selectedPrintable.length === 0}>
                 <QrCode className="w-4 h-4" />
@@ -156,18 +171,18 @@ export default function DataBarangGudang() {
         />
 
         {notice && (
-          <div className="mx-6 mt-4 p-3 bg-green-50 text-green-700 text-sm rounded-lg flex items-start justify-between gap-3">
+          <div className="mx-4 mt-4 p-3 bg-green-50 text-green-700 text-sm rounded-lg flex items-start justify-between gap-3">
             <span>{notice}</span>
             <button type="button" onClick={() => setNotice("")} aria-label="Tutup notifikasi" className="font-bold leading-none text-green-700 hover:text-green-900">×</button>
           </div>
         )}
 
         {(d.error || printError) && (
-          <div className="mx-6 mt-4 p-3 bg-red-50 text-red-600 text-sm rounded-lg">{d.error || printError}</div>
+          <div className="mx-4 mt-4 p-3 bg-red-50 text-red-600 text-sm rounded-lg">{d.error || printError}</div>
         )}
 
         <DataBarangTable
-          rows={dataBarang}
+          rows={d.pageRows}
           loading={d.loading}
           columns={columns}
           sort={d.sort}
@@ -187,7 +202,7 @@ export default function DataBarangGudang() {
           tbodyClassName="divide-y divide-gray-50"
         />
 
-        <TableFooter total={total} unit="barang" className="px-6 py-2" />
+        <Pagination page={d.page} pageSize={d.pageSize} total={total} onPageChange={d.setPage} />
       </div>
 
       {detailItem && (
@@ -198,7 +213,7 @@ export default function DataBarangGudang() {
           subtitle={detailItem.code ?? 'Belum ada kode'}
           position={{ index: detailIndex, total: dataBarang.length }}
           onPrev={detailIndex > 0 ? () => setDetailId(dataBarang[detailIndex - 1].id) : undefined}
-          onNext={detailIndex < dataBarang.length - 1 ? () => setDetailId(dataBarang[detailIndex + 1].id) : undefined}
+          onNext={detailIndex >= 0 && detailIndex < dataBarang.length - 1 ? () => setDetailId(dataBarang[detailIndex + 1].id) : undefined}
           footer={
             <div className="flex flex-wrap items-center justify-end gap-2">
               {detailItem.code && (
@@ -214,11 +229,7 @@ export default function DataBarangGudang() {
             </div>
           }
         >
-          <ItemPhotoPanel item={detailItem} />
-          {detailItem.photo && (
-            // eslint-disable-next-line @next/next/no-img-element -- foto dilayani oleh host API, bukan aset Next
-            <img src={fileUrl(detailItem.photo.display)} alt={`Foto ${detailItem.name}`} className="mb-4 max-h-64 w-full rounded-lg border border-gray-200 bg-gray-50 object-contain" />
-          )}
+          <ItemPhotoPanel item={detailItem} canUpload={canUploadPhoto} onChanged={reload} />
           <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-3 text-sm">
             {([
               ['Nama barang', detailItem.name],
@@ -260,6 +271,7 @@ export default function DataBarangGudang() {
 
       {isModalOpen && activeItem && (
         <LokasiModal
+          hasLocation={activeItem.locationId !== null}
           itemName={activeItem.name}
           locations={d.locations}
           value={modalLocationId}

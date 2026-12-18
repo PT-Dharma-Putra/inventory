@@ -4,9 +4,9 @@ import { ItemPhotoPanel } from '@/domains/inventory/components/ItemPhoto';
 import { useState, type ComponentProps } from 'react';
 import { downloadCsv } from '@/shared/lib/csv';
 import { ExportExcellButton } from '@/shared/components/Tombol';
-import TableFooter from '@/shared/components/TableFooter';
+import Pagination from '@/shared/components/Pagination';
 import BarangFilterPanel from '@/domains/inventory/components/BarangFilterPanel';
-import { useDataBarang } from '@/domains/inventory/components/data-barang/useDataBarang';
+import { useDataBarang, useItemDetail } from '@/domains/inventory/components/data-barang/useDataBarang';
 import DataBarangTable, { type BarangColumn, HargaCell, KategoriBadge, StokCell } from '@/domains/inventory/components/data-barang/DataBarangTable';
 import DataBarangToolbar from '@/domains/inventory/components/data-barang/DataBarangToolbar';
 import PageTitle from '@/shared/components/PageTitle';
@@ -26,7 +26,8 @@ export function DataBarangReport({ showPrice = true, rowActions }: { showPrice?:
   // Barang yang detailnya terbuka di panel kanan (dari baris daftar, tanpa panggilan API baru).
   const { detailNo: detailId, show: setDetailId } = useDetailParam();
   const detailIndex = detailId === null ? -1 : dataBarang.findIndex((it) => it.id === detailId);
-  const detailItem = detailIndex >= 0 ? dataBarang[detailIndex] : null;
+  const fetchedItem = useItemDetail(detailId, dataBarang);
+  const detailItem = detailIndex >= 0 ? dataBarang[detailIndex] : fetchedItem;
 
   // Semua barang sesuai pencarian/filter aktif sudah dimuat, jadi export mencakup seluruhnya.
   const handleExportExcel = () => {
@@ -57,12 +58,12 @@ export function DataBarangReport({ showPrice = true, rowActions }: { showPrice?:
   ];
 
   return (
-    <div className="-m-4 md:-m-6 flex flex-col animate-in fade-in duration-500">
+    <div className="flex flex-col animate-in fade-in duration-500">
       <PageTitle title="Data barang" description="Kelola master data barang dan lokasi inventaris gudang."
         actions={<ExportExcellButton iconOnly onClick={handleExportExcel} disabled={d.loading || dataBarang.length === 0} />}
       />
 
-      <div className="flex flex-col">
+      <div className="list-card">
         <DataBarangToolbar
           searchValue={d.searchQuery}
           onSearchChange={d.setSearchQuery}
@@ -70,11 +71,11 @@ export function DataBarangReport({ showPrice = true, rowActions }: { showPrice?:
         />
 
         {(d.error || printError) && (
-          <div className="mx-6 mt-4 p-3 bg-red-50 text-red-600 text-sm rounded-lg">{d.error || printError}</div>
+          <div className="mx-4 mt-4 p-3 bg-red-50 text-red-600 text-sm rounded-lg">{d.error || printError}</div>
         )}
 
         <DataBarangTable
-          rows={dataBarang}
+          rows={d.pageRows}
           loading={d.loading}
           columns={columns}
           rowActions={rowActions}
@@ -95,7 +96,7 @@ export function DataBarangReport({ showPrice = true, rowActions }: { showPrice?:
           tbodyClassName="divide-y divide-gray-50"
         />
 
-        <TableFooter total={total} unit="barang" className="px-6 py-2" />
+        <Pagination page={d.page} pageSize={d.pageSize} total={total} onPageChange={d.setPage} />
       </div>
 
       {detailItem && (
@@ -106,7 +107,7 @@ export function DataBarangReport({ showPrice = true, rowActions }: { showPrice?:
           subtitle={detailItem.code ?? 'Belum ada kode'}
           position={{ index: detailIndex, total: dataBarang.length }}
           onPrev={detailIndex > 0 ? () => setDetailId(dataBarang[detailIndex - 1].id) : undefined}
-          onNext={detailIndex < dataBarang.length - 1 ? () => setDetailId(dataBarang[detailIndex + 1].id) : undefined}
+          onNext={detailIndex >= 0 && detailIndex < dataBarang.length - 1 ? () => setDetailId(dataBarang[detailIndex + 1].id) : undefined}
         >
           <ItemPhotoPanel item={detailItem} />
           <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-3 text-sm">

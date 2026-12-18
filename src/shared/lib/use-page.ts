@@ -14,3 +14,10 @@ export function useClampPage(page: number, total: number, pageSize: number, setP
     if (total > 0 && page > lastPage) setPage(lastPage);
   });
 }
+
+// Paginasi di klien untuk daftar master yang dimuat utuh: potong `rows` per halaman; kembali ke halaman 1 saat `resetKey` berubah.
+export function useClientPage<T>(rows: T[], resetKey: string, pageSize: number) {
+  const [page, setPage] = usePage(`${resetKey}|${pageSize}`);
+  useClampPage(page, rows.length, pageSize, setPage);
+  return { page, setPage, total: rows.length, pageRows: rows.slice((page - 1) * pageSize, page * pageSize) };
+}

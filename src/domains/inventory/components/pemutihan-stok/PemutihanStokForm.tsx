@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from 'react';
+import { useDirty, useUnsavedChanges } from '@/shared/hooks/useUnsavedChanges';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { ArrowLeft, Save } from 'lucide-react';
@@ -57,6 +58,8 @@ function FormBody({ detail }: { detail: StockReconciliationDetail | null }) {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [notes, setNotes] = useState(detail?.notes ?? '');
+  const { dirty, markSaved } = useDirty({ month, year, notes, rows });
+  useUnsavedChanges(dirty);
 
   const loadSuggestions = async (nextMonth = month, nextYear = year) => {
     setLoadingRows(true);
@@ -94,6 +97,7 @@ function FormBody({ detail }: { detail: StockReconciliationDetail | null }) {
     try {
       if (!editing) idempotencyKey.current = crypto.randomUUID();
       const saved = editing ? await updateStockReconciliation(detail.id, input) : await createStockReconciliation(input, idempotencyKey.current);
+      markSaved();
       router.push(`/dashboard/ppic/transaksi/pemutihan-stok/${saved.id}`);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Gagal menyimpan pemutihan.');

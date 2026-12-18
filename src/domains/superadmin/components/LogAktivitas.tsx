@@ -1,6 +1,8 @@
 "use client";
 
 import SelectField from '@/shared/components/SelectField';
+import { monthStart, todayIso } from '@/domains/inventory/date';
+import { usePageSize } from '@/shared/lib/use-page-size';
 import DatePicker from '@/shared/components/DatePicker';
 import DataTable from "@/shared/components/DataTable";
 import ScrollableTable from "@/shared/components/ScrollableTable";
@@ -18,7 +20,6 @@ import type { AuditAction, AuditLog } from "@/domains/superadmin/types";
 import { formatDateTime } from "@/shared/lib/format-date";
 import PageTitle from '@/shared/components/PageTitle';
 
-const PAGE_SIZE = 20;
 
 const ACTIONS: Record<AuditAction, { label: string; tone: BadgeTone }> = {
   CREATE: { label: "Tambah", tone: "green" },
@@ -119,11 +120,12 @@ function Perubahan({ log }: { log: AuditLog }) {
 }
 
 export default function LogAktivitas() {
+  const pageSize = usePageSize();
   const [tableName, setTableName] = useState("");
   const [action, setAction] = useState<AuditAction | "">("");
   const [recordId, setRecordId] = useState("");
-  const [startDate, setStartDate] = useState("");
-  const [endDate, setEndDate] = useState("");
+  const [startDate, setStartDate] = useState(monthStart());
+  const [endDate, setEndDate] = useState(todayIso());
   // Log yang detailnya terbuka di panel kanan (diambil dari baris daftar, tanpa panggilan API baru).
   const { detailNo: detailId, show: setDetailId } = useDetailParam();
   const filterKey = [tableName, action, recordId, startDate, endDate].join("|");
@@ -135,7 +137,7 @@ export default function LogAktivitas() {
     () =>
       listAuditLogs({
         page,
-        pageSize: PAGE_SIZE,
+        pageSize: pageSize,
         tableName: tableName || undefined,
         action: action || undefined,
         recordId: Number(recordId) || undefined,
@@ -164,10 +166,10 @@ export default function LogAktivitas() {
   const label = "flex flex-col gap-1.5 text-xs font-medium text-gray-500";
 
   return (
-    <div className="-m-4 md:-m-6 flex flex-col animate-in fade-in duration-500">
+    <div className="list-card animate-in fade-in duration-500">
       <PageTitle title="Log aktivitas" description="Jejak setiap perubahan data: siapa, kapan, dan apa yang berubah." />
 
-      <div className="flex flex-wrap items-end gap-3 border-b border-gray-100 px-6 py-3">
+      <div className="flex flex-wrap items-end gap-3 border-b border-gray-100 px-4 py-3">
         <label className={label}>
           Data
           <SelectField aria-label="Data" value={tableName} onValueChange={setTableName} className="min-w-44 h-9 bg-white" options={[{ value: "", label: "Semua data" }, ...(tables?.map((t) => ({ value: t, label: tableLabel(t) })).sort((a, b) => a.label.localeCompare(b.label, "id")) ?? [])]} />
@@ -247,7 +249,7 @@ export default function LogAktivitas() {
           empty={error ? <span role="alert" className="text-red-600">{error}</span> : filtered ? "Tidak ada log yang cocok dengan filter." : "Belum ada log."}
         />
       </ScrollableTable>
-      <Pagination page={page} total={data?.total ?? 0} pageSize={PAGE_SIZE} onPageChange={setPage} />
+      <Pagination page={page} total={data?.total ?? 0} pageSize={pageSize} onPageChange={setPage} />
 
       {detail && detailAction && (
         <DetailSheet

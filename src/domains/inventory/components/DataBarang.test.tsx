@@ -90,7 +90,7 @@ describe('DataBarang list', () => {
     expect(screen.getByPlaceholderText('Cari kode atau nama barang...')).not.toBeNull();
   });
 
-  it('loads every page with pageSize=100 and shows no pagination', async () => {
+  it('loads every page with pageSize=100 and paginates on the client', async () => {
     const api = setup({}, (req: { query: URLSearchParams }) => ({
       rows: req.query.get('page') === '2' ? [item(2)] : [item(1)],
       total: 150,
@@ -101,7 +101,7 @@ describe('DataBarang list', () => {
     expect(await screen.findByText('Barang 2')).not.toBeNull();
     expect(api.calls('GET /api/v1/items').map((c) => c.query.get('page'))).toEqual(['1', '2']);
     expect(api.calls('GET /api/v1/items').every((c) => c.query.get('pageSize') === '100')).toBe(true);
-    expect(screen.queryByText('Selanjutnya')).toBeNull();
+    expect(screen.getByText('Menampilkan', { exact: false })).not.toBeNull();
   });
 
   it('refetches from page 1 when search changes', async () => {
@@ -263,7 +263,7 @@ describe('DataBarang bulk location', () => {
     await ready(api);
     fireEvent.click(screen.getByLabelText('Pilih Barang 1'));
     fireEvent.click(screen.getByLabelText('Pilih Barang 2'));
-    fireEvent.click(screen.getByText('Atur lokasi'));
+    fireEvent.click(screen.getByRole('button', { name: 'Atur lokasi' }));
     expect(screen.getByText(/1 barang sudah punya lokasi/)).not.toBeNull();
     fireEvent.click(screen.getByRole('combobox', { name: 'Lokasi' }));
     fireEvent.click(await screen.findByRole('option', { name: 'B02' }));

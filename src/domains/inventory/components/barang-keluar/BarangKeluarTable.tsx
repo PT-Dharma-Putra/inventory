@@ -9,7 +9,7 @@ import { BadgeDibatalkan } from "../BatalkanTransaksi";
 import { AksiPengajuan, TombolEdit } from "./AksiEdit";
 import { formatDate } from "@/shared/lib/format-date";
 import { cn } from '@/lib/utils';
-import { PIN_ACTIVE, PIN_TINT, PIN_ZEBRA, pin, ROW_IGNORE, TABLE, TD, TD_EMPTY, TH, THEAD } from '@/shared/components/table-styles';
+import { PIN_ACTIVE, PIN_TINT, PIN_ZEBRA, pin, ROW_FOCUS, ROW_IGNORE, TABLE, TD, TD_EMPTY, TH, THEAD } from '@/shared/components/table-styles';
 
 // Lebar kolom (px). Kolom yang dibekukan (centang, chevron, No, Transaksi di kiri; Aksi di kanan) wajib tetap.
 const WIDTHS = [44, 32, 48, 176, 0, 0, 0, 0, 0, 150];
@@ -189,7 +189,7 @@ export default function BarangKeluarTable({
                   onRincian(trx);
                 },
               };
-              const rowClass = "cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary";
+              const rowClass = `cursor-pointer ${ROW_FOCUS}`;
               const pertama = trx.lines[0];
               const jumlah = roundQty(trx.lines.reduce((sum, l) => sum + l.qty, 0));
               return (

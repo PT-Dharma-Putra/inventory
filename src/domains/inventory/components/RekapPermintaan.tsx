@@ -1,6 +1,7 @@
 "use client";
 
 import DatePicker from '@/shared/components/DatePicker';
+import { usePageSize } from '@/shared/lib/use-page-size';
 import { escapeHtml } from '@/shared/lib/escape-html';
 import React, { useState } from 'react';
 import { useSearchParams } from 'next/navigation';
@@ -31,7 +32,6 @@ import SelectField from '@/shared/components/SelectField';
 import PageTitle from '@/shared/components/PageTitle';
 import ListToolbar from '@/shared/components/ListToolbar';
 
-const PAGE_SIZE = 20;
 
 function DetailRow({ label, children }: { label: string; children: React.ReactNode }) {
     return (
@@ -44,6 +44,7 @@ function DetailRow({ label, children }: { label: string; children: React.ReactNo
 
 
 export default function RekapPermintaan(){
+  const pageSize = usePageSize();
     const [searchQuery, setSearchQuery] = useState<string>('');
     // ?status=PENDING (tautan dari kartu dashboard) menyetel filter awal.
     const statusParam = useSearchParams()?.get('status') ?? '';
@@ -71,7 +72,7 @@ export default function RekapPermintaan(){
     const selected = selState.key === viewKey ? selState.ids : new Set<number>();
     const setSelected = (ids: Set<number>) => setSelState({ key: viewKey, ids });
     const { data: report, loading, error } = useApiData(
-        () => getRequestsReport({ ...filters, ...sortParams, page, pageSize: PAGE_SIZE }),
+        () => getRequestsReport({ ...filters, ...sortParams, page, pageSize: pageSize }),
         `${filterKey}|${page}`,
         'Gagal memuat rekap permintaan.',
     );
@@ -111,7 +112,7 @@ export default function RekapPermintaan(){
 
         const bodyRows = rowsToPrint.map((item) => `
             <tr>
-            <td class="center">${(page - 1) * PAGE_SIZE + rows.indexOf(item) + 1}</td>
+            <td class="center">${(page - 1) * pageSize + rows.indexOf(item) + 1}</td>
             <td>${escapeHtml(formatDate(item.requestDate))}</td>
             <td>${escapeHtml(item.spk)}</td>
             <td>${escapeHtml(item.clientName)}</td>
@@ -181,7 +182,7 @@ export default function RekapPermintaan(){
     const at = (i: number, cls = '', head = false) => ({ className: cn(cls, P(i, head).className), style: P(i, head).style });
 
     return (
-        <div className="-m-4 md:-m-6 flex flex-col animate-in fade-in duration-500">
+        <div className="list-card animate-in fade-in duration-500">
             <PageTitle title="Rekap permintaan" description="Kelola pengajuan permintaan pengeluaran bahan &amp; barang dari gudang." />
 
             <div className="flex flex-col">
@@ -227,7 +228,7 @@ export default function RekapPermintaan(){
                     </ListToolbar>
 
                 {actionError && (
-                    <div role="alert" className="mx-6 mt-4 p-3 rounded-lg bg-red-50 border border-red-100 text-sm text-red-600 flex items-center gap-2">
+                    <div role="alert" className="mx-4 mt-4 p-3 rounded-lg bg-red-50 border border-red-100 text-sm text-red-600 flex items-center gap-2">
                         <AlertCircle className="w-4 h-4 shrink-0" />
                         <span>{actionError}</span>
                     </div>
@@ -323,7 +324,7 @@ export default function RekapPermintaan(){
                 </ScrollableTable>
 
                 <div className="print:hidden">
-                    <Pagination page={page} pageSize={PAGE_SIZE} total={report?.total ?? 0} onPageChange={(next) => setPageState({ key: filterKey, page: next })} />
+                    <Pagination page={page} pageSize={pageSize} total={report?.total ?? 0} onPageChange={(next) => setPageState({ key: filterKey, page: next })} />
                 </div>
             </div>
 

@@ -42,17 +42,16 @@ const cellClass = "border-b border-r border-gray-300";
 const headCellClass = `${cellClass} px-3 py-3 text-center font-bold text-gray-900`;
 const cellInputClass = "w-full px-2 py-2 bg-transparent border-0 text-xs text-gray-800 focus:outline-none focus:bg-orange-50/40 focus:ring-1 focus:ring-primary/40 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none";
 
-function Field({ id, label, colon = false, labelClass = "w-32 text-left", children }: {
+function Field({ id, label, labelClass = "w-32 text-left", children }: {
   id: string;
   label: string;
-  colon?: boolean;
   labelClass?: string;
   children: React.ReactNode;
 }) {
   return (
     <div className="flex items-center gap-2">
       <label htmlFor={id} className={`${labelClass} shrink-0 text-xs font-medium text-gray-800`}>
-        {label}{colon ? " :" : ""}
+        {label}
       </label>
       <div className="w-56 max-w-full">{children}</div>
     </div>
@@ -254,10 +253,10 @@ function ChecklistForm({ detail }: { detail: ChecklistDokubahDetail }) {
             </Field>
           </div>
           <div className="flex flex-col gap-3">
-            <Field id="cl-mulai" label="Tgl Mulai Produksi" colon labelClass="w-36 text-right">
+            <Field id="cl-mulai" label="Tgl Mulai Produksi" labelClass="w-36 text-right">
               <DateInput id="cl-mulai" value={form.tglMulai} onChange={setField("tglMulai")} placeholder="Isi tanggal" />
             </Field>
-            <Field id="cl-selesai" label="Tgl Selesai Produksi" colon labelClass="w-36 text-right">
+            <Field id="cl-selesai" label="Tgl Selesai Produksi" labelClass="w-36 text-right">
               <DateInput id="cl-selesai" value={form.tglSelesai} onChange={setField("tglSelesai")} placeholder="Isi tanggal" min={form.tglMulai || undefined} />
             </Field>
           </div>

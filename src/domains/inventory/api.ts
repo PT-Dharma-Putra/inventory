@@ -208,6 +208,11 @@ export function uploadItemPhoto(id: number, file: File) {
   return apiClient.upload<Item>(`/api/v1/items/${id}/photo`, form);
 }
 
+// Removes the photo; the BE answers 404 when the item has none. Needs item.upload-photo.
+export function deleteItemPhoto(id: number) {
+  return apiClient.delete<Item>(`/api/v1/items/${id}/photo`);
+}
+
 export type BulkPhotoResult = {
   uploaded: { itemId: number; photo: { thumb: string; display: string } }[];
   failed: { itemId: number; reason: "not_found" | "invalid_type" | "too_large" | "unprocessable" }[];

@@ -1,8 +1,7 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fail, installFakeApi, paged } from "@/test/fake-api";
 import RiwayatEditBarangKeluar from "./RiwayatEditBarangKeluar";
-import { pickOption } from "@/test/pick-option";
 
 vi.mock("next/navigation", () => ({
   usePathname: () => "/dashboard/superadmin/laporan/riwayat-edit-barang-keluar",
@@ -44,6 +43,7 @@ const history = {
 };
 
 describe("Superadmin warehouse edit history", () => {
+  beforeEach(() => localStorage.clear());
   it("loads only saved edits and shows who edited and when", async () => {
     const api = installFakeApi({ "GET /api/v1/outbound/edit-requests": paged([row]) });
     render(<RiwayatEditBarangKeluar />);
@@ -120,8 +120,8 @@ describe("Superadmin warehouse edit history", () => {
     expect(api.calls("GET /api/v1/outbound/edit-requests").at(-1)?.query.get("status")).toBe(
       "USED",
     );
-    expect(screen.getByRole("combobox", { name: "Baris per halaman" }).textContent).toContain("20");
-    await pickOption("Baris per halaman", "50");
+    expect((screen.getByRole("combobox", { name: "Baris per halaman" }) as HTMLSelectElement).value).toBe("20");
+    fireEvent.change(screen.getByRole("combobox", { name: "Baris per halaman" }), { target: { value: "50" } });
     await waitFor(() =>
       expect(api.calls("GET /api/v1/outbound/edit-requests").at(-1)?.query.get("pageSize")).toBe(
         "50",
@@ -137,8 +137,7 @@ describe("Superadmin warehouse edit history", () => {
       "50",
     );
     await screen.findByText("OUT-000008");
-    fireEvent.keyDown(screen.getByRole("combobox", { name: "Baris per halaman" }), { key: "Escape" });
-    await pickOption("Baris per halaman", "100");
+    fireEvent.change(screen.getByRole("combobox", { name: "Baris per halaman" }), { target: { value: "100" } });
     await waitFor(() =>
       expect(api.calls("GET /api/v1/outbound/edit-requests").at(-1)?.query.get("pageSize")).toBe(
         "100",

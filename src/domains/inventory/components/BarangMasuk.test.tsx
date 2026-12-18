@@ -7,6 +7,7 @@ import * as inventoryApi from '@/domains/inventory/api';
 import * as printFormulir from '@/domains/inventory/print-formulir';
 import BarangMasuk from './BarangMasuk';
 vi.mock('next/navigation', async () => (await import('@/test/next-navigation')).navMock('/gudang/barang-masuk'));
+vi.mock('@/shared/components/ConfirmHost', () => ({ confirmAction: vi.fn().mockResolvedValue(true) }));
 
 const qr = vi.hoisted(() => ({
   onScan: null as null | ((result: { data: string }) => void),
@@ -111,26 +112,27 @@ const simpan = (button = 'Simpan') => {
 };
 
 describe('BarangMasuk list', () => {
-  it('shows rows incl. return rows and loads every page with pageSize 100', async () => {
+  it('shows rows incl. return rows and loads one server page defaulting to the current month', async () => {
     const { api } = setup();
     expect(screen.getByText('Memuat data...').closest('td')?.colSpan).toBe(8);
     expect(await screen.findByText('Triplex 1')).not.toBeNull();
     expect(screen.getAllByText('05/03/2026').length).toBe(2);
     const q = lastList(api);
     expect(q.get('page')).toBe('1');
-    expect(q.get('pageSize')).toBe('100');
+    expect(q.get('pageSize')).toBe('20');
     expect(q.get('search')).toBeNull();
-    expect(screen.queryByText('Selanjutnya')).toBeNull();
+    expect(q.get('startDate')).toMatch(/-01$/);
   });
 
-  it('loads every page of inbound rows', async () => {
+  it('fetches only the clicked page of inbound rows', async () => {
     const { api } = setup({}, (req: { query: URLSearchParams }) => ({
       rows: req.query.get('page') === '2' ? [inbound(101)] : [inbound(1)],
       total: 150,
     }));
     await screen.findByText('Triplex 1');
+    expect(api.calls('GET /api/v1/inbound').map((call) => call.query.get('page'))).toEqual(['1']);
+    fireEvent.click(screen.getByRole('button', { name: 'Selanjutnya' }));
     await screen.findByText('Triplex 101');
-    expect(api.calls('GET /api/v1/inbound').some((call) => call.query.get('page') === '2')).toBe(true);
   });
 
   it('shows the supplier after item information and a dash for rows without a supplier', async () => {
@@ -174,11 +176,10 @@ describe('BarangMasuk list', () => {
   it('counts active date filters on the Filter button', async () => {
     setup();
     await screen.findByText('Triplex 1');
-    fireEvent.click(screen.getByRole('button', { name: 'Filter' }));
-    await pickOption('Filter tahun', '2026');
-    expect(screen.getByRole('button', { name: 'Filter (1)' })).not.toBeNull();
-    await pickOption('Filter bulan', 'Maret');
-    expect(screen.getByRole('button', { name: 'Filter (2)' })).not.toBeNull();
+    // Bawaan: bulan berjalan (bulan + tahun).
+    fireEvent.click(screen.getByRole('button', { name: 'Filter (2)' }));
+    await pickOption('Filter tanggal', '05');
+    expect(screen.getByRole('button', { name: 'Filter (3)' })).not.toBeNull();
   });
 
   it('search input has maxLength 100', async () => {
@@ -204,7 +205,7 @@ describe('BarangMasuk toolbar', () => {
     await screen.findByText('Triplex 1');
     expect(screen.getByRole('button', { name: 'Barang Baru' })).not.toBeNull();
     expect(screen.getByRole('button', { name: 'Cetak' })).not.toBeNull();
-    expect(screen.getByRole('button', { name: 'Filter' })).not.toBeNull();
+    expect(screen.getByRole('button', { name: /^Filter/ })).not.toBeNull();
     expect(screen.queryByRole('button', { name: 'Scan Barang' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Barang Kembali' })).toBeNull();
     expect(screen.queryByLabelText('Hasil scan')).toBeNull();

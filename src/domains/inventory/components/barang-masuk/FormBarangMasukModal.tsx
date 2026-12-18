@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { Camera, Plus, Printer, ScanLine } from 'lucide-react';
+import { useDirty, useGuardedClose } from '@/shared/hooks/useUnsavedChanges';
 import Modal from '@/shared/components/Modal';
 import SearchableSelect from '@/shared/components/SearchableSelect';
 import QrCameraScanner from '../QrCameraScanner';
@@ -24,18 +25,20 @@ function WaktuSekarang() {
     const timer = setInterval(update, 1000);
     return () => clearInterval(timer);
   }, []);
-  return <p className="text-xs text-gray-900">Waktu Sekarang : <span className="font-mono font-semibold">{waktu}</span></p>;
+  return <p className="text-xs text-gray-900">Waktu Sekarang <span className="font-mono font-semibold">{waktu}</span></p>;
 }
 
 export default function FormBarangMasukModal({ onClose, onSave }: { onClose: () => void; onSave: SaveBarangMasuk }) {
   const { scanRef, ...f } = useFormBarangMasuk(onSave);
+  const { dirty } = useDirty({ po: f.po?.id, tanggal: f.tanggal, baris: f.baris });
+  const guardedClose = useGuardedClose(dirty, onClose);
   const visibleError = f.error || (!f.preview ? f.poError : '');
 
   return (
-    <Modal title={f.preview ? 'Preview barang masuk' : 'Form barang masuk'} size="xl" onClose={() => { if (!f.saving) onClose(); }}>
+    <Modal title={f.preview ? 'Preview barang masuk' : 'Form barang masuk'} size="xl" onClose={() => { if (!f.saving) void guardedClose(); }}>
       <form noValidate onSubmit={(event) => { event.preventDefault(); f.openPreview(false); }}>
         <fieldset disabled={f.saving} className="min-w-0 border-0 p-0 m-0">
-          <p className="mb-4 px-4 py-2 border border-gray-300 rounded-lg bg-gray-50 text-sm text-gray-800 w-fit">Jumlah Barang : {f.baris.length}</p>
+          <p className="mb-4 px-4 py-2 border border-gray-300 rounded-lg bg-gray-50 text-sm text-gray-800 w-fit">Jumlah Barang {f.baris.length}</p>
           <p id="barang-masuk-qc-note" className="mb-5 rounded-lg border border-orange-100 bg-orange-50 px-3 py-2 text-xs text-orange-900">
             <strong>Catatan:</strong> Hanya barang lolos QC yang menambah stok. Barang tidak lolos QC dicatat sebagai retur.
           </p>

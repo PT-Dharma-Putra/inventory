@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { usePageSize } from '@/shared/lib/use-page-size';
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import ScrollableTable from "@/shared/components/ScrollableTable";
@@ -12,16 +13,16 @@ import { useDebouncedValue } from "@/shared/lib/use-debounced-value";
 import DataTable from '@/shared/components/DataTable';
 import PageTitle from '@/shared/components/PageTitle';
 
-const PAGE_SIZE = 20;
 
 export default function CeklistDokubahPage() {
+  const pageSize = usePageSize();
   const pathname = usePathname();
   const [query, setQuery] = useState("");
   const debouncedQuery = useDebouncedValue(query.trim());
   const [page, setPage] = useState(1);
 
   const { data: loaded } = useApiData(
-    () => listChecklistDokubah({ page, pageSize: PAGE_SIZE, search: debouncedQuery || undefined }),
+    () => listChecklistDokubah({ page, pageSize: pageSize, search: debouncedQuery || undefined }),
     `${debouncedQuery}|${page}`,
     "Gagal memuat data checklist Dokubah.",
   );
@@ -29,10 +30,10 @@ export default function CeklistDokubahPage() {
   const total = loaded?.total ?? 0;
 
   return (
-    <main className="-m-4 md:-m-6 flex flex-col animate-in fade-in duration-500">
+    <main className="flex flex-col animate-in fade-in duration-500">
       <PageTitle title="Daftar checklist dokubah" />
 
-      <div className="flex flex-col">
+      <div className="list-card">
         <DataBarangToolbar
           searchValue={query}
           onSearchChange={(value) => { setQuery(value); setPage(1); }}
@@ -49,7 +50,7 @@ export default function CeklistDokubahPage() {
             rowKey={(row) => row.dokubahId}
             empty="Data checklist Dokubah tidak ditemukan."
             columns={[
-              { key: 'no', label: 'No.', width: '56px', render: (row) => `${(page - 1) * PAGE_SIZE + pageRows.indexOf(row) + 1}.` },
+              { key: 'no', label: 'No.', width: '56px', render: (row) => `${(page - 1) * pageSize + pageRows.indexOf(row) + 1}.` },
               { key: 'kodeDokubah', label: 'Kode Dokubah', width: '180px', render: (row) => <span className="font-medium text-gray-800">{row.kodeDokubah}</span> },
               { key: 'namaClient', label: 'Nama Client', render: (row) => <span className="text-gray-900">{row.namaClient}</span> },
               { key: 'namaItem', label: 'Nama Item/Proyek', render: (row) => row.namaItem },
@@ -61,7 +62,7 @@ export default function CeklistDokubahPage() {
           />
         </ScrollableTable>
 
-        <Pagination page={page} pageSize={PAGE_SIZE} total={total} onPageChange={setPage} />
+        <Pagination page={page} pageSize={pageSize} total={total} onPageChange={setPage} />
       </div>
     </main>
   );

@@ -36,10 +36,12 @@ export default function ActionMenu({ label, count, items, iconOnly = false, show
   if (visible.length === 0) return null;
 
   // Menu dengan satu item tidak ada gunanya: tampilkan langsung sebagai tombol.
-  // (Menu ⋯ per baris yang iconOnly tetap menu: pemanggilnya sudah memakai RowActions bila ingin diciutkan.)
-  if (visible.length === 1 && !iconOnly) {
+  // Versi iconOnly (menu ⋯ per baris) menjadi tombol ikon kecil dengan tooltip/aria-label = label item.
+  if (visible.length === 1) {
     const only = visible[0];
-    const onlyClass = `${triggerClass} h-9 disabled:opacity-50 ${only.danger ? "text-red-600 hover:bg-red-50" : ""}`;
+    const onlyClass = iconOnly
+      ? `flex h-9 w-9 items-center justify-center rounded-lg transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40 ${only.danger ? "text-red-600 hover:bg-red-50" : "text-gray-600"}`
+      : `${triggerClass} h-9 disabled:opacity-50 ${only.danger ? "text-red-600 hover:bg-red-50" : ""}`;
     const content = <>{only.icon}{!iconOnly && <span>{only.label}</span>}</>;
     if (only.href && !only.disabled) return <Link href={only.href} aria-label={only.label} title={only.label} className={onlyClass}>{content}</Link>;
     return <button type="button" onClick={only.onClick} disabled={only.disabled} aria-label={only.label} title={only.label} className={onlyClass}>{content}</button>;

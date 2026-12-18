@@ -84,6 +84,8 @@ export interface UserAccount {
   updatedAt: string | null;
   // Set when the account is soft-deleted ("Terhapus"); null while active.
   deactivatedAt: string | null;
+  // Last login or token refresh; null when the account never signed in.
+  lastActiveAt?: string | null;
 }
 
 export interface ReactivateUserInput {

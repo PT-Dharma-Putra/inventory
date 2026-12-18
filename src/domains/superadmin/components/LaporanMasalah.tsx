@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { useUrlFilter } from '@/shared/hooks/useUrlFilter';
+import { usePageSize } from '@/shared/lib/use-page-size';
 import { MessageSquare, RotateCw } from "lucide-react";
 import { fileUrl } from "@/shared/lib/api-client";
 import { useApiData } from "@/shared/lib/use-api-data";
@@ -31,7 +33,8 @@ const NEXT_STATUS: Partial<Record<BugReportStatus, { status: BugReportStatus; la
 };
 
 export default function LaporanMasalah() {
-  const [status, setStatus] = useState<BugReportStatus | "">("OPEN");
+  const pageSize = usePageSize();
+  const [status, setStatus] = useUrlFilter<BugReportStatus>("status", ["OPEN", "DIPROSES", "SELESAI"], "OPEN");
   const [page, setPage] = useState(1);
   const { detailNo, show } = useDetailParam();
   // Hasil PATCH terakhir: laporan tetap tampil di panel walau tab status tidak lagi memuatnya.
@@ -39,7 +42,7 @@ export default function LaporanMasalah() {
   const [busy, setBusy] = useState(false);
   const [saveError, setSaveError] = useState("");
   const { data, loading, error, reload } = useApiData(
-    () => listBugReports({ page, pageSize: 20, status: status || undefined }),
+    () => listBugReports({ page, pageSize, status: status || undefined }),
     `${page}|${status}`,
     "Gagal memuat laporan masalah.",
   );
@@ -65,10 +68,10 @@ export default function LaporanMasalah() {
   };
 
   return (
-    <div className="-m-4 md:-m-6 flex flex-col">
+    <div className="flex flex-col">
       <PageTitle title="Laporan masalah" />
-      <div className="flex flex-col">
-        <div className="flex flex-wrap items-center gap-3 border-b border-gray-100 px-6 py-3">
+      <div className="list-card">
+        <div className="flex flex-wrap items-center gap-3 border-b border-gray-100 px-4 py-3">
           <div role="tablist" aria-label="Filter status" className="flex flex-wrap gap-2">
             {TABS.map((t) => (
               <button
@@ -152,7 +155,7 @@ export default function LaporanMasalah() {
             empty={error ? <span role="alert" className="text-red-600">{error}</span> : "Tidak ada laporan."}
           />
         </ScrollableTable>
-        <Pagination page={page} total={data?.total ?? 0} pageSize={20} onPageChange={setPage} />
+        <Pagination page={page} total={data?.total ?? 0} pageSize={pageSize} onPageChange={setPage} />
       </div>
 
       {selected && (

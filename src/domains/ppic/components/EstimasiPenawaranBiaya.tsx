@@ -3,6 +3,7 @@
 import { Button } from '@/components/ui/button';
 import { confirmAction } from '@/shared/components/ConfirmHost';
 import React, { useState } from 'react';
+import { useDirty, useUnsavedChanges } from '@/shared/hooks/useUnsavedChanges';
 import { useCan } from '@/domains/auth/user-context';
 import Link from 'next/link';
 import { useParams, usePathname } from 'next/navigation';
@@ -73,6 +74,8 @@ function FormEstimasi({ detail }: { detail: PenawaranDetail }) {
   const [formError, setFormError] = useState('');
   const [notice, setNotice] = useState('');
   const [busy, setBusy] = useState(false);
+  const { dirty, markSaved } = useDirty(form);
+  useUnsavedChanges(dirty);
   const canUpdate = useCan('penawaran-harga.update');
   // Publish saves first (PUT), so it needs the update permission as well
   const canPublish = useCan('penawaran-harga.publish') && canUpdate;
@@ -129,6 +132,7 @@ function FormEstimasi({ detail }: { detail: PenawaranDetail }) {
     }
     const result = await updatePenawaran(saved.id, formKePayload(form));
     setSaved(result);
+    markSaved();
     return result;
   };
 

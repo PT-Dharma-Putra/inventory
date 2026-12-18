@@ -1,6 +1,9 @@
 "use client";
 
 import DataTable from '@/shared/components/DataTable';
+import { useUrlFilter } from '@/shared/hooks/useUrlFilter';
+import FilterChip from '@/shared/components/FilterChip';
+import { usePageSize } from '@/shared/lib/use-page-size';
 import { Button } from '@/components/ui/button';
 import React, { useState } from 'react';
 import { useCan, useAuthUser } from '@/domains/auth/user-context';
@@ -14,7 +17,6 @@ import { useApiData } from '@/shared/lib/use-api-data';
 import DetailSheet from '@/shared/components/DetailSheet';
 import { useDetailParam } from "@/shared/hooks/useDetailParam";
 import DateFilter from '@/shared/components/DateFilter';
-import TableFooter from '@/shared/components/TableFooter';
 import StatusBadge, { type BadgeTone } from '@/shared/components/StatusBadge';
 import Pagination from '@/shared/components/Pagination';
 import ActionMenu from '@/shared/components/ActionMenu';
@@ -68,6 +70,7 @@ export default function DaftarPermintaanPembelianPPIC() {
 }
 
 export function DaftarPermintaanPembelian({ basePath = permintaan_pembelian_path, reviewMode = false }: { basePath?: string; reviewMode?: boolean }) {
+  const pageSize = usePageSize();
   const user = useAuthUser();
   const canCreate = useCan('purchase-request.create');
   const canView = useCan('approval.view');
@@ -78,18 +81,20 @@ export function DaftarPermintaanPembelian({ basePath = permintaan_pembelian_path
   const [filterDay, setFilterDay] = useState("");
   const [filterMonth, setFilterMonth] = useState("");
   const [filterYear, setFilterYear] = useState("");
+  // ?status=<ApprovalStatus> dari kartu dashboard.
+  const [statusFilter, setStatusFilter] = useUrlFilter<ApprovalStatus>('status', Object.keys(STATUS_LABEL));
 
   // Permintaan yang detailnya terbuka di panel kanan (diambil dari baris daftar, tanpa panggilan API baru).
   const { detailNo: detailId, show: setDetailId } = useDetailParam();
 
   const dateRange = toDateRange(filterDay, filterMonth, filterYear);
 
-  const filterKey = JSON.stringify([searchQuery, dateRange]);
+  const filterKey = JSON.stringify([searchQuery, dateRange, statusFilter]);
   const [pageState, setPageState] = useState({ key: filterKey, page: 1 });
   const page = pageState.key === filterKey ? pageState.page : 1;
   const setPage = (next: number) => setPageState({ key: filterKey, page: next });
   const { data: result, loading, error, reload } = useApiData(
-    () => listApprovals({ page, pageSize: 20, type: 'purchase-request', search: searchQuery.trim() || undefined, ...dateRange }),
+    () => listApprovals({ page, pageSize, type: 'purchase-request', search: searchQuery.trim() || undefined, status: statusFilter || undefined, ...dateRange }),
     `${filterKey}|${page}`,
     'Gagal memuat permintaan pembelian.',
   );
@@ -155,7 +160,7 @@ export function DaftarPermintaanPembelian({ basePath = permintaan_pembelian_path
   ];
 
   return (
-    <div className="-m-4 md:-m-6 flex flex-col animate-in fade-in duration-500">
+    <div className="list-card animate-in fade-in duration-500">
       <PageTitle
         title="Daftar permintaan pembelian"
         description={reviewMode ? 'Kelola dan tinjau permintaan pembelian sebelum diteruskan ke Purchasing.' : 'Kelola pengajuan permintaan pembelian barang.'}
@@ -180,9 +185,10 @@ export function DaftarPermintaanPembelian({ basePath = permintaan_pembelian_path
             onDayChange={setFilterDay} onMonthChange={setFilterMonth} onYearChange={setFilterYear}
             onReset={() => { setFilterDay(''); setFilterMonth(''); setFilterYear(''); }}
           />
+          {statusFilter && <FilterChip label={`Status: ${STATUS_LABEL[statusFilter].label}`} onClear={() => setStatusFilter('')} />}
       </ListToolbar>
 
-      {printError && <p role="alert" className="px-6 pt-4 text-sm text-red-600">{printError}</p>}
+      {printError && <p role="alert" className="px-4 pt-4 text-sm text-red-600">{printError}</p>}
 
       <div className="overflow-x-auto">
         <DataTable
@@ -223,8 +229,7 @@ export function DaftarPermintaanPembelian({ basePath = permintaan_pembelian_path
         />
       </div>
 
-      <Pagination page={page} pageSize={20} total={total} onPageChange={setPage} />
-      <TableFooter total={total} unit="permintaan" className="px-6 py-2" />
+      <Pagination page={page} pageSize={pageSize} total={total} onPageChange={setPage} />
 
       {detail && detail.payload && (
         <DetailSheet

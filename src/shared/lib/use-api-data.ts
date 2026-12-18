@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { ApiError } from "./api-client";
+import { usePageSize } from "./use-page-size";
 
 const cache = new Map<string, { at: number; promise: Promise<unknown> }>();
 
@@ -14,7 +15,10 @@ export function useApiData<T>(fetcher: () => Promise<T>, key: string, errorMessa
   const [nonce, setNonce] = useState(0);
   const [settled, setSettled] = useState<{ key: string; data?: T; error?: string }>({ key: "" });
   const fetcherRef = useRef(fetcher);
-  const fullKey = `${key}#${nonce}`;
+  // Ukuran halaman ikut kunci: mengubahnya memuat ulang daftar berpaginasi di server tanpa tiap halaman mengurusnya sendiri.
+  // Kunci berakhiran `|all` (daftar master yang dimuat utuh lalu dipaginasi di klien) dikecualikan.
+  const pageSize = usePageSize();
+  const fullKey = `${key}#${nonce}#${key.endsWith("|all") ? 0 : pageSize}`;
 
   useEffect(() => {
     fetcherRef.current = fetcher;

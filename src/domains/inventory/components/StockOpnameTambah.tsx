@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useMemo, useRef, useState } from 'react';
+import { useUnsavedChanges } from '@/shared/hooks/useUnsavedChanges';
 import { useDisableGlobalScan } from "@/domains/auth/global-scan";
 import { ArrowLeft, Camera, Trash2 } from 'lucide-react';
 import Link from 'next/link';
@@ -73,6 +74,7 @@ function FormIsi({ detail, base }: { detail: StockOpnameDetail; base: string }) 
   const filled = rows.filter((row) => row.jumlah !== '').length;
   const total = rows.length;
   const dirty = useMemo(() => rows.some((row) => (row.jumlah === '' ? null : toNum(row.jumlah)) !== (saved.get(row.itemId) ?? null) || row.keterangan.trim() !== (savedNotes.get(row.itemId) ?? '')), [rows, saved, savedNotes]);
+  useUnsavedChanges(dirty);
 
   const patchRow = (itemId: number, patch: Partial<FillRow>) => setRows((prev) => prev.map((row) => row.itemId === itemId ? { ...row, ...patch } : row));
 

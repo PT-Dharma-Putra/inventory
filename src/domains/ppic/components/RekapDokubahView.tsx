@@ -1,6 +1,7 @@
 "use client";
 
 import DatePicker from '@/shared/components/DatePicker';
+import { usePageSize } from '@/shared/lib/use-page-size';
 import { PIN_TINT, pin, ROW_IGNORE, TABLE, TD, TD_EMPTY, TH, THEAD, TR } from '@/shared/components/table-styles';
 import ListToolbar from '@/shared/components/ListToolbar';
 import ScrollableTable, { STICKY_HEAD_CLASS } from '@/shared/components/ScrollableTable';
@@ -38,6 +39,7 @@ type Props = {
 };
 
 export default function RekapDokubahView({ detailPath, showAnggaran = false, sortable = false }: Props) {
+  const pageSize = usePageSize();
   const router = useRouter();
   const [searchQuery, setSearchQuery] = useState('');
   const [showFilter, setShowFilter] = useState(false);
@@ -59,7 +61,7 @@ export default function RekapDokubahView({ detailPath, showAnggaran = false, sor
   const setPage = (next: number) => setPageState({ key: filterKey, page: next });
   // The list rows already carry the rupiah realisation, so no per-row detail calls.
   const { data: result, loading, error } = useApiData(
-    () => listDokubahRows({ ...filters, ...sortQuery, page, pageSize: 20 }),
+    () => listDokubahRows({ ...filters, ...sortQuery, page, pageSize }),
     `${filterKey}|${page}`,
     'Gagal memuat rekap Dokubah.',
   );
@@ -168,7 +170,7 @@ export default function RekapDokubahView({ detailPath, showAnggaran = false, sor
     : <th scope="col" {...at(n, TH, true)}>{label}</th>;
 
   return (
-    <div className="-m-4 md:-m-6 flex flex-col animate-in fade-in duration-500">
+    <div className="list-card animate-in fade-in duration-500">
       <PageTitle
         title="Rekap dokubah"
         actions={<>
@@ -179,7 +181,7 @@ export default function RekapDokubahView({ detailPath, showAnggaran = false, sor
 
       <dl className="grid grid-cols-1 md:grid-cols-3 gap-px bg-gray-100 border-b border-gray-100">
         {SUMMARY.map(([label, value, warn]) => (
-          <div key={label} className="bg-white px-6 py-3">
+          <div key={label} className="bg-white px-4 py-3">
             <dt className="text-sm text-gray-500">{label}</dt>
             <dd className={`text-base font-bold ${warn ? 'text-red-600' : 'text-gray-900'}`}>{value}</dd>
           </div>
@@ -197,7 +199,7 @@ export default function RekapDokubahView({ detailPath, showAnggaran = false, sor
       />
 
       {showFilter && (
-        <div className="flex flex-wrap items-end gap-4 px-6 py-3 border-b border-gray-100">
+        <div className="flex flex-wrap items-end gap-4 px-4 py-3 border-b border-gray-100">
           <div>
             <label className={LABEL}>Status SPK</label>
             <SelectField
@@ -291,7 +293,7 @@ export default function RekapDokubahView({ detailPath, showAnggaran = false, sor
           </tbody>
         </table>
       </ScrollableTable>
-      <Pagination page={page} pageSize={20} total={total} onPageChange={setPage} />
+      <Pagination page={page} pageSize={pageSize} total={total} onPageChange={setPage} />
     </div>
   );
 }

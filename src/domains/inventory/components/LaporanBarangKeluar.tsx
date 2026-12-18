@@ -12,7 +12,10 @@ import { ApiError } from '@/shared/lib/api-client';
 import { useApiData } from '@/shared/lib/use-api-data';
 import { fetchAllPagesResult } from '@/shared/lib/fetch-all';
 import ScrollableTable, { STICKY_HEAD_CLASS } from '@/shared/components/ScrollableTable';
-import TableFooter from '@/shared/components/TableFooter';
+import Pagination from '@/shared/components/Pagination';
+import { usePageSize } from '@/shared/lib/use-page-size';
+import { useClampPage, usePage } from '@/shared/lib/use-page';
+import { toast } from 'sonner';
 import SortableTh, { useSort } from '@/shared/components/SortableTh';
 import { ExportExcellButton, PrintPdfButton } from '@/shared/components/Tombol';
 import { cetakHtml } from '@/shared/lib/print-html';
@@ -43,6 +46,12 @@ function DetailRow({ label, children }: { label: string; children: React.ReactNo
     );
 }
 
+const qtyOf = (rows: OutboundRow[]) => rows.reduce((sum, trx) => sum + trx.lines.reduce((s, l) => s + l.qty, 0), 0);
+const toTableRows = (rows: OutboundRow[]) =>
+    rows.flatMap((trx, trxIndex) =>
+        trx.lines.map((line, lineIndex) => ({ trx, line, no: trxIndex + 1, firstLine: lineIndex === 0 })),
+    );
+
 export default function LaporanBarangKeluar() {
     const [searchQuery, setSearchQuery] = useState<string>('');
     const [filterPenerima, setFilterPenerima] = useState<'ALL' | RecipientType>('ALL');
@@ -62,11 +71,15 @@ export default function LaporanBarangKeluar() {
     const { sort, toggle, params: sortParams } = useSort();
     const filterKey = JSON.stringify({ ...filters, ...sortParams });
 
+    // Satu halaman dari server; cetak mengambil semua baris terfilter saat diklik.
+    const pageSize = usePageSize();
+    const [page, setPage] = usePage(filterKey);
     const { data: report, loading, error, reload } = useApiData(
-        () => fetchAllPagesResult((page, pageSize) => getOutboundReport({ ...filters, ...sortParams, page, pageSize })),
-        `${filterKey}|all`,
+        () => getOutboundReport({ ...filters, ...sortParams, page, pageSize }),
+        `${filterKey}|${page}`,
         'Gagal memuat laporan barang keluar.',
     );
+    useClampPage(page, report?.total ?? 0, pageSize, setPage);
 
     const handleExport = async () => {
         setExporting(true);
@@ -82,6 +95,17 @@ export default function LaporanBarangKeluar() {
 
     const handlePrintPdf = async () => {
         setActionError('');
+        const toastId = toast.loading(`Menyiapkan ${(report?.total ?? 0).toLocaleString('id-ID')} baris…`);
+        let rows: OutboundRow[];
+        try {
+            rows = (await fetchAllPagesResult((p, size) => getOutboundReport({ ...filters, ...sortParams, page: p, pageSize: size }))).rows;
+        } catch (err) {
+            toast.error(err instanceof Error ? err.message : 'Gagal menyiapkan cetak.', { id: toastId });
+            return;
+        }
+        toast.dismiss(toastId);
+        const tableRows = toTableRows(rows);
+        const totalQty = qtyOf(rows);
 
         const penerimaText = filterPenerima === 'ALL' ? 'Semua Penerima' : RECIPIENT_LABEL[filterPenerima];
         const periodeText = `${startDate ? formatDate(startDate) : '-'} s/d ${endDate ? formatDate(endDate) : '-'}`;
@@ -162,15 +186,8 @@ export default function LaporanBarangKeluar() {
     // report.summary ignores the recipient filter, report.total follows every filter, so the card uses total.
     const totalTransaksi = report?.total ?? 0;
     // The table shows one row per item line, the API returns one row per transaction.
-    const totalQty = rows.reduce((sum, trx) => sum + trx.lines.reduce((s, l) => s + l.qty, 0), 0);
-    const tableRows = rows.flatMap((trx, trxIndex) =>
-        trx.lines.map((line, lineIndex) => ({
-            trx,
-            line,
-            no: trxIndex + 1,
-            firstLine: lineIndex === 0,
-        })),
-    );
+    const totalQty = qtyOf(rows);
+    const tableRows = toTableRows(rows);
 
     const detail = useDetailParam();
     const nav = detailNav(rows, (r) => r.id, detail.detailId);
@@ -184,7 +201,7 @@ export default function LaporanBarangKeluar() {
     const at = (i: number, cls = '', head = false) => ({ className: cn(cls, P(i, head).className), style: P(i, head).style });
 
     return (
-        <div className="-m-4 md:-m-6 flex flex-col animate-in fade-in duration-500">
+        <div className="list-card animate-in fade-in duration-500">
             <PageTitle title="Rekap barang keluar" description="Arsip pencatatan riwayat pengeluaran fisik barang dari gudang."
             actions={<>
           <ExportExcellButton iconOnly onClick={handleExport} disabled={exporting || loading || rows.length === 0} />
@@ -192,7 +209,7 @@ export default function LaporanBarangKeluar() {
         </>}
             />
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 px-6 py-4 border-b border-gray-100">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 px-4 py-4 border-b border-gray-100">
                 <div className="flex items-center gap-3">
                     <div className="w-10 h-10 rounded-lg bg-primary-tint text-primary flex items-center justify-center shrink-0">
                         <PackageMinus className="w-5 h-5" />
@@ -209,9 +226,9 @@ export default function LaporanBarangKeluar() {
                         <Layers className="w-5 h-5" />
                     </div>
                     <div className="min-w-0">
-                        <p className="text-xs font-semibold text-gray-500">Total Volume Keluar</p>
+                        <p className="text-xs font-semibold text-gray-500">Volume Keluar (halaman ini)</p>
                         <p className="text-lg font-bold text-gray-900 mt-0.5 tabular-nums">{totalQty.toLocaleString('id-ID')} Qty</p>
-                        <p className="text-xs text-gray-400 mt-0.5">Akumulasi qty dari transaksi terfilter</p>
+                        <p className="text-xs text-gray-400 mt-0.5">Qty transaksi pada halaman yang tampil</p>
                     </div>
                 </div>
             </div>
@@ -253,7 +270,7 @@ export default function LaporanBarangKeluar() {
                     </ListToolbar>
 
                 {actionError && (
-                    <div role="alert" className="mx-6 mt-4 p-3 rounded-lg bg-red-50 border border-red-100 text-sm text-red-600 flex items-center gap-2">
+                    <div role="alert" className="mx-4 mt-4 p-3 rounded-lg bg-red-50 border border-red-100 text-sm text-red-600 flex items-center gap-2">
                         <AlertCircle className="w-4 h-4 shrink-0" />
                         <span>{actionError}</span>
                     </div>
@@ -338,7 +355,7 @@ export default function LaporanBarangKeluar() {
                 </table>
                 </ScrollableTable>
 
-                <TableFooter total={report?.total ?? rows.length} unit="transaksi" className="px-6 py-2" />
+                <Pagination page={page} pageSize={pageSize} total={report?.total ?? 0} onPageChange={setPage} />
             </div>
 
             {selectedDetail && (

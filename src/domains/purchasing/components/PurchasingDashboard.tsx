@@ -17,12 +17,12 @@ const REKAP = "/dashboard/purchasing/laporan/rekap-pembelian";
 
 function PendingCard() {
   const { data, error } = useApiData(listSiapPurchasing, "purchasing-siap-po", "Gagal memuat permintaan pembelian yang siap diproses.", 1000);
-  return <StatCard label="Siap diproses" value={data?.length} error={error} href={REKAP} hint="Sudah disetujui PPIC" />;
+  return <StatCard label="Siap diproses" value={data?.length} error={error} href={`${REKAP}?status=pending`} hint="Sudah disetujui PPIC" />;
 }
 
 function BelumPoCard() {
   const { data, error } = useApiData(countApprovedWithoutPo, "belum-po");
-  return <StatCard label="Disetujui, belum dibuat PO" value={data} error={error} href={REKAP} hint="Siap dibuatkan PO" />;
+  return <StatCard label="Disetujui, belum dibuat PO" value={data} error={error} href={`${REKAP}?status=approved`} hint="Siap dibuatkan PO" />;
 }
 
 function PoBulanIniCard() {

@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { useUrlFilter } from '@/shared/hooks/useUrlFilter';
+import { usePageSize } from '@/shared/lib/use-page-size';
 import { RotateCw } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -37,7 +39,8 @@ export default function PengajuanEditBarangKeluar() {
 
 // Dipakai juga oleh PPIC, yang tidak punya halaman riwayat.
 export function DaftarPengajuanEdit({ riwayatHref }: { riwayatHref?: string }) {
-  const [status, setStatus] = useState<OutboundEditRequest["status"] | "">("PENDING");
+  const pageSize = usePageSize();
+  const [status, setStatus] = useUrlFilter<OutboundEditRequest["status"]>("status", Object.keys(statuses), "PENDING");
   const [page, setPage] = useState(1);
   const [busy, setBusy] = useState<number | null>(null);
   const acting = useRef(false);
@@ -47,7 +50,7 @@ export function DaftarPengajuanEdit({ riwayatHref }: { riwayatHref?: string }) {
   // Pengajuan yang terbuka di panel kanan (diambil dari baris daftar, tanpa panggilan API baru).
   const { detailNo: detailId, show: setDetailId } = useDetailParam();
   const { data, loading, error, reload } = useApiData(
-    () => listOutboundEditRequests({ page, pageSize: 20, status: status || undefined }),
+    () => listOutboundEditRequests({ page, pageSize, status: status || undefined }),
     `${page}|${status}`,
     "Gagal memuat pengajuan edit barang keluar.",
   );
@@ -93,12 +96,12 @@ export function DaftarPengajuanEdit({ riwayatHref }: { riwayatHref?: string }) {
   };
 
   return (
-    <div className="-m-4 md:-m-6 flex flex-col">
+    <div className="list-card">
       <PageTitle
         title="Pengajuan edit barang keluar"
         description="Pengajuan dibuat maksimal 24 jam setelah transaksi dicatat. Persetujuan memberi admin pengaju izin untuk satu kali penyimpanan perubahan, dengan riwayat sebelum dan sesudah edit."
       />
-      <div className="flex flex-wrap items-center gap-3 border-b border-gray-100 px-6 py-3">
+      <div className="flex flex-wrap items-center gap-3 border-b border-gray-100 px-4 py-3">
         <label htmlFor="pengajuan-edit-status" className="text-sm text-gray-800">
           Status
         </label>
@@ -125,12 +128,12 @@ export function DaftarPengajuanEdit({ riwayatHref }: { riwayatHref?: string }) {
         </div>
       </div>
       {actionError && !detail && (
-        <p role="alert" className="mx-6 mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-600">
+        <p role="alert" className="mx-4 mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-600">
           {actionError}
         </p>
       )}
       {message && (
-        <p role="status" className="mx-6 mt-4 rounded-lg bg-green-50 p-3 text-sm text-green-700">
+        <p role="status" className="mx-4 mt-4 rounded-lg bg-green-50 p-3 text-sm text-green-700">
           {message}
         </p>
       )}
@@ -163,7 +166,7 @@ export function DaftarPengajuanEdit({ riwayatHref }: { riwayatHref?: string }) {
           empty={error ? <span role="alert" className="text-red-600">{error}</span> : "Tidak ada pengajuan edit."}
         />
       </ScrollableTable>
-      <Pagination page={page} total={data?.total ?? 0} pageSize={20} onPageChange={setPage} />
+      <Pagination page={page} total={data?.total ?? 0} pageSize={pageSize} onPageChange={setPage} />
 
       {detail && (
         <DetailSheet

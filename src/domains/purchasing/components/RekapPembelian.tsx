@@ -1,12 +1,14 @@
 "use client";
 
 import SelectField from '@/shared/components/SelectField';
+import { useUrlFilter } from '@/shared/hooks/useUrlFilter';
+import FilterChip from '@/shared/components/FilterChip';
+import { usePageSize } from '@/shared/lib/use-page-size';
 import React, { useState } from 'react';
 import Link from 'next/link';
 import DataTable from '@/shared/components/DataTable';
 import { buttonVariants } from '@/components/ui/button';
 import { FilterToggle } from '@/domains/inventory/components/data-barang/DataBarangToolbar';
-import TableFooter from '@/shared/components/TableFooter';
 import DateFilter from '@/shared/components/DateFilter';
 import { toDateRange } from '@/domains/inventory/date';
 import Pagination from '@/shared/components/Pagination';
@@ -14,7 +16,7 @@ import { LineTable } from '@/shared/components/LineTable';
 import ListRingkas from '@/shared/components/ListRingkas';
 import { useApiData } from '@/shared/lib/use-api-data';
 import { usePage } from '@/shared/lib/use-page';
-import { fetchPermintaanList, type StatusPermintaan } from '@/domains/ppic/data/pembelian';
+import { fetchPermintaanList, STATUS_LABEL, type StatusPermintaan } from '@/domains/ppic/data/pembelian';
 import { lihatPermintaanPath } from '@/domains/purchasing/data/pembelian';
 import { listPurchaseOrders } from '@/domains/purchasing/api';
 import type { PurchaseOrder } from '@/domains/purchasing/types';
@@ -64,17 +66,20 @@ export function RekapPembelianReport({
   splitRequestColumns?: boolean;
   showFilters?: boolean;
 }) {
+  const pageSize = usePageSize();
   const [searchQuery, setSearchQuery] = useState('');
   const [showFilter, setShowFilter] = useState(false);
   const [day, setDay] = useState('');
   const [month, setMonth] = useState('');
   const [year, setYear] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
+  // ?status=<ApprovalStatus> dari kartu dashboard; disaring di server.
+  const [apiStatus, setApiStatus] = useUrlFilter<ApprovalStatus>('status', Object.keys(STATUS_TONE));
   const [arrivalFilter, setArrivalFilter] = useState('');
   const range = toDateRange(day, month, year);
   const activeCount = [day, month, year, statusFilter, arrivalFilter].filter(Boolean).length;
   const search = searchQuery.trim();
-  const filterKey = JSON.stringify([search, range, statusFilter, arrivalFilter]);
+  const filterKey = JSON.stringify([search, range, statusFilter, arrivalFilter, apiStatus]);
   const [page, setPage] = usePage(filterKey);
   // API tidak bisa menyaring kedatangan, dan status mentahnya beda dengan label tampilan,
   // jadi kedua filter itu memuat semua permintaan lalu disaring di sini.
@@ -82,8 +87,8 @@ export function RekapPembelianReport({
   const localFilter = Boolean(statusFilter || arrivalFilter);
   const { data: result, loading, error } = useApiData(
     async () => {
-      if (!localFilter) return fetchPermintaanList({ page, search, ...range });
-      let rows = await fetchAllPages((p, pageSize) => fetchPermintaanList({ page: p, pageSize, search, ...range }));
+      if (!localFilter) return fetchPermintaanList({ page, pageSize, search, status: apiStatus || undefined, ...range });
+      let rows = await fetchAllPages((p, pageSize) => fetchPermintaanList({ page: p, pageSize, search, status: apiStatus || undefined, ...range }));
       if (statusFilter) rows = rows.filter((item) => item.status === statusFilter);
       if (arrivalFilter) {
         const pos = await fetchAllPages((p, pageSize) => listPurchaseOrders({ page: p, pageSize }));
@@ -95,7 +100,7 @@ export function RekapPembelianReport({
     'Gagal memuat rekap pembelian.',
   );
   const total = result?.total ?? 0;
-  const filteredData = (localFilter ? result?.rows.slice((page - 1) * 20, page * 20) : result?.rows) ?? [];
+  const filteredData = (localFilter ? result?.rows.slice((page - 1) * pageSize, page * pageSize) : result?.rows) ?? [];
   type PermintaanRow = (typeof filteredData)[number];
 
   const idKey = filteredData.map((item) => item.id).join(',');
@@ -113,16 +118,18 @@ export function RekapPembelianReport({
   );
 
   return (
-    <div className="-m-4 md:-m-6 flex flex-col animate-in fade-in duration-500">
+    <div className="flex flex-col animate-in fade-in duration-500">
       <PageTitle title="Daftar permintaan pembelian" description="Kelola pengajuan permintaan pembelian barang." />
 
-      <div className="flex flex-col">
+      <div className="list-card">
         <ListToolbar
           searchValue={searchQuery}
           onSearchChange={setSearchQuery}
           searchLabel="Cari pembelian"
           actions={showFilters ? <FilterToggle open={showFilter} count={activeCount} onToggle={() => setShowFilter((v) => !v)} /> : undefined}
-        />
+        >
+          {apiStatus && <FilterChip label={`Status: ${STATUS_LABEL[apiStatus]}`} onClear={() => setApiStatus('')} />}
+        </ListToolbar>
 
         {showFilters && showFilter && (
           <ListToolbar>
@@ -179,8 +186,7 @@ export function RekapPembelianReport({
             ]}
           />
         </div>
-        <Pagination page={page} pageSize={20} total={total} onPageChange={setPage} />
-        <TableFooter total={total} unit="permintaan" className="px-6 py-2" />
+        <Pagination page={page} pageSize={pageSize} total={total} onPageChange={setPage} />
       </div>
     </div>
   );

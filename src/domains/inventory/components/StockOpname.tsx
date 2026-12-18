@@ -17,7 +17,9 @@ import SortableTh, { useSort } from '@/shared/components/SortableTh';
 import DateFilter from '@/shared/components/DateFilter';
 import ScrollableTable, { STICKY_HEAD_CLASS } from '@/shared/components/ScrollableTable';
 import SelectAllCheckbox from '@/shared/components/SelectAllCheckbox';
-import TableFooter from '@/shared/components/TableFooter';
+import Pagination from '@/shared/components/Pagination';
+import { usePageSize } from '@/shared/lib/use-page-size';
+import { useClampPage, usePage } from '@/shared/lib/use-page';
 import SelectionBanner from '@/shared/components/SelectionBanner';
 import Modal from '@/shared/components/Modal';
 import RowActions from '@/shared/components/RowActions';
@@ -64,13 +66,17 @@ export function StockOpnameList({ basePath, mode }: Props) {
 
   const filterKey = JSON.stringify([searchQuery, filterMonth, filterYear, sortParams]);
   const selection = useSelection<{ id: number }>();
+  const pageSize = usePageSize();
+  const [page, setPage] = usePage(filterKey);
+  const listParams = { search: searchQuery || undefined, month: filterMonth ? Number(filterMonth) : undefined, year: filterYear ? Number(filterYear) : undefined, ...sortParams };
   const { data: result, loading, error, reload } = useApiData(
-    () => fetchAllPagesResult((page, pageSize) => listStockOpname({ page, pageSize, search: searchQuery || undefined, month: filterMonth ? Number(filterMonth) : undefined, year: filterYear ? Number(filterYear) : undefined, ...sortParams })),
-    `${filterKey}|all`,
+    () => listStockOpname({ page, pageSize, ...listParams }),
+    `${filterKey}|${page}`,
     'Gagal memuat data stok opname.',
   );
   const rows = result?.rows ?? [];
   const total = result?.total ?? 0;
+  useClampPage(page, total, pageSize, setPage);
   const allSelected = selection.allSelected(rows);
 
   const handleExportExcel = async () => {
@@ -78,7 +84,7 @@ export function StockOpnameList({ basePath, mode }: Props) {
     setActionError("");
     try {
       const XLSX = await import("xlsx");
-      const ids = selection.size > 0 ? [...selection.map.keys()] : rows.map((row) => row.id);
+      const ids = selection.size > 0 ? [...selection.map.keys()] : (await fetchAllPagesResult((p, size) => listStockOpname({ page: p, pageSize: size, ...listParams }))).rows.map((row) => row.id);
       const details = await mapConcurrent(ids, 4, (id) => getStockOpname(id));
       const headers = ["No", "Kode Barang", "Nama Barang", "Satuan", "Kategori", "Status", "Jumlah di Sistem", "Jumlah Fisik", "Selisih", "Keterangan"];
       const workbook = XLSX.utils.book_new();
@@ -166,7 +172,7 @@ export function StockOpnameList({ basePath, mode }: Props) {
   const at = (i: number, cls = '', head = false) => ({ className: cn(cls, P(i, head).className), style: P(i, head).style });
 
   return (
-    <div className="-m-4 md:-m-6 flex flex-col animate-in fade-in duration-500">
+    <div className="flex flex-col animate-in fade-in duration-500">
       <PageTitle title="Data stok opname" description={mode === 'ppic' ? 'Buka periode opname dan pantau pengisian Gudang.' : 'Isi jumlah fisik untuk opname yang dibuka PPIC.'}
         actions={<>
           <ExportExcellButton iconOnly onClick={handleExportExcel} disabled={loading || rows.length === 0} />
@@ -178,7 +184,7 @@ export function StockOpnameList({ basePath, mode }: Props) {
         </>}
       />
 
-      <div className="flex flex-col">
+      <div className="list-card">
         <DataBarangToolbar
           searchValue={searchQuery}
           onSearchChange={setSearchQuery}
@@ -187,8 +193,8 @@ export function StockOpnameList({ basePath, mode }: Props) {
         />
 
         {showFilter && <DateFilter day={filterDay} month={filterMonth} year={filterYear} onDayChange={setFilterDay} onMonthChange={setFilterMonth} onYearChange={setFilterYear} onReset={() => { setFilterDay(''); setFilterMonth(''); setFilterYear(''); }} showDay={false} />}
-        <SelectionBanner count={selection.size} onClear={selection.clear} className="mx-6" />
-        {(actionError || (error && !loading)) && <p role="alert" className="px-6 pt-3 text-sm text-red-500">{actionError || error}</p>}
+        <SelectionBanner count={selection.size} onClear={selection.clear} className="mx-4" />
+        {(actionError || (error && !loading)) && <p role="alert" className="px-4 pt-3 text-sm text-red-500">{actionError || error}</p>}
 
         <ScrollableTable ariaLabel="Tabel stok opname" reserve={40}>
           <table className={cn(TABLE, 'whitespace-nowrap')}>
@@ -206,7 +212,7 @@ export function StockOpnameList({ basePath, mode }: Props) {
             </thead>
             <tbody>
               {loading && <tr><td colSpan={6} className={TD_EMPTY}>Memuat data...</td></tr>}
-              {!loading && error && <tr><td colSpan={6} className="px-6 py-10 text-center text-red-500">{error}</td></tr>}
+              {!loading && error && <tr><td colSpan={6} className="px-4 py-10 text-center text-red-500">{error}</td></tr>}
               {!loading && !error && rows.map((item, rowIndex) => {
                 const terbuka = expanded.has(item.id);
                 const warna = terbuka || selection.isSelected(item.id) ? PIN_TINT : rowIndex % 2 === 1 ? PIN_ZEBRA : undefined;
@@ -270,11 +276,11 @@ export function StockOpnameList({ basePath, mode }: Props) {
                 </React.Fragment>
                 );
               })}
-              {!loading && !error && rows.length === 0 && <tr><td colSpan={6} className="px-6 py-10 text-center text-gray-400 italic">Data tidak ditemukan untuk filter tersebut.</td></tr>}
+              {!loading && !error && rows.length === 0 && <tr><td colSpan={6} className="px-4 py-10 text-center text-gray-400 italic">Data tidak ditemukan untuk filter tersebut.</td></tr>}
             </tbody>
           </table>
         </ScrollableTable>
-        <TableFooter total={total} unit="stok opname" className="px-6 py-2" />
+        <Pagination page={page} pageSize={pageSize} total={total} onPageChange={setPage} />
       </div>
 
       {showOpen && (

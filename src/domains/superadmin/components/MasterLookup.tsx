@@ -1,6 +1,7 @@
 "use client";
 
 import DataTable, { type Column } from "@/shared/components/DataTable";
+import { usePageSize } from '@/shared/lib/use-page-size';
 import ListToolbar from "@/shared/components/ListToolbar";
 import ScrollableTable from "@/shared/components/ScrollableTable";
 import DetailSheet from "@/shared/components/DetailSheet";
@@ -46,7 +47,7 @@ export default function MasterLookup({ config }: { config: LookupConfig }) {
   const edit = useBatchEdit();
   const { sort, toggle, params: sortParams } = useSort();
   const [page, setPage] = useState(1);
-  const pageSize = 20;
+  const pageSize = usePageSize();
   const [search, setSearch] = useState("");
   const { data, loading, error, reload } = useApiData(
     () => list({ search: search.trim() || undefined, page, pageSize, ...sortParams }),
@@ -162,7 +163,7 @@ export default function MasterLookup({ config }: { config: LookupConfig }) {
   ];
 
   return (
-    <div className="-m-4 md:-m-6 flex flex-col animate-in fade-in duration-500">
+    <div className="list-card animate-in fade-in duration-500">
       <PageTitle title={title} description={`Daftar ${singular.toLowerCase()} yang bisa dipilih pada data barang.`}
         actions={canCreate ? (
           <Button onClick={() => setOpen(true)} className="h-9 font-semibold">
@@ -185,7 +186,7 @@ export default function MasterLookup({ config }: { config: LookupConfig }) {
         </>}
       />
 
-      {actionError && <div className="mx-6 mt-4 p-3 bg-red-50 text-red-600 text-sm rounded-lg">{actionError}</div>}
+      {actionError && <div className="mx-4 mt-4 p-3 bg-red-50 text-red-600 text-sm rounded-lg">{actionError}</div>}
 
       <ScrollableTable ariaLabel={`Tabel ${singular.toLowerCase()}`} reserve={80}>
         <DataTable<ItemLookup>

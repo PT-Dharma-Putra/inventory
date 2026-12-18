@@ -4,6 +4,7 @@ import { FIELD_GRID, INPUT, FORM_ERROR, FORM_FOOTER, LABEL, LINE_INPUT, LINE_TAB
 import DatePicker from '@/shared/components/DatePicker';
 import { Button } from '@/components/ui/button';
 import { useState } from 'react';
+import { useDirty, useUnsavedChanges } from '@/shared/hooks/useUnsavedChanges';
 import { useCan } from '@/domains/auth/user-context';
 import NoPermission from './NoPermission';
 import Link from 'next/link';
@@ -35,6 +36,8 @@ export default function BuatDokubahPPIC() {
   const [rows, setRows] = useState<BahanRow[]>(() => Array.from({ length: JUMLAH_BARIS_AWAL }, () => ({ ...emptyRow })));
   const [formError, setFormError] = useState('');
   const [saving, setSaving] = useState(false);
+  const { dirty, markSaved } = useDirty({ form, rows });
+  useUnsavedChanges(dirty);
   const spk = useSpkSearch(form.noSpk);
 
   const handleRowChange = (index: number, field: keyof BahanRow, value: string) => {
@@ -91,6 +94,7 @@ export default function BuatDokubahPPIC() {
           keterangan: '',
         })),
       });
+      markSaved();
       router.replace(dokubah_path);
     } catch (err) {
       setFormError(err instanceof ApiError ? err.message : 'Gagal menyimpan Dokubah.');

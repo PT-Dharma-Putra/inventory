@@ -1,4 +1,4 @@
-import type { FormEvent } from 'react';
+import { useRef, type FormEvent } from 'react';
 import Modal from '@/shared/components/Modal';
 import SearchableSelect from '@/shared/components/SearchableSelect';
 import type { Location } from '@/domains/inventory/types';
@@ -17,6 +17,7 @@ type Common = {
 
 function LokasiForm({ locations, value, onChange, onSave, onClose, saving, error, submitLabel, children }: Common & { submitLabel: string; children?: React.ReactNode }) {
   const submit = (e: FormEvent) => { e.preventDefault(); onSave(); };
+  const saveRef = useRef<HTMLButtonElement>(null);
   return (
     <form onSubmit={submit} noValidate>
       <fieldset disabled={saving} className="min-w-0 border-0 p-0 m-0">
@@ -29,13 +30,15 @@ function LokasiForm({ locations, value, onChange, onSave, onClose, saving, error
           aria-label="Lokasi"
           emptyText="Lokasi tidak ditemukan"
           autoFocus
+          // Setelah memilih, fokus ke Simpan: Enter sekali lagi langsung menyimpan.
+          onPicked={() => saveRef.current?.focus()}
           className={INPUT}
         />
         {children}
         {error && <div role="alert" className={`${FORM_ERROR} mt-4 mb-0`}>{error}</div>}
         <div className={`${FORM_FOOTER} mt-6`}>
           <Button type="button" variant="outline" onClick={onClose}>Batal</Button>
-          <Button type="submit" disabled={saving}>{saving ? 'Menyimpan...' : submitLabel}</Button>
+          <Button ref={saveRef} type="submit" disabled={saving}>{saving ? 'Menyimpan...' : submitLabel}</Button>
         </div>
       </fieldset>
     </form>
@@ -43,9 +46,9 @@ function LokasiForm({ locations, value, onChange, onSave, onClose, saving, error
 }
 
 // Tambah/edit lokasi satu barang.
-export function LokasiModal({ itemName, ...common }: Common & { itemName: string }) {
+export function LokasiModal({ itemName, hasLocation = false, ...common }: Common & { itemName: string; hasLocation?: boolean }) {
   return (
-    <Modal title={`Tambah lokasi · ${itemName}`} onClose={() => { if (!common.saving) common.onClose(); }}>
+    <Modal title={`${hasLocation ? 'Ubah' : 'Tambah'} lokasi · ${itemName}`} onClose={() => { if (!common.saving) common.onClose(); }}>
       <LokasiForm {...common} submitLabel="Simpan" />
     </Modal>
   );

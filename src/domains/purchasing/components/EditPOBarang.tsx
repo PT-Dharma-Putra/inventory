@@ -2,6 +2,7 @@
 
 import { Button, buttonVariants } from '@/components/ui/button';
 import { useRef, useState } from 'react';
+import { useDirty, useUnsavedChanges } from '@/shared/hooks/useUnsavedChanges';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
@@ -71,6 +72,8 @@ function FormEditPO({ po }: { po: PurchaseOrder }) {
   const [saving, setSaving] = useState(false);
   const submitting = useRef(false);
   const [saved, setSaved] = useState<PurchaseOrder | null>(null);
+  const { dirty, markSaved } = useDirty({ tanggal, pic, lines, ppn, jasa });
+  useUnsavedChanges(dirty);
   const [submittingPo, setSubmittingPo] = useState(false);
   const [submitError, setSubmitError] = useState('');
   const numericLines: PurchaseOrderLineInput[] = lines.map((line) => ({
@@ -102,6 +105,7 @@ function FormEditPO({ po }: { po: PurchaseOrder }) {
     try {
       const updated = await updatePurchaseOrder(po.id, { tanggalPo: tanggal, picSupplier: pic.trim(), barang: orderLines.map((line) => ({ ...line, kodeBarang: line.kodeBarang.trim(), namaBarang: line.namaBarang.trim(), satuan: line.satuan.trim() })), persenPpn, jasa: Number(jasa) });
       setSaved(updated);
+      markSaved();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Gagal menyimpan perubahan PO.');
     } finally {

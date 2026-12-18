@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from 'react';
+import { usePageSize } from '@/shared/lib/use-page-size';
 import Link from 'next/link';
 import { Eye, Plus } from 'lucide-react';
 import DataBarangToolbar, { FilterToggle } from '../data-barang/DataBarangToolbar';
@@ -11,7 +12,7 @@ import { useApiData } from '@/shared/lib/use-api-data';
 import { useCan } from '@/domains/auth/user-context';
 import DateFilter from '@/shared/components/DateFilter';
 import ScrollableTable from '@/shared/components/ScrollableTable';
-import TableFooter from '@/shared/components/TableFooter';
+import Pagination from '@/shared/components/Pagination';
 import StatusBadge from '@/shared/components/StatusBadge';
 import DataTable from '@/shared/components/DataTable';
 import PageTitle from '@/shared/components/PageTitle';
@@ -27,7 +28,7 @@ export function PemutihanStokList({ basePath, mode }: { basePath: string; mode: 
   const [year, setYear] = useState('');
   const [showFilter, setShowFilter] = useState(false);
   const [page, setPage] = useState(1);
-  const pageSize = 20;
+  const pageSize = usePageSize();
   const key = JSON.stringify([search, month, year, page]);
   const { data, loading, error } = useApiData(
     () => listStockReconciliations({ page, pageSize, search: search.trim() || undefined, month: month ? Number(month) : undefined, year: year ? Number(year) : undefined }),
@@ -39,14 +40,14 @@ export function PemutihanStokList({ basePath, mode }: { basePath: string; mode: 
   const actionError = error;
 
   return (
-    <div className="-m-4 md:-m-6 flex flex-col animate-in fade-in duration-500">
+    <div className="flex flex-col animate-in fade-in duration-500">
       <PageTitle title="Pemutihan stok" description={mode === 'ppic' ? 'Tinjau selisih opname lalu posting pemutihan.' : 'Lihat pemutihan yang sudah diposting.'}
         actions={mode === 'ppic' && canCreate ? (
           <Link href={`${basePath}/transaksi/pemutihan-stok/baru`} className="inline-flex h-9 items-center gap-2 rounded-lg bg-primary px-3 text-sm font-medium text-white hover:bg-primary/90"><Plus className="w-4 h-4" />Buat Pemutihan</Link>
         ) : undefined}
       />
 
-      <div className="flex flex-col">
+      <div className="list-card">
         <DataBarangToolbar
           searchValue={search}
           onSearchChange={(value) => { setSearch(value); setPage(1); }}
@@ -54,7 +55,7 @@ export function PemutihanStokList({ basePath, mode }: { basePath: string; mode: 
           filter={<FilterToggle open={showFilter} count={[month, year].filter(Boolean).length} onToggle={() => setShowFilter((v) => !v)} />}
         />
         {showFilter && <DateFilter day="" month={month} year={year} onDayChange={() => undefined} onMonthChange={(v) => { setMonth(v); setPage(1); }} onYearChange={(v) => { setYear(v); setPage(1); }} onReset={() => { setMonth(''); setYear(''); setPage(1); }} showDay={false} />}
-        {actionError && <p role="alert" className="px-6 pt-3 text-sm text-red-600">{actionError}</p>}
+        {actionError && <p role="alert" className="px-4 pt-3 text-sm text-red-600">{actionError}</p>}
 
         <ScrollableTable ariaLabel="Tabel pemutihan stok" reserve={40}>
           <DataTable
@@ -88,7 +89,7 @@ export function PemutihanStokList({ basePath, mode }: { basePath: string; mode: 
             ]}
           />
         </ScrollableTable>
-        <TableFooter total={total} unit="pemutihan" className="px-6 py-2" />
+        <Pagination page={page} pageSize={pageSize} total={total} onPageChange={setPage} />
       </div>
     </div>
   );

@@ -1,3 +1,4 @@
+import { pickOption } from '@/test/pick-option';
 import { afterEach, describe, it, expect, vi } from 'vitest';
 import { render, screen, waitFor, fireEvent, within } from '@testing-library/react';
 import { fail, installFakeApi, paged } from '@/test/fake-api';
@@ -38,9 +39,8 @@ const rowAction = (name: string, label: string) => {
 async function ubahKategori(kategori: string) {
   await screen.findByText('Barang 1');
   fireEvent.click(screen.getByText('Mode edit'));
-  await waitFor(() => expect(screen.getByRole('option', { name: kategori })).not.toBeNull());
-  fireEvent.change(screen.getByLabelText('Kategori Barang 1'), { target: { value: kategori } });
-  fireEvent.click(screen.getByText('Simpan (1)'));
+  await pickOption('Kategori Barang 1', kategori);
+  fireEvent.click(await screen.findByText('Simpan (1)'));
 }
 
 describe('DataBarang superadmin: kolom harga', () => {
@@ -171,7 +171,7 @@ describe('DataBarang superadmin: detail penerimaan', () => {
   it('tidak membuka panel saat latar pratinjau foto diklik', async () => {
     setup({}, {}, { rows: [{ ...item, photo: { thumb: '/thumb.jpg', display: '/display.jpg' } }] });
     await screen.findByText('Barang 1');
-    fireEvent.click(screen.getByRole('button', { name: 'Foto Barang 1: lihat atau ganti' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Foto Barang 1: lihat, ganti, atau hapus' }));
     fireEvent.click(await screen.findByRole('menuitem', { name: 'Lihat foto' }));
     fireEvent.click(screen.getByRole('dialog', { name: 'Foto Barang 1' }));
     expect(screen.queryByRole('dialog', { name: 'Foto Barang 1' })).toBeNull();
@@ -212,7 +212,7 @@ describe('DataBarang superadmin: pilih semua barang', () => {
 describe('DataBarang superadmin: Hapus Semua (sementara)', () => {
   afterEach(() => vi.restoreAllMocks());
 
-  it('butuh ketik HAPUS SEMUA, menghapus semua halaman dan melewati barang yang dipakai transaksi', async () => {
+  it('butuh konfirmasi ketik HAPUS, menghapus semua halaman dan melewati barang yang dipakai transaksi', async () => {
     const item2 = { ...item, id: 2, code: 'LEM014', name: 'Barang 2' };
     const api = setup({}, {
       'GET /api/v1/items': (r: { query: URLSearchParams }) =>
@@ -221,13 +221,12 @@ describe('DataBarang superadmin: Hapus Semua (sementara)', () => {
       'DELETE /api/v1/items/2': fail(409, 'Still in use by other data'),
     });
     await screen.findByText('Barang 1');
-    const prompt = vi.spyOn(window, 'prompt').mockReturnValue('hapus');
+    vi.mocked(confirmAction).mockResolvedValueOnce(false);
     fireEvent.click(screen.getByRole('button', { name: 'Hapus semua (2)' }));
-    expect(prompt).toHaveBeenCalled();
+    expect(confirmAction).toHaveBeenCalledWith(expect.objectContaining({ typeToConfirm: 'HAPUS' }));
     await new Promise((r) => setTimeout(r, 0));
     expect(api.calls('DELETE /api/v1/items/1')).toHaveLength(0);
 
-    prompt.mockReturnValue('HAPUS SEMUA');
     fireEvent.click(screen.getByRole('button', { name: 'Hapus semua (2)' }));
     expect(await screen.findByText('1 barang dihapus. 1 barang dilewati karena sudah dipakai transaksi.')).not.toBeNull();
     expect(api.calls('DELETE /api/v1/items/1')).toHaveLength(1);

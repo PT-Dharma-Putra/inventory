@@ -1,6 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
+import { usePageSize } from '@/shared/lib/use-page-size';
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { CheckCheck } from "lucide-react";
@@ -13,9 +14,9 @@ import type { Notification } from "../types";
 import NotificationItem from "./NotificationItem";
 import PageTitle from '@/shared/components/PageTitle';
 
-const PAGE_SIZE = 20;
 
 export default function Notifications() {
+  const pageSize = usePageSize();
   const router = useRouter();
   const [unreadOnly, setUnreadOnly] = useState(false);
   const [page, setPage] = usePage(String(unreadOnly));
@@ -23,13 +24,13 @@ export default function Notifications() {
   const [actionError, setActionError] = useState("");
   const submitting = useRef(false);
   const { data, loading, error, reload } = useApiData(
-    () => listNotifications({ page, pageSize: PAGE_SIZE, ...(unreadOnly ? { unreadOnly: true } : {}) }),
+    () => listNotifications({ page, pageSize: pageSize, ...(unreadOnly ? { unreadOnly: true } : {}) }),
     `notifications:${page}:${unreadOnly}`,
     "Gagal memuat notifikasi.",
   );
   const total = data?.total ?? 0;
   const unreadCount = data?.unreadCount ?? 0;
-  useClampPage(page, total, PAGE_SIZE, setPage);
+  useClampPage(page, total, pageSize, setPage);
 
   useEffect(() => {
     const onChanged = () => reload();
@@ -79,10 +80,10 @@ export default function Notifications() {
   };
 
   return (
-    <div className="-m-4 md:-m-6 flex flex-col">
+    <div className="flex flex-col">
       <PageTitle title="Notifikasi" description="Semua notifikasi untuk Anda, dari setiap divisi." />
-      <div className="flex flex-col">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 px-6 py-3">
+      <div className="list-card">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 px-4 py-3">
           <div className="flex gap-1 rounded-xl bg-gray-100 p-1" aria-label="Filter notifikasi">
             {[{ label: "Semua", value: false }, { label: "Belum dibaca", value: true }].map((filter) => (
               <button key={filter.label} type="button" aria-pressed={unreadOnly === filter.value} onClick={() => { setPage(1); setUnreadOnly(filter.value); setActionError(""); }}
@@ -96,11 +97,11 @@ export default function Notifications() {
             <CheckCheck aria-hidden="true" className="h-4 w-4" />Tandai semua dibaca
           </Button>
         </div>
-        {(error || actionError) && <p role="alert" className="mx-6 mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-600">{actionError || error}</p>}
+        {(error || actionError) && <p role="alert" className="mx-4 mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-600">{actionError || error}</p>}
         {loading && <p role="status" className="p-10 text-center text-sm text-gray-400">Memuat notifikasi...</p>}
         {!loading && !error && data?.rows.length === 0 && <p className="p-12 text-center text-sm text-gray-400">{unreadOnly ? "Tidak ada notifikasi yang belum dibaca." : "Belum ada notifikasi."}</p>}
         {!loading && !error && data?.rows.map((notification) => <NotificationItem key={notification.id} notification={notification} onOpen={(n) => void open(n)} disabled={marking} />)}
-        <Pagination page={page} pageSize={PAGE_SIZE} total={total} onPageChange={setPage} />
+        <Pagination page={page} pageSize={pageSize} total={total} onPageChange={setPage} />
       </div>
     </div>
   );

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import DataTable from "@/shared/components/DataTable";
+import { usePageSize } from '@/shared/lib/use-page-size';
 import Pagination from "@/shared/components/Pagination";
 import { getTrackingSpk, listTrackingSpk } from "@/domains/ppic/api";
 import { useApiData } from "@/shared/lib/use-api-data";
@@ -9,7 +10,6 @@ import { useDebouncedValue } from "@/shared/lib/use-debounced-value";
 import { usePage } from "@/shared/lib/use-page";
 import { formatDate } from "@/shared/lib/format-date";
 import Notice from "@/shared/components/Notice";
-import SelectField from '@/shared/components/SelectField';
 import PageTitle from '@/shared/components/PageTitle';
 import ListToolbar from '@/shared/components/ListToolbar';
 import DetailSheet from '@/shared/components/DetailSheet';
@@ -44,21 +44,19 @@ function ProyekDetail({ noSpk }: { noSpk: string }) {
   );
 }
 
-const PAGE_SIZE_OPTIONS = [20, 50, 100];
-const DEFAULT_PAGE_SIZE = 20;
 
 export default function DaftarProyekPage() {
   const [searchTerm, setSearchTerm] = useState("");
   const debouncedSearch = useDebouncedValue(searchTerm);
   const detail = useDetailParam();
-  const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE);
+  const pageSize = usePageSize();
   // Search or page size change resets to page 1.
   const [currentPage, setCurrentPage] = usePage(`${debouncedSearch}|${pageSize}`);
 
   // The whole list is fetched once and searched on the client, so every column counts.
   const { data: spkList, loading, error } = useApiData(
     () => listTrackingSpk(),
-    'daftar-proyek',
+    'daftar-proyek|all',
   );
 
   const dataProyek: Proyek[] = (spkList ?? []).map((spk) => ({
@@ -82,9 +80,9 @@ export default function DaftarProyekPage() {
   const { index, row: detailRow, prev, next } = detailNav(filteredData, (r) => r.noSpk, detail.detailId);
 
   return (
-    <div className="-m-4 md:-m-6 flex flex-col animate-in fade-in duration-500">
+    <div className="list-card animate-in fade-in duration-500">
       <PageTitle title="Daftar proyek" description="Daftar proyek yang tersedia." notice={{ dismissKey: "daftar-proyek-refresh", title: "Proyek dimuat ulang otomatis" }} />
-      <Notice tone="info" title="Proyek dimuat ulang otomatis" dismissKey="daftar-proyek-refresh" className="mx-6 mb-4">
+      <Notice tone="info" title="Proyek dimuat ulang otomatis" dismissKey="daftar-proyek-refresh" className="mx-4 mb-4">
         Setiap 30 menit sistem akan otomatis memuat ulang untuk mendapatkan proyek terbaru.
       </Notice>
 
@@ -112,26 +110,7 @@ export default function DaftarProyekPage() {
         />
       </div>
 
-      {filteredData.length > 0 && (
-        <div className="flex flex-col gap-3 border-t border-gray-100 px-6 py-3">
-          <div className="flex items-center justify-end gap-2 text-xs text-gray-500">
-            Baris per halaman
-            <SelectField
-              aria-label="Baris per halaman"
-              className="w-20 h-8"
-              value={String(pageSize)}
-              onValueChange={(v) => setPageSize(Number(v))}
-              options={PAGE_SIZE_OPTIONS.map((size) => ({ value: String(size), label: String(size) }))}
-            />
-          </div>
-          <Pagination
-            page={currentPage}
-            pageSize={pageSize}
-            total={filteredData.length}
-            onPageChange={setCurrentPage}
-          />
-        </div>
-      )}
+      {filteredData.length > 0 && <Pagination page={currentPage} pageSize={pageSize} total={filteredData.length} onPageChange={setCurrentPage} />}
 
       {detailRow && (
         <DetailSheet

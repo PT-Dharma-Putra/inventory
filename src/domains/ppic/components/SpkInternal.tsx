@@ -1,6 +1,7 @@
 "use client";
 
 import DataTable from '@/shared/components/DataTable';
+import { usePageSize } from '@/shared/lib/use-page-size';
 import React, { useState } from 'react';
 import { useCan } from '@/domains/auth/user-context';
 import Link from 'next/link';
@@ -22,6 +23,7 @@ const statusButtonClass: Record<StatusBarang, string> = {
 };
 
 export default function SpkInternalMutasiStokPPIC() {
+  const pageSize = usePageSize();
   const canCreate = useCan('spk-internal.create');
   const canAllocate = useCan('spk-internal.allocate');
   const [searchQuery, setSearchQuery] = useState('');
@@ -32,7 +34,7 @@ export default function SpkInternalMutasiStokPPIC() {
   const [pageState, setPageState] = useState({ key: filterKey, page: 1 });
   const page = pageState.key === filterKey ? pageState.page : 1;
   const { data: result, loading, error } = useApiData(
-    () => listSpkInternal({ ...filters, page, pageSize: 20 }),
+    () => listSpkInternal({ ...filters, page, pageSize }),
     `${filterKey}|${page}`,
     'Gagal memuat SPK Internal.',
   );
@@ -47,7 +49,7 @@ export default function SpkInternalMutasiStokPPIC() {
   ];
 
   return (
-    <div className="-m-4 md:-m-6 flex flex-col animate-in fade-in duration-500">
+    <div className="list-card animate-in fade-in duration-500">
       <PageTitle
         title="SPK internal & mutasi stok"
         actions={canCreate ? (
@@ -61,7 +63,7 @@ export default function SpkInternalMutasiStokPPIC() {
       {/* Ringkasan stok */}
       <dl className="grid grid-cols-1 md:grid-cols-3 gap-px bg-gray-100 border-b border-gray-100">
         {SUMMARY.map(([label, value]) => (
-          <div key={label} className="bg-white px-6 py-3">
+          <div key={label} className="bg-white px-4 py-3">
             <dt className="text-sm text-gray-500">{label}</dt>
             <dd className="text-base font-bold text-gray-900">{value}</dd>
           </div>
@@ -112,7 +114,7 @@ export default function SpkInternalMutasiStokPPIC() {
           empty={error || 'Data tidak ditemukan.'}
         />
       </div>
-      <Pagination page={page} pageSize={20} total={total} onPageChange={(next) => setPageState({ key: filterKey, page: next })} />
+      <Pagination page={page} pageSize={pageSize} total={total} onPageChange={(next) => setPageState({ key: filterKey, page: next })} />
     </div>
   );
 }

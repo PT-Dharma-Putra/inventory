@@ -1,3 +1,4 @@
+import { useDirty, useGuardedClose } from "@/shared/hooks/useUnsavedChanges";
 import { useEffect, useState } from "react";
 import type { ComponentProps, FormEvent, ReactNode } from "react";
 import { AlertCircle, ArrowLeft, Printer, Trash2 } from "lucide-react";
@@ -49,7 +50,7 @@ function WaktuSekarang() {
   }, []);
   return (
     <div className="text-xs">
-      Waktu Sekarang :
+      Waktu Sekarang
       <span className="font-mono font-semibold text-gray-800 ml-1 ">{waktu}</span>
     </div>
   );
@@ -60,6 +61,7 @@ function Kerangka({
   title,
   onSubmit,
   onClose,
+  dirtyValue,
   saving,
   atas,
   tengah,
@@ -68,13 +70,16 @@ function Kerangka({
   title: string;
   onSubmit: (e: FormEvent<HTMLFormElement>) => void;
   onClose: () => void;
+  dirtyValue: unknown;
   saving: boolean;
   atas: ReactNode;
   tengah: ReactNode;
   bawah: ReactNode;
 }) {
+  const { dirty } = useDirty(dirtyValue);
+  const guardedClose = useGuardedClose(dirty, onClose);
   return (
-    <Modal title={title} size="xl" onClose={() => { if (!saving) onClose(); }}>
+    <Modal title={title} size="xl" onClose={() => { if (!saving) void guardedClose(); }}>
       <form onSubmit={onSubmit} noValidate>
         <fieldset disabled={saving} className="min-w-0 border-0 p-0 m-0">
           <div>{atas}</div>
@@ -134,6 +139,7 @@ function TambahBody({ f, itemSearch, onBack, requestMode = false }: TambahProps)
       title={`Form ${requestMode ? "Permintaan Barang" : "Barang Keluar"} ${modeKeluar === "stok" ? "Stok / Internal" : "SPK"}`}
       onSubmit={f.bukaPreview}
       onClose={f.close}
+      dirtyValue={f.form}
       saving={saving}
       atas={
         <>
@@ -147,7 +153,7 @@ function TambahBody({ f, itemSearch, onBack, requestMode = false }: TambahProps)
             </div>
 
             <p className="px-4 py-2 border border-gray-300 rounded-lg bg-gray-50 text-sm text-gray-800">
-              <span className="font-medium">No. Transaksi :</span>{" "}
+              <span className="font-medium">No. Transaksi</span>{" "}
             </p>
           </div>
 
@@ -324,6 +330,7 @@ function EditBody({ edit, itemSearch }: EditProps) {
       title="Edit Barang Keluar"
       onSubmit={edit.submit}
       onClose={edit.close}
+      dirtyValue={editForm}
       saving={editSaving}
       atas={
         <>

@@ -1,6 +1,7 @@
 "use client";
 
 import StatusBadge from '@/shared/components/StatusBadge';
+import { usePageSize } from '@/shared/lib/use-page-size';
 import DataTable from '@/shared/components/DataTable';
 import { Button } from '@/components/ui/button';
 import React, { useState } from 'react';
@@ -21,6 +22,7 @@ import ListToolbar from '@/shared/components/ListToolbar';
 const actionButtonClass = 'w-14 py-1 text-sm font-medium text-center rounded-md transition-colors';
 
 export default function PenawaranHargaPPIC() {
+  const pageSize = usePageSize();
   const canCreate = useCan('penawaran-harga.create');
   const router = useRouter();
   const base = penawaranBasePath(usePathname());
@@ -29,7 +31,7 @@ export default function PenawaranHargaPPIC() {
   const [pageState, setPageState] = useState({ key: filterKey, page: 1 });
   const page = pageState.key === filterKey ? pageState.page : 1;
   const { data: result, loading, error } = useApiData(
-    () => listPenawaran({ search: filterKey || undefined, page, pageSize: 20 }),
+    () => listPenawaran({ search: filterKey || undefined, page, pageSize }),
     `${filterKey}|${page}`,
     'Gagal memuat penawaran harga.',
   );
@@ -71,7 +73,7 @@ export default function PenawaranHargaPPIC() {
   };
 
   return (
-    <div className="-m-4 md:-m-6 flex flex-col animate-in fade-in duration-500">
+    <div className="list-card animate-in fade-in duration-500">
       <PageTitle
         title="Estimasi penawaran harga"
         actions={canCreate ? (
@@ -116,7 +118,7 @@ export default function PenawaranHargaPPIC() {
           empty={error ? <span className="text-red-600">{error}</span> : 'Data tidak ditemukan.'}
         />
       </div>
-      <Pagination page={page} pageSize={20} total={result?.total ?? 0} onPageChange={(next) => setPageState({ key: filterKey, page: next })} />
+      <Pagination page={page} pageSize={pageSize} total={result?.total ?? 0} onPageChange={(next) => setPageState({ key: filterKey, page: next })} />
 
       {/* Pop up Tambah Data */}
       {showModal && (
@@ -130,7 +132,7 @@ export default function PenawaranHargaPPIC() {
                 type="button"
                 variant="outline"
                 onClick={tutupModal}
-                className="px-6"
+                className="px-4"
               >
                 Batal
               </Button>
@@ -138,7 +140,7 @@ export default function PenawaranHargaPPIC() {
                 type="submit"
                 form="modal-penawaran-form"
                 disabled={saving}
-                className="px-6"
+                className="px-4"
               >
                 {saving ? 'Menyimpan...' : 'Simpan'}
               </Button>

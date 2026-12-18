@@ -81,9 +81,9 @@ export default function PPICDashboard() {
         )}
         {canPembelian && (
           <>
-            <Count label="Permintaan pembelian perlu revisi" href={PEMBELIAN} hint="Perlu tindakan PPIC"
+            <Count label="Permintaan pembelian perlu revisi" href={`${PEMBELIAN}?status=revision_requested`} hint="Perlu tindakan PPIC"
               fetcher={approvals('revision_requested')} />
-            <Count label="Permintaan pembelian menunggu purchasing" href={PEMBELIAN}
+            <Count label="Permintaan pembelian menunggu purchasing" href={`${PEMBELIAN}?status=pending`}
               fetcher={approvals('pending')} />
           </>
         )}

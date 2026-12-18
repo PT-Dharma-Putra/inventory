@@ -3,6 +3,7 @@
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { ImagePlus, Info } from "lucide-react";
+import { useDirty, useGuardedClose } from "@/shared/hooks/useUnsavedChanges";
 import Modal from "@/shared/components/Modal";
 import { createBugReport } from "@/domains/superadmin/api";
 import { ApiError } from "@/shared/lib/api-client";
@@ -27,8 +28,10 @@ export default function LaporMasalahModal({ onClose, onSent }: { onClose: () => 
     setPreview(file ? URL.createObjectURL(file) : "");
   };
 
+  const { dirty } = useDirty({ description, hasScreenshot: !!screenshot });
+  const guardedClose = useGuardedClose(dirty, onClose);
   const close = () => {
-    if (!sending) onClose();
+    if (!sending) void guardedClose();
   };
 
   const pilihFile = (file?: File) => {

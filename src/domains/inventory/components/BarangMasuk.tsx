@@ -6,12 +6,15 @@ import { useState } from 'react';
 import { Plus, Printer, X } from 'lucide-react';
 import { createInboundScanBatch, type InboundScanBatchInput, getItem, listInbound } from '@/domains/inventory/api';
 import type { InboundRow } from '@/domains/inventory/types';
-import { toDateRange } from '@/domains/inventory/date';
+import { currentMonthFilter, toDateRange } from '@/domains/inventory/date';
 import { downloadCsv } from '@/shared/lib/csv';
 import { useApiData } from '@/shared/lib/use-api-data';
 import { fetchAllPagesResult } from '@/shared/lib/fetch-all';
 import ScrollableTable, { STICKY_HEAD_CLASS } from '@/shared/components/ScrollableTable';
-import TableFooter from '@/shared/components/TableFooter';
+import Pagination from '@/shared/components/Pagination';
+import { usePageSize } from '@/shared/lib/use-page-size';
+import { useClampPage, usePage } from '@/shared/lib/use-page';
+import { toast } from 'sonner';
 import SortableTh, { useSort } from '@/shared/components/SortableTh';
 import { useDebouncedValue } from '@/shared/lib/use-debounced-value';
 import { useSelection } from '@/shared/lib/use-selection';
@@ -109,8 +112,8 @@ export default function BarangMasukGudang() {
   const [searchQuery, setSearchQuery] = useState("");
   const debouncedSearch = useDebouncedValue(searchQuery);
   const [filterDay, setFilterDay] = useState("");
-  const [filterMonth, setFilterMonth] = useState("");
-  const [filterYear, setFilterYear] = useState("");
+  const [filterMonth, setFilterMonth] = useState(() => currentMonthFilter().month);
+  const [filterYear, setFilterYear] = useState(() => currentMonthFilter().year);
   const jumlahFilterAktif = [filterDay, filterMonth, filterYear].filter(Boolean).length;
 
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -126,21 +129,45 @@ export default function BarangMasukGudang() {
   const filterKey = JSON.stringify([debouncedSearch, filterDay, filterMonth, filterYear, sortParams]);
   // Pilihan bertahan lintas pencarian/filter/urutan; hilang saat layar ditutup.
   const selection = useSelection<InboundRow>();
+  // Satu halaman dari server; cetak, ekspor, dan "pilih semua" mengambil semua baris terfilter saat diklik.
+  const pageSize = usePageSize();
+  const [page, setPage] = usePage(filterKey);
   const { data: result, loading, error, reload } = useApiData(
-    () => fetchAllPagesResult((page, pageSize) => listInbound({ page, pageSize, search: debouncedSearch || undefined, ...dateRange, ...sortParams })),
-    `${filterKey}|all`,
+    () => listInbound({ page, pageSize, search: debouncedSearch || undefined, ...dateRange, ...sortParams }),
+    `${filterKey}|${page}`,
     'Gagal memuat data barang masuk.',
   );
   const rows = result?.rows ?? [];
   const total = result?.total ?? 0;
+  useClampPage(page, total, pageSize, setPage);
+  const fetchAllFiltered = async () => {
+    const all = await fetchAllPagesResult((p, size) => listInbound({ page: p, pageSize: size, search: debouncedSearch || undefined, ...dateRange, ...sortParams }));
+    return all.rows;
+  };
+  const [selectingAll, setSelectingAll] = useState(false);
+  const selectAllResults = async () => {
+    setSelectingAll(true);
+    try {
+      const all = await fetchAllFiltered();
+      selection.setMap((prev) => { const next = new Map(prev); all.forEach((r) => next.set(r.id, r)); return next; });
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : "Gagal mengambil semua hasil.");
+    } finally {
+      setSelectingAll(false);
+    }
+  };
 
   const allChecked = selection.allSelected(rows);
 
   // Ekspor CSV untuk semua baris terfilter.
-  const handleExportCsv = () => {
+  const handleExportCsv = async () => {
+    const toastId = toast.loading(`Menyiapkan ${total.toLocaleString('id-ID')} baris…`);
+    let all: InboundRow[];
+    try { all = await fetchAllFiltered(); } catch (err) { toast.error(err instanceof Error ? err.message : 'Gagal menyiapkan ekspor.', { id: toastId }); return; }
+    toast.dismiss(toastId);
     downloadCsv('Data_Barang_Masuk.csv', [
       ['No', 'Tanggal', 'Nomor PO', 'No. SPK', 'Kode Barang', 'Nama Barang', 'Supplier', 'Jumlah Kedatangan', 'Jumlah Rekap'],
-      ...rows.map((r, i) => [i + 1, formatDate(r.date), r.referenceNo ?? '', r.spk ?? '', r.itemCode ?? '', r.itemName, namaSupplier(r, ''), r.qtyArrived, r.qtyPurchased ?? '']),
+      ...all.map((r, i) => [i + 1, formatDate(r.date), r.referenceNo ?? '', r.spk ?? '', r.itemCode ?? '', r.itemName, namaSupplier(r, ''), r.qtyArrived, r.qtyPurchased ?? '']),
     ]);
   };
 
@@ -148,12 +175,13 @@ export default function BarangMasukGudang() {
   // Satu formulir per baris; satuan diambil dari data barang.
   const printSelected = async () => {
     if (printing) return;
-    const sumber = selection.size > 0 ? selection.rows : rows;
-    if (sumber.length === 0) return;
+    if (selection.size === 0 && rows.length === 0) return;
 
     setPrinting(true);
     setActionError("");
     try {
+      const sumber = selection.size > 0 ? selection.rows : await fetchAllFiltered();
+      if (sumber.length === 0) return;
       await cetakBarangMasuk(sumber);
     } catch (err) {
       setActionError(err instanceof Error ? err.message : "Gagal menyiapkan dokumen cetak.");
@@ -189,7 +217,7 @@ export default function BarangMasukGudang() {
   };
 
   return (
-    <div className="-m-4 md:-m-6 flex flex-col animate-in fade-in duration-500">
+    <div className="flex flex-col animate-in fade-in duration-500">
       <PageTitle title="Data barang masuk" description="Kelola rincian kedatangan barang dan rekap pembelian inventaris."
         actions={<>
           {canCreate && (
@@ -201,16 +229,16 @@ export default function BarangMasukGudang() {
         </>}
       />
 
-      {notice && <p role="status" className="mx-6 mt-4 p-3 bg-green-50 text-green-700 text-sm rounded-lg">{notice}</p>}
+      {notice && <p role="status" className="mb-4 p-3 bg-green-50 text-green-700 text-sm rounded-lg">{notice}</p>}
 
       {actionError && (
-        <div role="alert" className="mx-6 mt-4 flex items-center justify-between gap-3 p-3 bg-red-50 text-red-600 text-sm rounded-lg">
+        <div role="alert" className="mb-4 flex items-center justify-between gap-3 p-3 bg-red-50 text-red-600 text-sm rounded-lg">
           <span>{actionError}</span>
           <button type="button" onClick={() => setActionError("")} aria-label="Tutup pesan cetak"><X className="w-4 h-4" /></button>
         </div>
       )}
 
-      <div className="flex flex-col">
+      <div className="list-card">
         <DataBarangToolbar
           searchValue={searchQuery}
           onSearchChange={setSearchQuery}
@@ -237,7 +265,7 @@ export default function BarangMasukGudang() {
           />
         )}
 
-        <SelectionBanner count={selection.size} onClear={selection.clear} className="mx-6" />
+        <SelectionBanner count={selection.size} onClear={selection.clear} className="mx-4" selectAll={{ total, onSelectAll: selectAllResults, busy: selectingAll }} />
 
         <ScrollableTable ariaLabel="Tabel barang masuk" reserve={40}>
           <table className={cn(TABLE, 'whitespace-nowrap')}>
@@ -267,7 +295,7 @@ export default function BarangMasukGudang() {
                 <tr><td colSpan={8} className={TD_EMPTY}>Memuat data...</td></tr>
               )}
               {!loading && error && (
-                <tr><td colSpan={8} className="px-6 py-10 text-center text-red-500">{error}</td></tr>
+                <tr><td colSpan={8} className="px-4 py-10 text-center text-red-500">{error}</td></tr>
               )}
               {!loading && !error && rows.map((item) => (
                 <tr
@@ -301,7 +329,7 @@ export default function BarangMasukGudang() {
               ))}
               {!loading && !error && rows.length === 0 && (
                 <tr>
-                  <td colSpan={8} className="px-6 py-10 text-center text-gray-400 italic">
+                  <td colSpan={8} className="px-4 py-10 text-center text-gray-400 italic">
                     Data tidak ditemukan untuk filter tersebut.
                   </td>
                 </tr>
@@ -310,7 +338,7 @@ export default function BarangMasukGudang() {
           </table>
         </ScrollableTable>
 
-        <TableFooter total={total} unit="transaksi" className="px-6 py-2" />
+        <Pagination page={page} pageSize={pageSize} total={total} onPageChange={setPage} />
       </div>
 
       {detailRow && (

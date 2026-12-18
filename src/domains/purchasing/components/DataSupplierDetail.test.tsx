@@ -49,7 +49,7 @@ for (const [division, Page] of [['purchasing', PurchasingPage], ['superadmin', S
       fireEvent.change(search, { target: { value: 'triplex' } });
       expect(screen.getByText('Triplex')).toBeTruthy();
       expect(screen.queryByText('Paku')).toBeNull();
-      expect(screen.getByText('1 barang')).toBeTruthy();
+      expect(screen.getByText('Menampilkan', { exact: false }).textContent).toContain('dari 1');
     });
   });
 }

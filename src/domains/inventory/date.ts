@@ -27,3 +27,9 @@ export function toDateRange(day: string, month: string, year: string) {
   const last = new Date(Number(y), Number(m), 0).getDate();
   return { startDate: `${y}-${m}-01`, endDate: `${y}-${m}-${pad(last)}` };
 }
+
+// Bawaan filter daftar transaksi: bulan berjalan (pengguna bisa mengganti atau mengosongkannya untuk semua tanggal).
+export const currentMonthFilter = () => {
+  const now = new Date();
+  return { month: pad(now.getMonth() + 1), year: String(now.getFullYear()) };
+};

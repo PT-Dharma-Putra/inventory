@@ -6,7 +6,7 @@ import ItemPhoto from '@/domains/inventory/components/ItemPhoto';
 import type { ItemListRow } from '@/domains/inventory/types';
 import { formatDateTime } from '@/shared/lib/format-date';
 import { cn } from '@/lib/utils';
-import { pin, ROW_IGNORE, TABLE, TD, TD_EMPTY, TH, THEAD } from '@/shared/components/table-styles';
+import { pin, ROW_FOCUS, ROW_IGNORE, TABLE, TD, TD_EMPTY, TH, THEAD } from '@/shared/components/table-styles';
 
 export type BarangColumn = {
   label: string;
@@ -70,7 +70,7 @@ export default function DataBarangTable({ rows, loading, columns, sort, onSort, 
   const marked = columns.findIndex((c) => c.grow);
   const growIdx = marked >= 0 ? marked : columns.findIndex((c, j) => lead + j >= pinLeft && c.align !== 'right' && c.align !== 'center');
   // Kolom bebas (tidak dibekukan, bukan grow) menyusut sebesar isinya.
-  const fit = (j: number) => lead + j >= pinLeft && j !== growIdx && 'w-px';
+  const fit = (j: number) => lead + j >= pinLeft && (j !== growIdx ? 'w-px' : 'w-full');
   const ALIGN = { left: '', right: 'text-right tabular-nums', center: 'text-center' };
   const colSpan = columns.length + f + Number(!!selection) + Number(!!rowActions);
   return (
@@ -109,7 +109,7 @@ export default function DataBarangTable({ rows, loading, columns, sort, onSort, 
           {!loading && rows.map((item, index) => (
             <tr
               key={item.id}
-              className={rowClassName(item, index)}
+              className={cn(rowClassName(item, index), ROW_FOCUS)}
               tabIndex={onRowClick ? 0 : undefined}
               onClick={onRowClick ? (event) => {
                 // Klik dari modal yang di-portal tetap naik lewat pohon React; abaikan yang bukan dari DOM baris ini.

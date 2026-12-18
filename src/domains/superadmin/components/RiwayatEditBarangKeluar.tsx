@@ -9,17 +9,16 @@ import DetailRiwayatEdit from "@/domains/inventory/components/RiwayatEditBarangK
 import DataTable from "@/shared/components/DataTable";
 import ScrollableTable from "@/shared/components/ScrollableTable";
 import { Button } from "@/components/ui/button";
+import { usePageSize } from '@/shared/lib/use-page-size';
 import Pagination from "@/shared/components/Pagination";
 import { useApiData } from "@/shared/lib/use-api-data";
 import { usePage } from "@/shared/lib/use-page";
 import { formatDateTime } from "@/shared/lib/format-date";
-import SelectField from '@/shared/components/SelectField';
 import PageTitle from '@/shared/components/PageTitle';
 
-const PAGE_SIZE_OPTIONS = [20, 50, 100];
 
 export default function RiwayatEditBarangKeluar() {
-  const [pageSize, setPageSize] = useState(20);
+  const pageSize = usePageSize();
   const [page, setPage] = usePage(String(pageSize));
   const [historyId, setHistoryId] = useState<number | null>(null);
   const { data, loading, error, reload } = useApiData(
@@ -38,12 +37,12 @@ export default function RiwayatEditBarangKeluar() {
   }, [reload]);
 
   return (
-    <div className="-m-4 md:-m-6 flex flex-col">
+    <div className="list-card">
       <PageTitle
         title="Riwayat edit barang keluar"
         description="Daftar transaksi yang sudah diedit oleh gudang. Pilih Lihat Perubahan untuk melihat data yang diubah, nilai sebelum dan sesudah, pengedit, waktu edit, dan persetujuan superadmin."
       />
-      <div className="flex flex-wrap items-center gap-3 border-b border-gray-100 px-6 py-3">
+      <div className="flex flex-wrap items-center gap-3 border-b border-gray-100 px-4 py-3">
         <span className="text-sm text-gray-600">{data?.total ?? 0} transaksi sudah diedit</span>
         <div className="ml-auto flex items-center gap-3">
           <Link
@@ -52,14 +51,6 @@ export default function RiwayatEditBarangKeluar() {
           >
             Lihat Pengajuan Edit
           </Link>
-          <span className="text-xs text-gray-500">Baris per halaman</span>
-          <SelectField
-            aria-label="Baris per halaman"
-            className="w-20 h-9"
-            value={String(pageSize)}
-            onValueChange={(v) => setPageSize(Number(v))}
-            options={PAGE_SIZE_OPTIONS.map((size) => ({ value: String(size), label: String(size) }))}
-          />
           <Button type="button" variant="ghost" size="icon" onClick={reload} disabled={loading} aria-label="Muat ulang" title="Muat ulang" className="size-9">
             <RotateCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
           </Button>

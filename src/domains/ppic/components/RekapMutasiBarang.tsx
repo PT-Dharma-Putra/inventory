@@ -1,6 +1,8 @@
 "use client";
 
 import DatePicker from '@/shared/components/DatePicker';
+import { monthStart, todayIso } from '@/domains/inventory/date';
+import { usePageSize } from '@/shared/lib/use-page-size';
 import { PIN_TINT, pin, TABLE, TD, TD_EMPTY, TH, THEAD, TR } from '@/shared/components/table-styles';
 import ListToolbar from '@/shared/components/ListToolbar';
 import ScrollableTable, { STICKY_HEAD_CLASS } from '@/shared/components/ScrollableTable';
@@ -63,10 +65,11 @@ function DateInput({ id, value, onChange, min, max }: {
 }
 
 export default function RekapMutasiBarang() {
+  const pageSize = usePageSize();
   const [filterTipe, setFilterTipe] = useState<TipeMutasi | ''>('');
   const [filterLokasi, setFilterLokasi] = useState('');
-  const [periodeAwal, setPeriodeAwal] = useState('');
-  const [periodeAkhir, setPeriodeAkhir] = useState('');
+  const [periodeAwal, setPeriodeAwal] = useState(monthStart());
+  const [periodeAkhir, setPeriodeAkhir] = useState(todayIso());
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [exporting, setExporting] = useState(false);
@@ -83,7 +86,7 @@ export default function RekapMutasiBarang() {
   const [pageState, setPageState] = useState({ key: filterKey, page: 1 });
   const page = pageState.key === filterKey ? pageState.page : 1;
   const { data: result, loading, error } = useApiData(
-    () => listMutations({ ...filters, page, pageSize: 20 }),
+    () => listMutations({ ...filters, page, pageSize }),
     `${filterKey}|${page}`,
     'Gagal memuat rekap mutasi barang.',
   );
@@ -201,7 +204,7 @@ export default function RekapMutasiBarang() {
   const nFilter = [filterTipe, filterLokasi, periodeAwal, periodeAkhir].filter(Boolean).length;
 
   return (
-    <div className="-m-4 md:-m-6 flex flex-col animate-in fade-in duration-500">
+    <div className="list-card animate-in fade-in duration-500">
       <PageTitle
         title="Rekap mutasi barang"
         actions={<>
@@ -212,7 +215,7 @@ export default function RekapMutasiBarang() {
 
       <dl className="grid grid-cols-1 md:grid-cols-3 gap-px bg-gray-100 border-b border-gray-100">
         {SUMMARY.map(([label, value]) => (
-          <div key={label} className="bg-white px-6 py-3">
+          <div key={label} className="bg-white px-4 py-3">
             <dt className="text-sm text-gray-500">{label}</dt>
             <dd className="text-base font-bold text-gray-900">{value}</dd>
           </div>
@@ -230,7 +233,7 @@ export default function RekapMutasiBarang() {
       />
 
       {showFilter && (
-        <div className="flex flex-wrap items-end gap-4 px-6 py-3 border-b border-gray-100">
+        <div className="flex flex-wrap items-end gap-4 px-4 py-3 border-b border-gray-100">
           <FilterRow id="mutasi-tipe" label="Tipe Mutasi">
             <SelectField
               aria-label="Tipe Mutasi"
@@ -315,7 +318,7 @@ export default function RekapMutasiBarang() {
           </tbody>
         </table>
       </ScrollableTable>
-      <Pagination page={page} pageSize={20} total={total} onPageChange={(next) => setPageState({ key: filterKey, page: next })} />
+      <Pagination page={page} pageSize={pageSize} total={total} onPageChange={(next) => setPageState({ key: filterKey, page: next })} />
     </div>
   );
 }

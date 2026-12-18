@@ -2,6 +2,7 @@
 
 import { Button, buttonVariants } from '@/components/ui/button';
 import React, { useId, useRef, useState } from 'react';
+import { useDirty, useUnsavedChanges } from '@/shared/hooks/useUnsavedChanges';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
 import { useParams, useSearchParams } from 'next/navigation';
@@ -155,6 +156,8 @@ function FormPemesanan({ permintaan, proyek, noSpk, showHeader, poState, initial
   const sudahDipesan = preparedLines ? new Set<number>() : lineSudahDipesan(pos);
   pesanan.forEach(({ indices }) => indices.forEach((index) => sudahDipesan.add(index)));
   const [dipilih, setDipilih] = useState<Record<number, boolean>>({});
+  const { dirty, markSaved } = useDirty({ tanggalPo, supplierId: supplier?.id, picSupplier, barisHarga, persenPpn, jasa, dipilih });
+  useUnsavedChanges(dirty && !dibuat);
   const terpilih = (index: number) => preparedLines ? true : !sudahDipesan.has(index) && (dipilih[index] ?? true);
 
   // Asal halaman menentukan tujuan kembali: daftar PO Barang, detail permintaan versi PO Barang, atau detail Rekap.
@@ -270,6 +273,7 @@ function FormPemesanan({ permintaan, proyek, noSpk, showHeader, poState, initial
         });
       setPesanan((prev) => [...prev, { po, indices: barang.map((b) => b.index) }]);
       setDibuat(po);
+      markSaved();
     } catch (err) {
       setFormError(err instanceof Error ? err.message : 'Gagal membuat PO.');
     } finally {

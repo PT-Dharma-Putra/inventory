@@ -1,6 +1,9 @@
 "use client";
 
 import React, { useState } from 'react';
+import Pagination from '@/shared/components/Pagination';
+import { usePageSize } from '@/shared/lib/use-page-size';
+import { useClientPage } from '@/shared/lib/use-page';
 import { useParams, useSearchParams } from 'next/navigation';
 import { Download, ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
@@ -26,9 +29,11 @@ export default function DetailDataBarang() {
 
   const keyword = searchQuery.trim().toLowerCase();
   const rows = (data?.rows ?? []).filter((r) => !keyword || r.nama.toLowerCase().includes(keyword) || (r.kode ?? '').toLowerCase().includes(keyword));
+  const pageSize = usePageSize();
+  const { page, setPage, pageRows } = useClientPage(rows, keyword, pageSize);
   return (
-    <div className="-m-4 md:-m-6 flex flex-col animate-in fade-in duration-500">
-      <div className="px-6 pt-4">
+    <div className="list-card animate-in fade-in duration-500">
+      <div className="px-4 pt-4">
         <div className="flex items-center gap-3">
           <Link href={backPath} aria-label="Kembali ke Data Supplier" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-700 hover:bg-gray-50">
             <ArrowLeft className="h-4 w-4" />
@@ -51,18 +56,18 @@ export default function DetailDataBarang() {
           }
         />
 
-        {error && <div className="mx-6 mt-4 p-3 bg-red-50 text-red-600 text-sm rounded-lg">{error}</div>}
+        {error && <div className="mx-4 mt-4 p-3 bg-red-50 text-red-600 text-sm rounded-lg">{error}</div>}
 
         <div className="overflow-x-auto custom-scrollbar">
           <DataTable
             className="min-w-176 table-fixed text-xs whitespace-nowrap"
             pinLeft={3}
-            rows={error ? [] : rows}
+            rows={error ? [] : pageRows}
             rowKey={(item) => item.itemId}
             loading={loading}
             empty={error ? null : "Belum ada barang untuk supplier ini."}
             columns={[
-              { key: 'no', label: 'No', width: '56px', align: 'center', className: 'text-gray-500 font-medium', render: (item) => `${rows.indexOf(item) + 1}.` },
+              { key: 'no', label: 'No', width: '56px', align: 'center', className: 'text-gray-500 font-medium', render: (item) => `${(page - 1) * pageSize + pageRows.indexOf(item) + 1}.` },
               { key: 'kode', label: 'Kode Barang', width: '140px', className: 'text-gray-500 font-mono text-xs whitespace-normal wrap-break-word', render: (item) => item.kode ?? '-' },
               { key: 'nama', label: 'Nama Barang', width: '260px', className: 'font-medium text-gray-800 whitespace-normal wrap-break-word', render: (item) => item.nama },
               { key: 'pajak', label: 'Pajak Vendor', width: '12%', align: 'center', className: 'whitespace-normal', render: () => <StatusBadge tone="gray">{data?.pajak === 'PKP' ? 'PKP' : 'Non PKP'}</StatusBadge> },
@@ -72,9 +77,7 @@ export default function DetailDataBarang() {
           />
         </div>
 
-        <div className="px-6 py-2 border-t border-gray-100 text-sm text-gray-500">
-          {data ? `${rows.length} barang` : ''}
-        </div>
+        <Pagination page={page} pageSize={pageSize} total={rows.length} onPageChange={setPage} />
       </div>
 
 

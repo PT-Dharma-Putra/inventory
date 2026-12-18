@@ -113,7 +113,7 @@ export default function DataTable<T>({
                 scope="col"
                 style={p.style ?? (col.width ? { width: col.width } : undefined)}
                 aria-sort={col.sortKey ? (active ? (sort!.dir === 'asc' ? 'ascending' : 'descending') : 'none') : undefined}
-                className={cn(TH, ALIGN[align], !p.className && !col.width && ci !== growIdx && 'w-px', col.className, p.className)}
+                className={cn(TH, ALIGN[align], !p.className && !col.width && (ci !== growIdx ? 'w-px' : 'w-full'), col.className, p.className)}
               >
                 {col.sortKey && onSort ? (
                   <button type="button" onClick={() => onSort(col.sortKey!)} className={cn('group/th inline-flex w-full items-center gap-1 hover:text-gray-900', active ? 'font-semibold text-gray-900' : 'font-medium', JUSTIFY[align])}>
@@ -152,7 +152,7 @@ export default function DataTable<T>({
                 key={key}
                 tabIndex={interactive ? 0 : undefined}
                 aria-expanded={expandable ? opened : undefined}
-                className={cn(TR, zebra, interactive && 'cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary', opened && 'bg-primary-tint [--pin-bg:var(--primary-tint)]', rowClassName?.(row))}
+                className={cn(TR, zebra, interactive && 'cursor-pointer', opened && 'bg-primary-tint [--pin-bg:var(--primary-tint)]', rowClassName?.(row))}
                 onClick={click ? (event) => {
                   // Klik dari portal (modal) atau kontrol di dalam baris tidak membuka detail.
                   if (!event.currentTarget.contains(event.target as Node)) return;
@@ -171,7 +171,7 @@ export default function DataTable<T>({
                 {columns.map((col, ci) => {
                   const p = pin(widths, ci, pinLeft, pinRight);
                   return (
-                    <TableCell key={col.key} style={p.style} className={cn(TD, 'whitespace-nowrap', ALIGN[col.align ?? 'left'], col.align === 'right' && CELL_NUMBER, !p.className && !col.width && ci !== growIdx && 'w-px', col.className, p.className)}>
+                    <TableCell key={col.key} style={p.style} className={cn(TD, 'whitespace-nowrap', ALIGN[col.align ?? 'left'], col.align === 'right' && CELL_NUMBER, !p.className && !col.width && (ci !== growIdx ? 'w-px' : 'w-full'), col.className, p.className)}>
                       {col.key === '__expand' ? (expandable && (
                         <button type="button" onClick={() => toggle(key)} aria-expanded={opened} aria-label={`${opened ? 'Tutup' : 'Buka'} rincian ${expand?.label?.(row) ?? ''}`.trim()} className="p-0.5 rounded text-gray-500 hover:text-gray-900 hover:bg-gray-200/60">
                           <ChevronRight className={cn('size-4 transition-transform', opened && 'rotate-90')} />

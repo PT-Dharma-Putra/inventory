@@ -5,6 +5,7 @@ import { installFakeApi, paged, fail, type FakeRequest } from '@/test/fake-api';
 import { exportToExcel } from '@/shared/lib/export-excel';
 import BarangKeluar from './BarangKeluar';
 
+vi.mock('@/shared/components/ConfirmHost', () => ({ confirmAction: vi.fn().mockResolvedValue(true) }));
 vi.mock('@/shared/lib/export-excel', () => ({ exportToExcel: vi.fn() }));
 
 // Query string that really changes, so the ?detail= panel opens and closes.
@@ -448,7 +449,7 @@ describe('BarangKeluar create', () => {
   it('picks the Client first; its SPKs are fetched with that client and a new client clears the SPK', async () => {
     const api = setup();
     await openForm(api);
-    expect(screen.getByText('No. Transaksi :')).not.toBeNull();
+    expect(screen.getByText('No. Transaksi')).not.toBeNull();
     await pickSpk('SPK-7');
     expect(api.calls('GET /api/v1/tracking/spk').some((c) => c.query.get('client') === 'PT Jaya')).toBe(true);
     expect(label('SPK').value).toContain('SPK-7');
@@ -1370,7 +1371,7 @@ describe('BarangKeluar safety paths', () => {
     scan('HPL-01');
     await screen.findByRole('status');
     fireEvent.click(screen.getByLabelText('Tutup'));
-    fireEvent.click(screen.getByRole('button', { name: 'Barang Keluar' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Barang Keluar' }));
     fireEvent.click(screen.getByText('Barang Keluar SPK'));
     await screen.findByText('Form Barang Keluar SPK');
     release();

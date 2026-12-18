@@ -4,6 +4,7 @@ import { TABLE, THEAD, TH, TR, TD_COMPACT } from '@/shared/components/table-styl
 import { Button } from '@/components/ui/button';
 import { useMemo, useState } from 'react';
 import Modal from '@/shared/components/Modal';
+import SelectField from '@/shared/components/SelectField';
 import { ApiError } from '@/shared/lib/api-client';
 import { importSupplierData } from '@/domains/purchasing/api';
 import type { Pajak } from '@/domains/purchasing/types';
@@ -13,9 +14,7 @@ type Map_ = { bank: string; pajak: Pajak; phone: string; code: string };
 type Mapped = SupplierImportRow & Map_;
 
 const BANK_OPTIONS = ['BCA', 'BRI', 'BNI', 'Mandiri', 'BSI', 'CIMB Niaga', 'Lainnya'];
-const sel = 'w-full px-2 py-1.5 border border-gray-300 rounded-md text-xs bg-white focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary';
 const inp = 'w-full px-2 py-1.5 border border-gray-300 rounded-md text-xs focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary';
-const selTabel = 'min-w-36 px-2 py-1.5 border border-gray-300 rounded-md text-xs bg-white focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary';
 
 export default function ImportSupplierMapping({ rows, onClose, onDone }: {
     rows: SupplierImportRow[];
@@ -117,15 +116,10 @@ export default function ImportSupplierMapping({ rows, onClose, onDone }: {
             </div>
 
             <div className="flex flex-wrap items-center gap-3 mb-4">
-                <select className={`${sel} w-44`} value={bulk.bank ?? ''} onChange={(e) => setBulk({ ...bulk, bank: e.target.value || undefined })}>
-                    <option value="">Bank (tidak diubah)</option>
-                    {BANK_OPTIONS.map((b) => <option key={b} value={b}>{b}</option>)}
-                </select>
-                <select className={`${sel} w-44`} value={bulk.pajak ?? ''} onChange={(e) => setBulk({ ...bulk, pajak: (e.target.value || undefined) as Pajak | undefined })}>
-                    <option value="">Pajak (tidak diubah)</option>
-                    <option value="NON_PKP">Non PKP</option>
-                    <option value="PKP">PKP</option>
-                </select>
+                <SelectField className="w-44" aria-label="Bank massal" value={bulk.bank ?? ''} onValueChange={(v) => setBulk({ ...bulk, bank: v || undefined })}
+                    options={[{ value: '', label: 'Bank (tidak diubah)' }, ...BANK_OPTIONS.map((b) => ({ value: b, label: b }))]} />
+                <SelectField className="w-44" aria-label="Pajak massal" value={bulk.pajak ?? ''} onValueChange={(v) => setBulk({ ...bulk, pajak: (v || undefined) as Pajak | undefined })}
+                    options={[{ value: '', label: 'Pajak (tidak diubah)' }, { value: 'NON_PKP', label: 'Non PKP' }, { value: 'PKP', label: 'PKP' }]} />
                 <Button type="button" onClick={applyBulk} disabled={checked.size === 0 || Object.keys(bulk).length === 0}>
                     Terapkan ke yang dipilih
                 </Button>
@@ -161,19 +155,15 @@ export default function ImportSupplierMapping({ rows, onClose, onDone }: {
                                         onChange={(e) => patch(i, { phone: e.target.value.replace(/[^\d\s+\-()]/g, '') })} onKeyDown={copyFromAbove(i, 'phone')} />
                                 </td>
                                 <td className={TD_COMPACT}>
-                                    <div className="flex items-center">
-                                        <select className={selTabel} value={mapped[i].bank} onChange={(e) => patch(i, { bank: e.target.value })} onKeyDown={copyFromAbove(i, 'bank')}>
-                                            <option value="">-</option>
-                                            {BANK_OPTIONS.map((b) => <option key={b} value={b}>{b}</option>)}
-                                        </select>
+                                    <div className="flex items-center" onKeyDown={copyFromAbove(i, 'bank')}>
+                                        <SelectField className="min-w-36" aria-label={`Bank ${r.name}`} value={mapped[i].bank} onValueChange={(v) => patch(i, { bank: v })}
+                                            options={[{ value: '', label: '-' }, ...BANK_OPTIONS.map((b) => ({ value: b, label: b }))]} />
                                     </div>
                                 </td>
                                 <td className={TD_COMPACT}>
-                                    <div className="flex items-center">
-                                        <select className={selTabel} value={mapped[i].pajak} onChange={(e) => patch(i, { pajak: e.target.value as Pajak })} onKeyDown={copyFromAbove(i, 'pajak')}>
-                                            <option value="NON_PKP">Non PKP</option>
-                                            <option value="PKP">PKP</option>
-                                        </select>
+                                    <div className="flex items-center" onKeyDown={copyFromAbove(i, 'pajak')}>
+                                        <SelectField className="min-w-36" aria-label={`Pajak ${r.name}`} value={mapped[i].pajak} onValueChange={(v) => patch(i, { pajak: v as Pajak })}
+                                            options={[{ value: 'NON_PKP', label: 'Non PKP' }, { value: 'PKP', label: 'PKP' }]} />
                                     </div>
                                 </td>
                             </tr>

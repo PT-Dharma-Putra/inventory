@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from 'react';
+import { usePageSize } from '@/shared/lib/use-page-size';
 import { Plus, FileDown } from 'lucide-react';
 import { createSupplier, deleteSupplier, listSuppliers, updateSupplier } from '@/domains/purchasing/api';
 import type { Pajak, Supplier } from '@/domains/purchasing/types';
@@ -15,9 +16,8 @@ import { Button, buttonVariants } from '@/components/ui/button';
 import Link from 'next/link';
 import DetailSheet from '@/shared/components/DetailSheet';
 import { useDetailParam } from "@/shared/hooks/useDetailParam";
-import TableFooter from '@/shared/components/TableFooter';
 import { FORM_ERROR, FORM_FOOTER, INPUT, LABEL, TEXTAREA } from '@/shared/components/form-styles';
-import Modal from '@/shared/components/Modal';
+import FormModal from '@/shared/components/FormModal';
 import { confirmAction } from '@/shared/components/ConfirmHost';
 import type { SupplierImportRow } from '@/domains/purchasing/modal/supplier';
 import ImportSupplierModal from '@/domains/purchasing/components/ImportSupplierModal';
@@ -35,6 +35,7 @@ const emptyForm: { code: string; name: string; bank: string; npwp: string; pic: 
 };
 
 export default function DataSupplierScreen({ detailHref }: DataSupplierProps) {
+  const pageSize = usePageSize();
   const canCreate = useCan('supplier.create');
   const canUpdate = useCan('supplier.update');
   const canDelete = useCan('supplier.delete');
@@ -55,7 +56,7 @@ export default function DataSupplierScreen({ detailHref }: DataSupplierProps) {
 
   const [page, setPage] = usePage(`${searchTerm}|${JSON.stringify(sortParams)}`);
   const { data: loaded, loading, error: loadError, reload } = useApiData(
-    () => listSuppliers({ search: searchTerm || undefined, page, pageSize: 20, ...sortParams }),
+    () => listSuppliers({ search: searchTerm || undefined, page, pageSize, ...sortParams }),
     `${searchTerm}|${JSON.stringify(sortParams)}|${page}`,
     "Gagal memuat data supplier.",
   );
@@ -115,7 +116,7 @@ export default function DataSupplierScreen({ detailHref }: DataSupplierProps) {
   };
 
   return (
-    <div className="-m-4 md:-m-6 flex flex-col animate-in fade-in duration-500">
+    <div className="flex flex-col animate-in fade-in duration-500">
       <PageTitle
         title="Data supplier"
         description="Kelola informasi mitra pemasok dan rincian kontak mereka."
@@ -142,7 +143,7 @@ export default function DataSupplierScreen({ detailHref }: DataSupplierProps) {
         ) : undefined}
       />
 
-      <div className="flex flex-col">
+      <div className="list-card">
         <ListToolbar
           searchValue={searchTerm}
           onSearchChange={setSearchTerm}
@@ -160,11 +161,11 @@ export default function DataSupplierScreen({ detailHref }: DataSupplierProps) {
           )}
 
         {importNote && (
-          <div className="mx-6 mt-4 p-3 bg-green-50 text-green-700 text-sm rounded-lg">{importNote}</div>
+          <div className="mx-4 mt-4 p-3 bg-green-50 text-green-700 text-sm rounded-lg">{importNote}</div>
         )}
 
         {error && (
-          <div className="mx-6 mt-4 p-3 bg-red-50 text-red-600 text-sm rounded-lg">{error}</div>
+          <div className="mx-4 mt-4 p-3 bg-red-50 text-red-600 text-sm rounded-lg">{error}</div>
         )}
 
         <div className="overflow-x-auto">
@@ -190,8 +191,7 @@ export default function DataSupplierScreen({ detailHref }: DataSupplierProps) {
             ]}
           />
         </div>
-        <Pagination page={page} pageSize={20} total={loaded?.total ?? 0} onPageChange={setPage} />
-        <TableFooter total={loaded?.total ?? 0} unit="supplier" className="px-6 py-2" />
+        <Pagination page={page} pageSize={pageSize} total={loaded?.total ?? 0} onPageChange={setPage} />
       </div>
 
       {detail && (
@@ -240,7 +240,7 @@ export default function DataSupplierScreen({ detailHref }: DataSupplierProps) {
 
       {/* Modal Tambah/Edit Data */}
       {isModalOpen && (
-        <Modal title="Data supplier" size="lg" onClose={() => setIsModalOpen(false)}>
+        <FormModal title="Data supplier" size="lg" dirtyValue={formData} onClose={() => setIsModalOpen(false)}>{(requestClose) => (
           <form onSubmit={(e) => { e.preventDefault(); void handleSimpan(); }} noValidate>
           <fieldset disabled={saving} className="min-w-0 border-0 p-0 m-0">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4 mb-4">
@@ -362,7 +362,7 @@ export default function DataSupplierScreen({ detailHref }: DataSupplierProps) {
               <div role="alert" className={FORM_ERROR}>{modalError}</div>
             )}
             <div className={FORM_FOOTER}>
-              <Button type="button" variant="outline" onClick={() => setIsModalOpen(false)}>
+              <Button type="button" variant="outline" onClick={requestClose}>
                 Batal
               </Button>
               <Button type="submit" disabled={saving}>
@@ -371,7 +371,7 @@ export default function DataSupplierScreen({ detailHref }: DataSupplierProps) {
             </div>
           </fieldset>
           </form>
-        </Modal>
+        )}</FormModal>
       )}
 
     </div>

@@ -12,6 +12,8 @@ type ConfirmOptions = {
   confirmLabel?: string;
   cancelLabel?: string;
   destructive?: boolean;
+  // Konfirmasi dengan mengetik: tombol lanjut baru aktif setelah teks ini diketik persis (mis. 'HAPUS').
+  typeToConfirm?: string;
 };
 type Pending = ConfirmOptions & { resolve: (ok: boolean) => void };
 
@@ -26,9 +28,10 @@ export function confirmAction(options: ConfirmOptions): Promise<boolean> {
 
 export default function ConfirmHost() {
   const [pending, setPending] = useState<Pending | null>(null);
+  const [typed, setTyped] = useState('');
 
   useEffect(() => {
-    show = setPending;
+    show = (p) => { setTyped(''); setPending(p); };
     return () => { show = null; };
   }, []);
 
@@ -44,9 +47,19 @@ export default function ConfirmHost() {
           <AlertDialogTitle className="text-base font-semibold text-gray-900">{pending?.title}</AlertDialogTitle>
           {pending?.description && <AlertDialogDescription className="text-sm text-gray-600">{pending.description}</AlertDialogDescription>}
         </AlertDialogHeader>
+        {pending?.typeToConfirm && (
+          <input
+            autoFocus
+            aria-label={`Ketik ${pending.typeToConfirm} untuk melanjutkan`}
+            placeholder={`Ketik ${pending.typeToConfirm}`}
+            value={typed}
+            onChange={(e) => setTyped(e.target.value)}
+            className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary"
+          />
+        )}
         <AlertDialogFooter>
           <AlertDialogCancel onClick={() => close(false)}>{pending?.cancelLabel ?? 'Batal'}</AlertDialogCancel>
-          <AlertDialogAction variant={pending?.destructive ? 'destructive' : 'default'} onClick={() => close(true)}>
+          <AlertDialogAction disabled={!!pending?.typeToConfirm && typed !== pending.typeToConfirm} variant={pending?.destructive ? 'destructive' : 'default'} onClick={() => close(true)}>
             {pending?.confirmLabel ?? 'Ya, lanjutkan'}
           </AlertDialogAction>
         </AlertDialogFooter>
