@@ -26,7 +26,6 @@ describe('purchasing POBarang', () => {
     const api = installFakeApi({ 'GET /api/v1/purchase-orders': paged([order(1)], { total: 45 }) });
     render(<POBarang />);
     expect(screen.getByRole('heading', { level: 1, name: 'PO barang' })).toBeTruthy();
-    expect(screen.getByText('Kelola pemesanan pembelian barang.')).toBeTruthy();
     await screen.findByText('PO-1');
     fireEvent.click(screen.getByRole('button', { name: '3' }));
     await waitFor(() => expect(lastQ(api).get('page')).toBe('3'));

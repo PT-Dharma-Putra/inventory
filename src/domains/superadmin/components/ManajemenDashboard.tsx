@@ -248,7 +248,7 @@ export default function ManajemenDashboard() {
 
   return (
     <div className="animate-in fade-in duration-500">
-      <PageTitle title="Dashboard manajemen" description="Ringkasan seluruh perusahaan: yang perlu ditindaklanjuti, angka bulan ini, dan kondisi tiap divisi." />
+      <PageTitle title="Dashboard" />
 
       {chips.length > 0 && <Attention chips={chips} />}
 

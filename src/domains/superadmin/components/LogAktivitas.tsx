@@ -167,7 +167,7 @@ export default function LogAktivitas() {
 
   return (
     <div className="list-card animate-in fade-in duration-500">
-      <PageTitle title="Log aktivitas" description="Jejak setiap perubahan data: siapa, kapan, dan apa yang berubah." />
+      <PageTitle title="Log aktivitas" />
 
       <div className="flex flex-wrap items-end gap-3 border-b border-gray-100 px-4 py-3">
         <label className={label}>

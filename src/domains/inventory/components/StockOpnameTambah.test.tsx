@@ -51,7 +51,7 @@ describe('isi stok opname Gudang', () => {
     await loaded();
     fireEvent.change(screen.getByLabelText('Jumlah fisik Paku'), { target: { value: '3,5' } });
     fireEvent.click(screen.getByRole('button', { name: 'Draft' }));
-    expect(await screen.findByText('Isian tersimpan. Stok sistem belum berubah.')).not.toBeNull();
+    expect(await screen.findByText('Tersimpan. Stok sistem belum berubah.')).not.toBeNull();
     expect(api.calls('PATCH /api/v1/stock-opname/7/lines')[0].body).toEqual({ lines: [{ itemId: 1, physicalQty: 8, note: 'rak A' }, { itemId: 2, physicalQty: 3.5 }] });
     expect(api.calls('POST /api/v1/stock-opname/7/submit')).toHaveLength(0);
   });
@@ -61,7 +61,7 @@ describe('isi stok opname Gudang', () => {
     await loaded();
     fireEvent.click(screen.getByLabelText('Hapus isian Triplex'));
     fireEvent.click(screen.getByRole('button', { name: 'Draft' }));
-    await screen.findByText('Isian tersimpan. Stok sistem belum berubah.');
+    await screen.findByText('Tersimpan. Stok sistem belum berubah.');
     expect(api.calls('PATCH /api/v1/stock-opname/7/lines')[0].body).toEqual({ lines: [{ itemId: 1, physicalQty: null }] });
   });
 

@@ -46,7 +46,7 @@ export default function DetailDataBarang() {
         <ListToolbar
           searchValue={searchQuery}
           onSearchChange={setSearchQuery}
-          placeholder="Cari kode atau nama barang..."
+          placeholder="Cari kode atau nama barang"
           searchLabel="Cari kode atau nama barang"
           actions={
             <Button type="button" variant="outline" className="h-9">

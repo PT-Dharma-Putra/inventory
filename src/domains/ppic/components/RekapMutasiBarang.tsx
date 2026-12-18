@@ -211,7 +211,7 @@ export default function RekapMutasiBarang() {
   return (
     <div className="list-card animate-in fade-in duration-500">
       <PageTitle
-        title="Rekap mutasi barang"
+        title="Mutasi barang"
         actions={<>
           <ExportExcellButton iconOnly onClick={handleExportExcel} disabled={exporting || loading || filteredData.length === 0} />
           <PrintPdfButton iconOnly onClick={handlePrintPdf} disabled={loading || filteredData.length === 0} />
@@ -230,7 +230,7 @@ export default function RekapMutasiBarang() {
       <ListToolbar
         searchValue={searchQuery}
         onSearchChange={(v) => setSearchQuery(v)}
-        placeholder="Cari data mutasi..."
+        placeholder="Cari mutasi"
         searchLabel="Cari Data"
         actions={<>
           <FilterToggle open={showFilter} count={nFilter} onToggle={() => setShowFilter((v) => !v)} />

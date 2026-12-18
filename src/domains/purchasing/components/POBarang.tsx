@@ -57,7 +57,7 @@ export const PO_STATUS_LABEL: Record<PurchaseOrderStatus, string> = {
 };
 
 // Lebar kolom (px). Kolom beku (centang, chevron, Nomor PO di kiri; Aksi di kanan) wajib tetap.
-const WIDTHS = [44, 32, 180, 130, 240, 170, 72];
+const WIDTHS = [44, 32, 230, 130, 240, 170, 72];
 const PIN_LEFT = 3;
 const PIN_RIGHT = 1;
 
@@ -196,7 +196,7 @@ export default function POBarang() {
 
   return (
     <div className="flex flex-col animate-in fade-in duration-500">
-      <PageTitle title="PO barang" description="Kelola pemesanan pembelian barang."
+      <PageTitle title="PO barang"
         actions={<ExportExcellButton iconOnly onClick={handleExportCSV} disabled={loading || filteredData.length === 0} />}
       />
 
@@ -204,6 +204,7 @@ export default function POBarang() {
         <ListToolbar tableId="purchasing.po-barang"
           searchValue={searchQuery}
           onSearchChange={setSearchQuery}
+          placeholder="Cari nomor PO"
           searchLabel="Cari PO Barang"
           actions={<>
             {canView && (

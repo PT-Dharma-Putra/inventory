@@ -109,7 +109,7 @@ export default function KartuStok() {
 
   return (
     <div className="flex flex-col animate-in fade-in duration-500">
-      <PageTitle title="Kartu stok" description="Riwayat masuk dan keluar tiap barang, terisi otomatis dari transaksi." />
+      <PageTitle title="Kartu stok" />
 
       <div className="list-card">
         <DataBarangToolbar

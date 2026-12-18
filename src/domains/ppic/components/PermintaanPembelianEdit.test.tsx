@@ -41,7 +41,7 @@ describe('purchase request edit routes', () => {
     expect(screen.getAllByText('Fauzi').length).toBeGreaterThan(0);
     expect((screen.getByLabelText('Nama Barang baris 1') as HTMLInputElement).value).toBe('Paku');
     expect((screen.getByLabelText('QTY baris 1') as HTMLInputElement).value).toBe('5');
-    expect(screen.queryByRole('heading', { name: 'Daftar permintaan pembelian' })).toBeNull();
+    expect(screen.queryByRole('heading', { name: 'Permintaan pembelian' })).toBeNull();
     expect(push).not.toHaveBeenCalled();
 
     fireEvent.change(screen.getByLabelText('QTY baris 1'), { target: { value: '8' } });

@@ -3,10 +3,9 @@
 import DatePicker from '@/shared/components/DatePicker';
 import { usePageSize } from '@/shared/lib/use-page-size';
 import React, { useState } from "react";
-import { Loader2, Eye, AlertCircle, ClipboardList } from "lucide-react";
+import { Loader2, AlertCircle, ClipboardList } from "lucide-react";
 import { listStockOpname } from "@/domains/inventory/api";
 import { useApiData } from "@/shared/lib/use-api-data";
-import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import Pagination from "@/shared/components/Pagination";
 import SortableTh, { useSort } from "@/shared/components/SortableTh";
@@ -16,7 +15,7 @@ import { cn } from '@/lib/utils';
 import { pin, rowOpen, TABLE, TD, TH, THEAD, TR } from '@/shared/components/table-styles';
 import ScrollableTable, { STICKY_HEAD_CLASS } from '@/shared/components/ScrollableTable';
 
-const W = { periode: 240, tanggal: 180, auditor: 160, aksi: 112 };
+const W = { periode: 240, tanggal: 180, auditor: 160 };
 import PageTitle from '@/shared/components/PageTitle';
 import ListToolbar from '@/shared/components/ListToolbar';
 
@@ -52,21 +51,20 @@ export default function RekapStokOpname() {
     );
     const filteredData = report?.rows ?? [];
 
-    const widths = [W.periode, W.tanggal, W.auditor, W.aksi];
-    const P = (i: number, head = false) => pin(widths, i, 1, 1, head);
+    const widths = [W.periode, W.tanggal, W.auditor];
+    const P = (i: number, head = false) => pin(widths, i, 1, 0, head);
     const at = (i: number, cls = '', head = false) => ({ className: cn(cls, P(i, head).className), style: P(i, head).style });
 
     return (
         <div className="list-card animate-in fade-in duration-500">
-            <PageTitle title="Rekap stok opname" description="Monitor dan kelola jumlah barang sistem dan fisik." />
+            <PageTitle title="Stock opname" />
 
             <div className="flex flex-col">
                 <ListToolbar
                     searchValue={searchQuery}
                     onSearchChange={setSearchQuery}
-                    placeholder="Cari Auditor, Nama"
+                    placeholder="Cari auditor atau nama"
                     searchLabel="Pencarian"
-                    actions={<StatusBadge tone="gray">{(report?.total ?? 0).toLocaleString("id-ID")} sesi opname</StatusBadge>}
                 >
                     <DatePicker aria-label="Tanggal opname" value={filterDate} onChange={setFilterDate} />
                     {filterDate && (
@@ -87,13 +85,12 @@ export default function RekapStokOpname() {
                                 <SortableTh label="Stock Opname" sortKey="period" sort={sort} onSort={toggle} align="left" {...at(0, TH, true)} />
                                 <SortableTh label="Tanggal" sortKey="createdAt" sort={sort} onSort={toggle} align="left" {...at(1, TH, true)} />
                                 <SortableTh label="Auditor" sortKey="createdBy" sort={sort} onSort={toggle} align="left" {...at(2, TH, true)} />
-                                <th scope="col" {...at(3, cn(TH, 'text-center'), true)}>Aksi</th>
                             </tr>
                         </thead>
                         <tbody>
                             {isLoading ? (
                             <tr>
-                                <td colSpan={4} className="px-4 py-12 text-center text-gray-500">
+                                <td colSpan={3} className="px-4 py-12 text-center text-gray-500">
                                 <div className="flex items-center justify-center gap-2.5">
                                     <Loader2 className="w-5 h-5 animate-spin text-primary" />
                                     <span>Memuat data rekap stok opname...</span>
@@ -102,7 +99,7 @@ export default function RekapStokOpname() {
                             </tr>
                             ) : errorMessage ? (
                             <tr>
-                                <td colSpan={4} className="px-4 py-12 text-center text-red-500">
+                                <td colSpan={3} className="px-4 py-12 text-center text-red-500">
                                 <div className="flex flex-col items-center justify-center gap-2">
                                     <AlertCircle className="w-6 h-6 text-red-500" />
                                     <span className="font-semibold">{errorMessage}</span>
@@ -111,7 +108,7 @@ export default function RekapStokOpname() {
                             </tr>
                             ) : filteredData.length === 0 ? (
                             <tr>
-                                <td colSpan={4} className="px-4 py-14 text-center">
+                                <td colSpan={3} className="px-4 py-14 text-center">
                                     <div className="flex flex-col items-center justify-center gap-2">
                                         <div className="w-12 h-12 rounded-full bg-gray-100 text-gray-400 flex items-center justify-center">
                                             <ClipboardList className="w-6 h-6" />
@@ -128,15 +125,6 @@ export default function RekapStokOpname() {
                             <td {...at(1, cn(TD, 'text-gray-600'))}>{formatDateTime(item.createdAt)}</td>
                             <td {...at(2, TD)}>
                                 <StatusBadge tone="gray">User #{item.createdBy}</StatusBadge>
-                            </td>
-                            <td {...at(3, cn(TD, 'text-center'))}>
-                                <Link
-                                href={`${pathname}/${item.id}`}
-                                className="inline-flex items-center justify-center gap-1.5 text-primary hover:text-primary font-medium text-xs bg-primary-tint hover:bg-primary/10 px-3 py-1.5 rounded-lg transition-colors"
-                                >
-                                <Eye className="h-3.5 w-3.5" />
-                                <span>Detail</span>
-                                </Link>
                             </td>
                             </tr>
                         ))

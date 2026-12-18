@@ -45,7 +45,7 @@ describe('Kartu Stok list', () => {
     await screen.findByText('Triplex 2mm');
     fireEvent.click(screen.getByRole('button', { name: 'Selanjutnya' }));
     await waitFor(() => expect(lastQuery(api).get('page')).toBe('2'));
-    fireEvent.change(screen.getByPlaceholderText('Cari kode atau nama barang...'), { target: { value: 'Triplex' } });
+    fireEvent.change(screen.getByPlaceholderText('Cari kode atau nama barang'), { target: { value: 'Triplex' } });
     await waitFor(() => expect(lastQuery(api).get('search')).toBe('Triplex'));
     expect(lastQuery(api).get('page')).toBe('1');
   });

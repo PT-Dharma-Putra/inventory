@@ -81,7 +81,7 @@ const label = (text: string) => screen.getByLabelText(text) as HTMLInputElement;
 async function openForm(api: ReturnType<typeof installFakeApi>) {
   await screen.findAllByText('Klien 1');
   await waitFor(() => expect(api.calls('GET /api/v1/items').length).toBeGreaterThan(0));
-  fireEvent.click(screen.getByRole('button', { name: 'Barang Keluar' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Tambah' }));
   fireEvent.click(screen.getByText('Barang Keluar SPK'));
   await screen.findByText('Form Barang Keluar SPK');
   await waitFor(() => expect(api.calls('GET /api/v1/tracking/clients').length).toBeGreaterThan(0));
@@ -232,7 +232,7 @@ describe('BarangKeluar list', () => {
     await screen.findByText('Klien 2');
     fireEvent.click(label('Centang transaksi 1'));
     expect(screen.getByText(/1 baris dipilih/).textContent).toContain('1 baris dipilih');
-    fireEvent.change(screen.getByPlaceholderText('Silahkan cari data'), { target: { value: 'Klien 2' } });
+    fireEvent.change(screen.getByPlaceholderText('Cari SPK, client, atau barang'), { target: { value: 'Klien 2' } });
     await waitFor(() => expect(lastQ(api).get('search')).toBe('Klien 2'));
     await screen.findByText('Klien 2');
     expect(screen.queryByText('Klien 1')).toBeNull();
@@ -716,7 +716,7 @@ describe('BarangKeluar create', () => {
       await fillHeader();
     } else {
       await screen.findAllByText('Klien 1');
-      fireEvent.click(screen.getByRole('button', { name: 'Barang Keluar' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Tambah' }));
       fireEvent.click(screen.getByText('Barang Keluar Stok / Internal'));
       fireEvent.change(label('ID Stok / Internal'), { target: { value: 'OPS-1' } });
       fireEvent.change(label('Nama Item'), { target: { value: 'Rak bengkel' } });
@@ -772,7 +772,7 @@ describe('BarangKeluar create', () => {
   it('Stok / Internal: Nama Item tetap isian bebas, tanpa Detail Item dan tanpa trackingItemId', async () => {
     const api = setup({ 'POST /api/v1/outbound': { id: 5 } });
     await screen.findAllByText('Klien 1');
-    fireEvent.click(screen.getByRole('button', { name: 'Barang Keluar' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Tambah' }));
     fireEvent.click(screen.getByText('Barang Keluar Stok / Internal'));
     fireEvent.change(label('ID Stok / Internal'), { target: { value: 'OPS-1' } });
     fireEvent.change(label('Nama Item'), { target: { value: 'Rak bengkel' } });
@@ -853,7 +853,7 @@ describe('BarangKeluar create', () => {
   it('saves a stock/internal outbound with a manually entered ID and item name', async () => {
     const api = setup({ 'POST /api/v1/outbound': { id: 9 } });
     await screen.findAllByText('Klien 1');
-    fireEvent.click(screen.getByRole('button', { name: 'Barang Keluar' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Tambah' }));
     fireEvent.click(screen.getByText('Barang Keluar Stok / Internal'));
     await screen.findByText('Form Barang Keluar Stok / Internal');
     expect(screen.queryByLabelText('SPK')).toBeNull();
@@ -883,7 +883,7 @@ describe('BarangKeluar create', () => {
   it('requires a manual stock/internal ID and item before opening the preview', async () => {
     const api = setup();
     await screen.findAllByText('Klien 1');
-    fireEvent.click(screen.getByRole('button', { name: 'Barang Keluar' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Tambah' }));
     fireEvent.click(screen.getByText('Barang Keluar Stok / Internal'));
     fireEvent.click(screen.getByText('Simpan'));
     expect(screen.getByText('Lengkapi tanggal, ID stok/internal, nama pengambil, dan nama item.')).toBeTruthy();
@@ -1374,7 +1374,7 @@ describe('BarangKeluar safety paths', () => {
     scan('HPL-01');
     await screen.findByRole('status');
     fireEvent.click(screen.getByLabelText('Tutup'));
-    fireEvent.click(await screen.findByRole('button', { name: 'Barang Keluar' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Tambah' }));
     fireEvent.click(screen.getByText('Barang Keluar SPK'));
     await screen.findByText('Form Barang Keluar SPK');
     release();
@@ -1471,7 +1471,7 @@ describe('BarangKeluar type selection', () => {
   it('returns from both forms to the type choices without saving', async () => {
     const api = setup();
     await screen.findAllByText('Klien 1');
-    fireEvent.click(screen.getByRole('button', { name: 'Barang Keluar' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Tambah' }));
     for (const mode of ['SPK', 'Stok / Internal']) {
       fireEvent.click(screen.getByRole('button', { name: `Barang Keluar ${mode}` }));
       expect(screen.getByText(`Form Barang Keluar ${mode}`)).not.toBeNull();
@@ -1486,10 +1486,10 @@ describe('BarangKeluar type selection', () => {
   it('shows one create button and opens the chosen form after selecting a type', async () => {
     setup();
     await screen.findAllByText('Klien 1');
-    expect(screen.getAllByRole('button', { name: 'Barang Keluar' })).toHaveLength(1);
+    expect(screen.getAllByRole('button', { name: 'Tambah' })).toHaveLength(1);
     expect(screen.queryByText('Barang Keluar SPK')).toBeNull();
     expect(screen.queryByText('Barang Keluar Stok / Internal')).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Barang Keluar' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Tambah' }));
     expect(screen.getByText('Pilih Jenis Barang Keluar')).not.toBeNull();
     expect(screen.queryByText('Form Barang Keluar SPK')).toBeNull();
     expect(screen.queryByText('Form Barang Keluar Stok / Internal')).toBeNull();
@@ -1497,7 +1497,7 @@ describe('BarangKeluar type selection', () => {
     expect(screen.getByText('Form Barang Keluar SPK')).not.toBeNull();
     expect(screen.queryByText('Pilih Jenis Barang Keluar')).toBeNull();
     fireEvent.click(screen.getByLabelText('Tutup'));
-    fireEvent.click(screen.getByRole('button', { name: 'Barang Keluar' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Tambah' }));
     fireEvent.click(screen.getByRole('button', { name: 'Barang Keluar Stok / Internal' }));
     expect(screen.getByText('Form Barang Keluar Stok / Internal')).not.toBeNull();
     expect(screen.queryByText('Pilih Jenis Barang Keluar')).toBeNull();
@@ -1509,7 +1509,7 @@ describe('BarangKeluar type selection', () => {
     setup();
     await screen.findAllByText('Klien 1');
     for (const close of [() => fireEvent.click(screen.getByRole('button', { name: 'Tutup' })), () => fireEvent.keyDown(document, { key: 'Escape' })]) {
-      fireEvent.click(screen.getByRole('button', { name: 'Barang Keluar' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Tambah' }));
       close();
       expect(screen.queryByRole('dialog')).toBeNull();
       expect(screen.queryByLabelText('Nama Pengambil')).toBeNull();
@@ -1534,7 +1534,7 @@ describe('permissions', () => {
 
   it('shows them to a user with the permissions', async () => {
     await open(who(['outbound.create', 'outbound.update', 'report.view']));
-    expect(screen.getByRole('button', { name: 'Barang Keluar' })).not.toBeNull();
+    expect(screen.getByRole('button', { name: 'Tambah' })).not.toBeNull();
     expect(screen.getByRole('button', { name: 'Ekspor' }).querySelector('.lucide-file-up')).not.toBeNull();
   });
 
@@ -1545,7 +1545,7 @@ describe('permissions', () => {
 
   it('shows them to a superadmin', async () => {
     await open(who([], true));
-    expect(screen.getByRole('button', { name: 'Barang Keluar' })).not.toBeNull();
+    expect(screen.getByRole('button', { name: 'Tambah' })).not.toBeNull();
   });
 });
 

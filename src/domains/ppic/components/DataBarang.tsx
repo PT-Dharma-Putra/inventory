@@ -152,13 +152,12 @@ export default function DataBarangPPIC() {
       <StockNotificationDetail />
       <PageTitle
         title="Data barang"
-        description="Kelola master data barang, material, dan stok inventaris PPIC."
         actions={<>
           <ExportExcellButton iconOnly onClick={handleExportCSV} disabled={d.loading || dataBarang.length === 0} />
           {canCreate && (
             <Button size="lg" onClick={handleMulaiTambah} className="gap-2 px-5">
               <Plus className="w-4 h-4" />
-              <span className="hidden sm:inline">Tambah Data</span>
+              <span className="hidden sm:inline">Tambah</span>
             </Button>
           )}
         </>}

@@ -1,13 +1,13 @@
 import { describe, expect, it, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { installFakeApi, paged, fail } from '@/test/fake-api';
 import { AuthUserProvider } from '@/domains/auth/user-context';
 import StockOpnameDetail from './StockOpnameDetail';
 import StockOpname from './StockOpname';
 import RekapStokOpname from './RekapStokOpname';
 
-const nav = vi.hoisted(() => ({ pathname: '', id: '7' }));
-vi.mock('next/navigation', () => ({ usePathname: () => nav.pathname, useParams: () => ({ id: nav.id }), useRouter: () => ({ push: vi.fn() }) }));
+const nav = vi.hoisted(() => ({ pathname: '', id: '7', push: vi.fn() }));
+vi.mock('next/navigation', () => ({ usePathname: () => nav.pathname, useParams: () => ({ id: nav.id }), useRouter: () => ({ push: nav.push }) }));
 
 const row = { id: 7, month: 3, year: 2026, status: 'SUBMITTED', progress: { filled: 1, total: 1 }, createdBy: 1, createdAt: '2026-03-31T00:00:00Z', lineCount: 1, notes: null };
 const detail = { ...row, lines: [{ itemId: 1, itemName: 'Triplex', itemCode: 'BRG-1', category: 'Bahan', unit: 'lbr', systemQty: 10, physicalQty: 8, difference: -2, systemPrice: 1000, physicalPrice: 1000, note: 'Hasil audit' }] };
@@ -23,7 +23,12 @@ describe.each(paths)('Stok opname %s', (base) => {
     nav.pathname = base;
     installFakeApi({ 'GET /api/v1/stock-opname': paged([row]) });
     render(base.includes('/laporan/') ? <RekapStokOpname /> : <StockOpname />);
-    expect((await screen.findByRole('link', { name: /Detail/ })).getAttribute('href')).toBe(`${base}/7`);
+    if (base.includes('/laporan/')) {
+      fireEvent.click(await screen.findByText('Stok Opname Maret 2026')); // laporan hanya baca: klik baris membuka detail, tanpa kolom Aksi
+      expect(nav.push).toHaveBeenCalledWith(`${base}/7`);
+    } else {
+      expect((await screen.findByRole('link', { name: /Detail/ })).getAttribute('href')).toBe(`${base}/7`);
+    }
     expect(screen.queryByRole('button', { name: 'Download' })).toBeNull();
     expect(screen.queryByRole('dialog')).toBeNull();
   });

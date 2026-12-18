@@ -50,14 +50,14 @@ function DataBarangList() {
 
   return (
     <div className="list-card animate-in fade-in duration-500">
-      <PageTitle title="Data barang" description="Lihat data barang, stok, dan lokasi inventaris."
+      <PageTitle title="Data barang"
         actions={<ExportExcellButton iconOnly onClick={handleExport} disabled={d.loading || dataBarang.length === 0} />}
       />
 
       <ListToolbar tableId="produksi.data-barang"
         searchValue={d.searchQuery}
         onSearchChange={d.setSearchQuery}
-        placeholder="Cari kode atau nama barang..."
+        placeholder="Cari kode atau nama barang"
       >
         <BarangFilterPanel value={d.filters} onChange={d.setFilters} categories={d.categories} units={d.units} suppliers={d.suppliers} locations={d.locations} />
       </ListToolbar>

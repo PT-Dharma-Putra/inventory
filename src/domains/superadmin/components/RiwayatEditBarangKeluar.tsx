@@ -39,11 +39,9 @@ export default function RiwayatEditBarangKeluar() {
   return (
     <div className="list-card">
       <PageTitle
-        title="Riwayat edit barang keluar"
-        description="Daftar transaksi yang sudah diedit oleh gudang. Pilih Lihat Perubahan untuk melihat data yang diubah, nilai sebelum dan sesudah, pengedit, waktu edit, dan persetujuan superadmin."
+        title="Riwayat edit"
       />
       <div className="flex flex-wrap items-center gap-3 border-b border-gray-100 px-4 py-3">
-        <span className="text-sm text-gray-600">{data?.total ?? 0} transaksi sudah diedit</span>
         <div className="ml-auto flex items-center gap-3">
           <Link
             href="/dashboard/superadmin/transaksi/pengajuan-edit-barang-keluar"

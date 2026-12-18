@@ -218,12 +218,12 @@ export default function BarangMasukGudang() {
 
   return (
     <div className="flex flex-col animate-in fade-in duration-500">
-      <PageTitle title="Data barang masuk" description="Kelola rincian kedatangan barang dan rekap pembelian inventaris."
+      <PageTitle title="Barang masuk"
         actions={<>
           {canCreate && (
             <Button type="button" size="lg" onClick={openModal}>
               <Plus className="w-4 h-4" />
-              <span>Barang Baru</span>
+              <span>Tambah</span>
             </Button>
           )}
         </>}
@@ -242,7 +242,7 @@ export default function BarangMasukGudang() {
         <DataBarangToolbar tableId="inventory.barang-masuk"
           searchValue={searchQuery}
           onSearchChange={setSearchQuery}
-          placeholder="Cari kode, nama barang, atau supplier..."
+          placeholder="Cari barang atau supplier"
           bulkActions={<>
             <Button type="button" size="lg" variant={selection.size > 0 ? 'outline' : 'ghost'} onClick={printSelected} disabled={printing || (selection.size === 0 && (loading || !!error || rows.length === 0))}>
               <Printer className="w-4 h-4" />

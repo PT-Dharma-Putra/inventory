@@ -228,7 +228,7 @@ export default function SuperadminDashboard() {
 
   return (
     <div className="animate-in fade-in duration-500">
-      <PageTitle title="Dashboard superadmin" description="Kondisi sistem: yang perlu ditindak, kesehatan dan aktivitas, lalu informasi sistem." />
+      <PageTitle title="Dashboard" />
 
       <StatusCard sys={sys} alerts={alerts} settled={settled} />
 

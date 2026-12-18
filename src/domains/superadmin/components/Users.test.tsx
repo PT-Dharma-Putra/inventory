@@ -91,7 +91,7 @@ async function clickUserAction(username: string, label: string) {
 
 async function openAdd() {
   await screen.findByText('user1');
-  fireEvent.click(screen.getByText('Tambah User Baru', { selector: 'button' }));
+  fireEvent.click(screen.getByText('Tambah', { selector: 'button' }));
   await screen.findByRole('heading', { name: 'Tambah User Baru' });
   await waitFor(() => expect(screen.queryByText('Memuat daftar bagian...')).toBeNull());
 }
@@ -122,7 +122,6 @@ describe('Users list', () => {
     const api = setup();
     expect(await screen.findByText('user1')).not.toBeNull();
     expect(screen.getByText('u2@x.id')).not.toBeNull();
-    expect(screen.getByText('Total user').nextSibling?.textContent).toBe('2');
     expect(lastQuery(api).get('page')).toBe('1');
     expect(lastQuery(api).get('pageSize')).toBe('20');
   });
@@ -132,10 +131,10 @@ describe('Users list', () => {
     await screen.findByText('user1');
     fireEvent.click(screen.getByText('2'));
     await waitFor(() => expect(lastQuery(api).get('page')).toBe('2'));
-    fireEvent.change(ph('Cari nama, username, email, atau role...'), { target: { value: 'bud' } });
+    fireEvent.change(ph('Cari nama, email, atau role'), { target: { value: 'bud' } });
     await waitFor(() => expect(lastQuery(api).get('search')).toBe('bud'));
     expect(lastQuery(api).get('page')).toBe('1');
-    expect(ph('Cari nama, username, email, atau role...').maxLength).toBe(100);
+    expect(ph('Cari nama, email, atau role').maxLength).toBe(100);
   });
 
   it('shows empty state and load error', async () => {
@@ -153,9 +152,9 @@ describe('Users list', () => {
       'GET /api/v1/superadmin/users': paged([user(1), user(2, { fullName: null, department: null })]),
     });
     await screen.findByText('user1');
-    expect(screen.getAllByText('Identitas belum lengkap')).toHaveLength(1);
+    expect(screen.getAllByText('Identitas belum lengkap')).toHaveLength(2); // tombol filter + lencana baris
 
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Hanya identitas belum lengkap' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Identitas belum lengkap' }));
     await waitFor(() => expect(lastQuery(api).get('identity')).toBe('incomplete'));
     expect(lastQuery(api).get('page')).toBe('1');
   });
@@ -165,13 +164,13 @@ describe('Users list', () => {
       'GET /api/v1/superadmin/users': paged([user(1, { deactivatedAt: '2026-12-01' })]),
     });
     await screen.findByText('user1');
-    expect(screen.getByText('Terhapus')).not.toBeNull();
+    expect(screen.getAllByText('Terhapus')).toHaveLength(2); // tombol filter + lencana baris
     fireEvent.click(screen.getByText('user1'));
     expect(await screen.findByRole('button', { name: 'Pulihkan' })).not.toBeNull();
     expect(screen.queryByRole('button', { name: 'Hapus user' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Tutup' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Tampilkan user terhapus' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Terhapus' }));
     await waitFor(() => expect(lastQuery(api).get('status')).toBe('all'));
   });
 });

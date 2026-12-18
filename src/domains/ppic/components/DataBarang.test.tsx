@@ -123,7 +123,7 @@ describe('DataBarang PPIC: form tambah barang', () => {
   it('hanya meminta nama, satuan, dan kategori, lalu mengirim ketiganya saja', async () => {
     const api = setup({});
     await screen.findByText('Barang 1');
-    fireEvent.click(screen.getByRole('button', { name: /Tambah Data/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^Tambah$/ }));
     expect(screen.queryByText('Harga')).toBeNull();
     expect(within(screen.getByRole('dialog')).queryByText('Supplier')).toBeNull();
     fireEvent.change(screen.getByPlaceholderText('Masukan nama barang'), { target: { value: 'Baru' } });

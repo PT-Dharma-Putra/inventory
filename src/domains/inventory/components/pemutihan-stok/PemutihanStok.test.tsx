@@ -28,7 +28,7 @@ describe('pemutihan stok', () => {
   it('PPIC sees draft and posted rows with a create button; Gudang only sees posted rows', async () => {
     installFakeApi({ 'GET /api/v1/stock-reconciliations': paged([row(5, 'DRAFT'), row(6, 'POSTED')]) });
     const { unmount } = render(withUser(<PemutihanStokPpic />, ppicPerms));
-    expect(await screen.findByRole('link', { name: /Buat Pemutihan/ })).not.toBeNull();
+    expect(await screen.findByRole('link', { name: /^Buat$/ })).not.toBeNull();
     expect(screen.getAllByText('Pemutihan November 2026')).toHaveLength(2);
     expect(screen.getByText('Draft')).not.toBeNull();
     unmount();
@@ -37,7 +37,7 @@ describe('pemutihan stok', () => {
     render(withUser(<PemutihanStokGudang />, ['stock-reconciliation.view']));
     await screen.findByText('Diposting');
     expect(screen.queryByText('Draft')).toBeNull();
-    expect(screen.queryByRole('link', { name: /Buat Pemutihan/ })).toBeNull();
+    expect(screen.queryByRole('link', { name: /^Buat$/ })).toBeNull();
   });
 
   it('creates a draft from suggestions with an Idempotency-Key', async () => {

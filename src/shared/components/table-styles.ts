@@ -37,7 +37,7 @@ export function pin(widths: number[], i: number, left = 0, right = 0, head = fal
   // Sel isi z-5 (di bawah thead sticky z-10 agar tidak menimpa header saat scroll vertikal); sel header z-20.
   const className = [isL ? 'sm:sticky' : 'sticky', head ? 'z-20 bg-white' : 'z-[5] bg-[var(--pin-bg,white)]',
     isL && i === left - 1 ? PIN_EDGE_L : isR && i === n - right ? PIN_EDGE_R : ''].join(' ');
-  return { className, style: { width: w, minWidth: w, maxWidth: w, ...(isL ? { left: sum(widths.slice(0, i)) } : { right: sum(widths.slice(i + 1)) }) } };
+  return { className, style: { width: w, minWidth: w, maxWidth: w, overflow: 'hidden', textOverflow: 'ellipsis', ...(isL ? { left: sum(widths.slice(0, i)) } : { right: sum(widths.slice(i + 1)) }) } };
 }
 
 // Menandai area scroll yang bergeser ke kanan (data-sl) atau masih punya isi di kanan (data-sr).

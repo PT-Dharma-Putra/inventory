@@ -175,7 +175,7 @@ export default function DokubahPPIC() {
     }
   };
 
-  const WIDTHS = [44, 32, 200, 220, 130, 130, 130, 72];
+  const WIDTHS = [44, 32, 230, 220, 130, 130, 130, 72];
   const at = (n: number, cls = '', head = false) => {
     const p = pin(WIDTHS, n, 3, 1, head);
     return { className: cn(cls, p.className), style: p.style };
@@ -184,11 +184,11 @@ export default function DokubahPPIC() {
 
   return (
     <div className="list-card animate-in fade-in duration-500">
-      <PageTitle title="Dokubah" description="Pengajuan dan pemantauan dokumen perubahan (Dokubah) per SPK / proyek."
+      <PageTitle title="Dokubah"
         actions={canCreate ? (
           <Link href={buat_dokubah_path} className={orangeButtonClass}>
             <Plus className="w-4 h-4" />
-            <span>Buat Dokubah</span>
+            <span>Buat</span>
           </Link>
         ) : undefined}
       />
@@ -196,7 +196,7 @@ export default function DokubahPPIC() {
       <ListToolbar
         searchValue={searchQuery}
         onSearchChange={(v) => setSearchQuery(v)}
-        placeholder="Cari No. SPK / Proyek atau nama client..."
+        placeholder="Cari SPK, proyek, atau client"
         searchLabel="Cari No. SPK / Proyek atau nama client..."
         actions={<>
           {checkedRows.length > 0 && (

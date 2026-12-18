@@ -23,6 +23,7 @@ import StatusBadge, { type BadgeTone } from "@/shared/components/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { useApiData } from "@/shared/lib/use-api-data";
 import Pagination from "@/shared/components/Pagination";
+import Notice from "@/shared/components/Notice";
 import { formatDateTime } from "@/shared/lib/format-date";
 import SelectField from '@/shared/components/SelectField';
 import PageTitle from '@/shared/components/PageTitle';
@@ -114,9 +115,12 @@ export function DaftarPengajuanEdit({ riwayatHref }: { riwayatHref?: string }) {
   return (
     <div className="list-card">
       <PageTitle
-        title="Pengajuan edit barang keluar"
-        description="Pengajuan dibuat maksimal 24 jam setelah transaksi dicatat. Persetujuan memberi admin pengaju izin untuk satu kali penyimpanan perubahan, dengan riwayat sebelum dan sesudah edit."
+        title="Pengajuan edit"
+        notice={{ dismissKey: "pengajuan-edit-aturan", title: "Aturan pengajuan edit" }}
       />
+      <Notice tone="info" title="Aturan pengajuan edit" dismissKey="pengajuan-edit-aturan" className="mx-4 mt-2 mb-3">
+        Pengajuan dibuat maksimal 24 jam setelah transaksi dicatat. Persetujuan memberi admin pengaju izin untuk satu kali penyimpanan perubahan, dengan riwayat sebelum dan sesudah edit.
+      </Notice>
       <div className="flex flex-wrap items-center gap-3 border-b border-gray-100 px-4 py-3">
         <label htmlFor="pengajuan-edit-status" className="text-sm text-gray-800">
           Status

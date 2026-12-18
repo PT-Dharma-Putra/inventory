@@ -78,11 +78,11 @@ export default function PenawaranHargaPPIC() {
   return (
     <div className="list-card animate-in fade-in duration-500">
       <PageTitle
-        title="Estimasi penawaran harga"
+        title="Penawaran harga"
         actions={canCreate ? (
           <Button type="button" onClick={bukaModal} className="gap-2 px-5">
             <Plus className="w-4 h-4" />
-            <span>Tambah Data</span>
+            <span>Tambah</span>
           </Button>
         ) : undefined}
       />
@@ -90,7 +90,7 @@ export default function PenawaranHargaPPIC() {
       <ListToolbar
         searchValue={searchQuery}
         onSearchChange={setSearchQuery}
-        placeholder="Cari No Order, Client, atau Projek"
+        placeholder="Cari order, client, atau proyek"
         searchLabel="Cari penawaran harga"
       >
         <SelectField
@@ -110,7 +110,7 @@ export default function PenawaranHargaPPIC() {
           // Ketiga aksi membuka halaman Estimasi Penawaran Biaya yang sama, jadi klik baris cukup.
           onRowClick={(item) => router.push(estimasiPenawaranPath(item.id, base))}
           columns={[
-            { key: 'noOrder', label: 'No Order', width: '140px', className: 'font-medium text-gray-800' },
+            { key: 'noOrder', label: 'No Order', width: '200px', className: 'font-medium text-gray-800' },
             { key: 'namaClient', label: 'Nama Client', width: '220px' },
             { key: 'namaProyek', label: 'Nama Projek', width: '240px' },
             { key: 'status', label: 'Status', width: '120px', render: (item) => <StatusBadge tone={STATUS_UI[item.status] === 'Publish' ? 'green' : 'gray'}>{STATUS_UI[item.status]}</StatusBadge> },

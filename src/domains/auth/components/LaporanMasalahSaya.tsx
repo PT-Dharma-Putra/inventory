@@ -29,7 +29,7 @@ export default function LaporanMasalahSaya() {
 
   return (
     <div className="list-card animate-in fade-in duration-500">
-      <PageTitle title="Laporan masalah" description="Riwayat laporan masalah Anda dan tanggapan dari tim IT."
+      <PageTitle title="Laporan masalah"
         actions={
           <Button
             type="button"

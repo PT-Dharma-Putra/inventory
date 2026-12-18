@@ -81,7 +81,7 @@ export default function Notifications() {
 
   return (
     <div className="flex flex-col">
-      <PageTitle title="Notifikasi" description="Semua notifikasi untuk Anda, dari setiap divisi." />
+      <PageTitle title="Notifikasi" />
       <div className="list-card">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 px-4 py-3">
           <div className="flex gap-1 rounded-xl bg-gray-100 p-1" aria-label="Filter notifikasi">

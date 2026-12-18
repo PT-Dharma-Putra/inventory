@@ -224,7 +224,7 @@ describe('DaftarPermintaanPembelian', () => {
   it('PPIC memiliki tombol pengajuan baru menuju form PPIC', async () => {
     installFakeApi({ 'GET /api/v1/approvals': paged([row(1, 'pending')]) });
     render(withUser(<DaftarPermintaanPembelianReview />, ['purchase-request.create']));
-    const tambah = await screen.findByRole('link', { name: 'Ajukan Permintaan Pembelian' });
+    const tambah = await screen.findByRole('link', { name: 'Ajukan' });
     expect(tambah.getAttribute('href')).toBe('/dashboard/ppic/transaksi/permintaan-pembelian/tambah');
     const menu = await openActions();
     expect(within(menu).getByRole('menuitem', { name: 'Tinjau Permintaan' })).not.toBeNull();
@@ -234,7 +234,7 @@ describe('DaftarPermintaanPembelian', () => {
     installFakeApi({ 'GET /api/v1/approvals': paged([row(1, 'pending')]) });
     render(withUser(<DaftarPermintaanPembelianReview />, ['approval.view']));
     await screen.findByText('Triplex — 5 Lbr');
-    expect(screen.queryByRole('link', { name: 'Ajukan Permintaan Pembelian' })).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Ajukan' })).toBeNull();
   });
 
   it('loads purchase-request approvals and renders rows', async () => {
@@ -324,7 +324,7 @@ describe('DaftarPermintaanPembelian', () => {
     });
     render(<DaftarPermintaanPembelianPPIC />);
     await screen.findByText('Paku — 1 Kg');
-    fireEvent.change(screen.getByPlaceholderText('Cari rincian permintaan...'), { target: { value: 'paku' } });
+    fireEvent.change(screen.getByPlaceholderText('Cari permintaan'), { target: { value: 'paku' } });
     await waitFor(() => expect(api.calls('GET /api/v1/approvals').at(-1)!.query.get('search')).toBe('paku'));
     await pickOption('Filter bulan', 'Maret');
     await pickOption('Filter tahun', '2026');
@@ -338,7 +338,7 @@ describe('DaftarPermintaanPembelian', () => {
   it('has a link to the tambah page', async () => {
     installFakeApi({ 'GET /api/v1/approvals': paged([]) });
     render(<DaftarPermintaanPembelianPPIC />);
-    const link = screen.getByText('Ajukan Permintaan Pembelian').closest('a');
+    const link = screen.getByText('Ajukan').closest('a');
     expect(link?.getAttribute('href')).toBe('/dashboard/ppic/transaksi/permintaan-pembelian/tambah');
     await within(document.body).findByText('Data tidak ditemukan untuk filter tersebut.');
   });
@@ -351,7 +351,7 @@ describe('permissions', () => {
     render(withUser(<DaftarPermintaanPembelianPPIC />, ['approval.view']));
     await openActions();
     expect(getAction('Detail')).not.toBeNull();
-    expect(screen.queryByText('Ajukan Permintaan Pembelian')).toBeNull();
+    expect(screen.queryByText('Ajukan')).toBeNull();
     expect(actionItem('Edit')).toBeNull();
     expect(actionItem('Batalkan')).toBeNull();
   });
@@ -364,7 +364,7 @@ describe('permissions', () => {
     render(withUser(<DaftarPermintaanPembelianPPIC />, perms, isSuperadmin));
     await openActions();
     expect(getAction('Detail')).not.toBeNull();
-    expect(screen.getByText('Ajukan Permintaan Pembelian')).toBeTruthy();
+    expect(screen.getByText('Ajukan')).toBeTruthy();
   });
 });
 
@@ -440,7 +440,7 @@ describe('purchase status and edit links', () => {
     expect(screen.queryByRole('button', { name: 'Aksi permintaan 2' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Aksi permintaan 3' })).toBeNull();
     expect(screen.getAllByRole('button', { name: 'Detail' })).toHaveLength(2);
-    expect(screen.getByText('Ajukan Permintaan Pembelian').closest('a')?.getAttribute('href')).toBe('/dashboard/gudang/transaksi/permintaan-pembelian/tambah');
+    expect(screen.getByText('Ajukan').closest('a')?.getAttribute('href')).toBe('/dashboard/gudang/transaksi/permintaan-pembelian/tambah');
     expect(screen.queryByRole('button', { name: 'Tambah' })).toBeNull();
   });
 
@@ -590,7 +590,7 @@ describe.each([
     expect(getAction('Detail').querySelector('.lucide-eye.text-blue-600')).not.toBeNull();
     expect(getAction('Edit').querySelector('.lucide-pencil.text-amber-600')).not.toBeNull();
     expect(getAction('Edit').getAttribute('href')).toBe(`${basePath}/1/edit`);
-    expect(screen.getByRole('link', { name: 'Ajukan Permintaan Pembelian' }).getAttribute('href')).toBe(`${basePath}/tambah`);
+    expect(screen.getByRole('link', { name: 'Ajukan' }).getAttribute('href')).toBe(`${basePath}/tambah`);
     expect(api.calls('GET /api/v1/approvals')).toHaveLength(1);
   });
 
@@ -619,6 +619,6 @@ describe.each([
     expect(cells[3].textContent).toBe('-');
     if (payload && 'items' in payload) expect(cells[4].textContent).toContain('Paku — 0 Kg');
     expect(actionItem('Edit')).toBeNull();
-    expect(screen.queryByRole('link', { name: 'Ajukan Permintaan Pembelian' })).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Ajukan' })).toBeNull();
   });
 });

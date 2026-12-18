@@ -163,11 +163,11 @@ export default function MasterLookup({ config }: { config: LookupConfig }) {
 
   return (
     <div className="list-card animate-in fade-in duration-500">
-      <PageTitle title={title} description={`Daftar ${singular.toLowerCase()} yang bisa dipilih pada data barang.`}
+      <PageTitle title={title}
         actions={canCreate ? (
           <Button onClick={() => setOpen(true)} className="h-9 font-semibold">
             <Plus className="w-4 h-4" strokeWidth={2.5} />
-            Tambah {singular}
+            Tambah
           </Button>
         ) : undefined}
       />
@@ -175,7 +175,7 @@ export default function MasterLookup({ config }: { config: LookupConfig }) {
       <ListToolbar
         searchValue={search}
         onSearchChange={(v) => leaveRows(() => { setSearch(v); setPage(1); })}
-        placeholder={`Cari ${singular.toLowerCase()}...`}
+        placeholder={`Cari ${singular.toLowerCase()}`}
         searchLabel={`Cari ${singular.toLowerCase()}`}
         actions={<>
           <span className="px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-600">

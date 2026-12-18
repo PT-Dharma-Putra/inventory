@@ -119,12 +119,11 @@ export default function DataSupplierScreen({ detailHref }: DataSupplierProps) {
     <div className="flex flex-col animate-in fade-in duration-500">
       <PageTitle
         title="Data supplier"
-        description="Kelola informasi mitra pemasok dan rincian kontak mereka."
         actions={canCreate ? (
           <>
             <Button type="button" variant="outline" onClick={() => { setImportNote(''); setImportOpen(true); }}>
               <FileDown className="w-4 h-4" />
-              <span>Impor Excel</span>
+              <span>Impor</span>
             </Button>
 
             {pendingSupplier && (
@@ -147,7 +146,7 @@ export default function DataSupplierScreen({ detailHref }: DataSupplierProps) {
         <ListToolbar tableId="purchasing.data-supplier"
           searchValue={searchTerm}
           onSearchChange={setSearchTerm}
-          placeholder="Cari supplier, npwp, atau kode..."
+          placeholder="Cari supplier, NPWP, atau kode"
         />
 
         {importOpen && (

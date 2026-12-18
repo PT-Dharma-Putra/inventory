@@ -190,7 +190,7 @@ export default function RekapStokOpnameMutasiStok() {
 
   return (
     <div className="list-card animate-in fade-in duration-500">
-      <PageTitle title="Rekap stok opname &amp; mutasi stok" />
+      <PageTitle title="Stock opname &amp; mutasi stok" />
 
       {summaryError && <p role="alert" className="mx-4 mt-4 p-3 bg-red-50 text-red-600 text-sm rounded-lg">{summaryError}</p>}
       <dl className="grid grid-cols-1 md:grid-cols-3 gap-px bg-gray-100 border-b border-gray-100">
@@ -205,7 +205,7 @@ export default function RekapStokOpnameMutasiStok() {
       <ListToolbar
         searchValue={searchQuery}
         onSearchChange={setSearchQuery}
-        placeholder="Cari data mutasi..."
+        placeholder="Cari mutasi"
         searchLabel="Cari data mutasi"
         actions={<>
           <ExportExcellButton iconOnly onClick={handleExportExcel} disabled={exporting || loading || filteredData.length === 0} />

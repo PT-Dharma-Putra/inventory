@@ -223,7 +223,6 @@ export function DataLokasi() {
     <div className="flex flex-col animate-in fade-in duration-500">
       <PageTitle
         title="Data lokasi"
-        description="Kelola kode lokasi rak penyimpanan beserta keterangannya."
         actions={<>
           {isSuperadmin && canCreate && (
             <ImportExcelButton
@@ -264,7 +263,7 @@ export function DataLokasi() {
         <DataBarangToolbar
           searchValue={searchQuery}
           onSearchChange={(query) => leaveRows(() => { setSearchQuery(query); setPage(1); })}
-          placeholder="Cari..."
+          placeholder="Cari kode atau keterangan"
         />
 
         {notice && (

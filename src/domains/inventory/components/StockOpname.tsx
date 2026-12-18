@@ -18,6 +18,7 @@ import DateFilter from '@/shared/components/DateFilter';
 import ScrollableTable, { STICKY_HEAD_CLASS } from '@/shared/components/ScrollableTable';
 import SelectAllCheckbox from '@/shared/components/SelectAllCheckbox';
 import Pagination from '@/shared/components/Pagination';
+import Notice from '@/shared/components/Notice';
 import { usePageSize } from '@/shared/lib/use-page-size';
 import { useClampPage, usePage } from '@/shared/lib/use-page';
 import SelectionBanner from '@/shared/components/SelectionBanner';
@@ -173,22 +174,26 @@ export function StockOpnameList({ basePath, mode }: Props) {
 
   return (
     <div className="flex flex-col animate-in fade-in duration-500">
-      <PageTitle title="Data stok opname" description={mode === 'ppic' ? 'Buka periode opname dan pantau pengisian Gudang.' : 'Isi jumlah fisik untuk opname yang dibuka PPIC.'}
+      <PageTitle title="Stock opname" notice={{ dismissKey: 'stock-opname-alur', title: 'Alur stock opname' }}
         actions={<>
           <ExportExcellButton iconOnly onClick={handleExportExcel} disabled={loading || rows.length === 0} />
           {mode === 'ppic' && canOpen && (
             <Button type="button" size="lg" onClick={() => setShowOpen(true)} className="flex items-center justify-center gap-2 shrink-0">
-              <Plus className="w-4 h-4" /><span>Buka Periode</span>
+              <Plus className="w-4 h-4" /><span>Buka periode</span>
             </Button>
           )}
         </>}
       />
 
+      <Notice tone="info" title="Alur stock opname" dismissKey="stock-opname-alur" className="mb-4">
+        {mode === 'ppic' ? 'Buka periode opname dan pantau pengisian Gudang.' : 'Isi jumlah fisik untuk opname yang dibuka PPIC.'}
+      </Notice>
+
       <div className="list-card">
         <DataBarangToolbar
           searchValue={searchQuery}
           onSearchChange={setSearchQuery}
-          placeholder="Cari periode stok opname..."
+          placeholder="Cari periode"
           filter={<FilterToggle open={showFilter} count={activeDateFilters} onToggle={() => setShowFilter((v) => !v)} />}
         />
 

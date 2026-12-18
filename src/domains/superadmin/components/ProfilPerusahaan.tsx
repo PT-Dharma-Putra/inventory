@@ -11,6 +11,7 @@ import { useApiData } from "@/shared/lib/use-api-data";
 import SearchableSelect from "@/shared/components/SearchableSelect";
 import { FIELD_ERROR, FORM_ERROR, FORM_FOOTER, INPUT, LABEL } from "@/shared/components/form-styles";
 import PageTitle from '@/shared/components/PageTitle';
+import Notice from '@/shared/components/Notice';
 
 
 export default function ProfilPerusahaan() {
@@ -27,7 +28,8 @@ export default function ProfilPerusahaan() {
   return (
     <div className="space-y-6 animate-in fade-in duration-500">
       <div>
-        <PageTitle title="Profil perusahaan" description="Direktur dan PIC pemesan yang tercetak di PO Barang." />
+        <PageTitle title="Profil perusahaan" notice={{ dismissKey: "profil-perusahaan-po", title: "Dipakai di PO Barang" }} />
+        <Notice tone="info" title="Dipakai di PO Barang" dismissKey="profil-perusahaan-po" className="mt-2 max-w-2xl">Direktur dan PIC pemesan tercetak di PO Barang.</Notice>
       </div>
       <div className="bg-white max-w-2xl">
         {loadError ? (
@@ -78,7 +80,7 @@ function ProfilForm({ profile, users, usersError, onSaved }: {
       });
       onSaved(next);
       markSaved();
-      setNotice("Profil perusahaan tersimpan.");
+      setNotice("Tersimpan");
     } catch (err) {
       if (err instanceof ApiError && err.errors && !Array.isArray(err.errors)) setFieldErrors(err.errors);
       setError(err instanceof ApiError ? err.message : "Gagal menyimpan profil perusahaan.");

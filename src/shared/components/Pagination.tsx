@@ -9,13 +9,15 @@ interface Props {
   pageSize: number;
   total: number;
   onPageChange: (page: number) => void;
+  /** Satuan hitung total bila beda dari baris tabel (mis. "transaksi" saat tabel menampilkan baris barang). */
+  unit?: string;
   className?: string;
 }
 
 const btn = 'h-8 min-w-8 rounded-md border px-2 text-sm font-medium transition-colors';
 
 // Footer seragam di dalam kotak daftar: "Menampilkan 1–20 dari 56", ukuran halaman (diingat per pengguna), dan tombol halaman.
-export default function Pagination({ page, pageSize, total, onPageChange, className = '' }: Props) {
+export default function Pagination({ page, pageSize, total, onPageChange, unit, className = '' }: Props) {
   const lastPage = Math.max(1, Math.ceil(total / pageSize));
   const from = total === 0 ? 0 : (page - 1) * pageSize + 1;
   const to = Math.min(page * pageSize, total);
@@ -25,7 +27,7 @@ export default function Pagination({ page, pageSize, total, onPageChange, classN
   return (
     <div className={`flex flex-col items-center justify-between gap-3 border-t border-gray-200 px-4 py-2.5 text-sm text-gray-500 sm:flex-row print:hidden ${className}`}>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-        <span>Menampilkan <span className="font-medium text-gray-900">{num(from)}–{num(to)}</span> dari <span className="font-medium text-gray-900">{num(total)}</span></span>
+        <span>Menampilkan <span className="font-medium text-gray-900">{num(from)}–{num(to)}</span> dari <span className="font-medium text-gray-900">{num(total)}</span>{unit && ` ${unit}`}</span>
         <label className="flex items-center gap-1.5">
           Per halaman
           <select

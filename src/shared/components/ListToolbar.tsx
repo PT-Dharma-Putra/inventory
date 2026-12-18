@@ -49,7 +49,7 @@ export default function ListToolbar({ searchValue = '', onSearchChange, placehol
   return (
     <div className={wrap}>
       {onSearchChange && (
-        <div className="relative w-full sm:w-64 shrink-0">
+        <div className="relative w-full sm:w-72 shrink-0">
           <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
             <Search className="h-4 w-4 text-gray-400" />
           </div>

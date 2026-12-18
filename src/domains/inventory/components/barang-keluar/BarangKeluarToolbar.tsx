@@ -52,7 +52,7 @@ export default function BarangKeluarToolbar(p: Props) {
             value={p.searchQuery}
             maxLength={100}
             onChange={(e) => p.onSearch(e.target.value)}
-            placeholder="Silahkan cari data"
+            placeholder="Cari SPK, client, atau barang"
             aria-label="Cari barang keluar"
             className="block w-full pl-10 pr-3 h-9 py-1.5 border border-gray-200 rounded-lg leading-5 bg-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary sm:text-sm transition-all"
           />
@@ -67,7 +67,7 @@ export default function BarangKeluarToolbar(p: Props) {
           {p.canCreate && (
             <Button type="button" size="lg" onClick={() => p.onPilihJenis(true)}>
               <Plus className="w-4 h-4" />
-              <span>Barang Keluar</span>
+              <span>Tambah</span>
             </Button>
           )}
 

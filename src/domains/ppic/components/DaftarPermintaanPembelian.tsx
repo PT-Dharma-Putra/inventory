@@ -195,13 +195,12 @@ export function DaftarPermintaanPembelian({ basePath = permintaan_pembelian_path
   return (
     <div className="list-card animate-in fade-in duration-500">
       <PageTitle
-        title="Daftar permintaan pembelian"
-        description={reviewMode ? 'Kelola dan tinjau permintaan pembelian sebelum diteruskan ke Purchasing.' : 'Kelola pengajuan permintaan pembelian barang.'}
+        title="Permintaan pembelian"
         actions={canCreate ? (
           <Link href={`${basePath}/tambah`}>
             <Button className="gap-2 px-5 shrink-0">
               <Plus className="w-4 h-4" />
-              <span>Ajukan Permintaan Pembelian</span>
+              <span>Ajukan</span>
             </Button>
           </Link>
         ) : undefined}
@@ -210,7 +209,7 @@ export function DaftarPermintaanPembelian({ basePath = permintaan_pembelian_path
       <ListToolbar
         searchValue={searchQuery}
         onSearchChange={setSearchQuery}
-        placeholder="Cari rincian permintaan..."
+        placeholder="Cari permintaan"
         actions={<ExportExcellButton onClick={() => void handleExport()} disabled={exporting || loading || rows.length === 0} />}
       >
           <DateFilter

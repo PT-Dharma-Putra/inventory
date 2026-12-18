@@ -81,7 +81,7 @@ export default function SpkInternalMutasiStokPPIC() {
         actions={canCreate ? (
           <Link href={buat_spk_internal_path} className={orangeButtonClass}>
             <Plus className="w-4 h-4" />
-            <span>Buat SPK Internal</span>
+            <span>Buat</span>
           </Link>
         ) : undefined}
       />
@@ -119,7 +119,7 @@ export default function SpkInternalMutasiStokPPIC() {
           pinRight={1}
           onRowClick={canAllocate ? (item) => router.push(alokasiBarangPath(item.id)) : undefined}
           columns={[
-            { key: 'noSpk', label: 'No. SPK Internal', width: '180px', className: 'font-medium text-gray-800' },
+            { key: 'noSpk', label: 'No. SPK Internal', width: '230px', className: 'font-medium text-gray-800' },
             { key: 'barang', label: 'SKU & Nama Barang', width: '260px', render: (item) => `${item.sku} - ${item.namaBarang}` },
             { key: 'periode', label: 'Periode Pembuatan', width: '160px' },
             { key: 'totalStock', label: 'Total Stock', width: '120px', render: (item) => `${item.totalStock} pcs` },

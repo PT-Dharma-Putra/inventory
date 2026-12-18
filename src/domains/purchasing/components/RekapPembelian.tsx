@@ -150,12 +150,13 @@ export function RekapPembelianReport({
 
   return (
     <div className="flex flex-col animate-in fade-in duration-500">
-      <PageTitle title="Daftar permintaan pembelian" description="Kelola pengajuan permintaan pembelian barang." />
+      <PageTitle title="Permintaan pembelian" />
 
       <div className="list-card">
         <ListToolbar
           searchValue={searchQuery}
           onSearchChange={setSearchQuery}
+          placeholder="Cari permintaan"
           searchLabel="Cari pembelian"
           actions={<>
             <ExportExcellButton onClick={() => void handleExport()} disabled={exporting || loading || filteredData.length === 0} />

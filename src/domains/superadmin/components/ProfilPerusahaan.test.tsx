@@ -22,7 +22,7 @@ describe('Profil Perusahaan', () => {
     fireEvent.click(await screen.findByRole('option', { name: 'Tanpa PIC' }));
     fireEvent.click(screen.getByRole('button', { name: 'Simpan' }));
 
-    expect(await screen.findByText('Profil perusahaan tersimpan.')).toBeTruthy();
+    expect(await screen.findByText('Tersimpan')).toBeTruthy();
     expect(api.calls('PUT /api/v1/company-profile')[0].body).toEqual({ directorName: 'Budi Santoso', directorTitle: 'Direktur Utama', poPicUserId: null });
     expect(screen.getByText('PIC pemesan belum dipilih.')).toBeTruthy();
   });

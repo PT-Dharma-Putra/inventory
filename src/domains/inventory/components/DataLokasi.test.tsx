@@ -127,14 +127,14 @@ for (const [division, Component] of [['Gudang', DataLokasi], ['Superadmin', Data
       await setup();
       clickEdit('A.1.1');
       fireEvent.change(screen.getByLabelText('Nama rak A.1.1'), { target: { value: 'C' } });
-      fireEvent.change(screen.getByPlaceholderText('Cari...'), { target: { value: 'B' } });
+      fireEvent.change(screen.getByPlaceholderText('Cari kode atau keterangan'), { target: { value: 'B' } });
       expect(screen.getByRole('dialog')).toBeTruthy();
       fireEvent.click(screen.getByRole('button', { name: 'Lanjut edit' }));
       expect(screen.getByLabelText('Nama rak A.1.1')).toHaveProperty('value', 'C');
-      fireEvent.change(screen.getByPlaceholderText('Cari...'), { target: { value: 'B' } });
+      fireEvent.change(screen.getByPlaceholderText('Cari kode atau keterangan'), { target: { value: 'B' } });
       fireEvent.click(screen.getByRole('button', { name: 'Buang perubahan' }));
       await waitFor(() => expect(screen.queryByLabelText('Nama rak A.1.1')).toBeNull());
-      expect(screen.getByPlaceholderText('Cari...')).toHaveProperty('value', 'B');
+      expect(screen.getByPlaceholderText('Cari kode atau keterangan')).toHaveProperty('value', 'B');
     });
 
     it('menyembunyikan aksi edit tanpa permission update', async () => {

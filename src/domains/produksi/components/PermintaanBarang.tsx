@@ -107,7 +107,7 @@ function PermintaanBarangScreen() {
 
   const detailIndex = detailId === null ? -1 : rows.findIndex((r) => r.id === detailId);
   // Beku: centang (bila ada), chevron, SPK di kiri; Status di kanan.
-  const W = canPrint ? [44, 32, 160, 120, 200, 200, 160, 140] : [32, 160, 120, 200, 200, 160, 140];
+  const W = canPrint ? [44, 32, 230, 120, 200, 200, 160, 140] : [32, 230, 120, 200, 200, 160, 140];
   const PL = canPrint ? 3 : 2;
   const [expanded, setExpanded] = useState<Set<number>>(() => new Set());
   const toggleOpen = (id: number, to?: boolean) => setExpanded((prev) => {
@@ -124,8 +124,8 @@ function PermintaanBarangScreen() {
 
   return (
     <div className="list-card animate-in fade-in duration-500">
-      <PageTitle title="Permintaan barang" description="Permintaan bahan dan barang dari gudang untuk produksi."
-        actions={canCreate ? <Button type="button" onClick={() => { setNotice(''); setActionError(''); setShowForm(true); }} className="font-semibold">Buat Permintaan</Button> : undefined}
+      <PageTitle title="Permintaan barang"
+        actions={canCreate ? <Button type="button" onClick={() => { setNotice(''); setActionError(''); setShowForm(true); }} className="font-semibold">Buat</Button> : undefined}
       />
       {notice && <p role="status" className="mx-4 mt-4 p-3 rounded-lg bg-green-50 text-green-700 text-sm">{notice}</p>}
       {actionError && <p role="alert" className="mx-4 mt-4 text-sm text-red-600">{actionError}</p>}
@@ -134,7 +134,7 @@ function PermintaanBarangScreen() {
           <ListToolbar
             searchValue={search}
             onSearchChange={setSearch}
-            placeholder="Cari SPK, klien, item produksi, atau group tukang"
+            placeholder="Cari SPK, klien, item, atau tukang"
             searchLabel="Cari permintaan barang"
             actions={canPrint ? <PrintPdfButton onClick={() => void handlePrint()} disabled={printing || (selection.size === 0 && (loading || !!error || searchPending || rows.length === 0))} label={printing ? 'Menyiapkan cetak...' : 'Cetak'} /> : undefined}
           />

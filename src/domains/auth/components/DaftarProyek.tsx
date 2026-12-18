@@ -91,7 +91,7 @@ export default function DaftarProyekPage() {
 
   return (
     <div className="list-card animate-in fade-in duration-500">
-      <PageTitle title="Daftar proyek" description="Daftar proyek yang tersedia." notice={{ dismissKey: "daftar-proyek-refresh", title: "Proyek dimuat ulang otomatis" }} />
+      <PageTitle title="Daftar proyek" notice={{ dismissKey: "daftar-proyek-refresh", title: "Proyek dimuat ulang otomatis" }} />
       <Notice tone="info" title="Proyek dimuat ulang otomatis" dismissKey="daftar-proyek-refresh" className="mx-4 mb-4">
         Setiap 30 menit sistem akan otomatis memuat ulang untuk mendapatkan proyek terbaru.
       </Notice>
@@ -99,7 +99,7 @@ export default function DaftarProyekPage() {
       <ListToolbar
         searchValue={searchTerm}
         onSearchChange={setSearchTerm}
-        placeholder="Cari di semua kolom..."
+        placeholder="Cari di semua kolom"
         searchLabel="Cari di semua kolom Daftar Proyek"
       />
 

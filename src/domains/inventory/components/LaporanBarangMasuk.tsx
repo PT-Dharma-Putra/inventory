@@ -5,7 +5,9 @@ import DatePicker from '@/shared/components/DatePicker';
 import { escapeHtml } from '@/shared/lib/escape-html';
 import React, { useState } from 'react';
 import { usePathname } from 'next/navigation';
-import { Loader2, AlertCircle, Package, Truck, CheckCircle2, Inbox } from 'lucide-react';
+import { isNavVisible } from '@/domains/auth/nav';
+import { useAuthUser } from '@/domains/auth/user-context';
+import { Loader2, AlertCircle, Inbox } from 'lucide-react';
 import { displayDateTime, monthStart, todayIso } from '@/domains/inventory/date';
 import { cetakHtml } from '@/shared/lib/print-html';
 import { cancelInbound, exportInboundReport, getInboundReport } from '@/domains/inventory/api';
@@ -29,7 +31,7 @@ import { formatDate } from '@/shared/lib/format-date';
 import { cn } from '@/lib/utils';
 import { pin, PIN_TINT, ROW_IGNORE, TABLE, TD, TH, THEAD, TR } from '@/shared/components/table-styles';
 
-const W = { ref: 180, tanggal: 200, sumber: 240, qty: 180, qc: 130, lokasi: 120 };
+const W = { ref: 230, tanggal: 200, sumber: 240, qty: 180, qc: 130, lokasi: 120 };
 import PageTitle from '@/shared/components/PageTitle';
 import ListToolbar from '@/shared/components/ListToolbar';
 
@@ -62,7 +64,10 @@ const emptySummary = {
 };
 
 export default function LaporanBarangMasuk() {
-  const showSourceFilter = !usePathname()?.startsWith('/dashboard/gudang/');
+  // Sumber Barang Jadi Produksi hanya ada di divisi Gudang Barang Jadi; selama divisi itu tersembunyi, filter sumbernya ikut tersembunyi.
+  const produksiVisible = isNavVisible('/dashboard/gudang-barang-jadi/laporan/barang-masuk', useAuthUser());
+  const inGudang = usePathname()?.startsWith('/dashboard/gudang/');
+  const showSourceFilter = produksiVisible && !inGudang;
   const [filterSumber, setFilterSumber] = useState<'ALL' | InboundSource>('ALL');
   const [startDate, setStartDate] = useState<string>(monthStart());
   const [endDate, setEndDate] = useState<string>(todayIso());
@@ -227,59 +232,21 @@ export default function LaporanBarangMasuk() {
 
   return (
     <div className="flex flex-col animate-in fade-in duration-500">
-      <PageTitle title="Rekap barang masuk" description="Arsip pencatatan riwayat penerimaan fisik barang dari supplier dan hasil produksi."
+      <PageTitle title="Barang masuk"
       actions={<>
           <ExportExcellButton iconOnly onClick={handleExport} disabled={exporting || loading || rows.length === 0} />
           <PrintPdfButton onClick={handlePrintPdf} disabled={loading || rows.length === 0} />
         </>}
       />
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 px-6 py-4 border-b border-gray-100">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center shrink-0">
-            <Package className="w-5 h-5" />
-          </div>
-          <div className="min-w-0">
-            <p className="text-xs font-semibold text-gray-500">Total Inbound Periode Ini</p>
-            <p className="text-lg font-bold text-gray-900 mt-0.5 tabular-nums">
-              {totalSummary.qtyTotal.toLocaleString('id-ID')} Qty / {totalSummary.total.toLocaleString('id-ID')} Transaksi
-            </p>
-            <p className="text-xs text-gray-400 mt-0.5">Sesuai filter yang aktif</p>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
-            <Truck className="w-5 h-5" />
-          </div>
-          <div className="min-w-0">
-            <p className="text-xs font-semibold text-gray-500">Penerimaan Supplier (PO)</p>
-            <p className="text-lg font-bold text-blue-700 mt-0.5 tabular-nums">
-              {summary.qtySupplier.toLocaleString('id-ID')} Qty ({summary.supplier.toLocaleString('id-ID')} Transaksi)
-            </p>
-            <p className="text-xs text-gray-400 mt-0.5">Kedatangan dari pemasok</p>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
-            <CheckCircle2 className="w-5 h-5" />
-          </div>
-          <div className="min-w-0">
-            <p className="text-xs font-semibold text-gray-500">Barang Jadi Produksi (QC Pass)</p>
-            <p className="text-lg font-bold text-emerald-700 mt-0.5 tabular-nums">
-              {summary.qtyProduksi.toLocaleString('id-ID')} Qty ({summary.produksi.toLocaleString('id-ID')} Transaksi)
-            </p>
-            <p className="text-xs text-gray-400 mt-0.5">Hasil produksi lolos QC</p>
-          </div>
-        </div>
-      </div>
-
       <div className="list-card">
+        <p className="border-b border-gray-100 px-4 py-3 text-sm text-gray-500">
+          Total periode ini: <span className="font-semibold text-gray-900 tabular-nums">{totalSummary.total.toLocaleString('id-ID')} transaksi · {totalSummary.qtyTotal.toLocaleString('id-ID')} qty</span>
+        </p>
         <ListToolbar tableId="inventory.laporan-barang-masuk"
   searchValue={searchQuery}
   onSearchChange={setSearchQuery}
-  placeholder="Cari No. PO / SJ / SKU..."
+  placeholder="Cari PO, SJ, atau SKU"
   searchLabel="Cari No. PO / SJ / SKU..."
   className="print:hidden"
   
@@ -319,9 +286,9 @@ export default function LaporanBarangMasuk() {
           <thead className={`${STICKY_HEAD_CLASS} ${THEAD}`}>
             <tr>
               <SortableTh label="No. Referensi" sortKey="referenceNo" sort={sort} onSort={toggle} {...at(0, TH, true)} />
-              <SortableTh label="Tanggal & Jam Penerimaan" sortKey="date" sort={sort} onSort={toggle} {...at(1, TH, true)} />
-              <SortableTh label="Sumber / Pemasok" sortKey="supplierName" sort={sort} onSort={toggle} {...at(2, TH, true)} />
-              <th scope="col" {...at(3, cn(TH, 'text-right'), true)}>Total Volume Item (Qty)</th>
+              <SortableTh label="Tanggal" sortKey="date" sort={sort} onSort={toggle} {...at(1, TH, true)} />
+              <SortableTh label={produksiVisible ? "Sumber / Pemasok" : "Pemasok"} sortKey="supplierName" sort={sort} onSort={toggle} {...at(2, TH, true)} />
+              <th scope="col" {...at(3, cn(TH, 'text-right'), true)}>Qty</th>
               <th scope="col" {...at(4, cn(TH, 'text-center'), true)}>Status QC</th>
               <th scope="col" {...at(5, cn(TH, 'text-center'), true)}>Lokasi</th>
             </tr>
@@ -353,7 +320,7 @@ export default function LaporanBarangMasuk() {
                       <Inbox className="w-6 h-6" />
                     </div>
                     <p className="text-sm font-medium text-gray-700">
-                      Tidak ada data penerimaan barang masuk ditemukan.
+                      Tidak ada barang masuk pada periode ini.
                     </p>
                     <p className="text-xs text-gray-400">
                       Coba ubah periode tanggal atau kata kunci pencarian.
@@ -378,7 +345,7 @@ export default function LaporanBarangMasuk() {
                   }}
                 >
                   <td {...at(0, TD)}>
-                    <span className="font-mono font-semibold text-primary">{item.referenceNo ?? '-'}</span>
+                    <span className="font-mono font-semibold text-gray-900">{item.referenceNo ?? '-'}</span>
                     {item.supplierDeliveryNo && (
                       <span className="block text-xs text-gray-400 mt-0.5">SJ: {item.supplierDeliveryNo}</span>
                     )}
@@ -457,7 +424,7 @@ export default function LaporanBarangMasuk() {
                 {selectedDetail.itemName}
               </span>
             </DetailRow>
-            <DetailRow label="Sumber / Pemasok">
+            <DetailRow label={produksiVisible ? "Sumber / Pemasok" : "Pemasok"}>
               <span className="font-medium text-gray-800">{sumberName(selectedDetail)}</span>
             </DetailRow>
             {selectedDetail.spk && (

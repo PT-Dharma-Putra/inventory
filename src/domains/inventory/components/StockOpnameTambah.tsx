@@ -143,7 +143,7 @@ function FormIsi({ detail, base }: { detail: StockOpnameDetail; base: string }) 
     setNotice('');
     try {
       await saveAll();
-      setNotice('Isian tersimpan. Stok sistem belum berubah.');
+      setNotice('Tersimpan. Stok sistem belum berubah.');
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Gagal menyimpan isian opname.');
     } finally {

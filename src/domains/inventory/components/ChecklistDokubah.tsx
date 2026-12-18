@@ -34,13 +34,13 @@ export default function CeklistDokubahPage() {
 
   return (
     <main className="flex flex-col animate-in fade-in duration-500">
-      <PageTitle title="Daftar checklist dokubah" />
+      <PageTitle title="Checklist dokubah" />
 
       <div className="list-card">
         <DataBarangToolbar
           searchValue={query}
           onSearchChange={(value) => { setQuery(value); setPage(1); }}
-          placeholder="Silahkan cari data"
+          placeholder="Cari checklist"
         />
 
         {/* Tabel */}

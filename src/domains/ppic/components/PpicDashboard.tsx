@@ -52,7 +52,7 @@ export default function PPICDashboard() {
 
   return (
     <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
-      <PageTitle title="Dashboard PPIC" description="Pantau permintaan pembelian dan stock opname." />
+      <PageTitle title="Dashboard" />
 
       {canPembelian && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-(--section-gap) mb-(--section-gap)">

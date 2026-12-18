@@ -302,7 +302,7 @@ export default function DataBarangGudang() {
     <div className="flex flex-col animate-in fade-in duration-500">
       <StockNotificationDetail />
       {supplierAction.modal}
-      <PageTitle title="Data barang" description="Kelola master data barang dan lokasi inventaris gudang."
+      <PageTitle title="Data barang"
         actions={<>
           {canCreate && (
             <ImportExcelButton

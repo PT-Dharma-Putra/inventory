@@ -24,7 +24,7 @@ import DataBarangToolbar, { FilterToggle } from './data-barang/DataBarangToolbar
 
 // Centang baris tersembunyi sampai baris di-hover/fokus; semua tampil begitu ada yang terpilih.
 const REVEAL = 'opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100';
-const W = { check: 40, spk: 170, client: 280, angka: 150, status: 130 };
+const W = { check: 40, spk: 230, client: 280, angka: 150, status: 130 };
 import Notice from "@/shared/components/Notice";
 import PageTitle from '@/shared/components/PageTitle';
 
@@ -127,7 +127,7 @@ export function RealisasiSpkReport({ rowHref }: { rowHref?: (id: string) => stri
 
   return (
     <div className="flex flex-col animate-in fade-in duration-500">
-      <PageTitle title="Realisasi SPK" description="Ringkasan realisasi biaya dan pemakaian material per SPK." notice={{ dismissKey: "realisasi-spk-sumber", title: "Sumber data realisasi" }}
+      <PageTitle title="Realisasi SPK" notice={{ dismissKey: "realisasi-spk-sumber", title: "Sumber data realisasi" }}
         actions={<>
           <ExportExcellButton iconOnly onClick={handleExcel} disabled={exporting || loading || total === 0} />
           <PrintPdfButton onClick={handlePdf} disabled={exporting || loading || total === 0} />
@@ -150,7 +150,7 @@ export function RealisasiSpkReport({ rowHref }: { rowHref?: (id: string) => stri
         <DataBarangToolbar
           searchValue={searchQuery}
           onSearchChange={setSearchQuery}
-          placeholder="Cari No. SPK atau klien..."
+          placeholder="Cari SPK atau klien"
           bulkActions={<>
             {selected.size > 0 && (
               <Button type="button" onClick={() => setSelected(new Map())} variant="outline" size="sm">

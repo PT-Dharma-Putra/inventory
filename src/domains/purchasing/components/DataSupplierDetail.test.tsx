@@ -42,7 +42,7 @@ for (const [division, Page] of [['purchasing', PurchasingPage], ['superadmin', S
       installFakeApi({ 'GET /api/v1/suppliers/7/prices': data });
       render(withUser(<Page />, ['supplier.view']));
       await screen.findByText('Triplex');
-      const search = screen.getByPlaceholderText('Cari kode atau nama barang...');
+      const search = screen.getByPlaceholderText('Cari kode atau nama barang');
       fireEvent.change(search, { target: { value: 'pku-2' } });
       expect(screen.getByText('Paku')).toBeTruthy();
       expect(screen.queryByText('Triplex')).toBeNull();

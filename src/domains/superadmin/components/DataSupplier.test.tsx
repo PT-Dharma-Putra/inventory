@@ -20,13 +20,13 @@ function setup(user: AuthUser) {
 describe('superadmin DataSupplier', () => {
   it('shows Impor Excel only to users with supplier.create', async () => {
     await setup(userWith(['supplier.create']));
-    expect(screen.getByRole('button', { name: /Impor Excel/ })).not.toBeNull();
-    expect(screen.getByRole('button', { name: /Impor Excel/ }).querySelector('.lucide-file-down')).not.toBeNull();
+    expect(screen.getByRole('button', { name: /^Impor$/ })).not.toBeNull();
+    expect(screen.getByRole('button', { name: /^Impor$/ }).querySelector('.lucide-file-down')).not.toBeNull();
   });
 
   it('hides Impor Excel without supplier.create', async () => {
     await setup(userWith([]));
-    expect(screen.queryByRole('button', { name: /Impor Excel/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Impor$/ })).toBeNull();
   });
 
   it('uses the same table as purchasing: no No column, Pajak filter, or inline edit', async () => {

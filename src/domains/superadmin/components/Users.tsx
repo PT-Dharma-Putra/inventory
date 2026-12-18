@@ -33,6 +33,7 @@ import { useDetailParam } from "@/shared/hooks/useDetailParam";
 import { formatDateTime } from "@/shared/lib/format-date";
 import { lastActiveTitle, relativeTime } from '@/shared/lib/relative-time';
 import PageTitle from '@/shared/components/PageTitle';
+import YesNoFilter from '@/shared/components/YesNoFilter';
 
 
 const emptyForm = {
@@ -463,11 +464,11 @@ export default function UserManagementPage() {
 
   return (
     <div className="list-card animate-in fade-in duration-500">
-      <PageTitle title="Kelola data user" description="Manajemen akun pengguna dan hak akses sistem."
+      <PageTitle title="Users"
         actions={canCreate ? (
           <Button onClick={handleMulaiTambah} className="h-9 font-semibold">
             <UserPlus className="w-4 h-4" />
-            Tambah User Baru
+            Tambah
           </Button>
         ) : undefined}
       />
@@ -475,28 +476,11 @@ export default function UserManagementPage() {
       <ListToolbar tableId="superadmin.users"
         searchValue={searchTerm}
         onSearchChange={(v) => { setSearchTerm(v); setPage(1); }}
-        placeholder="Cari nama, username, email, atau role..."
+        placeholder="Cari nama, email, atau role"
         searchLabel="Cari user"
-        actions={<span className="flex items-baseline gap-1.5 text-sm"><span className="text-gray-500">Total user</span><strong className="text-gray-900">{users.length}</strong></span>}
       >
-        <label className="inline-flex items-center gap-2 text-xs text-gray-600 cursor-pointer select-none">
-          <input
-            type="checkbox"
-            className="rounded border-gray-300 text-primary focus:ring-primary"
-            checked={onlyIncomplete}
-            onChange={(e) => { setOnlyIncomplete(e.target.checked); setPage(1); }}
-          />
-          Hanya identitas belum lengkap
-        </label>
-        <label className="inline-flex items-center gap-2 text-xs text-gray-600 cursor-pointer select-none">
-          <input
-            type="checkbox"
-            className="rounded border-gray-300 text-primary focus:ring-primary"
-            checked={showDeleted}
-            onChange={(e) => { setShowDeleted(e.target.checked); setPage(1); }}
-          />
-          Tampilkan user terhapus
-        </label>
+        <YesNoFilter label="Identitas belum lengkap" pressed={onlyIncomplete} onChange={(v) => { setOnlyIncomplete(v); setPage(1); }} />
+        <YesNoFilter label="Terhapus" pressed={showDeleted} onChange={(v) => { setShowDeleted(v); setPage(1); }} />
       </ListToolbar>
 
       {loadError && (

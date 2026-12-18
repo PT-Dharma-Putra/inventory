@@ -19,7 +19,7 @@ type Props = {
   tableId?: string;
 };
 
-export default function DataBarangToolbar({ searchValue, onSearchChange, filters, selection, trailing, bulkActions, filter, placeholder = "Cari kode atau nama barang...", tableId }: Props) {
+export default function DataBarangToolbar({ searchValue, onSearchChange, filters, selection, trailing, bulkActions, filter, placeholder = "Cari kode atau nama barang", tableId }: Props) {
   return (
     <ListToolbar searchValue={searchValue} onSearchChange={onSearchChange} placeholder={placeholder} actions={<>{bulkActions}{filter}{trailing}</>} selection={selection} tableId={tableId}>
       {filters}

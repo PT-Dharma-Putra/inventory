@@ -70,7 +70,7 @@ describe('DataBarang list', () => {
   it('sends search (maxLength 100)', async () => {
     const api = setup();
     await ready(api);
-    const s = screen.getByPlaceholderText('Cari kode atau nama barang...') as HTMLInputElement;
+    const s = screen.getByPlaceholderText('Cari kode atau nama barang') as HTMLInputElement;
     expect(s.maxLength).toBe(100);
     fireEvent.change(s, { target: { value: 'tri' } });
     await waitFor(() => expect(lastQ(api).get('search')).toBe('tri'));
@@ -83,11 +83,11 @@ describe('DataBarang list', () => {
     fireEvent.click(screen.getByLabelText('Pilih Barang 1'));
     fireEvent.click(screen.getByLabelText('Pilih Barang 2'));
     expect(screen.getByRole('status').textContent).toContain('2 dipilih');
-    expect(screen.queryByPlaceholderText('Cari kode atau nama barang...')).toBeNull();
+    expect(screen.queryByPlaceholderText('Cari kode atau nama barang')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Hapus pilihan' }));
     expect((screen.getByLabelText('Pilih Barang 1') as HTMLInputElement).checked).toBe(false);
     expect(screen.queryByRole('status')).toBeNull();
-    expect(screen.getByPlaceholderText('Cari kode atau nama barang...')).not.toBeNull();
+    expect(screen.getByPlaceholderText('Cari kode atau nama barang')).not.toBeNull();
   });
 
   it('loads every page with pageSize=100 and paginates on the client', async () => {
@@ -107,7 +107,7 @@ describe('DataBarang list', () => {
   it('refetches from page 1 when search changes', async () => {
     const api = setup({}, paged([item(1)], { total: 45 }));
     await screen.findByText('Barang 1');
-    fireEvent.change(screen.getByPlaceholderText('Cari kode atau nama barang...'), { target: { value: 'x' } });
+    fireEvent.change(screen.getByPlaceholderText('Cari kode atau nama barang'), { target: { value: 'x' } });
     await waitFor(() => expect(lastQ(api).get('search')).toBe('x'));
     expect(lastQ(api).get('page')).toBe('1');
   });

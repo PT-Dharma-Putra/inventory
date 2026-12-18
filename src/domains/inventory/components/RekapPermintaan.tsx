@@ -27,7 +27,7 @@ import { pin, PIN_TINT, ROW_IGNORE, TABLE, TD, TH, THEAD, TR } from '@/shared/co
 
 // Centang baris tersembunyi sampai baris di-hover/fokus; semua tampil begitu ada yang terpilih.
 const REVEAL = 'opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100';
-const W = { check: 40, spk: 170, tanggal: 140, klien: 200, item: 200, group: 140, status: 160 };
+const W = { check: 40, spk: 230, tanggal: 140, klien: 200, item: 200, group: 140, status: 160 };
 import SelectField from '@/shared/components/SelectField';
 import PageTitle from '@/shared/components/PageTitle';
 import ListToolbar from '@/shared/components/ListToolbar';
@@ -183,13 +183,13 @@ export default function RekapPermintaan(){
 
     return (
         <div className="list-card animate-in fade-in duration-500">
-            <PageTitle title="Rekap permintaan" description="Kelola pengajuan permintaan pengeluaran bahan &amp; barang dari gudang." />
+            <PageTitle title="Permintaan" />
 
             <div className="flex flex-col">
                 <ListToolbar tableId="inventory.rekap-permintaan"
   searchValue={searchQuery}
   onSearchChange={setSearchQuery}
-  placeholder="Cari SPK, Proyek, Tukang"
+  placeholder="Cari SPK, proyek, atau tukang"
   searchLabel="Cari SPK, Proyek, Tukang"
   className="print:hidden"
   actions={<>                        {anySelected && (
@@ -305,7 +305,7 @@ export default function RekapPermintaan(){
                                         className={cn('w-4 h-4 accent-primary rounded cursor-pointer', !anySelected && REVEAL)}
                                     />
                                 </td>
-                                <td {...at(1, cn(TD, 'font-mono font-medium text-primary'))}>{item.spk}</td>
+                                <td {...at(1, cn(TD, 'font-mono font-medium text-gray-900'))}>{item.spk}</td>
                                 <td {...at(2, cn(TD, 'text-gray-700 font-medium'))}>{formatDate(item.requestDate)}</td>
                                 <td {...at(3, cn(TD, 'font-medium text-gray-800'))}>{item.clientName}</td>
                                 <td {...at(4, cn(TD, 'text-gray-700'))}>

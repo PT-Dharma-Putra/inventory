@@ -59,7 +59,7 @@ export default function BarangKeluarGudang() {
         <AjukanEditModal no={ajukanPending.noTransaksi ?? ajukanPending.id} busy={requesting !== null} onCancel={batalAjukan} onSubmit={(r) => void kirimAjukan(r)} />
       )}
       {historyId !== null && <RiwayatEditBarangKeluar id={historyId} onClose={() => setHistoryId(null)} />}
-      <PageTitle title="Data barang keluar" notice={{ dismissKey: "barang-keluar-edit", title: "Edit perlu persetujuan superadmin" }} />
+      <PageTitle title="Barang keluar" notice={{ dismissKey: "barang-keluar-edit", title: "Edit perlu persetujuan superadmin" }} />
 
       <Notice tone="warning" title="Edit perlu persetujuan superadmin" dismissKey="barang-keluar-edit" className="mb-4">
         Ajukan edit ke superadmin maksimal 24 jam sejak transaksi dicatat. Setelah disetujui, transaksi hanya dapat diedit satu kali dan semua perubahan tersimpan di riwayat edit.

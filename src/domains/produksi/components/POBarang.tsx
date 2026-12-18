@@ -74,7 +74,7 @@ export default function RealisasiSPK() {
 
   return (
     <div className="list-card animate-in fade-in duration-500">
-      <PageTitle title="PO barang" description="Barang yang dipesan lewat PO beserta jumlah yang sudah diterima gudang."
+      <PageTitle title="PO barang"
         actions={<ExportExcellButton iconOnly onClick={handleExport} disabled={rows.length === 0} />}
       />
 
@@ -108,7 +108,7 @@ export default function RealisasiSPK() {
           pinLeft={1}
           pinRight={1}
           columns={[
-            { key: "nomorPo", label: "Nomor PO", width: "150px", className: "font-medium text-gray-800", render: ({ po }) => po.nomorPo },
+            { key: "nomorPo", label: "Nomor PO", width: "210px", className: "font-medium text-gray-800", render: ({ po }) => po.nomorPo },
             { key: "tanggal", label: "Tanggal", sortKey: "date", render: ({ po }) => formatDate(po.tanggalPo) },
             { key: "noSpk", label: "No SPK", render: ({ line }) => line.noSpk || "-" },
             { key: "kodeBarang", label: "Kode Barang", render: ({ line }) => line.kodeBarang },

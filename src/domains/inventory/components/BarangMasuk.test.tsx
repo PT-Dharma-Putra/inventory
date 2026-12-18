@@ -79,7 +79,7 @@ async function pickPo(name = 'PO-101 — PT Kayu') {
 }
 async function openBaru({ pilihPo = true, manual = true } = {}) {
   await screen.findByText('Triplex 1');
-  fireEvent.click(screen.getByText('Barang Baru'));
+  fireEvent.click(screen.getByText('Tambah'));
   await screen.findByText('Form barang masuk');
   if (pilihPo) await pickPo();
   if (manual) fireEvent.click(screen.getByRole('button', { name: 'Input Manual' }));
@@ -162,7 +162,7 @@ describe('BarangMasuk list', () => {
   it('sends search + date filters', async () => {
     const { api } = setup({}, paged([inbound(1)], { total: 45 }));
     await screen.findByText('Triplex 1');
-    fireEvent.change(screen.getByPlaceholderText(/Cari kode/), { target: { value: 'kayu' } });
+    fireEvent.change(screen.getByPlaceholderText(/Cari barang/), { target: { value: 'kayu' } });
     await waitFor(() => expect(lastList(api).get('search')).toBe('kayu'));
 
     fireEvent.click(screen.getByRole('button', { name: /^Filter/ }));
@@ -184,7 +184,7 @@ describe('BarangMasuk list', () => {
 
   it('search input has maxLength 100', async () => {
     setup();
-    expect((screen.getByPlaceholderText(/Cari kode/) as HTMLInputElement).maxLength).toBe(100);
+    expect((screen.getByPlaceholderText(/Cari barang/) as HTMLInputElement).maxLength).toBe(100);
   });
 });
 
@@ -203,7 +203,7 @@ describe('BarangMasuk toolbar', () => {
   it('keeps Barang Baru, Print and Filter without scan or return actions', async () => {
     const { api } = setup();
     await screen.findByText('Triplex 1');
-    expect(screen.getByRole('button', { name: 'Barang Baru' })).not.toBeNull();
+    expect(screen.getByRole('button', { name: 'Tambah' })).not.toBeNull();
     expect(screen.getByRole('button', { name: 'Cetak' })).not.toBeNull();
     expect(screen.getByRole('button', { name: /^Filter/ })).not.toBeNull();
     expect(screen.queryByRole('button', { name: 'Scan Barang' })).toBeNull();
@@ -264,7 +264,7 @@ describe('BarangMasuk create inbound', () => {
       'GET /api/v1/purchase-orders/105': poDetail(105, 'PT Besi', [poLine(51, 2)], { status: 'CANCELLED' }),
     });
     await screen.findByText('Triplex 1');
-    fireEvent.click(screen.getByText('Barang Baru'));
+    fireEvent.click(screen.getByText('Tambah'));
     await screen.findByText('Form barang masuk');
     fireEvent.click(within(formDialog()).getByRole('combobox', { name: 'Nomor PO' }));
     expect(await screen.findByRole('option', { name: 'PO-101 — PT Kayu' })).not.toBeNull();
@@ -275,7 +275,7 @@ describe('BarangMasuk create inbound', () => {
   it('surfaces a PO load failure without discarding the form', async () => {
     setup({ [PO_LIST]: fail(500, 'PO down') });
     await screen.findByText('Triplex 1');
-    fireEvent.click(screen.getByText('Barang Baru'));
+    fireEvent.click(screen.getByText('Tambah'));
     expect(await screen.findByText('PO down')).not.toBeNull();
     expect(formDialog()).not.toBeNull();
   });
@@ -521,7 +521,7 @@ describe('BarangMasuk preview', () => {
   });
 });
 
-describe('BarangMasuk scan inside Barang Baru', () => {
+describe('BarangMasuk scan inside Tambah', () => {
   it('adds an item from the selected PO line and previews it before saving with QC PASS', async () => {
     const { api } = setup({ 'GET /api/v1/items/by-code/BRG-3': scannedItem });
     await openBaru({ manual: false });
@@ -640,7 +640,7 @@ describe('BarangMasuk multiple PO lines in one batch', () => {
       ]),
     });
     await screen.findByText('Triplex 1');
-    fireEvent.click(screen.getByText('Barang Baru'));
+    fireEvent.click(screen.getByText('Tambah'));
     await screen.findByText('Form barang masuk');
     await pickPo('PO-103 — PT Kayu');
     fireEvent.click(screen.getByRole('button', { name: 'Input Manual' }));
@@ -662,7 +662,7 @@ describe('BarangMasuk multiple PO lines in one batch', () => {
       ]),
     });
     await screen.findByText('Triplex 1');
-    fireEvent.click(screen.getByText('Barang Baru'));
+    fireEvent.click(screen.getByText('Tambah'));
     await screen.findByText('Form barang masuk');
     await pickPo('PO-103 — PT Kayu');
     fireEvent.click(screen.getByRole('button', { name: 'Input Manual' }));
@@ -825,17 +825,17 @@ describe('permissions', () => {
 
   it('hides mutation buttons from a view-only user but keeps the list', async () => {
     await open(who([]));
-    expect(screen.queryByText('Barang Baru')).toBeNull();
+    expect(screen.queryByText('Tambah')).toBeNull();
   });
 
   it('shows Barang Baru to a user with the permission', async () => {
     await open(who(['inbound.create']));
-    expect(screen.getByText('Barang Baru')).not.toBeNull();
+    expect(screen.getByText('Tambah')).not.toBeNull();
   });
 
   it('shows Barang Baru to a superadmin', async () => {
     await open(who([], true));
-    expect(screen.getByText('Barang Baru')).not.toBeNull();
+    expect(screen.getByText('Tambah')).not.toBeNull();
   });
 });
 
@@ -844,7 +844,7 @@ describe('BarangMasuk search', () => {
     const { api } = setup();
     await screen.findByText('Triplex 1');
     const before = api.calls('GET /api/v1/inbound').length;
-    const input = screen.getByPlaceholderText(/Cari kode/);
+    const input = screen.getByPlaceholderText(/Cari barang/);
     for (const v of ['T', 'Tr', 'Tri']) fireEvent.change(input, { target: { value: v } });
     expect(api.calls('GET /api/v1/inbound').length).toBe(before);
     await waitFor(() => expect(lastList(api).get('search')).toBe('Tri'));
@@ -861,7 +861,7 @@ describe('BarangMasuk selection', () => {
     fireEvent.click(box());
     expect(box().checked).toBe(true);
     expect(header().indeterminate).toBe(true);
-    fireEvent.change(screen.getByPlaceholderText(/Cari kode/), { target: { value: 'Triplex' } });
+    fireEvent.change(screen.getByPlaceholderText(/Cari barang/), { target: { value: 'Triplex' } });
     await waitFor(() => expect(screen.getByRole('status').textContent).toContain('1 baris dipilih'));
     expect(box().checked).toBe(true);
     fireEvent.click(screen.getByRole('button', { name: 'Bersihkan pilihan' }));

@@ -34,7 +34,7 @@ const choose = async (label: string, option: string) => {
   fireEvent.click(await screen.findByRole('option', { name: option }));
 };
 const fillForm = async () => {
-  fireEvent.click(screen.getByRole('button', { name: 'Buat Permintaan' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Buat' }));
   fireEvent.click(screen.getByRole('button', { name: 'Permintaan Barang SPK' }));
   await pickDate('Tanggal', '2026-12-03');
   fireEvent.change(screen.getByLabelText('Nama Pengambil'), { target: { value: 'Kayu' } });
@@ -55,7 +55,7 @@ describe('Permintaan Barang Produksi', () => {
     const api = installFakeApi({ 'GET /api/v1/material-requests': paged([row]), 'GET /api/v1/material-requests/1': detail });
     mount(['material-request.view', 'material-request.update']);
     await screen.findByText('SPK-1');
-    expect(screen.queryByRole('button', { name: 'Buat Permintaan' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Buat' })).toBeNull();
     fireEvent.click(await screen.findByRole('button', { name: 'Lihat rincian SPK-1' }));
     const dialog = screen.getByRole('dialog');
     expect(await within(dialog).findByText('Triplex')).toBeTruthy();
@@ -92,7 +92,7 @@ describe('Permintaan Barang Produksi', () => {
     const api = installFakeApi({});
     mount(['item.view', 'purchase-order.view']);
     expect(screen.getByRole('alert').textContent).toContain('tidak memiliki izin');
-    expect(screen.queryByRole('button', { name: 'Buat Permintaan' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Buat' })).toBeNull();
     expect(api.all()).toHaveLength(0);
   });
 
@@ -192,7 +192,7 @@ describe('Permintaan Barang Produksi', () => {
   it.each(['SPK', 'Stok / Internal'])('membuka pilihan dan form %s dengan input manual tanpa scan', async (mode) => {
     const api = installFakeApi(formApi);
     mount(['material-request.create']);
-    fireEvent.click(screen.getByRole('button', { name: 'Buat Permintaan' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Buat' }));
     expect(screen.getByText('Pilih Jenis Permintaan Barang')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: `Permintaan Barang ${mode}` }));
     expect(screen.getByRole('dialog', { name: `Form Permintaan Barang ${mode}` })).toBeTruthy();
@@ -218,7 +218,7 @@ describe('Permintaan Barang Produksi', () => {
     const internal = { ...detail, spk: 'STOK-123', clientName: 'Internal', recipientType: 'INTERNAL' };
     const api = installFakeApi({ ...formApi, 'POST /api/v1/material-requests': internal });
     mount(['material-request.create']);
-    fireEvent.click(screen.getByRole('button', { name: 'Buat Permintaan' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Buat' }));
     fireEvent.click(screen.getByRole('button', { name: 'Permintaan Barang Stok / Internal' }));
     fireEvent.change(screen.getByLabelText('Nama Pengambil'), { target: { value: 'rudi' } });
     fireEvent.change(screen.getByLabelText('ID Stok / Internal'), { target: { value: 'STOK-123' } });

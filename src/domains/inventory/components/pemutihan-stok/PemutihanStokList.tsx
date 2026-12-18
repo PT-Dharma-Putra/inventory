@@ -43,9 +43,9 @@ export function PemutihanStokList({ basePath, mode }: { basePath: string; mode: 
 
   return (
     <div className="flex flex-col animate-in fade-in duration-500">
-      <PageTitle title="Pemutihan stok" description={mode === 'ppic' ? 'Tinjau selisih opname lalu posting pemutihan.' : 'Lihat pemutihan yang sudah diposting.'}
+      <PageTitle title="Pemutihan stok"
         actions={mode === 'ppic' && canCreate ? (
-          <Link href={`${basePath}/transaksi/pemutihan-stok/baru`} className="inline-flex h-9 items-center gap-2 rounded-lg bg-primary px-3 text-sm font-medium text-white hover:bg-primary/90"><Plus className="w-4 h-4" />Buat Pemutihan</Link>
+          <Link href={`${basePath}/transaksi/pemutihan-stok/baru`} className="inline-flex h-9 items-center gap-2 rounded-lg bg-primary px-3 text-sm font-medium text-white hover:bg-primary/90"><Plus className="w-4 h-4" />Buat</Link>
         ) : undefined}
       />
 
@@ -53,7 +53,7 @@ export function PemutihanStokList({ basePath, mode }: { basePath: string; mode: 
         <DataBarangToolbar
           searchValue={search}
           onSearchChange={(value) => { setSearch(value); setPage(1); }}
-          placeholder="Cari periode pemutihan..."
+          placeholder="Cari periode"
           filters={mode === 'ppic' ? (
             <SelectField aria-label="Status" className="w-40 h-9" value={status} onValueChange={(v) => { setStatus(v as '' | StockReconciliationStatus); setPage(1); }}
               options={[{ value: '', label: 'Semua status' }, ...(Object.keys(STATUS_LABEL) as StockReconciliationStatus[]).map((k) => ({ value: k, label: STATUS_LABEL[k] }))]} />

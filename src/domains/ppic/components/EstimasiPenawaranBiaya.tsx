@@ -153,7 +153,7 @@ function FormEstimasi({ detail }: { detail: PenawaranDetail }) {
   const handleSimpan = (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     // simpan() returns null when validation fails; `false` tells jalankan to skip the success notice.
-    void jalankan(async () => (await simpan()) !== null, 'Penawaran harga tersimpan.');
+    void jalankan(async () => (await simpan()) !== null, 'Tersimpan');
   };
 
   const handlePublish = async () => {

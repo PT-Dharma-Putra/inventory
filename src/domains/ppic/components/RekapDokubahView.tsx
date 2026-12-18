@@ -157,7 +157,7 @@ export default function RekapDokubahView({ detailPath, showAnggaran = false, sor
     ['Peringatan SPK Overbudget', `${totalSpkOverbudget} Proyek`, totalSpkOverbudget > 0],
   ];
   // Kolom: centang, No, No. SPK (beku di kiri), Klien, [Anggaran, Realisasi, Sisa], Status.
-  const WIDTHS = [44, 180, 260, ...(showAnggaran ? [150, 150, 150] : []), 140];
+  const WIDTHS = [44, 230, 260, ...(showAnggaran ? [150, 150, 150] : []), 140];
   const PIN_LEFT = 2;
   const at = (n: number, cls = '', head = false) => {
     const p = pin(WIDTHS, n, PIN_LEFT, 0, head);
@@ -172,7 +172,7 @@ export default function RekapDokubahView({ detailPath, showAnggaran = false, sor
   return (
     <div className="list-card animate-in fade-in duration-500">
       <PageTitle
-        title="Rekap dokubah"
+        title="Dokubah"
         actions={<>
           <ExportExcellButton iconOnly onClick={handleExportExcel} disabled={loading || filteredData.length === 0} />
           <PrintPdfButton iconOnly onClick={handlePrintPdf} disabled={loading || filteredData.length === 0} />
@@ -191,7 +191,7 @@ export default function RekapDokubahView({ detailPath, showAnggaran = false, sor
       <ListToolbar
         searchValue={searchQuery}
         onSearchChange={(v) => setSearchQuery(v)}
-        placeholder="No. SPK atau klien"
+        placeholder="Cari SPK atau proyek"
         searchLabel="Cari Data"
         actions={<>
           <FilterToggle open={showFilter} count={nFilter} onToggle={() => setShowFilter((v) => !v)} />

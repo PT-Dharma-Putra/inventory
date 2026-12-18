@@ -157,7 +157,7 @@ export default function RolesPage() {
 
   return (
     <div className="list-card animate-in fade-in duration-500">
-      <PageTitle title="Kelola role" description="Atur permission yang dimiliki tiap role." />
+      <PageTitle title="Roles" />
 
       {loadError && (
         <div className="mx-4 mb-4 p-3 bg-red-50 border border-red-100 text-red-600 text-sm rounded-lg">{loadError}</div>

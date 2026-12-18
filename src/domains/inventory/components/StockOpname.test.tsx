@@ -35,7 +35,7 @@ describe('StockOpname list', () => {
     installFakeApi({ 'GET /api/v1/stock-opname': paged([]) });
     render(withUser(<StockOpname />, ['stock-opname.view', 'stock-opname.create']));
     await screen.findByText(/Data tidak ditemukan/);
-    expect(screen.queryByRole('button', { name: 'Buka Periode' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Buka periode' })).toBeNull();
     expect(screen.queryByRole('link', { name: /Tambah/ })).toBeNull();
   });
 
@@ -45,7 +45,7 @@ describe('StockOpname list', () => {
       'POST /api/v1/stock-opname': { ...row(9, 'OPEN'), id: 9 },
     });
     render(withUser(<StockOpnameList basePath="/dashboard/ppic" mode="ppic" />, permissions));
-    fireEvent.click(await screen.findByRole('button', { name: 'Buka Periode' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Buka periode' }));
     await pickOption('Bulan opname', 'April');
     await pickOption('Tahun opname', '2026');
     fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Buka Periode' }));
@@ -58,7 +58,7 @@ describe('StockOpname list', () => {
       'POST /api/v1/stock-opname': fail(409, 'Opname bulan ini sudah ada'),
     });
     render(withUser(<StockOpnameList basePath="/dashboard/ppic" mode="ppic" />, permissions));
-    fireEvent.click(await screen.findByRole('button', { name: 'Buka Periode' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Buka periode' }));
     fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Buka Periode' }));
     await waitFor(() => expect(nav.push).toHaveBeenCalledWith('/dashboard/ppic/transaksi/stock-opname/4'));
     expect(api.calls('GET /api/v1/stock-opname').at(-1)!.query.get('month')).toBe(String(new Date().getMonth() + 1));

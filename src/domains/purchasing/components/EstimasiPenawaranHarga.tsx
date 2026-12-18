@@ -47,7 +47,7 @@ export default function EstimasiPenawaranHarga() {
     return (
         <div className="list-card animate-in fade-in duration-500">
             <PageTitle
-                title="Estimasi penawaran harga pembelian"
+                title="Penawaran harga / SPH"
                 actions={<>
                     <ExportExcellButton iconOnly onClick={handleExportCSV} disabled={loading || filteredData.length === 0} />
                     {/* tersembunyi: tombol "Buat Penawaran Baru" ke /penawaran-harga/baru belum ada isinya (belum diimplementasikan) */}

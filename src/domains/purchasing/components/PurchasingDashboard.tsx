@@ -83,7 +83,7 @@ export default function PurchasingDashboard() {
 
   return (
     <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
-      <PageTitle title="Dashboard purchasing" description="Pantau permintaan pembelian, purchase order, dan supplier." />
+      <PageTitle title="Dashboard" />
 
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-(--section-gap) mb-(--section-gap)">
         {canCreatePo && <PendingCard />}
