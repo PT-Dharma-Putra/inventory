@@ -482,6 +482,7 @@ export interface OutboundEditRequest {
   id: number;
   outboundId: number;
   status: "PENDING" | "APPROVED" | "REJECTED" | "USED";
+  reason?: string | null;
   requestedBy: number;
   requestedAt: string;
   reviewedBy: number | null;

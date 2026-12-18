@@ -392,8 +392,8 @@ export async function importLocationData(rows: LocationDataImportRow[]) {
   }
 }
 
-export function requestOutboundEdit(id: number) {
-  return apiClient.post<OutboundRow>(`/api/v1/outbound/${id}/edit-request`);
+export function requestOutboundEdit(id: number, reason?: string) {
+  return apiClient.post<OutboundRow>(`/api/v1/outbound/${id}/edit-request`, reason ? { reason } : undefined);
 }
 
 export function getOutboundEditHistory(id: number) {

@@ -40,12 +40,21 @@ describe("Pengajuan Edit Barang Keluar", () => {
     const approve = await screen.findByRole("button", { name: "Setujui edit barang keluar 8" });
     fireEvent.click(approve);
     fireEvent.click(approve);
-    expect(await screen.findByRole("status")).toHaveProperty(
-      "textContent",
-      "Pengajuan disetujui. Admin pengaju dapat mengedit transaksi satu kali.",
-    );
+    await waitFor(() => expect(api.calls("POST /api/v1/outbound/8/edit-request/approve")).toHaveLength(1));
     expect(api.calls("POST /api/v1/outbound/8/edit-request/approve")).toHaveLength(1);
     expect(api.calls("PUT /api/v1/outbound/8")).toHaveLength(0);
+  });
+
+  it("approves from the row icon without opening the detail sheet", async () => {
+    const api = installFakeApi({
+      "GET /api/v1/outbound/edit-requests": paged([{ ...row, request: { ...row.request, reason: "Salah qty" } }]),
+      "POST /api/v1/outbound/8/edit-request/approve": {},
+    });
+    render(<PengajuanEditBarangKeluar />);
+    expect(await screen.findByText("Salah qty")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Setujui OUT-000008" }));
+    await waitFor(() => expect(api.calls("POST /api/v1/outbound/8/edit-request/approve")).toHaveLength(1));
+    expect(screen.queryByRole("button", { name: "Tolak edit barang keluar 8" })).toBeNull();
   });
 
   it("rejects a request and exposes the server error on a review conflict", async () => {

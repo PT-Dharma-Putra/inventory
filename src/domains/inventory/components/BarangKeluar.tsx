@@ -16,6 +16,7 @@ import PeringatanEditModal from "./barang-keluar/modals/PeringatanEditModal";
 import PreviewBarangKeluarModal from "./barang-keluar/modals/PreviewBarangKeluarModal";
 import RincianTrxSheet from "./barang-keluar/modals/RincianTrxSheet";
 import { detailNav, useDetailParam } from "@/shared/hooks/useDetailParam";
+import AjukanEditModal from "./barang-keluar/modals/AjukanEditModal";
 import { useAjukanEdit } from "./barang-keluar/useAjukanEdit";
 import { useBarangKeluarList } from "./barang-keluar/useBarangKeluarList";
 import { useEditBarangKeluar } from "./barang-keluar/useEditBarangKeluar";
@@ -46,7 +47,7 @@ export default function BarangKeluarGudang() {
   const itemSearch = useItemSearch();
   const form = useFormBarangKeluar({ itemSearch, reload: list.reload, setActionError });
   const edit = useEditBarangKeluar({ userId, itemSearch, reload: list.reload, setActionError });
-  const { requesting, ajukanEdit } = useAjukanEdit({
+  const { requesting, ajukanEdit, pending: ajukanPending, batal: batalAjukan, kirim: kirimAjukan } = useAjukanEdit({
     reload: list.reload,
     setActionError,
     onUpdated: (updated) => setLastTrx((current) => (current?.id === updated.id ? updated : current)),
@@ -54,6 +55,9 @@ export default function BarangKeluarGudang() {
 
   return (
     <div className="flex flex-col animate-in fade-in duration-500">
+      {ajukanPending && (
+        <AjukanEditModal no={ajukanPending.noTransaksi ?? ajukanPending.id} busy={requesting !== null} onCancel={batalAjukan} onSubmit={(r) => void kirimAjukan(r)} />
+      )}
       {historyId !== null && <RiwayatEditBarangKeluar id={historyId} onClose={() => setHistoryId(null)} />}
       <PageTitle title="Data barang keluar" notice={{ dismissKey: "barang-keluar-edit", title: "Edit perlu persetujuan superadmin" }} />
 

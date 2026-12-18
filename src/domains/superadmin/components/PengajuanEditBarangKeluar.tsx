@@ -3,7 +3,10 @@
 import Link from "next/link";
 import { useUrlFilter } from '@/shared/hooks/useUrlFilter';
 import { usePageSize } from '@/shared/lib/use-page-size';
-import { RotateCw } from "lucide-react";
+import { Check, RotateCw, X } from "lucide-react";
+import { toast } from "sonner";
+import { useCan } from "@/domains/auth/user-context";
+import { confirmAction } from "@/shared/components/ConfirmHost";
 import { useEffect, useRef, useState } from "react";
 import {
   approveOutboundEdit,
@@ -40,12 +43,12 @@ export default function PengajuanEditBarangKeluar() {
 // Dipakai juga oleh PPIC, yang tidak punya halaman riwayat.
 export function DaftarPengajuanEdit({ riwayatHref }: { riwayatHref?: string }) {
   const pageSize = usePageSize();
+  const canApprove = useCan("outbound.approve-edit");
   const [status, setStatus] = useUrlFilter<OutboundEditRequest["status"]>("status", Object.keys(statuses), "PENDING");
   const [page, setPage] = useState(1);
   const [busy, setBusy] = useState<number | null>(null);
   const acting = useRef(false);
   const [actionError, setActionError] = useState("");
-  const [message, setMessage] = useState("");
   const [historyId, setHistoryId] = useState<number | null>(null);
   // Pengajuan yang terbuka di panel kanan (diambil dari baris daftar, tanpa panggilan API baru).
   const { detailNo: detailId, show: setDetailId } = useDetailParam();
@@ -67,33 +70,46 @@ export function DaftarPengajuanEdit({ riwayatHref }: { riwayatHref?: string }) {
   const detailIndex = detailId === null ? -1 : rows.findIndex((r) => r.request.id === detailId);
   const detail = detailIndex >= 0 ? rows[detailIndex] : null;
 
-  const review = async (row: OutboundEditRow, approve: boolean) => {
+  // fromSheet: setelah berhasil, pindah ke pengajuan menunggu berikutnya (atau tutup panel bila habis).
+  const review = async (row: OutboundEditRow, approve: boolean, fromSheet = false) => {
     if (acting.current) return;
     acting.current = true;
     const id = row.outbound.id;
     setBusy(id);
     setActionError("");
-    setMessage("");
     try {
       await (approve ? approveOutboundEdit(id) : rejectOutboundEdit(id));
-      setMessage(
-        approve
-          ? "Pengajuan disetujui. Admin pengaju dapat mengedit transaksi satu kali."
-          : "Pengajuan edit ditolak.",
-      );
-      // Pindah ke pengajuan menunggu berikutnya di daftar ini; tutup bila tidak ada.
-      const pending = rows.filter((r) => r.request.status === "PENDING" && r.request.id !== row.request.id);
-      const next = pending.find((r) => rows.indexOf(r) > detailIndex) ?? pending[0];
-      setDetailId(next ? next.request.id : null);
+      const no = row.outbound.noTransaksi ?? `#${id}`;
+      toast.success(approve ? `${no} disetujui. Pengaju dapat mengedit satu kali.` : `${no} ditolak.`);
+      if (fromSheet) {
+        const pending = rows.filter((r) => r.request.status === "PENDING" && r.request.id !== row.request.id);
+        const next = pending.find((r) => rows.indexOf(r) > detailIndex) ?? pending[0];
+        setDetailId(next ? next.request.id : null);
+        if (!next) toast("Semua pengajuan sudah diproses");
+      }
       reload();
+      // useNavBadges memuat ulang saat jendela difokus.
+      window.dispatchEvent(new Event("focus"));
     } catch (err) {
-      setActionError(err instanceof Error ? err.message : "Gagal meninjau pengajuan.");
+      const msg = err instanceof Error ? err.message : "Gagal meninjau pengajuan.";
+      if (fromSheet) setActionError(msg);
+      else toast.error(msg);
       reload();
     } finally {
       acting.current = false;
       setBusy(null);
     }
   };
+
+  const rejectFromRow = async (row: OutboundEditRow) => {
+    const no = row.outbound.noTransaksi ?? `#${row.outbound.id}`;
+    if (!(await confirmAction({ title: `Tolak pengajuan ${no}?`, description: "Pengajuan yang ditolak tidak dapat diajukan ulang.", confirmLabel: "Tolak", destructive: true }))) return;
+    void review(row, false);
+  };
+
+  const canReview = (row: OutboundEditRow) => canApprove && row.request.status === "PENDING";
+  const primary = detail && canReview(detail) && busy === null ? () => void review(detail, true, true) : undefined;
+  const hint = typeof navigator !== "undefined" && /Mac/i.test(navigator.platform) ? "Cmd+Enter" : "Ctrl+Enter";
 
   return (
     <div className="list-card">
@@ -132,11 +148,6 @@ export function DaftarPengajuanEdit({ riwayatHref }: { riwayatHref?: string }) {
           {actionError}
         </p>
       )}
-      {message && (
-        <p role="status" className="mx-4 mt-4 rounded-lg bg-green-50 p-3 text-sm text-green-700">
-          {message}
-        </p>
-      )}
       <ScrollableTable ariaLabel="Tabel pengajuan edit barang keluar" reserve={80}>
         <DataTable<OutboundEditRow>
           stickyHeader
@@ -155,8 +166,25 @@ export function DaftarPengajuanEdit({ riwayatHref }: { riwayatHref?: string }) {
             },
             { key: "itemName", label: "Produk/Proyek", render: ({ outbound }) => outbound.itemName },
             { key: "requestedByName", label: "Pengaju" },
+            { key: "reason", label: "Alasan", className: "max-w-48 truncate", render: ({ request }) => <span title={request.reason ?? undefined}>{request.reason || "—"}</span> },
             { key: "requestedAt", label: "Waktu Pengajuan", className: "whitespace-nowrap", render: ({ request }) => formatDateTime(request.requestedAt) },
             { key: "status", label: "Status", render: ({ request }) => <StatusBadge tone={STATUS_TONE[request.status]}>{statuses[request.status]}</StatusBadge> },
+            {
+              key: "aksi",
+              label: <span className="sr-only">Aksi</span>,
+              className: "w-px whitespace-nowrap",
+              render: (row) =>
+                canReview(row) ? (
+                  <div className="flex justify-end gap-1" onClick={(e) => e.stopPropagation()}>
+                    <Button type="button" variant="ghost" size="icon-sm" disabled={busy !== null} title="Setujui" aria-label={`Setujui ${row.outbound.noTransaksi ?? row.outbound.id}`} onClick={(e) => { e.stopPropagation(); void review(row, true); }} className="border border-green-200 bg-white text-green-700 hover:border-green-600 hover:bg-green-600 hover:text-white">
+                      <Check aria-hidden />
+                    </Button>
+                    <Button type="button" variant="ghost" size="icon-sm" disabled={busy !== null} title="Tolak" aria-label={`Tolak ${row.outbound.noTransaksi ?? row.outbound.id}`} onClick={(e) => { e.stopPropagation(); void rejectFromRow(row); }} className="border border-red-200 bg-white text-red-600 hover:border-red-600 hover:bg-red-600 hover:text-white">
+                      <X aria-hidden />
+                    </Button>
+                  </div>
+                ) : null,
+            },
           ]}
           rows={rows}
           rowKey={({ request }) => request.id}
@@ -171,6 +199,8 @@ export function DaftarPengajuanEdit({ riwayatHref }: { riwayatHref?: string }) {
       {detail && (
         <DetailSheet
           open
+          size="sm"
+          onPrimary={primary}
           onOpenChange={(open) => { if (!open) setDetailId(null); }}
           title={detail.outbound.noTransaksi ?? `#${detail.outbound.id}`}
           subtitle={`${detail.requestedByName} · ${formatDateTime(detail.request.requestedAt)}`}
@@ -191,14 +221,14 @@ export function DaftarPengajuanEdit({ riwayatHref }: { riwayatHref?: string }) {
               >
                 Riwayat Edit
               </Button>
-              {detail.request.status === "PENDING" && (
+              {canReview(detail) && (
                 <>
                   <Button
                     type="button"
                     size="sm"
                     variant="outline"
                     disabled={busy !== null}
-                    onClick={() => void review(detail, false)}
+                    onClick={() => void review(detail, false, true)}
                     aria-label={`Tolak edit barang keluar ${detail.outbound.id}`}
                     className="border-red-200 font-semibold text-red-600 hover:bg-red-50 hover:text-red-700"
                   >
@@ -208,7 +238,8 @@ export function DaftarPengajuanEdit({ riwayatHref }: { riwayatHref?: string }) {
                     type="button"
                     size="sm"
                     disabled={busy !== null}
-                    onClick={() => void review(detail, true)}
+                    onClick={() => void review(detail, true, true)}
+                    title={`Setujui (${hint})`}
                     aria-label={`Setujui edit barang keluar ${detail.outbound.id}`}
                     className="font-semibold"
                   >
@@ -229,6 +260,7 @@ export function DaftarPengajuanEdit({ riwayatHref }: { riwayatHref?: string }) {
               ["Produk/Proyek", detail.outbound.itemName],
               ["Pengaju", detail.requestedByName],
               ["Waktu pengajuan", formatDateTime(detail.request.requestedAt)],
+              ["Alasan", detail.request.reason || "—"],
             ] as const).map(([k, v]) => (
               <div key={k} className="flex flex-col">
                 <dt className="text-gray-500">{k}</dt>

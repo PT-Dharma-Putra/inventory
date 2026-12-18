@@ -47,6 +47,12 @@ export default function RiwayatEditBarangKeluar({
                   {data.requestedByName} · {formatDateTime(data.requestedAt)}
                 </dd>
               </div>
+              {data.reason && (
+                <div>
+                  <dt className="inline font-semibold">Alasan: </dt>
+                  <dd className="inline">{data.reason}</dd>
+                </div>
+              )}
               {data.reviewedAt && (
                 <div>
                   <dt className="inline font-semibold">
