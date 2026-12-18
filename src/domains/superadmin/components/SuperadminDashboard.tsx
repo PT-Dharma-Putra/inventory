@@ -176,17 +176,19 @@ function SystemInfo({ sys, counts }: { sys: SystemState; counts: { roles?: numbe
     { label: "Peran / divisi", value: `${counts.roles ?? "-"} / ${counts.domains ?? "-"}` },
   ];
   return (
-    <details className="mt-(--section-gap) text-xs text-gray-500">
-      <summary className="cursor-pointer select-none text-xs font-medium text-gray-500">Informasi sistem</summary>
-      <dl className="mt-2 grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1">
-        {rows.map((r) => (
-          <React.Fragment key={r.label}>
-            <dt>{r.label}</dt>
-            <dd className="text-gray-500">{r.value}{r.warn && <span className="ml-2 rounded bg-amber-100 px-1.5 py-0.5 font-medium text-amber-800">{r.warn}</span>}</dd>
-          </React.Fragment>
-        ))}
-      </dl>
-    </details>
+    // Kartu biasa seperti bagian lain; posisinya paling bawah yang menandai prioritasnya, bukan gaya yang berbeda.
+    <div className="mt-(--section-gap)">
+      <QueueCard title="Informasi sistem" hasRows>
+        <dl className="grid grid-cols-1 gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
+          {rows.map((r) => (
+            <div key={r.label} className="flex items-baseline justify-between gap-3 border-b border-gray-100 px-4 py-2.5 text-sm">
+              <dt className="text-gray-500">{r.label}</dt>
+              <dd className="text-right text-gray-900">{r.value}{r.warn && <span className="ml-2 rounded bg-amber-100 px-1.5 py-0.5 text-xs font-medium text-amber-800">{r.warn}</span>}</dd>
+            </div>
+          ))}
+        </dl>
+      </QueueCard>
+    </div>
   );
 }
 
