@@ -257,7 +257,7 @@ describe("sidebar per seeded role", () => {
     expect(labels(p)).toEqual(["purchasing"]);
     expect(itemsOf(p, "purchasing")).toEqual([
       "Data supplier", "Data barang", "Permintaan pembelian", "PO barang",
-      "Barang masuk", "Barang keluar", "Realisasi SPK",
+      "Laporan barang masuk", "Laporan barang keluar", "Realisasi SPK",
     ]);
     expect(canAccess(p, "/dashboard/ppic/transaksi/permintaan-pembelian")).toBe(false);
     expect(canAccess(p, "/dashboard/purchasing/laporan/rekap-pembelian/buat-po/3")).toBe(true);

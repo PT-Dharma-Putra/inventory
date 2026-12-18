@@ -100,8 +100,8 @@ export const NAV_DIVISIONS: NavDivision[] = [
       {
         title: "Laporan",
         items: [
-          { href: "/dashboard/gudang/laporan/barang-masuk", label: "Barang masuk", anyOf: ["report.view"] },
-          { href: "/dashboard/gudang/laporan/barang-keluar", label: "Barang keluar", anyOf: ["report.view"] },
+          { href: "/dashboard/gudang/laporan/barang-masuk", label: "Laporan barang masuk", anyOf: ["report.view"] },
+          { href: "/dashboard/gudang/laporan/barang-keluar", label: "Laporan barang keluar", anyOf: ["report.view"] },
           { href: "/dashboard/gudang/laporan/rekap-permintaan", label: "Permintaan", anyOf: ["report.view"] },
           { href: "/dashboard/gudang/laporan/stock-opname", label: "Stock opname", anyOf: ["report.view"] },
           { href: "/dashboard/gudang/laporan/kartu-stok", label: "Kartu stok", anyOf: ["item.view"] },
@@ -139,8 +139,8 @@ export const NAV_DIVISIONS: NavDivision[] = [
       {
         title: "Laporan",
         items: [
-          { href: "/dashboard/gudang-barang-jadi/laporan/barang-masuk", label: "Barang masuk", anyOf: ["report.view"] },
-          { href: "/dashboard/gudang-barang-jadi/laporan/barang-keluar", label: "Barang keluar", anyOf: ["report.view"] },
+          { href: "/dashboard/gudang-barang-jadi/laporan/barang-masuk", label: "Laporan barang masuk", anyOf: ["report.view"] },
+          { href: "/dashboard/gudang-barang-jadi/laporan/barang-keluar", label: "Laporan barang keluar", anyOf: ["report.view"] },
           { href: "/dashboard/gudang-barang-jadi/laporan/rekap-permintaan", label: "Permintaan", anyOf: ["report.view"] },
           { href: "/dashboard/gudang-barang-jadi/laporan/stock-opname", label: "Stock opname", anyOf: ["report.view"] },
         ],
@@ -214,8 +214,8 @@ export const NAV_DIVISIONS: NavDivision[] = [
       {
         title: "Laporan",
         items: [
-          { href: "/dashboard/purchasing/laporan/barang-masuk", label: "Barang masuk", anyOf: ["report.view"] },
-          { href: "/dashboard/purchasing/laporan/barang-keluar", label: "Barang keluar", anyOf: ["report.view"] },
+          { href: "/dashboard/purchasing/laporan/barang-masuk", label: "Laporan barang masuk", anyOf: ["report.view"] },
+          { href: "/dashboard/purchasing/laporan/barang-keluar", label: "Laporan barang keluar", anyOf: ["report.view"] },
           { href: "/dashboard/purchasing/laporan/realisasi-spk", label: "Realisasi SPK", anyOf: ["report.view"] },
         ],
       },

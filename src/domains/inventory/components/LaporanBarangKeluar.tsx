@@ -199,7 +199,7 @@ export default function LaporanBarangKeluar() {
 
     return (
         <div className="list-card animate-in fade-in duration-500">
-            <PageTitle title="Barang keluar"
+            <PageTitle title="Laporan barang keluar"
             actions={<>
           <ExportExcellButton iconOnly onClick={handleExport} disabled={exporting || loading || rows.length === 0} />
           <PrintPdfButton onClick={handlePrintPdf} disabled={loading || rows.length === 0} />

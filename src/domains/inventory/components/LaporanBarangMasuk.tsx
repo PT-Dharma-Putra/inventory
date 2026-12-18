@@ -232,7 +232,7 @@ export default function LaporanBarangMasuk() {
 
   return (
     <div className="flex flex-col animate-in fade-in duration-500">
-      <PageTitle title="Barang masuk"
+      <PageTitle title="Laporan barang masuk"
       actions={<>
           <ExportExcellButton iconOnly onClick={handleExport} disabled={exporting || loading || rows.length === 0} />
           <PrintPdfButton onClick={handlePrintPdf} disabled={loading || rows.length === 0} />
