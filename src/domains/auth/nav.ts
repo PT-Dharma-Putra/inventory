@@ -290,6 +290,21 @@ export function visibleNav(user: AuthUser): NavDivision[] {
     .filter((d) => d.groups.length > 0);
 }
 
+// Whether a dashboard may show a link/card to `href` (query ignored): false when the sidebar would not list it,
+// i.e. hidden division or item, a superadmin-only division for others, or a missing permission.
+// Domain (divisi) is not checked, so the cross-division Manajemen overview can still list every division.
+// No user (screen rendered outside the layout) counts as allowed, like `useCan`.
+export function isNavVisible(href: string, user: AuthUser | null): boolean {
+  const path = href.split("?")[0].replace(/\/+$/, "");
+  const division = NAV_DIVISIONS.find((d) => path === `/dashboard/${d.key}` || path.startsWith(`/dashboard/${d.key}/`));
+  if (!division) return true;
+  if (division.hidden) return false;
+  if (!user || user.isSuperadmin) return !division.groups.flatMap((g) => g.items).some((i) => i.hidden && (path === i.href || path.startsWith(`${i.href}/`)));
+  if (division.superadminOnly || !can(user, division.anyOf)) return false;
+  const item = division.groups.flatMap((g) => g.items).find((i) => path === i.href || path.startsWith(`${i.href}/`));
+  return !item || (!item.hidden && can(user, item.anyOf));
+}
+
 // Route guard for /dashboard/*: false means "show the access-denied page".
 // Paths that are not part of any division fall through so Next.js can answer 404.
 export function canAccess(user: AuthUser, pathname: string): boolean {

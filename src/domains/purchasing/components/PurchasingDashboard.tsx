@@ -10,6 +10,7 @@ import { countApprovedWithoutPo, countPoBulanIni, listSiapPurchasing } from "@/s
 import { formatRupiah } from "@/domains/ppic/data/dokubah";
 import { listPurchaseOrders, listSuppliers } from "@/domains/purchasing/api";
 import { formatDate } from "@/shared/lib/format-date";
+import QueueCard from "@/shared/components/QueueCard";
 import PageTitle from '@/shared/components/PageTitle';
 
 const PO = "/dashboard/purchasing/transaksi/buat-po-barang";
@@ -35,30 +36,13 @@ function SupplierCard() {
   return <StatCard label="Total supplier" value={data?.total} error={error} href="/dashboard/purchasing/master/data-supplier" />;
 }
 
-const Section = ({ title, children }: { title: string; children: React.ReactNode }) => (
-  <div className="overflow-hidden rounded-lg border border-gray-200 bg-white">
-    <div className="border-b border-gray-200 px-4 py-3">
-      <h2 className="text-base font-semibold text-gray-900">{title}</h2>
-    </div>
-    <div className="overflow-x-auto">{children}</div>
-  </div>
-);
-
-const Status = ({ loading, error, empty, text }: { loading: boolean; error: string; empty: boolean; text: string }) =>
-  loading ? <p className="p-4 text-sm text-gray-500">Memuat...</p>
-  : error ? <p role="alert" className="p-4 text-sm text-red-600">{error}</p>
-  : empty ? <p className="p-4 text-sm text-gray-500">{text}</p>
-  : null;
-
 function PoTerbaru() {
   const router = useRouter();
   const { data, loading, error } = useApiData(() => listPurchaseOrders({ pageSize: 5 }), "po-terbaru");
   const rows = data?.rows ?? [];
   return (
-    <Section title="PO terbaru">
-      <Status loading={loading} error={error} empty={!rows.length} text="Belum ada purchase order." />
-      {rows.length > 0 && (
-        <DataTable
+    <QueueCard title="PO terbaru" href={PO} loading={loading} error={error} hasRows={rows.length > 0} empty="Belum ada purchase order.">
+      <DataTable
           rows={rows}
           rowKey={(p) => p.id}
           onRowClick={(p) => router.push(`${PO}?detail=${p.id}`)}
@@ -69,8 +53,7 @@ function PoTerbaru() {
             { key: 'grandTotal', label: 'Grand Total', align: 'right', render: (p) => formatRupiah(p.grandTotal) },
           ]}
         />
-      )}
-    </Section>
+    </QueueCard>
   );
 }
 
@@ -79,10 +62,8 @@ function PerluTindakan() {
   const { data, loading, error } = useApiData(listSiapPurchasing, "purchasing-siap-po", "Gagal memuat permintaan pembelian yang siap diproses.", 1000);
   const rows = data?.slice(0, 5) ?? [];
   return (
-    <Section title="Perlu tindakan">
-      <Status loading={loading} error={error} empty={!rows.length} text="Tidak ada permintaan pembelian yang sudah disetujui PPIC dan siap diproses Purchasing." />
-      {rows.length > 0 && (
-        <DataTable
+    <QueueCard title="Perlu tindakan" href={`${REKAP}?status=pending`} loading={loading} error={error} hasRows={rows.length > 0} empty="Tidak ada permintaan pembelian yang sudah disetujui PPIC dan siap diproses Purchasing.">
+      <DataTable
           rows={rows}
           rowKey={(a) => a.id}
           onRowClick={(a) => router.push(`${REKAP}/permintaan-pembelian/${a.id}`)}
@@ -91,8 +72,7 @@ function PerluTindakan() {
             { key: 'bagian', label: 'Bagian', grow: true, render: (a) => a.payload?.bagian ?? "-" },
           ]}
         />
-      )}
-    </Section>
+    </QueueCard>
   );
 }
 

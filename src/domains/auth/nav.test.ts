@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { canAccess, landingPath, visibleNav } from "./nav";
+import { canAccess, isNavVisible, landingPath, visibleNav } from "./nav";
 import type { AuthUser } from "./types";
 
 const user = (permissions: string[], isSuperadmin = false): AuthUser => ({
@@ -350,5 +350,18 @@ describe("landingPath", () => {
     set(gudang, "manajemen");
     expect(landingPath(gudang)).toBe("/dashboard/gudang");
     expect(landingPath(user([]))).toBe("/dashboard");
+  });
+});
+
+describe("isNavVisible", () => {
+  it("menolak menu tersembunyi, divisi tersembunyi, dan izin yang kurang", () => {
+    const admin = user([], true);
+    expect(isNavVisible("/dashboard/ppic/transaksi/dokubah?status=PENDING", admin)).toBe(false);
+    expect(isNavVisible("/dashboard/keuangan/laporan/rekap-permintaan", admin)).toBe(false);
+    expect(isNavVisible("/dashboard/gudang-barang-jadi", admin)).toBe(false);
+    expect(isNavVisible("/dashboard/gudang/laporan/barang-masuk", admin)).toBe(true);
+    expect(isNavVisible("/dashboard/superadmin/log-aktivitas", user(["report.view"]))).toBe(false);
+    expect(isNavVisible("/dashboard/gudang/laporan/barang-masuk", user([]))).toBe(false);
+    expect(isNavVisible("/dashboard/gudang/laporan/barang-masuk", null)).toBe(true);
   });
 });

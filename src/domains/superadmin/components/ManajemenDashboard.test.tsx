@@ -28,6 +28,6 @@ describe("Dashboard manajemen", () => {
     expect(screen.getByText("Lem")).toBeTruthy();
     expect(screen.queryByText("Paku")).toBeNull();
     expect(screen.getByText("Ringkasan per divisi")).toBeTruthy();
-    expect(screen.getAllByRole("link", { name: /Buka dashboard/ })).toHaveLength(6);
+    expect(screen.getAllByRole("link", { name: /Buka dashboard/ })).toHaveLength(5);
   });
 });

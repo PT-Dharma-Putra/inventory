@@ -19,16 +19,17 @@ export function LoginForm({ onSubmit, loading, error }: Props) {
   const [caps, setCaps] = useState(false);
 
   return (
-    <main className="flex flex-1 items-center justify-center px-6 py-10">
-      <div className="w-full max-w-sm animate-in fade-in duration-500 motion-reduce:animate-none">
-        <div className="mb-8 flex items-center gap-2.5">
-          <span className="flex size-9 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-            <Package className="size-5" />
-          </span>
-          <span className="text-lg font-semibold tracking-tight lg:hidden">DPSA Sys</span>
-        </div>
-        <h1 className="text-2xl font-semibold tracking-tight">Masuk</h1>
-        <p className="mt-1.5 text-sm text-muted-foreground">Gunakan akun yang diberikan Super Admin.</p>
+    <main className="flex min-h-screen flex-1 flex-col px-6 py-6 sm:px-10">
+      <div className="flex items-center gap-2.5">
+        <span className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+          <Package className="size-4" />
+        </span>
+        <span className="text-base font-semibold tracking-tight">DPSA Sys</span>
+      </div>
+      <div className="flex flex-1 items-center justify-center py-10">
+      <div className="w-full max-w-[360px] animate-in fade-in duration-500 motion-reduce:animate-none">
+        <h1 className="text-2xl font-semibold tracking-tight">Selamat datang kembali</h1>
+        <p className="mt-1.5 text-sm text-muted-foreground">Masuk dengan akun yang diberikan admin.</p>
 
         <form
           onSubmit={(e) => {
@@ -73,7 +74,7 @@ export function LoginForm({ onSubmit, loading, error }: Props) {
               <button
                 type="button"
                 onClick={() => setShow((s) => !s)}
-                aria-label={show ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
+                aria-label={show ? "Sembunyikan password" : "Tampilkan password"}
                 aria-pressed={show}
                 className="absolute inset-y-0 right-0 flex w-10 items-center justify-center rounded-md text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
@@ -97,6 +98,8 @@ export function LoginForm({ onSubmit, loading, error }: Props) {
 
         <p className="mt-8 text-sm text-muted-foreground">Lupa kata sandi? Hubungi Super Admin atau IT Support.</p>
       </div>
+      </div>
+      <p className="text-center text-xs text-muted-foreground">&copy; {new Date().getFullYear()} PT DPSA</p>
     </main>
   );
 }

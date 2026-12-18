@@ -13,6 +13,7 @@ import { todayIso } from "../date";
 import { formatDate } from "@/shared/lib/format-date";
 import DataTable from '@/shared/components/DataTable';
 import StatusBadge from '@/shared/components/StatusBadge';
+import QueueCard from '@/shared/components/QueueCard';
 import PageTitle from '@/shared/components/PageTitle';
 
 const fmt = (n: number) => n.toLocaleString("id-ID");
@@ -62,34 +63,27 @@ async function loadMovements(): Promise<Movement[]> {
 function PergerakanTerakhir({ base }: { base: string }) {
   const router = useRouter();
   const { data, loading, error } = useApiData(loadMovements, "dash-movements");
-  return (
-    <div className="overflow-hidden rounded-lg border border-gray-200 bg-white">
-      <div className="flex items-center justify-between border-b border-gray-200 px-4 py-3">
-        <h2 className="text-base font-semibold text-gray-900">Pergerakan terakhir</h2>
-        <div className="flex gap-4 text-sm">
-          <Link href={`${base}/laporan/barang-masuk`} className="text-primary hover:underline">Semua barang masuk</Link>
-          <Link href={`${base}/laporan/barang-keluar`} className="text-primary hover:underline">Semua barang keluar</Link>
-        </div>
-      </div>
-      {error ? (
-        <p role="alert" className="p-4 text-sm text-red-600">{error}</p>
-      ) : (
-        <DataTable
-          rows={data ?? []}
-          rowKey={(m) => m.key}
-          loading={loading}
-          empty="Belum ada pergerakan barang."
-          onRowClick={(m) => router.push(`${base}${m.href}`)}
-          columns={[
-            { key: 'date', label: 'Tanggal', render: (m) => formatDate(m.date) },
-            { key: 'jenis', label: 'Jenis', render: (m) => <StatusBadge tone={m.jenis === "Masuk" ? 'blue' : 'green'}>{m.jenis}</StatusBadge> },
-            { key: 'barang', label: 'Barang', grow: true, render: (m) => m.barang },
-            { key: 'qty', label: 'Qty', align: 'right', render: (m) => fmt(m.qty) },
-            { key: 'ref', label: 'Referensi', render: (m) => m.ref },
-          ]}
-        />
-      )}
+  const actions = (
+    <div className="flex gap-4 text-sm font-semibold">
+      <Link href={`${base}/laporan/barang-masuk`} className="text-primary hover:text-primary/80">Semua barang masuk</Link>
+      <Link href={`${base}/laporan/barang-keluar`} className="text-primary hover:text-primary/80">Semua barang keluar</Link>
     </div>
+  );
+  return (
+    <QueueCard title="Pergerakan terakhir" actions={actions} loading={loading} error={error} hasRows={(data ?? []).length > 0} empty="Belum ada pergerakan barang.">
+      <DataTable
+        rows={data ?? []}
+        rowKey={(m) => m.key}
+        onRowClick={(m) => router.push(`${base}${m.href}`)}
+        columns={[
+          { key: 'date', label: 'Tanggal', render: (m) => formatDate(m.date) },
+          { key: 'jenis', label: 'Jenis', render: (m) => <StatusBadge tone={m.jenis === "Masuk" ? 'blue' : 'green'}>{m.jenis}</StatusBadge> },
+          { key: 'barang', label: 'Barang', grow: true, render: (m) => m.barang },
+          { key: 'qty', label: 'Qty', align: 'right', render: (m) => fmt(m.qty) },
+          { key: 'ref', label: 'Referensi', render: (m) => m.ref },
+        ]}
+      />
+    </QueueCard>
   );
 }
 

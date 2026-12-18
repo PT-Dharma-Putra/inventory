@@ -142,7 +142,7 @@ function NeedsAction({ alerts, settled }: { alerts: Alert[]; settled: boolean })
   }
   return (
     <section className="mb-(--section-gap) space-y-2" aria-label="Perlu tindakan">
-      <h2 className="text-base font-semibold text-gray-900">Perlu tindakan</h2>
+      <h2 className="mb-2 text-sm font-semibold text-gray-900">Perlu tindakan</h2>
       {alerts.map((a) => <AlertRow key={a.key} a={a} />)}
     </section>
   );
@@ -235,7 +235,7 @@ export default function SuperadminDashboard() {
 
       <NeedsAction alerts={alerts} settled={settled} />
 
-      <h2 className="mb-2 text-sm font-semibold text-gray-700">Kesehatan dan aktivitas</h2>
+      <h2 className="mb-2 text-sm font-semibold text-gray-900">Kesehatan dan aktivitas</h2>
       <HealthStrip sys={sys} />
 
       <div className="mb-(--section-gap) grid grid-cols-1 gap-(--section-gap) sm:grid-cols-2 lg:grid-cols-4">
