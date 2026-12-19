@@ -17,6 +17,7 @@ import Pagination from "@/shared/components/Pagination";
 import StatusBadge, { type BadgeTone } from "@/shared/components/StatusBadge";
 import { listAuditLogs, listAuditTables } from "@/domains/superadmin/api";
 import type { AuditAction, AuditLog } from "@/domains/superadmin/types";
+import { TABLE, THEAD, TH, TD } from '@/shared/components/table-styles';
 import { formatDateTime } from "@/shared/lib/format-date";
 import PageTitle from '@/shared/components/PageTitle';
 
@@ -90,12 +91,12 @@ function Perubahan({ log }: { log: AuditLog }) {
 
   return (
     <div className="overflow-hidden rounded-lg border border-gray-200">
-      <table className="w-full text-sm">
-        <thead className="bg-white text-xs font-medium text-gray-500 border-b border-gray-200">
+      <table className={TABLE}>
+        <thead className={THEAD}>
           <tr>
-            <th className="px-4 py-2.5 text-left font-medium">Kolom</th>
-            <th className="px-4 py-2.5 text-left font-medium">Sebelum</th>
-            <th className="px-4 py-2.5 text-left font-medium">Sesudah</th>
+            <th className={TH}>Kolom</th>
+            <th className={TH}>Sebelum</th>
+            <th className={TH}>Sesudah</th>
           </tr>
         </thead>
         <tbody className="divide-y divide-gray-100">
@@ -103,11 +104,11 @@ function Perubahan({ log }: { log: AuditLog }) {
             const changed = JSON.stringify(before[k]) !== JSON.stringify(after[k]);
             return (
               <tr key={k} className={changed ? "bg-amber-50/60" : undefined}>
-                <td className="px-4 py-2.5 font-medium text-gray-700">{fieldLabel(k)}</td>
-                <td className={`px-4 py-2.5 break-all ${changed && k in before ? "text-red-600 line-through decoration-red-300" : "text-gray-600"}`}>
+                <td className={`${TD} font-medium`}>{fieldLabel(k)}</td>
+                <td className={`${TD} break-all ${changed && k in before ? "text-red-600 line-through decoration-red-300" : "text-gray-600"}`}>
                   {k in before ? formatValue(before[k]) : "—"}
                 </td>
-                <td className={`px-4 py-2.5 break-all ${changed ? "font-medium text-emerald-700" : "text-gray-600"}`}>
+                <td className={`${TD} break-all ${changed ? "font-medium text-emerald-700" : "text-gray-600"}`}>
                   {k in after ? formatValue(after[k]) : "—"}
                 </td>
               </tr>
@@ -233,7 +234,7 @@ export default function LogAktivitas() {
             },
             {
               key: "tableName",
-              label: "Data",
+              label: "Data", grow: true,
               render: (r) => (
                 <span className="font-medium text-gray-800">
                   {tableLabel(r.tableName)} <span className="font-normal text-gray-400">#{r.recordId}</span>

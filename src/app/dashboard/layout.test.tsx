@@ -57,7 +57,7 @@ describe('dashboard layout guard', () => {
     expect(await screen.findByText('ISI HALAMAN')).not.toBeNull();
     expect(screen.getByText('budi')).not.toBeNull();
     expect(screen.getByText('Staf PPIC')).not.toBeNull();
-    expect(screen.queryByText('Akses Ditolak')).toBeNull();
+    expect(screen.queryByText('Akses ditolak')).toBeNull();
     expect(router.replace).not.toHaveBeenCalled();
   });
 
@@ -65,9 +65,9 @@ describe('dashboard layout guard', () => {
     installFakeApi({ 'POST /api/v1/auth/refresh': me(['purchase-request.create', 'material-request.create']) });
     pathname = '/dashboard/purchasing/master/data-supplier';
     renderLayout();
-    expect(await screen.findByText('Akses Ditolak')).not.toBeNull();
+    expect(await screen.findByText('Akses ditolak')).not.toBeNull();
     expect(screen.queryByText('ISI HALAMAN')).toBeNull();
-    expect(screen.getByText('Kembali ke Beranda').getAttribute('href')).toBe('/dashboard/ppic');
+    expect(screen.getByText('Kembali ke beranda').getAttribute('href')).toBe('/dashboard/ppic');
     // chrome (header) stays visible
     expect(screen.getByRole('button', { name: 'Menu profil' })).not.toBeNull();
   });
@@ -76,7 +76,7 @@ describe('dashboard layout guard', () => {
     installFakeApi({ 'POST /api/v1/auth/refresh': me(['purchase-request.create', 'material-request.create']) });
     pathname = '/dashboard/superadmin/users';
     const { unmount } = renderLayout();
-    expect(await screen.findByText('Akses Ditolak')).not.toBeNull();
+    expect(await screen.findByText('Akses ditolak')).not.toBeNull();
     // Every other role can report a problem to IT from the sidebar
     expect(screen.getAllByText('Laporkan Masalah').length).toBeGreaterThan(0);
     unmount();

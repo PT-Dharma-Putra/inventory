@@ -62,7 +62,7 @@ export default function LaporanMasalahSaya() {
           <DataTable<BugReport>
             columns={[
               { key: "createdAt", label: COLUMNS[0], className: "whitespace-nowrap", render: (r) => formatDateTime(r.createdAt) },
-              { key: "description", label: COLUMNS[1], className: "max-w-sm whitespace-pre-wrap" },
+              { key: "description", label: COLUMNS[1], grow: true, className: "max-w-sm whitespace-pre-wrap" },
               { key: "screenshot", label: COLUMNS[2], render: (r) => <ScreenshotThumb report={r} /> },
               { key: "status", label: COLUMNS[3], render: (r) => <BugStatusBadge status={r.status} /> },
               {

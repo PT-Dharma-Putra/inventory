@@ -58,7 +58,7 @@ function PengajuanEdit() {
         onRowClick={(r) => router.push(`${EDIT_PATH}?detail=${r.request.id}`)}
         columns={[
           { key: "trx", label: "Transaksi", className: "font-semibold", render: ({ outbound }) => outbound.noTransaksi ?? outbound.id },
-          { key: "item", label: "Produk/Proyek", render: ({ outbound }) => outbound.itemName },
+          { key: "item", label: "Produk/Proyek", grow: true, render: ({ outbound }) => outbound.itemName },
           { key: "by", label: "Pengaju", render: (r) => r.requestedByName },
           { key: "at", label: "Diajukan", className: "whitespace-nowrap", render: ({ request }) => formatDateTime(request.requestedAt) },
         ]}
@@ -91,7 +91,7 @@ export function LogTerbaru({ limit = 10 }: { limit?: number }) {
           { key: "at", label: "Waktu", className: "whitespace-nowrap", render: (r) => formatDateTime(r.createdAt) },
           { key: "user", label: "Pengguna", render: (r) => r.username ?? "Pengguna terhapus" },
           { key: "action", label: "Aksi", render: (r) => { const a = ACTIONS[r.action]; return a ? <StatusBadge tone={a.tone}>{a.label}</StatusBadge> : r.action; } },
-          { key: "table", label: "Data", render: (r) => <>{tableLabel(r.tableName)} <span className="text-gray-400">{recordName(r) ?? `#${r.recordId}`}</span></> },
+          { key: "table", label: "Data", grow: true, render: (r) => <>{tableLabel(r.tableName)} <span className="text-gray-400">{recordName(r) ?? `#${r.recordId}`}</span></> },
         ]}
       />
     </QueueCard>

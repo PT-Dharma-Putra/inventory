@@ -1,5 +1,6 @@
 "use client";
 
+import { LABEL, TEXTAREA } from '@/shared/components/form-styles';
 import { useState } from "react";
 import { useUrlFilter } from '@/shared/hooks/useUrlFilter';
 import { usePageSize } from '@/shared/lib/use-page-size';
@@ -16,11 +17,12 @@ import type { BugReport, BugReportStatus } from "@/domains/superadmin/types";
 import { BugStatusBadge, ScreenshotPreview } from "./BugReportParts";
 import { formatDateTime } from "@/shared/lib/format-date";
 import { useDetailParam } from "@/shared/hooks/useDetailParam";
+import SelectField from "@/shared/components/SelectField";
 import PageTitle from '@/shared/components/PageTitle';
 
-// "" = Semua. The backend filters by one status per request, so each tab is one request.
-const TABS: { value: BugReportStatus | ""; label: string }[] = [
-  { value: "", label: "Semua" },
+// "" = Semua. The backend filters by one status per request, so each choice is one request.
+const STATUS_OPTIONS: { value: BugReportStatus | ""; label: string }[] = [
+  { value: "", label: "Semua status" },
   { value: "OPEN", label: "Baru" },
   { value: "DIPROSES", label: "Diproses" },
   { value: "SELESAI", label: "Selesai" },
@@ -37,7 +39,7 @@ export default function LaporanMasalah() {
   const [status, setStatus] = useUrlFilter<BugReportStatus>("status", ["OPEN", "DIPROSES", "SELESAI"], "OPEN");
   const [page, setPage] = useState(1);
   const { detailNo, show } = useDetailParam();
-  // Hasil PATCH terakhir: laporan tetap tampil di panel walau tab status tidak lagi memuatnya.
+  // Hasil PATCH terakhir: laporan tetap tampil di panel walau filter status tidak lagi memuatnya.
   const [saved, setSaved] = useState<BugReport | null>(null);
   const [busy, setBusy] = useState(false);
   const [saveError, setSaveError] = useState("");
@@ -57,7 +59,7 @@ export default function LaporanMasalah() {
     setBusy(true);
     setSaveError("");
     try {
-      // The PATCH response is the updated report. The drawer keeps it even when the tab no longer lists it.
+      // The PATCH response is the updated report. The drawer keeps it even when the filter no longer lists it.
       setSaved(await updateBugReport(selected.id, input));
       reload();
     } catch (err) {
@@ -71,26 +73,17 @@ export default function LaporanMasalah() {
     <div className="flex flex-col">
       <PageTitle title="Laporan masalah" />
       <div className="list-card">
-        <div className="flex flex-wrap items-center gap-3 border-b border-gray-100 px-4 py-3">
-          <div role="tablist" aria-label="Filter status" className="flex flex-wrap gap-2">
-            {TABS.map((t) => (
-              <button
-                key={t.label}
-                type="button"
-                role="tab"
-                aria-selected={status === t.value}
-                onClick={() => {
-                  setStatus(t.value);
-                  setPage(1);
-                }}
-                className={`h-9 rounded-full px-4 text-sm font-semibold transition-colors ${
-                  status === t.value ? "bg-primary text-white shadow-sm" : "bg-gray-100 text-gray-600 hover:bg-gray-200"
-                }`}
-              >
-                {t.label}
-              </button>
-            ))}
-          </div>
+        <div className="flex flex-wrap items-center gap-2 border-b border-gray-100 px-4 py-2">
+          <SelectField
+            aria-label="Filter status"
+            className="h-9 w-44"
+            value={status}
+            onValueChange={(v) => {
+              setStatus(v as BugReportStatus | "");
+              setPage(1);
+            }}
+            options={STATUS_OPTIONS}
+          />
           <Button type="button" variant="ghost" size="icon" onClick={reload} disabled={loading} aria-label="Muat ulang" title="Muat ulang" className="ml-auto size-9">
             <RotateCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
           </Button>
@@ -121,7 +114,7 @@ export default function LaporanMasalah() {
                   </>
                 ),
               },
-              { key: "description", label: "Deskripsi", className: "max-w-md", render: (r) => <p className="line-clamp-2 whitespace-pre-wrap">{r.description}</p> },
+              { key: "description", label: "Deskripsi", grow: true, className: "min-w-64 whitespace-normal", render: (r) => <p className="line-clamp-2 whitespace-pre-wrap break-words">{r.description}</p> },
               {
                 key: "attachment",
                 label: "Lampiran",
@@ -267,7 +260,7 @@ function DetailDrawer({
           )}
 
           <div>
-            <label htmlFor={`catatan-it-${report.id}`} className="mb-1.5 block font-semibold text-gray-800">
+            <label htmlFor={`catatan-it-${report.id}`} className={LABEL}>
               Catatan IT
             </label>
             <textarea
@@ -276,7 +269,7 @@ function DetailDrawer({
               value={note}
               onChange={(e) => setNote(e.target.value)}
               placeholder="Tulis catatan untuk pelapor, misalnya penyebab atau langkah perbaikan…"
-              className="w-full resize-none rounded-xl border border-gray-200 px-3 py-2.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+              className={TEXTAREA}
             />
             <p className="mt-1.5 text-xs text-gray-500">Pelapor akan menerima notifikasi.</p>
           </div>

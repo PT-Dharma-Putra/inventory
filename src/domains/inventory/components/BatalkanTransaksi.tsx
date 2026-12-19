@@ -1,5 +1,6 @@
 "use client";
 
+import { LABEL, TEXTAREA } from '@/shared/components/form-styles';
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { Ban } from "lucide-react";
@@ -107,7 +108,7 @@ export default function BatalkanTransaksi<T extends Cancelled>({
             <p className="mb-4 rounded-lg bg-amber-50 p-3 text-sm text-amber-800">
               Stok akan disesuaikan. Transaksi yang dibatalkan tidak dapat dikembalikan.
             </p>
-            <label htmlFor="alasan-pembatalan" className="mb-1 block text-sm font-medium text-gray-700">
+            <label htmlFor="alasan-pembatalan" className={LABEL}>
               Alasan pembatalan
             </label>
             <textarea
@@ -116,7 +117,7 @@ export default function BatalkanTransaksi<T extends Cancelled>({
               maxLength={MAX_ALASAN}
               onChange={(e) => setReason(e.target.value)}
               rows={4}
-              className="w-full rounded-lg border border-gray-300 p-2 text-sm text-black"
+              className={TEXTAREA}
             />
             <p className="text-right text-xs text-gray-500">
               {reason.length}/{MAX_ALASAN}

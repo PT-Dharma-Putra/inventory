@@ -20,10 +20,11 @@ import type { PurchaseRequestMapping, Supplier } from '../types';
 import { lineSudahDipesan, usePoPermintaan } from '../use-po-permintaan';
 import { useSupplierSearch } from '../use-supplier-search';
 import { addMaterialSupplier, materialSuppliers } from '../material-suppliers';
+import { LINE_CELL, LINE_INPUT, LINE_TABLE, LINE_TH, LINE_THEAD } from '@/shared/components/form-styles';
 import { formatDate } from '@/shared/lib/format-date';
 
-const cellClass = 'px-3 py-3 border-b border-r border-gray-300 align-top';
-const fieldClass = 'w-full min-w-24 rounded-lg border border-gray-300 px-2 py-2 text-sm disabled:bg-gray-50 disabled:text-gray-500';
+const cellClass = `${LINE_CELL} px-2 py-1.5 align-top text-gray-700`;
+const fieldClass = `${LINE_INPUT} min-w-24 disabled:bg-gray-50 disabled:text-gray-500`;
 
 type Props = { permintaan: PermintaanPembelian; fromPoBarang: boolean };
 type ItemLookup = { id: number; code: string | null; stock: number; price: number; suppliers: ItemSupplier[] } | null;
@@ -281,11 +282,11 @@ function TabelRincian({ permintaan, fromPoBarang, poState, supplierState }: Prop
     <>
       <h2 className="text-base font-bold text-gray-900 mb-4">Rincian Daftar Barang</h2>
       <div className="overflow-x-auto border-t border-l border-gray-300 rounded-lg">
-        <table className="w-full text-left text-sm border-collapse">
-          <thead className="bg-gray-100 text-gray-800 font-semibold text-xs whitespace-nowrap"><tr>
-            {['No', 'Nama Barang', 'Satuan', 'Kategori', 'No SPK', 'Stok Saat Ini', 'Supplier', 'Harga Terakhir', 'Harga Saat Ini', 'Qty Permintaan', 'Qty Dibeli', 'Keterangan', 'Tanggal Datang'].map((label) => <th key={label} scope="col" className={`${cellClass} text-center`}>{label}</th>)}
+        <table className={LINE_TABLE}>
+          <thead className={LINE_THEAD}><tr>
+            {['No', 'Nama Barang', 'Satuan', 'Kategori', 'No SPK', 'Stok Saat Ini', 'Supplier', 'Harga Terakhir', 'Harga Saat Ini', 'Qty Permintaan', 'Qty Dibeli', 'Keterangan', 'Tanggal Datang'].map((label) => <th key={label} scope="col" className={LINE_TH}>{label}</th>)}
           </tr></thead>
-          <tbody className="text-gray-600">
+          <tbody>
             {permintaan.barang.map((line, index) => {
               const rows = rowsFor(index);
               const canEdit = editable && !lineLocked(index) && !poState?.loading && !poState?.error && !mappingLoading;

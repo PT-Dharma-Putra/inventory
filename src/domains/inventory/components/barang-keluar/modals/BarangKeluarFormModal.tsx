@@ -152,7 +152,7 @@ function TambahBody({ f, itemSearch, onBack, requestMode = false }: TambahProps)
               </button>
             </div>
 
-            <p className="px-4 py-2 border border-gray-300 rounded-lg bg-gray-50 text-sm text-gray-800">
+            <p className="text-sm text-gray-500">
               <span className="font-medium">No. Transaksi</span>{" "}
             </p>
           </div>

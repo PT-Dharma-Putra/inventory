@@ -1,10 +1,10 @@
 "use client";
 
+import PageTitle from '@/shared/components/PageTitle';
+import { DetailCard } from '@/shared/components/DetailFields';
 import { TABLE, THEAD, TH, TD, TD_EMPTY, TR, CELL_NUMBER } from '@/shared/components/table-styles';
 import React, { useMemo, useState } from 'react';
-import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import { ArrowLeft } from 'lucide-react';
 import { formatRupiah } from '@/domains/ppic/data/dokubah';
 import {
     loadAllItems, loadItemSpk, loadRincianPerItem, loadRincianSpk, realisasiSpkPath, statusRealisasi,
@@ -177,9 +177,7 @@ export function RincianSpkDetail({ noSpk, mode, backHref }: {
 
     return (
         <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 pb-10">
-            <Link href={backHref} className="inline-flex items-center gap-1.5 text-sm text-gray-500 hover:text-gray-900 mb-4">
-                <ArrowLeft className="w-4 h-4" /> Kembali ke daftar
-            </Link>
+            <PageTitle title={`Realisasi SPK${rincian ? ` ${rincian.noSpk}` : ''}`} back={{ href: backHref, label: 'Kembali ke daftar' }} />
 
             {mode === 'biaya' && (
                 <Notice tone="warning" title="Total SPK dan biaya item bisa berbeda" className="mb-4">
@@ -187,8 +185,10 @@ export function RincianSpkDetail({ noSpk, mode, backHref }: {
                 </Notice>
             )}
 
-            <div className="bg-white rounded-lg border border-gray-200 overflow-hidden flex flex-col">
-                <div className="p-5 border-b border-gray-100 bg-gray-50/50 flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+            {rincian && <DetailCard items={info} />}
+
+            <div className="list-card">
+                <div className="px-4 py-3 border-b border-gray-100 flex flex-col lg:flex-row lg:items-end justify-between gap-4">
                     <div className="w-full lg:w-96">
                         <label className="block text-xs text-gray-600 mb-1">Pilih Item Barang</label>
                         <SearchableSelect
@@ -217,17 +217,6 @@ export function RincianSpkDetail({ noSpk, mode, backHref }: {
                 </div>
 
                 {printError && <p role="alert" className="px-5 py-2 text-sm text-red-600 border-b border-gray-100">{printError}</p>}
-
-                {rincian && (
-                    <dl className="grid grid-cols-2 md:grid-cols-6 gap-x-8 gap-y-3 px-5 py-4 border-b border-gray-100 text-sm">
-                        {info.map(([k, v]) => (
-                            <div key={k} className="flex flex-col">
-                                <dt className="text-gray-500">{k}</dt>
-                                <dd className="font-semibold text-gray-900">{v}</dd>
-                            </div>
-                        ))}
-                    </dl>
-                )}
 
                 <div className="overflow-x-auto">
                     <table className={`${TABLE} whitespace-nowrap`}>

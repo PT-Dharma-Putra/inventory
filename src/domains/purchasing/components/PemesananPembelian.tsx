@@ -6,7 +6,6 @@ import { useDirty, useUnsavedChanges } from '@/shared/hooks/useUnsavedChanges';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
 import { useParams, useSearchParams } from 'next/navigation';
-import { ArrowLeft } from 'lucide-react';
 import { formatAngka } from '@/domains/ppic/data/dokubah';
 import { approveApproval } from '@/domains/ppic/api';
 import { PURCHASING_STEP, fetchPermintaan, type PermintaanPembelian } from '@/domains/ppic/data/pembelian';
@@ -60,12 +59,7 @@ export default function PemesananPembelianPurchasing() {
   if (!permintaan) {
     return (
       <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 pb-10">
-        <div className="flex items-center gap-3 mb-6">
-          <Link href={rekap_pembelian_path} aria-label="Kembali" className="text-gray-800 hover:opacity-70 transition-opacity">
-            <ArrowLeft className="w-5 h-5" strokeWidth={2.5} />
-          </Link>
-          <PageTitle title="Rekap pembelian gudang" />
-        </div>
+        <PageTitle title="Rekap pembelian gudang" back={{ href: rekap_pembelian_path }} />
         <div className="bg-white px-6 py-10 text-center text-gray-400 italic">
           Permintaan pembelian tidak ditemukan.
         </div>
@@ -169,12 +163,7 @@ function FormPemesanan({ permintaan, proyek, noSpk, showHeader, poState, initial
       : lihatPermintaanPath(permintaan.id);
 
   const header = (
-    <div className="flex items-center gap-3 mb-6">
-      <Link href={backPath} aria-label="Kembali" className="text-gray-800 hover:opacity-70 transition-opacity">
-        <ArrowLeft className="w-5 h-5" strokeWidth={2.5} />
-      </Link>
-      <PageTitle title="Rekap pembelian gudang" />
-    </div>
+    <PageTitle title="Rekap pembelian gudang" back={{ href: backPath }} />
   );
 
   const barisSemua = permintaan.barang.map((b, index) => {

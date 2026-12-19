@@ -36,7 +36,7 @@ export default function KeuanganDashboard() {
           onRowClick={(r) => router.push(realisasiSpkDetailPath(r.spk))}
           columns={[
             { key: "spk", label: "No SPK", className: "font-semibold", render: (r) => r.spk },
-            { key: "client", label: "Client", render: (r) => r.client },
+            { key: "client", label: "Client", grow: true, render: (r) => r.client },
             { key: "realisasi", label: "Realisasi", align: "right", render: (r) => formatRupiah(r.realisasi) },
           ]}
         />

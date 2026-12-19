@@ -70,7 +70,7 @@ export default function RiwayatEditBarangKeluar() {
                 </>
               ),
             },
-            { key: "itemName", label: "Produk/Proyek", render: ({ outbound }) => outbound.itemName },
+            { key: "itemName", label: "Produk/Proyek", grow: true, render: ({ outbound }) => outbound.itemName },
             { key: "requestedByName", label: "Diedit oleh" },
             { key: "editedAt", label: "Waktu Edit", className: "whitespace-nowrap", render: ({ request }) => formatDateTime(request.editedAt) },
             {

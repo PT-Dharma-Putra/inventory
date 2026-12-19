@@ -6,7 +6,6 @@ import { useCan } from '@/domains/auth/user-context';
 import NoPermission from './NoPermission';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
-import { ArrowLeft } from 'lucide-react';
 import { allocateSpkInternal, getSpkInternal } from '@/domains/ppic/api';
 import { useDokubahSearch } from '@/domains/ppic/use-dokubah-search';
 import SearchableSelect from '@/shared/components/SearchableSelect';
@@ -35,12 +34,7 @@ export default function AlokasiBarangPPIC() {
   const [saving, setSaving] = useState(false);
 
   const header = (
-    <div className="flex items-center gap-3 mb-6">
-      <Link href={spk_internal_path} replace aria-label="Kembali ke SPK Internal & Mutasi Stok" className="text-gray-800 hover:opacity-70 transition-opacity">
-        <ArrowLeft className="w-5 h-5" strokeWidth={2.5} />
-      </Link>
-      <PageTitle title="Alokasikan barang" />
-    </div>
+    <PageTitle title="Alokasikan barang" back={{ href: spk_internal_path, replace: true, label: 'Kembali ke SPK Internal & Mutasi Stok' }} />
   );
 
   if (!canAllocate) return <NoPermission action="mengalokasikan barang" />;

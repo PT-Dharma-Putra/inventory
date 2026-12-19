@@ -1,14 +1,14 @@
 "use client";
 
+import { FIELD_GRID, FORM_ERROR, FORM_FOOTER, INPUT, LABEL, LINE_CELL, LINE_INPUT, LINE_TABLE, LINE_TH, LINE_THEAD } from '@/shared/components/form-styles';
 import React, { useRef, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { ArrowLeft, Plus, X } from "lucide-react";
+import { Plus, X } from "lucide-react";
 import { getChecklistDokubah, saveChecklistDokubah } from "@/domains/inventory/api";
 import type { ChecklistDokubahDetail } from "@/domains/inventory/types";
 import { ApiError } from "@/shared/lib/api-client";
 import { useApiData } from "@/shared/lib/use-api-data";
 import { Button } from '@/components/ui/button';
-import { TABLE } from '@/shared/components/table-styles';
 import PageTitle from '@/shared/components/PageTitle';
 
 type DataRealisasi = {
@@ -36,24 +36,17 @@ const toNumber = (value: string) => {
 };
 const formatJumlah = (n: number) => n.toLocaleString("id-ID", { maximumFractionDigits: 2 });
 
-const fieldClass = "w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-xs text-gray-800 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors";
-const subInputClass = "w-full px-2 py-1.5 bg-white border border-gray-300 rounded-md text-xs font-normal text-gray-800 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors";
-const cellClass = "border-b border-r border-gray-300";
-const headCellClass = `${cellClass} px-3 py-3 text-center font-bold text-gray-900`;
-const cellInputClass = "w-full px-2 py-2 bg-transparent border-0 text-xs text-gray-800 focus:outline-none focus:bg-orange-50/40 focus:ring-1 focus:ring-primary/40 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none";
+const fieldClass = INPUT;
+const subInputClass = LINE_INPUT;
+const cellClass = `${LINE_CELL} px-2 py-1.5 align-top`;
+const headCellClass = LINE_TH;
+const cellInputClass = LINE_INPUT;
 
-function Field({ id, label, labelClass = "w-32 text-left", children }: {
-  id: string;
-  label: string;
-  labelClass?: string;
-  children: React.ReactNode;
-}) {
+function Field({ id, label, children }: { id: string; label: string; children: React.ReactNode }) {
   return (
-    <div className="flex items-center gap-2">
-      <label htmlFor={id} className={`${labelClass} shrink-0 text-xs font-medium text-gray-800`}>
-        {label}
-      </label>
-      <div className="w-56 max-w-full">{children}</div>
+    <div>
+      <label htmlFor={id} className={LABEL}>{label}</label>
+      {children}
     </div>
   );
 }
@@ -124,11 +117,7 @@ export default function ChecklistDokubahDetailPage() {
   if (!detail) {
     return (
       <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 pb-10">
-        <div className="flex items-center gap-3 mb-6">
-          <button type="button" onClick={() => router.back()} className="text-gray-800 hover:opacity-70 transition-opacity">
-            <ArrowLeft className="w-5 h-5" strokeWidth={2.5} />
-          </button>
-        </div>
+        <PageTitle title="Checklist dokubah" back={{ onClick: () => router.back() }} />
         <div className="bg-white px-6 py-10 text-center text-gray-400 italic">
           {loading ? "Memuat..." : error || "Checklist Dokubah tidak ditemukan."}
         </div>
@@ -146,11 +135,7 @@ function ChecklistForm({ detail }: { detail: ChecklistDokubahDetail }) {
   const [formError, setFormError] = useState("");
 
   const header = (
-    <div className="flex items-center gap-3 mb-6">
-      <button type="button" onClick={() => router.back()} className="text-gray-800 hover:opacity-70 transition-opacity">
-        <ArrowLeft className="w-5 h-5" strokeWidth={2.5} />
-      </button>
-    </div>
+    <PageTitle title="Checklist dokubah" back={{ onClick: () => router.back() }} />
   );
 
   const setField = (field: "kepalaGroup" | "item" | "client" | "noSpk" | "tglMulai" | "tglSelesai") =>
@@ -234,11 +219,9 @@ function ChecklistForm({ detail }: { detail: ChecklistDokubahDetail }) {
       {header}
 
       <form onSubmit={handleSimpan} noValidate className="bg-white">
-        <PageTitle title="Checklist dokubah" />
 
         {/* Info pekerjaan */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-x-16 gap-y-3 max-w-4xl mx-auto items-start">
-          <div className="flex flex-col gap-3">
+        <div className={FIELD_GRID}>
             <Field id="cl-kepala" label="Kepala Group Tukang">
               <input id="cl-kepala" type="text" value={form.kepalaGroup} onChange={(e) => setField("kepalaGroup")(e.target.value)} className={fieldClass} />
             </Field>
@@ -251,23 +234,19 @@ function ChecklistForm({ detail }: { detail: ChecklistDokubahDetail }) {
             <Field id="cl-spk" label="No. SPK">
               <input id="cl-spk" type="text" value={form.noSpk} onChange={(e) => setField("noSpk")(e.target.value)} className={fieldClass} />
             </Field>
-          </div>
-          <div className="flex flex-col gap-3">
-            <Field id="cl-mulai" label="Tgl Mulai Produksi" labelClass="w-36 text-right">
+            <Field id="cl-mulai" label="Tgl Mulai Produksi">
               <DateInput id="cl-mulai" value={form.tglMulai} onChange={setField("tglMulai")} placeholder="Isi tanggal" />
             </Field>
-            <Field id="cl-selesai" label="Tgl Selesai Produksi" labelClass="w-36 text-right">
+            <Field id="cl-selesai" label="Tgl Selesai Produksi">
               <DateInput id="cl-selesai" value={form.tglSelesai} onChange={setField("tglSelesai")} placeholder="Isi tanggal" min={form.tglMulai || undefined} />
             </Field>
-          </div>
         </div>
 
-        
         {/* Tabel material */}
         <div className="overflow-x-auto mt-6">
           <div className="border-t border-l border-gray-300 rounded-sm w-max min-w-full">
-            <table className={TABLE}>
-              <thead className="text-xs">
+            <table className={LINE_TABLE}>
+              <thead className={LINE_THEAD}>
                 <tr>
                   <th scope="col" className={`${headCellClass} w-12`}>No</th>
                   <th scope="col" className={`${headCellClass} min-w-48`}>Material</th>
@@ -275,7 +254,7 @@ function ChecklistForm({ detail }: { detail: ChecklistDokubahDetail }) {
                   <th scope="colgroup" colSpan={form.kolom.length} className={`${headCellClass} min-w-[400px]`}>
                     <div className="flex items-center justify-center gap-2">
                       Realisasi
-                      <button type="button" onClick={tambahKolom} title="Tambah Kolom Realisasi" className="p-1 bg-orange-100 text-primary rounded-full hover:bg-orange-200">
+                      <button type="button" onClick={tambahKolom} title="Tambah Kolom Realisasi" className="p-1 bg-primary-tint text-primary rounded-full hover:bg-primary/20">
                         <Plus className="w-3 h-3" />
                       </button>
                     </div>
@@ -294,17 +273,17 @@ function ChecklistForm({ detail }: { detail: ChecklistDokubahDetail }) {
                   
                   return (
                     <tr key={i}>
-                      <td className={`${cellClass} px-2 text-center text-xs align-top pt-3`}>{i + 1}.</td>
-                      <td className={`${cellClass} align-top`}>
-                        <input type="text" value={b.material} onChange={(e) => updateBaris(i, "material", e.target.value)} className={`${cellInputClass} h-full min-h-[80px]`} />
+                      <td className={`${cellClass} text-center pt-3`}>{i + 1}.</td>
+                      <td className={`${cellClass}`}>
+                        <input type="text" value={b.material} onChange={(e) => updateBaris(i, "material", e.target.value)} className={`${cellInputClass}`} />
                       </td>
-                      <td className={`${cellClass} align-top`}>
+                      <td className={`${cellClass}`}>
                         <input type="number" min={0} step="any" value={b.dokubah} onChange={(e) => updateBaris(i, "dokubah", e.target.value)} className={`${cellInputClass} text-right`} />
                       </td>
                       
                       {/* Sel Realisasi yang berulang (Tampil di setiap baris) */}
                       {form.kolom.map((k) => (
-                        <td key={k.id} className={`${cellClass} p-2 align-top min-w-40 bg-gray-50/20 relative group`}>
+                        <td key={k.id} className={`${cellClass} min-w-40 bg-gray-50/20 relative group`}>
                            {/* Tombol hapus kolom khusus di baris pertama saja agar tidak menumpuk */}
                            {i === 0 && form.kolom.length > 1 && (
                             <button type="button" onClick={() => hapusKolom(k.id)} className="absolute -top-3 -right-2 bg-white border border-red-200 text-red-500 rounded-full p-0.5 shadow-sm opacity-0 group-hover:opacity-100 transition-opacity z-10" title="Hapus kolom ini">
@@ -334,23 +313,23 @@ function ChecklistForm({ detail }: { detail: ChecklistDokubahDetail }) {
                               value={b.realisasi[k.id]?.jumlah ?? ""}
                               onChange={(e) => updateRealisasi(i, k.id, "jumlah", e.target.value)}
                               placeholder="Jml"
-                              className={`${subInputClass} text-right font-medium text-orange-700 bg-orange-50 border-orange-200`}
+                              className={`${subInputClass} text-right font-medium text-primary bg-primary-tint border-primary/30`}
                             />
                           </div>
                         </td>
                       ))}
 
-                      <td className={`${cellClass} px-2 text-right text-xs align-top pt-3 ${sisa < 0 ? "text-red-600 font-semibold" : ""}`}>
+                      <td className={`${cellClass} text-right pt-3 ${sisa < 0 ? "text-red-600 font-semibold" : ""}`}>
                         {kosong ? "" : formatJumlah(sisa)}
                       </td>
-                      <td className={`${cellClass} align-top`}>
+                      <td className={`${cellClass}`}>
                         <input type="number" step="any" value={b.selisih} onChange={(e) => updateBaris(i, "selisih", e.target.value)} className={`${cellInputClass} text-right`} />
                       </td>
-                      <td className={`${cellClass} px-2 text-right text-xs font-semibold align-top pt-3`}>
+                      <td className={`${cellClass} text-right font-semibold pt-3`}>
                         {total === 0 ? "" : formatJumlah(total)}
                       </td>
-                      <td className={`${cellClass} align-top`}>
-                        <input type="text" value={b.keterangan} onChange={(e) => updateBaris(i, "keterangan", e.target.value)} className={`${cellInputClass} h-full min-h-[80px]`} />
+                      <td className={`${cellClass}`}>
+                        <input type="text" value={b.keterangan} onChange={(e) => updateBaris(i, "keterangan", e.target.value)} className={`${cellInputClass}`} />
                       </td>
                     </tr>
                   );
@@ -368,10 +347,10 @@ function ChecklistForm({ detail }: { detail: ChecklistDokubahDetail }) {
         </div>
 
         {formError && (
-          <p role="alert" className="mt-4 p-3 bg-red-50 text-red-600 text-sm rounded-lg">{formError}</p>
+          <p role="alert" className={`mt-4 ${FORM_ERROR}`}>{formError}</p>
         )}
 
-        <div className="flex justify-end mt-10">
+        <div className={`mt-6 ${FORM_FOOTER}`}>
           <Button type="submit" disabled={saving}>Simpan</Button>
         </div>
       </form>

@@ -38,8 +38,8 @@ export default function FormBarangMasukModal({ onClose, onSave }: { onClose: () 
     <Modal title={f.preview ? 'Preview barang masuk' : 'Form barang masuk'} size="xl" onClose={() => { if (!f.saving) void guardedClose(); }}>
       <form noValidate onSubmit={(event) => { event.preventDefault(); f.openPreview(false); }}>
         <fieldset disabled={f.saving} className="min-w-0 border-0 p-0 m-0">
-          <p className="mb-4 px-4 py-2 border border-gray-300 rounded-lg bg-gray-50 text-sm text-gray-800 w-fit">Jumlah Barang {f.baris.length}</p>
-          <p id="barang-masuk-qc-note" className="mb-5 rounded-lg border border-orange-100 bg-orange-50 px-3 py-2 text-xs text-orange-900">
+          <p className="mb-4 text-sm text-gray-500">Jumlah Barang {f.baris.length}</p>
+          <p id="barang-masuk-qc-note" className="mb-5 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
             <strong>Catatan:</strong> Hanya barang lolos QC yang menambah stok. Barang tidak lolos QC dicatat sebagai retur.
           </p>
 
@@ -81,7 +81,7 @@ export default function FormBarangMasukModal({ onClose, onSave }: { onClose: () 
                     placeholder="Arahkan scanner ke QR barang..."
                     onChange={(event) => { f.setScanValue(event.target.value); f.setScanError(''); }}
                     onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); f.bacaInputScan(); } }}
-                    className={`${INPUT} flex-1 min-w-40 border-2 border-orange-200`} />
+                    className={`${INPUT} flex-1 min-w-40 border-2 border-primary/30`} />
                   <Button type="button" onClick={f.bacaInputScan} variant="outline">Baca Kode</Button>
                   <Button type="button" aria-pressed={f.cameraOn} onClick={() => { f.setScanError(''); f.setCameraOn((current) => !current); }} variant="outline">
                     <Camera className="w-4 h-4" /> {f.cameraOn ? 'Matikan kamera' : 'Kamera'}

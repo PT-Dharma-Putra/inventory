@@ -306,7 +306,7 @@ export function DaftarPermintaanPembelian({ basePath = permintaan_pembelian_path
               columns={[
                 { key: 'tanggal', label: 'Tanggal', render: (it) => it.tanggal ? formatDate(it.tanggal) : '-' },
                 { key: 'supplier', label: 'Supplier', render: (it) => it.supplier || '-' },
-                { key: 'namaBarang', label: 'Nama Barang', className: 'font-medium text-gray-800' },
+                { key: 'namaBarang', label: 'Nama Barang', grow: true, className: 'font-medium text-gray-800' },
                 { key: 'qty', label: 'QTY', align: 'center' },
                 ...(isGudang ? [{ key: 'qtyBeli', label: 'Qty Beli', align: 'center' as const, render: (it: PurchaseRequestItem) => !canViewPo || poError ? 'Tidak tersedia' : poLoading ? 'Memuat...' : qtyBeli.get((detail.payload?.items ?? []).indexOf(it)) ?? '-' }] : []),
                 { key: 'satuan', label: 'Satuan', align: 'center' },

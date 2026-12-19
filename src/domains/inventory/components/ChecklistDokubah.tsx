@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { usePageSize } from '@/shared/lib/use-page-size';
 import Link from "next/link";
+import { buttonVariants } from "@/components/ui/button";
 import { usePathname, useRouter } from "next/navigation";
 import { useSort } from "@/shared/components/SortableTh";
 import ScrollableTable from "@/shared/components/ScrollableTable";
@@ -61,7 +62,7 @@ export default function CeklistDokubahPage() {
               { key: 'namaItem', label: 'Nama Item/Proyek', render: (row) => row.namaItem },
               { key: 'action', label: 'Aksi', align: 'center', width: '96px', render: (row) => (
                 // Membuka halaman Checklist Dokubah: [alamat halaman ini]/[id]
-                <Link href={`${pathname}/${row.dokubahId}`} className="inline-block px-4 py-1.5 bg-primary text-white text-xs font-semibold rounded-lg hover:bg-primary/90 transition-colors">Detail</Link>
+                <Link href={`${pathname}/${row.dokubahId}`} className={buttonVariants({ size: "xs" })}>Detail</Link>
               ) },
             ]}
           />

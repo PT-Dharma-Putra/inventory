@@ -3,7 +3,7 @@
 import StatusBadge from '@/shared/components/StatusBadge';
 import { usePageSize } from '@/shared/lib/use-page-size';
 import DataTable from '@/shared/components/DataTable';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import React, { useState } from 'react';
 import { useCan } from '@/domains/auth/user-context';
 import Link from 'next/link';
@@ -21,7 +21,6 @@ import PageTitle from '@/shared/components/PageTitle';
 import ListToolbar from '@/shared/components/ListToolbar';
 import SelectField from '@/shared/components/SelectField';
 
-const actionButtonClass = 'w-14 py-1 text-sm font-medium text-center rounded-md transition-colors';
 
 export default function PenawaranHargaPPIC() {
   const pageSize = usePageSize();
@@ -117,9 +116,9 @@ export default function PenawaranHargaPPIC() {
             { key: 'action', label: 'Aksi', width: '224px', render: (item) => (
               /* Ketiga tombol membuka halaman Estimasi Penawaran Biaya yang sama */
               <div className="flex items-center gap-2">
-                <Link href={estimasiPenawaranPath(item.id, base)} className={`${actionButtonClass} bg-[#F5FF3D] text-black hover:bg-yellow-300`}>Edit</Link>
-                <Link href={estimasiPenawaranPath(item.id, base)} className={`${actionButtonClass} bg-[#0000FF] text-white hover:bg-blue-800`}>Detail</Link>
-                <Link href={estimasiPenawaranPath(item.id, base)} className={`${actionButtonClass} bg-primary text-white hover:bg-primary/90`}>Rekap</Link>
+                <Link href={estimasiPenawaranPath(item.id, base)} className={buttonVariants({ variant: 'outline', size: 'xs' })}>Edit</Link>
+                <Link href={estimasiPenawaranPath(item.id, base)} className={buttonVariants({ variant: 'secondary', size: 'xs' })}>Detail</Link>
+                <Link href={estimasiPenawaranPath(item.id, base)} className={buttonVariants({ size: 'xs' })}>Rekap</Link>
               </div>
             ) },
           ]}

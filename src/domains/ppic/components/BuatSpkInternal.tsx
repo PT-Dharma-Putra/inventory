@@ -7,7 +7,7 @@ import { useCan } from '@/domains/auth/user-context';
 import NoPermission from './NoPermission';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { ArrowLeft, Plus, Trash2 } from 'lucide-react';
+import { Plus, Trash2 } from 'lucide-react';
 import { spk_internal_path } from '@/domains/ppic/data/spk-internal';
 import { createSpkInternal, listTrackingPic } from '@/domains/ppic/api';
 import { useSpkSearch } from '@/domains/ppic/use-spk-search';
@@ -148,12 +148,7 @@ export default function BuatSpkInternalPPIC() {
   const pesan = formError || itemError;
   return (
     <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 pb-10">
-      <div className="flex items-center gap-3 mb-6">
-        <Link href={spk_internal_path} aria-label="Kembali ke SPK Internal & Mutasi Stok" className="text-gray-800 hover:opacity-70 transition-opacity">
-          <ArrowLeft className="w-5 h-5" strokeWidth={2.5} />
-        </Link>
-        <PageTitle title="Buat SPK internal" />
-      </div>
+      <PageTitle title="Buat SPK internal" back={{ href: spk_internal_path, label: 'Kembali ke SPK Internal & Mutasi Stok' }} />
 
       <form noValidate onSubmit={handlePeriksa} className="bg-white">
         <fieldset disabled={saving} className="min-w-0 border-0 p-0 m-0">

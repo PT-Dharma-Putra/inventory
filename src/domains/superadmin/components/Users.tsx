@@ -440,7 +440,7 @@ export default function UserManagementPage() {
     switch (name.toLowerCase()) {
       case "superadmin": return "bg-blue-100 text-blue-600";
       case "ppic": return "bg-purple-100 text-purple-600";
-      case "gudang": return "bg-orange-100 text-orange-600";
+      case "gudang": return "bg-amber-100 text-amber-700";
       case "purchasing": return "bg-teal-100 text-teal-600";
       case "keuangan":
       case "finance": return "bg-emerald-100 text-emerald-700";

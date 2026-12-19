@@ -4,6 +4,7 @@ import { Minus, Plus, Trash2 } from "lucide-react";
 import type { useItemSearch } from "@/domains/inventory/use-item-search";
 import SearchableSelect from "@/shared/components/SearchableSelect";
 import { peringatanJumlah, MAX_JUMLAH, barisManual, tambahSatu } from "../form-utils";
+import { LINE_TABLE, LINE_THEAD } from "@/shared/components/form-styles";
 import { formCellClass, formHeadClass } from "../styles";
 import type { BarisForm } from "../types";
 
@@ -40,8 +41,8 @@ export default function BarisBarangKeluarTable({
     tbodyRef.current?.querySelectorAll("tr")[i]?.querySelector<HTMLInputElement>("input[aria-label^='Pengambilan']")?.focus();
   return (
     <div className="mt-4 border-t border-l border-gray-300 rounded-sm">
-      <table className="w-full text-sm border-collapse">
-        <thead className="sticky top-0 z-10 bg-gray-100 text-gray-900 font-medium text-base">
+      <table className={LINE_TABLE}>
+        <thead className={LINE_THEAD}>
           <tr>
             <th scope="col" className={`${formHeadClass} w-10`}>
               No

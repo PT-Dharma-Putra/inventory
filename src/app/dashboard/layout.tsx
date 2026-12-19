@@ -9,7 +9,7 @@ import { refreshSession, logout } from '@/domains/auth/api';
 import type { AuthUser } from '@/domains/auth/types';
 import SidebarNav from '@/domains/auth/components/SidebarNav';
 import AccessDenied from '@/domains/auth/components/AccessDenied';
-import { canAccess, rememberDivision } from '@/domains/auth/nav';
+import { canAccess, landingPath, NAV_DIVISIONS, rememberDivision } from '@/domains/auth/nav';
 import { breadcrumbFor } from '@/domains/auth/breadcrumb';
 import { PageMetaSetterContext, PageHeader, type PageMeta } from '@/shared/components/PageTitle';
 import { AuthUserProvider } from '@/domains/auth/user-context';
@@ -61,7 +61,9 @@ export default function DashboardLayout({
   }, [user]);
 
   // Warna aksi per divisi (lihat [data-divisi] di globals.css). Dipasang di <html> supaya dialog yang di-portal ke body ikut.
-  const divisi = pathname?.split('/')[2] ?? '';
+  // Halaman bersama (Notifikasi, Daftar proyek) memakai warna divisi pengguna.
+  const segment = pathname?.split('/')[2] ?? '';
+  const divisi = !user || NAV_DIVISIONS.some((d) => d.key === segment) ? segment : landingPath(user).split('/')[2] ?? '';
   useEffect(() => {
     document.documentElement.dataset.divisi = divisi;
   }, [divisi]);
@@ -116,6 +118,7 @@ export default function DashboardLayout({
     );
   }
 
+  const header = meta && canAccess(user, pathname) ? meta : null;
   const userName = user.fullName || user.username;
   const userJabatan = user.position || (user.isSuperadmin ? "Super Admin" : user.roleName || "Guest");
 
@@ -221,10 +224,10 @@ export default function DashboardLayout({
         </header>
 
         {/* Header halaman di luar area gulir, tepat di bawah top bar: gulir otomatis Next.js (scrollIntoView ke segmen halaman) tidak bisa lagi menyorongnya ke bawah bar. */}
-        {meta && canAccess(user, pathname) && <div className="shrink-0"><PageHeader {...meta} /></div>}
+        {header && <div className="shrink-0"><PageHeader {...header} /></div>}
 
         {/* Page Content: satu-satunya area gulir. */}
-        <div className="flex-1 min-h-0 min-w-0 p-4 md:p-6 scroll-pt-4 md:scroll-pt-6 overflow-y-auto overflow-x-hidden">
+        <div className={`flex-1 min-h-0 min-w-0 p-4 md:p-6 overflow-y-auto overflow-x-hidden ${header ? "pt-2 md:pt-2 scroll-pt-2" : "scroll-pt-4 md:scroll-pt-6"}`}>
           <AuthUserProvider user={user}>
             <GlobalScan />
             <PageMetaSetterContext.Provider value={setMeta}>

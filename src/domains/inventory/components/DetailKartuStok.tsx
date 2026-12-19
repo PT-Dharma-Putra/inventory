@@ -1,10 +1,11 @@
 "use client";
 
+import { INPUT, LABEL } from '@/shared/components/form-styles';
+import { DetailCard } from '@/shared/components/DetailFields';
 import DatePicker from '@/shared/components/DatePicker';
 import React, { useMemo, useState } from 'react';
-import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import { ArrowLeft, AlertCircle, CalendarDays, Printer, Filter } from 'lucide-react';
+import { AlertCircle, CalendarDays, Printer, Filter } from 'lucide-react';
 import { getStockCard } from '@/domains/inventory/api';
 import { buildKartu } from '@/domains/inventory/components/KartuStok';
 import { exportKartuExcel, printKartuPdf } from '@/domains/inventory/export/stok';
@@ -76,48 +77,34 @@ export default function KartuStokDetail() {
 
     return (
         <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 pb-10">
-            <Link href="/dashboard/gudang/laporan/kartu-stok" className="inline-flex items-center gap-1.5 text-sm text-gray-500 hover:text-gray-900 mb-4">
-                <ArrowLeft className="w-4 h-4" /> Kembali ke daftar
-            </Link>
+            <PageTitle title={`Kartu stok${data ? ` · ${data.item.name}` : ''}`} back={{ href: '/dashboard/gudang/laporan/kartu-stok', label: 'Kembali ke daftar' }} />
+            {data && <DetailCard items={[['Kode', data.item.code], ['Satuan', data.item.unit], ['Stok saat ini', fmt(data.item.stock)]]} />}
 
-            <div className="-mx-4 md:-mx-6 flex flex-col">
-                <div className="px-6 py-3 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                    <div>
-                        <PageTitle title={`Kartu stok${data ? ` · ${data.item.name}` : ''}`} />
-                        {data && (
-                            <p className="text-sm text-gray-500 mt-0.5">
-                                Kode <span className="font-mono">{data.item.code ?? '-'}</span> · Satuan {data.item.unit} · Stok saat ini{' '}
-                                <span className="font-bold text-gray-800">{fmt(data.item.stock)}</span>
-                            </p>
-                        )}
-                    </div>
+            <div className="list-card">
+                <div className="px-4 py-3 border-b border-gray-100 flex flex-wrap items-center justify-end gap-4">
                     <div className="flex flex-wrap items-center gap-2">
-                        <button
+                        <Button
                             type="button"
                             onClick={() => setShowFilter((v) => !v)}
                             aria-expanded={showFilter}
                             aria-controls="kartu-stok-detail-filters"
-                            className={`flex items-center gap-2 px-3 py-2 border rounded-lg transition-colors text-sm font-medium ${showFilter || activeFilters > 0
-                                    ? 'bg-primary-tint border-primary/30 text-primary'
-                                    : 'bg-white border-gray-200 text-gray-600 hover:bg-gray-50'
-                                }`}
+                            variant="outline"
+                            className={showFilter || activeFilters > 0 ? 'border-primary/30 bg-primary-tint text-primary hover:bg-primary-tint' : ''}
                         >
                             <Filter className="w-4 h-4" />
                             <span>Filter{activeFilters > 0 ? ` (${activeFilters})` : ''}</span>
-                        </button>
-                        <button
+                        </Button>
+                        <Button
                             type="button"
                             onClick={() => setShowPeriod((value) => !value)}
                             aria-expanded={showPeriod}
                             aria-controls="kartu-stok-detail-period"
-                            className={`flex items-center gap-2 px-3 py-2 border rounded-lg transition-colors text-sm font-medium ${showPeriod || activeDateFilters > 0
-                                    ? 'bg-primary-tint border-primary/30 text-primary'
-                                    : 'bg-white border-gray-200 text-gray-600 hover:bg-gray-50'
-                                }`}
+                            variant="outline"
+                            className={showPeriod || activeDateFilters > 0 ? 'border-primary/30 bg-primary-tint text-primary hover:bg-primary-tint' : ''}
                         >
                             <CalendarDays className="w-4 h-4" />
                             <span>Filter Tanggal</span>
-                        </button>
+                        </Button>
                         <ExportExcellButton iconOnly onClick={() => exportData && filteredKartu && exportKartuExcel(exportData, filteredKartu)} disabled={exportDisabled} />
                         <Button type="button" onClick={handlePrint} disabled={exportDisabled} variant="outline" className="flex items-center gap-2">
                             <Printer className="w-4 h-4" />
@@ -129,19 +116,19 @@ export default function KartuStokDetail() {
                     </div>
                 </div>
 
-                {printError && <p role="alert" className="px-6 py-2 text-sm text-red-600 border-b border-gray-100">{printError}</p>}
+                {printError && <p role="alert" className="px-4 py-2 text-sm text-red-600 border-b border-gray-100">{printError}</p>}
 
                 {showFilter && (
-                    <div id="kartu-stok-detail-filters" role="group" aria-label="Filter mutasi kartu stok" className="flex flex-wrap items-end gap-3 px-6 py-3 border-b border-gray-100 bg-white">
+                    <div id="kartu-stok-detail-filters" role="group" aria-label="Filter mutasi kartu stok" className="flex flex-wrap items-end gap-3 px-4 py-3 border-b border-gray-100 bg-white">
                         <div className="w-full sm:w-60">
-                            <label htmlFor="ks-proyek" className="block text-sm text-gray-800 mb-1.5">Nama Proyek/Item</label>
+                            <label htmlFor="ks-proyek" className={LABEL}>Nama Proyek/Item</label>
                             <input id="ks-proyek" type="text" value={project} maxLength={191} onChange={(e) => setProject(e.target.value)} placeholder="Cari nama proyek/item..."
-                                className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white text-gray-800 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" />
+                                className={INPUT} />
                         </div>
                         <div className="w-full sm:w-60">
-                            <label htmlFor="ks-penggunaan" className="block text-sm text-gray-800 mb-1.5">Penggunaan</label>
+                            <label htmlFor="ks-penggunaan" className={LABEL}>Penggunaan</label>
                             <input id="ks-penggunaan" type="text" value={usage} maxLength={191} onChange={(e) => setUsage(e.target.value)} placeholder="Cari nama perusahaan/klien..."
-                                className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white text-gray-800 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" />
+                                className={INPUT} />
                         </div>
                         {activeFilters > 0 && (
                             <Button type="button" onClick={() => { setProject(''); setUsage(''); }} variant="link" size="sm" className="pb-2.5">
@@ -152,14 +139,14 @@ export default function KartuStokDetail() {
                 )}
 
                 {showPeriod && (
-                    <div id="kartu-stok-detail-period" role="group" aria-label="Filter tanggal kartu stok" className="flex flex-wrap items-end gap-3 px-6 py-3 border-b border-gray-100 bg-white">
+                    <div id="kartu-stok-detail-period" role="group" aria-label="Filter tanggal kartu stok" className="flex flex-wrap items-end gap-3 px-4 py-3 border-b border-gray-100 bg-white">
                         <div>
-                            <label htmlFor="ks-mulai" className="block text-sm text-gray-800 mb-1.5">Dari tanggal</label>
+                            <label htmlFor="ks-mulai" className={LABEL}>Dari tanggal</label>
                             <DatePicker id="ks-mulai" value={startDate} onChange={setStartDate} />
                         </div>
                         <span className="pb-2.5 text-xs text-gray-500 font-medium">s/d</span>
                         <div>
-                            <label htmlFor="ks-akhir" className="block text-sm text-gray-800 mb-1.5">Sampai tanggal</label>
+                            <label htmlFor="ks-akhir" className={LABEL}>Sampai tanggal</label>
                             <DatePicker id="ks-akhir" value={endDate} onChange={setEndDate} />
                         </div>
                         {activeDateFilters > 0 ? (
@@ -173,17 +160,17 @@ export default function KartuStokDetail() {
                 )}
 
                 {hasTextFilters && (
-                    <p className="px-6 pt-3 text-xs text-gray-500">Total masuk/keluar mengikuti hasil filter. Saldo mengikuti seluruh mutasi pada periode ini.</p>
+                    <p className="px-4 pt-3 text-xs text-gray-500">Total masuk/keluar mengikuti hasil filter. Saldo mengikuti seluruh mutasi pada periode ini.</p>
                 )}
 
                 {rentangTerbalik && (
-                    <p role="alert" className="mx-6 mt-5 p-3 bg-red-50 text-red-600 text-sm rounded-lg">
+                    <p role="alert" className="mx-4 mt-5 p-3 bg-red-50 text-red-600 text-sm rounded-lg">
                         Tanggal mulai tidak boleh setelah tanggal akhir. Filter tanggal diabaikan sampai diperbaiki.
                     </p>
                 )}
 
                 {tidakSinkron && kartu && data && (
-                    <div className="mx-6 mt-5 flex items-start gap-2 p-3 bg-amber-50 text-amber-800 text-sm rounded-lg">
+                    <div className="mx-4 mt-5 flex items-start gap-2 p-3 bg-amber-50 text-amber-800 text-sm rounded-lg">
                         <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
                         <span>
                             Saldo akhir kartu ({fmt(kartu.saldoAkhir)}) berbeda dari stok barang ({fmt(data.item.stock)}). Ada perubahan stok yang belum tercatat sebagai mutasi.

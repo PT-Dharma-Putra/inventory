@@ -86,7 +86,7 @@ export default function BarisBarangMasukTable({ f }: { f: TableForm }) {
                     </div>
                   )}
                 </td>
-                <td className={`${LINE_TD} text-center font-semibold ${sisaKurang === null ? 'text-gray-400' : sisaKurang === 0 ? 'text-emerald-600' : 'text-orange-600'}`}>
+                <td className={`${LINE_TD} text-center font-semibold ${sisaKurang === null ? 'text-gray-400' : sisaKurang === 0 ? 'text-emerald-600' : 'text-amber-600'}`}>
                   {sisaKurang === null ? '-' : sisaKurang.toLocaleString('id-ID')}
                 </td>
                 {!f.preview && <td className={`${LINE_TD} text-center`}>

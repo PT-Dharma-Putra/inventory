@@ -4,18 +4,16 @@ import StatusBadge, { type BadgeTone } from '@/shared/components/StatusBadge';
 import DataTable from '@/shared/components/DataTable';
 import React from 'react';
 import Link from 'next/link';
+import { buttonVariants } from '@/components/ui/button';
 import { useParams } from 'next/navigation';
-import { ArrowLeft } from 'lucide-react';
 import { formatAngka, formatRupiah, rekap_dokubah_path } from '@/domains/ppic/data/dokubah';
 import { getDokubah } from '@/domains/ppic/api';
 import { useApiData } from '@/shared/lib/use-api-data';
 import PageTitle from '@/shared/components/PageTitle';
-import { LABEL } from '@/shared/components/form-styles';
+import { DetailCard } from '@/shared/components/DetailFields';
 
 type StatusMaterial = 'Aman' | 'Habis' | 'Overbudget';
 
-const readOnlyFieldClass = 'w-full px-3 py-2 border border-gray-300 rounded-lg text-sm text-gray-800 bg-gray-50 placeholder:text-gray-400 cursor-default focus:outline-none';
-const orangeButtonClass = 'min-w-24 px-8 py-2.5 bg-primary text-white font-semibold rounded-xl hover:bg-primary/90 shadow-sm shadow-orange-500/20 transition-all text-sm text-center';
 
 const STATUS_TONE: Record<StatusMaterial, BadgeTone> = { Aman: 'green', Habis: 'amber', Overbudget: 'red' };
 
@@ -25,26 +23,12 @@ const getStatusMaterial = (sisaKuota: number): StatusMaterial => {
   return sisaKuota === 0 ? 'Habis' : 'Aman';
 };
 
-function Field({ id, label, children }: { id: string; label: string; children: React.ReactNode }) {
-  return (
-    <div>
-      <label htmlFor={id} className={LABEL}>{label}</label>
-      <div className="min-w-0">{children}</div>
-    </div>
-  );
-}
-
 export default function DetailRekapDokubahPPIC() {
   const { id } = useParams<{ id: string }>();
   const { data: dokubah, loading, error } = useApiData(() => getDokubah(Number(id)), id, 'Gagal memuat Dokubah.');
 
   const header = (
-    <div className="flex items-center gap-3 mb-6">
-      <Link href={rekap_dokubah_path} aria-label="Kembali ke Rekap Dokubah" className="text-gray-800 hover:opacity-70 transition-opacity">
-        <ArrowLeft className="w-5 h-5" strokeWidth={2.5} />
-      </Link>
-      <PageTitle title="Detail rekap dokubah" />
-    </div>
+    <PageTitle title="Detail rekap dokubah" back={{ href: rekap_dokubah_path, label: 'Kembali ke Rekap Dokubah' }} />
   );
 
   if (!dokubah) {
@@ -64,21 +48,11 @@ export default function DetailRekapDokubahPPIC() {
 
       <div className="bg-white">
         {/* Info SPK */}
-        <div className="flex flex-col gap-3 max-w-lg mb-8">
-          <Field id="detail-rekap-spk" label="Rincian Realisasi Material">
-            <input
-              id="detail-rekap-spk"
-              type="text"
-              readOnly
-              value={`${dokubah.noSpk} / ${dokubah.client}`}
-              placeholder="No. SPK / Nama Proyek"
-              className={readOnlyFieldClass}
-            />
-          </Field>
-          <Field id="detail-rekap-pj" label="Penanggung Jawab">
-            <input id="detail-rekap-pj" type="text" readOnly value={dokubah.penanggungJawab ?? '-'} className={readOnlyFieldClass} />
-          </Field>
-        </div>
+        <DetailCard items={[
+          ['No. SPK', dokubah.noSpk],
+          ['Nama Proyek', dokubah.client],
+          ['Penanggung Jawab', dokubah.penanggungJawab],
+        ]} />
 
         {/* Tabel realisasi material */}
         <div className="overflow-x-auto">
@@ -86,7 +60,7 @@ export default function DetailRekapDokubahPPIC() {
             columns={[
               { key: 'no', label: 'No.', width: '56px', render: (b) => dokubah.bahan.indexOf(b) + 1 },
               { key: 'kodeBarang', label: 'Kode Material', className: 'font-medium text-gray-800' },
-              { key: 'namaBahan', label: 'Nama Item / Bahan' },
+              { key: 'namaBahan', label: 'Nama Item / Bahan', grow: true },
               { key: 'kuota', label: 'Kuota Dokubah Awal', render: (b) => `${formatAngka(b.kuota)} ${b.satuan}` },
               { key: 'realisasi', label: 'Realisasi Pengambilan', render: (b) => `${formatAngka(b.realisasi)} ${b.satuan}` },
               { key: 'sisa', label: 'Sisa Anggaran', render: (b) => {
@@ -105,7 +79,7 @@ export default function DetailRekapDokubahPPIC() {
         </div>
 
         <div className="flex justify-end mt-10">
-          <Link href={rekap_dokubah_path} className={orangeButtonClass}>Kembali</Link>
+          <Link href={rekap_dokubah_path} className={buttonVariants()}>Kembali</Link>
         </div>
       </div>
     </div>

@@ -2,6 +2,7 @@
 
 import React, { useRef, useState } from 'react';
 import { Eye, ImageOff, ImagePlus, Loader2, Pencil, Trash2, X } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { deleteItemPhoto, uploadItemPhoto } from '@/domains/inventory/api';
 import { ApiError, fileUrl } from '@/shared/lib/api-client';
@@ -162,12 +163,12 @@ export function ItemPhotoPanel({ item, canUpload = false, onChanged }: Pick<Prop
       )}
       {canUpload && src && (
         <div className="mt-2 flex gap-2">
-          <button type="button" onClick={() => inputRef.current?.click()} disabled={busy} className="inline-flex h-8 items-center gap-1.5 rounded-md border border-gray-200 px-2.5 text-xs text-gray-700 hover:bg-gray-50">
+          <Button type="button" variant="outline" size="sm" onClick={() => inputRef.current?.click()} disabled={busy}>
             {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Pencil className="h-3.5 w-3.5" />}Ganti foto
-          </button>
-          <button type="button" onClick={remove} disabled={busy} className="inline-flex h-8 items-center gap-1.5 rounded-md border border-gray-200 px-2.5 text-xs text-red-600 hover:bg-red-50">
+          </Button>
+          <Button type="button" variant="outline" size="sm" onClick={remove} disabled={busy} className="text-red-600 hover:text-red-700">
             <Trash2 className="h-3.5 w-3.5" />Hapus foto
-          </button>
+          </Button>
         </div>
       )}
       {canUpload && <input ref={inputRef} type="file" accept={PHOTO_TYPES.join(',')} className="hidden" aria-label={`Upload foto ${item.name}`} onChange={onFile} />}

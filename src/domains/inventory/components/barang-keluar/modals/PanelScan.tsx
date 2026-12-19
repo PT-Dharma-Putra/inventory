@@ -72,7 +72,7 @@ export default function PanelScan({
           onKeyDown={onScanKey}
           placeholder="Arahkan scanner ke QR barang..."
           aria-label="Hasil scan"
-          className="w-full border-2 border-orange-200 rounded-lg py-3 pl-10 pr-4 text-sm text-gray-800 focus:outline-none focus:border-primary/60 focus:ring-2 focus:ring-primary/20"
+          className="w-full border-2 border-primary/30 rounded-lg py-3 pl-10 pr-4 text-sm text-gray-800 focus:outline-none focus:border-primary/60 focus:ring-2 focus:ring-primary/20"
         />
       </div>
       {/* Saat kamera sudah menyala tombol tetap bisa dipakai untuk mematikannya, walau nama pengambil kosong */}
@@ -84,7 +84,7 @@ export default function PanelScan({
         }}
         disabled={!pengambilOk && !cameraOn}
         aria-pressed={cameraOn}
-        className={`flex items-center justify-center gap-2 px-4 border-2 rounded-lg text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed ${cameraOn ? "bg-primary-tint border-primary/30 text-primary" : "border-orange-200 text-gray-700 hover:bg-gray-50"}`}
+        className={`flex items-center justify-center gap-2 px-4 border-2 rounded-lg text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed ${cameraOn ? "bg-primary-tint border-primary/30 text-primary" : "border-gray-300 text-gray-700 hover:bg-gray-50"}`}
       >
         <Camera className="w-4 h-4" />
         {cameraOn ? "Matikan kamera" : "Kamera"}

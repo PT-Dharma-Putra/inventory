@@ -1,5 +1,7 @@
-export const formCellClass = "border-b border-r border-gray-300";
-export const formHeadClass = `${formCellClass} px-2 py-2.5 font-medium whitespace-nowrap`;
+import { LINE_CELL, LINE_TH } from "@/shared/components/form-styles";
+
+export const formCellClass = LINE_CELL;
+export const formHeadClass = LINE_TH;
 export const labelClass = "block text-sm text-gray-800 mb-1.5";
 export const selectClass =
   "w-full px-3 py-2 border border-gray-300 rounded-lg text-sm text-gray-800 bg-white focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors";

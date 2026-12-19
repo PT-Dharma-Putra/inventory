@@ -3,7 +3,6 @@
 import { useRef, useState } from 'react';
 import Link from 'next/link';
 import { useParams, usePathname } from 'next/navigation';
-import { ArrowLeft } from 'lucide-react';
 import { getStockReconciliation, postStockReconciliation } from '@/domains/inventory/api';
 import type { StockReconciliationLine } from '@/domains/inventory/types';
 import { diffTone, fmtDiff, fmtJam, fmtQty } from '../stock-opname-common';
@@ -14,7 +13,7 @@ import { useApiData } from '@/shared/lib/use-api-data';
 import { useCan } from '@/domains/auth/user-context';
 import { confirmAction } from '@/shared/components/ConfirmHost';
 import DataTable from '@/shared/components/DataTable';
-import DetailFields from '@/shared/components/DetailFields';
+import { DetailCard } from '@/shared/components/DetailFields';
 import ScrollableTable from '@/shared/components/ScrollableTable';
 import StatusBadge from '@/shared/components/StatusBadge';
 import PageTitle from '@/shared/components/PageTitle';
@@ -35,8 +34,13 @@ export default function PemutihanStokDetail() {
   const [postError, setPostError] = useState('');
   const key = useRef('');
 
-  if (loading && !detail) return <p role="status" className="p-6 text-sm text-gray-500">Memuat pemutihan stok...</p>;
-  if (!detail) return <div className="p-6"><p role="alert" className="text-sm text-red-600">{error || 'Pemutihan tidak ditemukan.'}</p><Link href={listPath} className="mt-4 inline-block text-sm text-blue-600 underline">Kembali ke daftar</Link></div>;
+  const back = { href: listPath, label: 'Kembali ke Pemutihan stok' };
+  if (!detail) return (
+    <>
+      <PageTitle title="Pemutihan stok" back={back} />
+      {loading ? <p role="status" className="text-sm text-gray-500">Memuat pemutihan stok...</p> : <p role="alert" className="text-sm text-red-600">{error || 'Pemutihan tidak ditemukan.'}</p>}
+    </>
+  );
 
   // Hanya untuk dokumen lama yang masih DRAFT; dokumen baru langsung diputihkan saat opname disetujui.
   const post = async () => {
@@ -69,19 +73,15 @@ export default function PemutihanStokDetail() {
 
   return (
     <div className="pb-10">
-      <Link href={listPath} className="mb-6 inline-flex items-center gap-2 px-4 text-sm font-medium text-gray-600 hover:text-gray-900 md:px-6"><ArrowLeft className="h-4 w-4" />Kembali ke Pemutihan Stok</Link>
-      <PageTitle title={`Pemutihan ${pemutihanDate(detail)}`} actions={detail.status === 'DRAFT' && canPost ? <Button type="button" disabled={posting} onClick={() => void post()}>{posting ? 'Memproses...' : 'Setujui'}</Button> : undefined} />
-      <div className="px-4 md:px-6">
+      <PageTitle title={`Pemutihan ${pemutihanDate(detail)}`} back={back} badge={<StatusBadge tone={detail.status === 'POSTED' ? 'green' : 'amber'}>{detail.status === 'POSTED' ? 'Sudah diputihkan' : 'Draft (lama)'}</StatusBadge>} actions={detail.status === 'DRAFT' && canPost ? <Button type="button" disabled={posting} onClick={() => void post()}>{posting ? 'Memproses...' : 'Setujui'}</Button> : undefined} />
         {postError && <p role="alert" className={FORM_ERROR}>{postError}</p>}
-        <DetailFields items={[
-          ['Status', <StatusBadge key="s" tone={detail.status === 'POSTED' ? 'green' : 'amber'}>{detail.status === 'POSTED' ? 'Sudah diputihkan' : 'Draft (lama)'}</StatusBadge>],
+        <DetailCard items={[
           ['Opname', <Link key="o" href={`${base}/transaksi/stock-opname/${detail.opnameId}`} className="text-primary hover:underline">Opname #{detail.opnameId}</Link>],
           ['Disetujui oleh', detail.postedByName],
           ['Waktu disetujui', detail.postedAt ? formatDateTime(detail.postedAt) : '-'],
           ['Dibuat', formatDateTime(detail.createdAt)],
           ['Catatan', detail.notes],
         ]} />
-      </div>
       <div className="list-card">
         <ScrollableTable ariaLabel="Tabel detail pemutihan stok" reserve={40}>
           <DataTable cards stickyHeader rows={detail.lines} rowKey={(l) => l.itemId} columns={columns} empty="Tidak ada barang pada pemutihan ini." />

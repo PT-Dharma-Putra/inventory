@@ -5,9 +5,8 @@ import { confirmAction } from '@/shared/components/ConfirmHost';
 import React, { useState } from 'react';
 import { useDirty, useUnsavedChanges } from '@/shared/hooks/useUnsavedChanges';
 import { useCan } from '@/domains/auth/user-context';
-import Link from 'next/link';
 import { useParams, usePathname } from 'next/navigation';
-import { ArrowLeft, Plus } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { formatAngka } from '@/domains/ppic/data/dokubah';
 import { getPenawaran, publishPenawaran, updatePenawaran } from '@/domains/ppic/api';
 import {
@@ -57,12 +56,7 @@ export default function EstimasiPenawaranBiayaPPIC() {
 
 function PageHeader() {
   return (
-    <div className="flex items-center gap-3 mb-6">
-      <Link href={penawaranBasePath(usePathname())} aria-label="Kembali ke Estimasi Penawaran Harga" className="text-gray-800 hover:opacity-70 transition-opacity">
-        <ArrowLeft className="w-5 h-5" strokeWidth={2.5} />
-      </Link>
-      <PageTitle title="Estimasi penawaran harga" />
-    </div>
+    <PageTitle title="Estimasi penawaran harga" back={{ href: penawaranBasePath(usePathname()), label: 'Kembali ke Estimasi Penawaran Harga' }} />
   );
 }
 

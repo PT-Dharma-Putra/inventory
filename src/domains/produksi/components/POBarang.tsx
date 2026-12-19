@@ -112,7 +112,7 @@ export default function RealisasiSPK() {
             { key: "tanggal", label: "Tanggal", sortKey: "date", render: ({ po }) => formatDate(po.tanggalPo) },
             { key: "noSpk", label: "No SPK", render: ({ line }) => line.noSpk || "-" },
             { key: "kodeBarang", label: "Kode Barang", render: ({ line }) => line.kodeBarang },
-            { key: "namaBarang", label: "Nama Barang", render: ({ line }) => line.namaBarang },
+            { key: "namaBarang", label: "Nama Barang", grow: true, render: ({ line }) => line.namaBarang },
             { key: "satuan", label: "Satuan", render: ({ line }) => line.satuan },
             { key: "jumlah", label: "Qty PO", align: "right", render: ({ line }) => formatAngka(line.jumlah) },
             { key: "diterima", label: "Diterima", align: "right", render: ({ line }) => formatAngka(line.qtyReceived ?? 0) },

@@ -8,6 +8,8 @@ export async function pickOption(label: string | RegExp, option: string | RegExp
   fireEvent.mouseDown(trigger);
   fireEvent.click(trigger);
   const item = await screen.findByRole('option', { name: option });
+  // Base UI ignores the item click while the trigger's own click is still settling in the same tick; a real user always has a gap here. Without it the popup reopens after selecting.
+  await new Promise((resolve) => setTimeout(resolve, 0));
   fireEvent.pointerMove(item);
   fireEvent.mouseMove(item);
   fireEvent.pointerDown(item);

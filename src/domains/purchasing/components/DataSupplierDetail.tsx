@@ -5,8 +5,7 @@ import Pagination from '@/shared/components/Pagination';
 import { usePageSize } from '@/shared/lib/use-page-size';
 import { useClientPage } from '@/shared/lib/use-page';
 import { useParams, useSearchParams } from 'next/navigation';
-import { Download, ArrowLeft } from 'lucide-react';
-import Link from 'next/link';
+import { Download } from 'lucide-react';
 import { getSupplierPrices } from '@/domains/purchasing/api';
 import DataTable from '@/shared/components/DataTable';
 import StatusBadge from '@/shared/components/StatusBadge';
@@ -33,14 +32,7 @@ export default function DetailDataBarang() {
   const { page, setPage, pageRows } = useClientPage(rows, keyword, pageSize);
   return (
     <div className="list-card animate-in fade-in duration-500">
-      <div className="px-4 pt-4">
-        <div className="flex items-center gap-3">
-          <Link href={backPath} aria-label="Kembali ke Data Supplier" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-700 hover:bg-gray-50">
-            <ArrowLeft className="h-4 w-4" />
-          </Link>
-        <PageTitle title="Detail data barang" description={`Daftar barang untuk supplier ${data?.supplierName ?? 'terkait'}.`} />
-        </div>
-      </div>
+        <PageTitle title="Detail data barang" description={`Daftar barang untuk supplier ${data?.supplierName ?? 'terkait'}.`} back={{ href: backPath, label: 'Kembali ke Data Supplier' }} />
 
       <div className="w-full flex flex-col">
         <ListToolbar

@@ -13,3 +13,17 @@ export default function DetailFields({ items, className = "mb-6" }: { items: rea
     </dl>
   );
 }
+
+// Kotak informasi di halaman detail: sejajar dengan kotak tabel di bawahnya, huruf seukuran tabel.
+export function DetailCard({ items }: { items: readonly (readonly [string, ReactNode])[] }) {
+  return (
+    <dl className="mb-4 grid grid-cols-2 gap-x-6 gap-y-3 rounded-lg border border-gray-200 bg-white px-4 py-3 lg:grid-cols-4">
+      {items.map(([k, v]) => (
+        <div key={k} className="min-w-0">
+          <dt className="text-xs text-gray-500">{k}</dt>
+          <dd className="mt-0.5 break-words text-sm font-medium text-gray-900">{v === "" || v == null ? "-" : v}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}

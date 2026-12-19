@@ -4,7 +4,6 @@ import { Button } from '@/components/ui/button';
 import React, { useState, useRef, useEffect } from 'react';
 import { useCan } from '@/domains/auth/user-context';
 import NoPermission from './NoPermission';
-import { ArrowLeft } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { createPurchaseRequest, editPurchaseRequest, listTrackingSpk, resubmitApproval } from '@/domains/ppic/api';
 import { permintaan_pembelian_path, type PermintaanPembelian } from '@/domains/ppic/data/pembelian';
@@ -229,13 +228,8 @@ export default function TambahPermintaanPembelianPPIC({ permintaan, basePath = p
   const labelKonfirmasi = editing ? 'Konfirmasi simpan' : 'Konfirmasi ajukan';
 
   return (
-    <div className="flex flex-col min-h-screen p-6">
-      <div className="flex items-center gap-3 mb-6">
-        <button type="button" onClick={() => router.back()} aria-label="Kembali" className="text-gray-800 hover:opacity-70 transition-opacity">
-          <ArrowLeft className="w-5 h-5" strokeWidth={2.5} />
-        </button>
-        <PageTitle title={editing ? 'Edit permintaan pembelian' : permintaan ? 'Perbaiki permintaan pembelian' : 'Ajukan permintaan pembelian'} />
-      </div>
+    <div className="flex flex-col pb-10">
+      <PageTitle title={editing ? 'Edit permintaan pembelian' : permintaan ? 'Perbaiki permintaan pembelian' : 'Ajukan permintaan pembelian'} back={{ onClick: () => router.back() }} />
 
       <form noValidate onSubmit={handlePeriksa} className="w-full">
         <fieldset disabled={saving} className="min-w-0 border-0 p-0 m-0">

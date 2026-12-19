@@ -5,7 +5,6 @@ import { useRef, useState } from 'react';
 import { useDirty, useUnsavedChanges } from '@/shared/hooks/useUnsavedChanges';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import { ArrowLeft } from 'lucide-react';
 import { useCan } from '@/domains/auth/user-context';
 import { formatAngka, formatRupiah } from '@/domains/ppic/data/dokubah';
 import DatePicker from '@/shared/components/DatePicker';
@@ -35,10 +34,7 @@ export default function EditPOBarang() {
   const { data: po, loading, error } = useApiData(() => allowed ? getPurchaseOrder(id) : Promise.resolve(null), `edit-po|${id}|${allowed}`, 'Gagal memuat PO untuk diedit.');
   return (
     <div className="pb-10">
-      <div className="mb-6 flex items-center gap-3">
-        <Link href={po_barang_path} aria-label="Kembali ke PO Barang"><ArrowLeft className="h-5 w-5" /></Link>
-        <PageTitle title="Edit PO barang" />
-      </div>
+      <PageTitle title="Edit PO barang" back={{ href: po_barang_path, label: 'Kembali ke PO Barang' }} />
       {!allowed ? <p role="alert">Anda tidak memiliki izin untuk mengedit PO.</p>
         : loading ? <p role="status">Memuat data PO...</p>
         : error || !po ? <p role="alert" className="text-red-600">{error || 'PO tidak ditemukan.'}</p>

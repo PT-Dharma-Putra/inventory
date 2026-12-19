@@ -3,7 +3,6 @@
 import { useRef, useState } from 'react';
 import Link from 'next/link';
 import { useParams, usePathname, useRouter } from 'next/navigation';
-import { ArrowLeft } from 'lucide-react';
 import { toast } from 'sonner';
 import { createStockReconciliation, getStockOpname, listStockOpnameLines, recountStockOpname, reopenStockOpname } from '@/domains/inventory/api';
 import type { StockOpnameLine, StockReconciliationDetail } from '@/domains/inventory/types';
@@ -18,7 +17,7 @@ import { usePageSize } from '@/shared/lib/use-page-size';
 import { useClampPage, usePage } from '@/shared/lib/use-page';
 import { confirmAction } from '@/shared/components/ConfirmHost';
 import DataTable from '@/shared/components/DataTable';
-import DetailFields from '@/shared/components/DetailFields';
+import { DetailCard } from '@/shared/components/DetailFields';
 import FormModal from '@/shared/components/FormModal';
 import ListToolbar from '@/shared/components/ListToolbar';
 import Modal from '@/shared/components/Modal';
@@ -29,10 +28,10 @@ import StatCard from '@/shared/components/StatCard';
 import { ExportExcellButton } from '@/shared/components/Tombol';
 import StatusBadge from '@/shared/components/StatusBadge';
 import { FORM_ERROR, INPUT, LABEL } from '@/shared/components/form-styles';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
-function Detail({ id, pathname }: { id: number; pathname: string }) {
+function Detail({ id, pathname, backPath }: { id: number; pathname: string; backPath: string }) {
   const router = useRouter();
   const canOpen = useCan('stock-opname.open');
   const canCount = useCan('stock-opname.create');
@@ -64,8 +63,13 @@ function Detail({ id, pathname }: { id: number; pathname: string }) {
   const total = lines.data?.total ?? 0;
   useClampPage(page, total, pageSize, setPage);
 
-  if (head.loading && !detail) return <p role="status">Memuat detail stok opname...</p>;
-  if (!detail) return <p role="alert" className="text-red-600">{head.error || 'Stok opname tidak ditemukan.'}</p>;
+  const back = { href: backPath, label: 'Kembali ke Stock opname' };
+  if (!detail) return (
+    <>
+      <PageTitle title="Stock opname" back={back} />
+      {head.loading ? <p role="status" className="text-sm text-gray-500">Memuat detail stok opname...</p> : <p role="alert" className="text-sm text-red-600">{head.error || 'Stok opname tidak ditemukan.'}</p>}
+    </>
+  );
 
   const status = opnameStatus(detail);
   const waiting = detail.status === 'SUBMITTED' && detail.reconciliationId === null;
@@ -126,18 +130,16 @@ function Detail({ id, pathname }: { id: number; pathname: string }) {
 
   return (
     <div className="pb-10">
-      <PageTitle title={opnameTitle(detail)} actions={<>
-        {detail.status === 'OPEN' && canCount && countHref && <Link href={countHref} className="inline-flex h-9 items-center rounded-lg bg-primary px-3 text-sm font-medium text-white">Lanjut hitung</Link>}
+      <PageTitle title={opnameTitle(detail)} back={back} badge={<StatusBadge tone={status.tone}>{status.label}</StatusBadge>} actions={<>
+        {detail.status === 'OPEN' && canCount && countHref && <Link href={countHref} className={buttonVariants()}>Lanjut hitung</Link>}
         {waiting && seesDiff && picked.size > 0 && <Button type="button" variant="outline" disabled={busy} onClick={() => void recount()}>Hitung ulang ({picked.size})</Button>}
         {waiting && seesDiff && <Button type="button" variant="outline" disabled={busy} onClick={() => void reopen()}>Buka lagi</Button>}
         {waiting && canApprove && <Button type="button" disabled={busy} onClick={() => setApproving(true)}>Setujui</Button>}
         {canOpen && detail.status !== 'CANCELLED' && detail.reconciliationId === null && <Button type="button" variant="outline" disabled={busy} onClick={() => setCancelling(true)}>Batalkan</Button>}
-        {detail.reconciliationId !== null && pemutihanBase && <Link href={`${pemutihanBase}/transaksi/pemutihan-stok/${detail.reconciliationId}`} className="inline-flex h-9 items-center rounded-lg border border-gray-300 px-3 text-sm font-medium text-gray-700">Lihat pemutihan</Link>}
+        {detail.reconciliationId !== null && pemutihanBase && <Link href={`${pemutihanBase}/transaksi/pemutihan-stok/${detail.reconciliationId}`} className={buttonVariants({ variant: 'outline' })}>Lihat pemutihan</Link>}
       </>} />
-      <div className="px-4 md:px-6">
         {actionError && <p role="alert" className={FORM_ERROR}>{actionError}</p>}
-        <DetailFields items={[
-          ['Status', <StatusBadge key="s" tone={status.tone}>{status.label}</StatusBadge>],
+        <DetailCard items={[
           ['Cakupan', opnameScope(detail)],
           ['Dibuat oleh', `${detail.createdByName ?? '-'}, ${formatDateTime(detail.createdAt)}`],
           ['Dikirim ke PPIC', detail.submittedAt ? formatDateTime(detail.submittedAt) : '-'],
@@ -151,7 +153,6 @@ function Detail({ id, pathname }: { id: number; pathname: string }) {
             <StatCard label="Bergerak setelah dihitung" value={moved.toLocaleString('id-ID')} />
           </div>
         )}
-      </div>
       <div className="list-card">
         <ListToolbar searchValue={searchText} onSearchChange={setSearchText} placeholder="Cari kode atau nama" searchLabel="Cari barang" actions={<>{reviewing && <Button type="button" variant="outline" size="lg" onClick={() => setOnlyDiff((v) => !v)}>{onlyDiff ? 'Tampilkan semua barang' : 'Hanya selisih'}</Button>}<ExportExcellButton iconOnly onClick={() => void exportExcel()} disabled={busy} /></>} />
         <ScrollableTable ariaLabel="Tabel detail stok opname" reserve={40}>
@@ -213,10 +214,7 @@ export default function StockOpnameDetailPage() {
   const opnameId = Number(id);
   const valid = /^\d+$/.test(id) && Number.isSafeInteger(opnameId) && opnameId > 0;
 
-  return (
-    <div className="pb-10">
-      <Link href={backPath} className="mb-6 inline-flex items-center gap-2 px-4 text-sm font-medium text-gray-600 hover:text-gray-900 md:px-6"><ArrowLeft className="h-4 w-4" />Kembali ke Stok Opname</Link>
-      {!canView ? <p role="alert">Anda tidak punya izin melihat stok opname.</p> : !valid ? <p role="alert">ID stok opname tidak valid.</p> : <Detail key={opnameId} id={opnameId} pathname={pathname} />}
-    </div>
-  );
+  const denied = !canView ? 'Anda tidak punya izin melihat stok opname.' : !valid ? 'ID stok opname tidak valid.' : '';
+  if (denied) return <><PageTitle title="Stock opname" back={{ href: backPath, label: 'Kembali ke Stock opname' }} /><p role="alert" className="text-sm text-red-600">{denied}</p></>;
+  return <Detail key={opnameId} id={opnameId} pathname={pathname} backPath={backPath} />;
 }

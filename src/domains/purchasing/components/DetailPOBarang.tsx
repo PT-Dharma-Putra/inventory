@@ -2,7 +2,6 @@
 
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import { ArrowLeft } from 'lucide-react';
 import { useCan } from '@/domains/auth/user-context';
 import { formatAngka, formatRupiah } from '@/domains/ppic/data/dokubah';
 import { getPurchaseOrder } from '@/domains/purchasing/api';
@@ -12,13 +11,15 @@ import StatusBadge, { type BadgeTone } from '@/shared/components/StatusBadge';
 import type { PurchaseOrderStatus } from '@/domains/purchasing/types';
 import { useApiData } from '@/shared/lib/use-api-data';
 import { formatDate } from '@/shared/lib/format-date';
+import { DetailCard } from '@/shared/components/DetailFields';
+import { THEAD } from '@/shared/components/table-styles';
+import { buttonVariants } from '@/components/ui/button';
 import PageTitle from '@/shared/components/PageTitle';
 
-const cellClass = 'px-3 py-2 border-b border-r border-gray-300';
-const infoLabelClass = `${cellClass} w-40 text-xs text-gray-800 align-top`;
-const infoValueClass = `${cellClass} text-xs text-gray-800 whitespace-normal`;
-const sectionTitleClass = 'text-xs font-bold text-gray-900 uppercase mb-3';
-const dividerClass = 'border-t border-gray-400 my-6';
+const cellClass = 'px-4 py-2.5 border-b border-gray-100';
+const infoLabelClass = `${cellClass} w-40 text-xs text-gray-500 align-top`;
+const infoValueClass = `${cellClass} text-sm text-gray-900 whitespace-normal`;
+const sectionTitleClass = 'mb-2 text-sm font-semibold text-gray-900';
 
 const STATUS_TONE: Record<PurchaseOrderStatus, BadgeTone> = {
   DRAFT: 'amber',
@@ -42,10 +43,7 @@ export default function DetailPOBarang() {
 
   return (
     <div className="pb-10">
-      <div className="flex items-center gap-3 mb-6">
-        <Link href={po_barang_path} aria-label="Kembali ke PO Barang" className="text-gray-800 hover:opacity-70"><ArrowLeft className="w-5 h-5" /></Link>
-        <PageTitle title="Detail PO barang" />
-      </div>
+      <PageTitle title="Detail PO barang" back={{ href: po_barang_path, label: 'Kembali ke PO Barang' }} actions={canView && canUpdate && po?.status === 'DRAFT' ? <Link href={editPoPath(po.id)} className={buttonVariants({ variant: 'outline' })}>Edit Draft PO</Link> : undefined} />
       {!canView ? (
         <p role="alert" className="py-10 text-center text-sm text-gray-500">Anda tidak memiliki izin untuk melihat PO Barang.</p>
       ) : loading ? (
@@ -53,27 +51,21 @@ export default function DetailPOBarang() {
       ) : error || !po ? (
         <p role="alert" className="py-10 text-center text-sm text-red-600">{error || 'PO tidak ditemukan.'}</p>
       ) : (
-        <div className="bg-white">
-          <h2 className="text-base font-bold text-gray-900 text-center mb-6">Detail Pemesanan Pembelian</h2>
-          <dl className="flex flex-wrap items-center gap-x-10 gap-y-4 text-sm text-gray-800">
-            <div className="flex items-center gap-3"><dt className="font-medium">Nomor PO</dt><dd className="font-bold">{po.nomorPo}</dd></div>
-            <div className="flex items-center gap-3"><dt className="font-medium">Tanggal PO</dt><dd className="border border-gray-300 rounded-lg px-3 py-2">{formatDate(po.tanggalPo)}</dd></div>
-            <div className="flex items-center gap-3"><dt className="font-medium">Status</dt><dd><StatusBadge tone={STATUS_TONE[po.status] ?? 'gray'}>{po.status}</StatusBadge></dd></div>
-            {po.submittedAt && <div className="flex items-center gap-3"><dt className="font-medium">Disubmit</dt><dd className="border border-gray-300 rounded-lg px-3 py-2">{formatDate(po.submittedAt.slice(0, 10))}</dd></div>}
-          </dl>
+        <div>
+          <DetailCard items={[
+            ['Nomor PO', po.nomorPo],
+            ['Tanggal PO', formatDate(po.tanggalPo)],
+            ['Status', <StatusBadge key="s" tone={STATUS_TONE[po.status] ?? 'gray'}>{po.status}</StatusBadge>],
+            ['Disubmit', po.submittedAt ? formatDate(po.submittedAt.slice(0, 10)) : '-'],
+          ]} />
           {po.status === 'DRAFT' && <p className="mt-4 text-sm text-amber-700">PO masih berupa draf. Submit PO untuk membekukan harga dan mengizinkan penerimaan barang.</p>}
           {po.cancelReason && <p className="mt-4 text-sm text-red-600">Alasan Pembatalan: {po.cancelReason}</p>}
-          {canUpdate && po.status === 'DRAFT' && (
-            <Link href={editPoPath(po.id)} className="mt-4 inline-block rounded-lg bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-700 hover:bg-blue-100">Edit Draft PO</Link>
-          )}
-          <hr className={dividerClass} />
-
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-x-16 gap-y-6">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
             <section aria-labelledby="detail-po-supplier">
               <h3 id="detail-po-supplier" className={sectionTitleClass}>Tujuan Pemesanan (Supplier)</h3>
-              <div className="overflow-x-auto border-t border-l border-gray-300 rounded-sm">
+              <div className="overflow-x-auto rounded-lg border border-gray-200 bg-white">
                 <table aria-label="Data supplier PO" className="w-full text-left border-collapse">
-                  <thead className="bg-gray-100"><tr><th scope="row" className={`${infoLabelClass} font-bold uppercase`}>Data Supplier</th><td className={`${infoValueClass} font-semibold`}>{po.supplierName}</td></tr></thead>
+                  <thead><tr><th scope="row" className={`${infoLabelClass} font-normal`}>Data Supplier</th><td className={`${infoValueClass} font-semibold`}>{po.supplierName}</td></tr></thead>
                   <tbody>
                     {[
                       ['Nama Perusahaan', po.supplierName],
@@ -88,9 +80,9 @@ export default function DetailPOBarang() {
             </section>
             <section aria-labelledby="detail-po-pemesan">
               <h3 id="detail-po-pemesan" className={sectionTitleClass}>Pemesan</h3>
-              <div className="border-t border-l border-gray-300 rounded-sm">
+              <div className="overflow-x-auto rounded-lg border border-gray-200 bg-white">
                 <table aria-label="Data pemesan PO" className="w-full text-left border-collapse">
-                  <thead className="bg-gray-100"><tr><th colSpan={2} className={`${cellClass} text-xs font-bold text-gray-900 text-center`}>{PEMESAN.nama}</th></tr></thead>
+                  <thead><tr><th colSpan={2} className={`${cellClass} text-sm font-semibold text-gray-900`}>{PEMESAN.nama}</th></tr></thead>
                   <tbody>
                     {[
                       ['NPWP', PEMESAN.npwp],
@@ -103,12 +95,10 @@ export default function DetailPOBarang() {
               </div>
             </section>
           </div>
-          <hr className={dividerClass} />
-
-          <h3 className="text-sm font-bold text-gray-900 mb-3">Daftar / Spesifikasi Barang yang Dipesan</h3>
-          <div className="overflow-x-auto border-t border-l border-gray-300 mb-6">
+          <h3 className="mb-2 text-sm font-semibold text-gray-900">Daftar / Spesifikasi Barang yang Dipesan</h3>
+          <div className="overflow-x-auto rounded-lg border border-gray-200 bg-white mb-4">
             <table className="w-full text-left text-sm whitespace-nowrap border-collapse">
-              <thead className="bg-gray-100 text-gray-900"><tr>
+              <thead className={THEAD}><tr>
                 {['No', 'Kode Barang', 'Nama Item / Barang', 'Satuan', 'No SPK', 'Jumlah', 'Diterima', 'Sisa', 'Harga/Sat', 'Diskon', 'Total Harga'].map((label) => <th key={label} scope="col" className={cellClass}>{label}</th>)}
               </tr></thead>
               <tbody className="text-gray-800">
@@ -131,7 +121,7 @@ export default function DetailPOBarang() {
             </table>
           </div>
 
-          <dl className="ml-auto max-w-md space-y-3 text-sm text-gray-800">
+          <dl className="ml-auto max-w-md space-y-2 rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm">
             {[
               ['Total Setelah Diskon', formatRupiah(po.subtotal)],
               ['DPP Nilai Lain', formatRupiah(po.dppLain)],
@@ -139,7 +129,7 @@ export default function DetailPOBarang() {
               ['Total Setelah PPN', formatRupiah(po.subtotal + po.nilaiPpn)],
               ['Jasa', formatRupiah(po.jasa)],
               ['Grand Total', formatRupiah(po.grandTotal)],
-            ].map(([label, value]) => <div key={label} className={`flex items-center justify-between gap-4 ${label === 'Grand Total' ? 'border-t border-gray-400 pt-4 mt-6' : ''}`}><dt className="font-semibold uppercase text-xs">{label}</dt><dd className="w-40 sm:w-64 max-w-full shrink-0 border border-gray-300 rounded-lg px-3 py-2 text-right">{value}</dd></div>)}
+            ].map(([label, value]) => <div key={label} className={`flex items-center justify-between gap-4 ${label === 'Grand Total' ? 'border-t border-gray-200 pt-3 text-base font-semibold' : ''}`}><dt className="text-gray-500">{label}</dt><dd className="text-right font-medium text-gray-900">{value}</dd></div>)}
           </dl>
           {canReview && po.approvalRequestId !== null && (
             <Link href={lihatPermintaanPoPath(po.approvalRequestId)} className="inline-block mt-6 text-sm font-semibold text-primary hover:underline">Lihat Permintaan Pembelian Asal</Link>

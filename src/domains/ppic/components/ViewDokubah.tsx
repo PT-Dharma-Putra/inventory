@@ -1,5 +1,6 @@
 "use client";
 
+import { DetailCard } from '@/shared/components/DetailFields';
 import DataTable from '@/shared/components/DataTable';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
@@ -8,7 +9,7 @@ import React from 'react';
 import { useCan } from '@/domains/auth/user-context';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
-import { ArrowLeft, Edit2 } from 'lucide-react';
+import { Edit2 } from 'lucide-react';
 import { dokubah_path, editMaterialPath, formatAngka, formatRupiah, viewDokubahPath } from '@/domains/ppic/data/dokubah';
 import { approveDokubah, getDokubah, rejectDokubah, submitDokubah } from '@/domains/ppic/api';
 import type { DokubahItem } from '@/domains/ppic/data/dokubah';
@@ -21,10 +22,8 @@ import { cetakHtml } from '@/shared/lib/print-html';
 import { formatDate, formatDateTime } from '@/shared/lib/format-date';
 import Notice from "@/shared/components/Notice";
 import PageTitle from '@/shared/components/PageTitle';
-import { LABEL } from '@/shared/components/form-styles';
+import { INPUT, LABEL, TEXTAREA } from '@/shared/components/form-styles';
 
-const fieldClass = 'w-full px-3 py-2 border border-gray-300 rounded-lg text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors';
-const readOnlyFieldClass = `${fieldClass} bg-gray-50 cursor-default`;
 const cardClass = 'bg-white rounded-lg border border-gray-200 p-6 min-h-32';
 
 
@@ -55,12 +54,7 @@ export default function ViewDokubahPPIC() {
   const dokubah = updated && updated.id === fetched?.id ? updated : fetched;
 
   const header = (
-    <div className="flex items-center gap-3 mb-6">
-      <Link href={dokubah_path} aria-label="Kembali ke daftar Dokubah" className="text-gray-800 hover:opacity-70 transition-opacity">
-        <ArrowLeft className="w-5 h-5" strokeWidth={2.5} />
-      </Link>
-      <PageTitle title="View dokubah" />
-    </div>
+    <PageTitle title="View dokubah" back={{ href: dokubah_path, label: 'Kembali ke daftar Dokubah' }} />
   );
 
   if (!dokubah) {
@@ -184,25 +178,16 @@ export default function ViewDokubahPPIC() {
               ]}
               placeholder="Pilih SPK / Proyek"
               aria-label="Pilih SPK / Proyek"
-              className={`${fieldClass} bg-white`}
+              className={INPUT}
             />
           </Field>
-          <div className="hidden lg:block" />
-
-          <Field id="view-dokubah-client" label="Nama Client">
-            <input id="view-dokubah-client" type="text" readOnly value={dokubah.client} className={readOnlyFieldClass} />
-          </Field>
-          <Field id="view-dokubah-mulai" label="Tanggal Mulai">
-            <input id="view-dokubah-mulai" type="text" readOnly value={formatDate(dokubah.tanggalMulai)} className={readOnlyFieldClass} />
-          </Field>
-
-          <Field id="view-dokubah-status" label="Status Dokubah">
-            <input id="view-dokubah-status" type="text" readOnly value={dokubah.status} className={readOnlyFieldClass} />
-          </Field>
-          <Field id="view-dokubah-selesai" label="Tanggal Selesai">
-            <input id="view-dokubah-selesai" type="text" readOnly value={formatDate(dokubah.tanggalSelesai)} className={readOnlyFieldClass} />
-          </Field>
         </div>
+        <DetailCard items={[
+          ['Nama Client', dokubah.client],
+          ['Status Dokubah', dokubah.status],
+          ['Tanggal Mulai', formatDate(dokubah.tanggalMulai)],
+          ['Tanggal Selesai', formatDate(dokubah.tanggalSelesai)],
+        ]} />
 
         {dokubah.status === 'Rejected' && lastReject?.catatan && (
           <Notice tone="error" title="Alasan penolakan" className="max-w-4xl mb-8">{lastReject.catatan}</Notice>
@@ -243,7 +228,7 @@ export default function ViewDokubahPPIC() {
             columns={[
               { key: 'no', label: 'No.', width: '56px', align: 'center', render: (b) => dokubah.bahan.indexOf(b) + 1 },
               { key: 'kodeBarang', label: 'Kode Barang', className: 'font-medium text-gray-800' },
-              { key: 'namaBahan', label: 'Nama & Spesifikasi Bahan' },
+              { key: 'namaBahan', label: 'Nama & Spesifikasi Bahan', grow: true },
               { key: 'kuota', label: 'Kuota Alokasi (Dokubah)', render: (b) => `${formatAngka(b.kuota)} ${b.satuan}` },
               { key: 'realisasi', label: 'Realisasi Pengambilan', render: (b) => `${formatAngka(b.realisasi)} ${b.satuan}` },
               { key: 'sisa', label: 'Sisa Jatah Kuota', render: (b) => {
@@ -275,7 +260,7 @@ export default function ViewDokubahPPIC() {
                   { key: 'tanggal', label: 'Tanggal', render: (r) => formatDateTime(r.createdAt) },
                   { key: 'aksi', label: 'Aksi', align: 'center', render: (r) => <span className={`font-semibold ${r.aksi === 'REJECTED' ? 'text-red-600' : 'text-gray-900'}`}>{AKSI_RIWAYAT[r.aksi] ?? r.aksi}</span> },
                   { key: 'oleh', label: 'Oleh', render: (r) => r.actorName },
-                  { key: 'catatan', label: 'Catatan', render: (r) => <span className={r.aksi === 'REJECTED' ? 'text-red-700 font-medium' : undefined}>{r.catatan ?? '-'}</span> },
+                  { key: 'catatan', label: 'Catatan', grow: true, render: (r) => <span className={r.aksi === 'REJECTED' ? 'text-red-700 font-medium' : undefined}>{r.catatan ?? '-'}</span> },
                 ]}
                 rows={riwayat}
                 rowKey={(r) => riwayat.indexOf(r)}
@@ -289,7 +274,7 @@ export default function ViewDokubahPPIC() {
             {actionError && <p role="alert" className="text-sm text-red-600">{actionError}</p>}
             {rejecting && canDecide && (
               <div className="max-w-xl">
-                <label htmlFor="alasan-penolakan" className="block text-sm font-medium text-gray-800 mb-1">Alasan penolakan</label>
+                <label htmlFor="alasan-penolakan" className={LABEL}>Alasan penolakan</label>
                 <textarea
                   id="alasan-penolakan"
                   required
@@ -297,7 +282,7 @@ export default function ViewDokubahPPIC() {
                   value={note}
                   onChange={(e) => setNote(e.target.value)}
                   rows={3}
-                  className={fieldClass}
+                  className={TEXTAREA}
                 />
                 <div className="flex gap-3 mt-2">
                   <Button type="button" variant="outline" disabled={busy} onClick={() => { setRejecting(false); setNote(''); setActionError(''); }} className="px-5">Batal</Button>

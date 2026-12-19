@@ -8,7 +8,7 @@ import { useCan } from '@/domains/auth/user-context';
 import NoPermission from './NoPermission';
 import Link from 'next/link';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
-import { ArrowLeft, Plus, Trash2 } from 'lucide-react';
+import { Plus, Trash2 } from 'lucide-react';
 import {
   dokubah_path,
   formatAngka,
@@ -88,12 +88,7 @@ function EditMaterialForm({ dokubah, message }: { dokubah?: DokubahItem; message
   };
 
   const header = (
-    <div className="flex items-center gap-3 mb-6">
-      <Link href={backHref} replace aria-label="Kembali" className="text-gray-800 hover:opacity-70 transition-opacity">
-        <ArrowLeft className="w-5 h-5" strokeWidth={2.5} />
-      </Link>
-      <PageTitle title="Edit material" />
-    </div>
+    <PageTitle title="Edit material" back={{ href: backHref, replace: true }} />
   );
 
   if (!canUpdate) return <NoPermission action="mengubah material Dokubah" />;

@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fail, installFakeApi, type FakeRequest } from "@/test/fake-api";
+import { pickOption } from "@/test/pick-option";
 import Notifications from "./Notifications";
 
 const router = { push: vi.fn() };
@@ -45,9 +46,9 @@ describe("Notifications page", () => {
     await screen.findByText("Judul 45");
     expect(screen.getByRole("heading", { name: "Notifikasi" })).toBeTruthy();
     expect(screen.queryByText("Judul 25")).toBeNull();
-    expect(screen.getAllByText("Stok")[0].className).toContain("bg-amber-50");
-    expect(screen.getAllByText("Laporan Masalah")[0].className).toContain("bg-rose-50");
-    expect(screen.getAllByText("Persetujuan")[0].className).toContain("bg-teal-50");
+    expect(screen.getAllByText("Stok")[0].parentElement?.className).toContain("bg-amber-50");
+    expect(screen.getAllByText("Laporan Masalah")[0].parentElement?.className).toContain("bg-rose-50");
+    expect(screen.getAllByText("Persetujuan")[0].parentElement?.className).toContain("bg-teal-50");
     expect(screen.getAllByText("Gudang").length).toBeGreaterThan(0);
     expect(screen.getAllByText("PPIC").length).toBeGreaterThan(0);
     fireEvent.click(screen.getByRole("button", { name: "Selanjutnya" }));
@@ -60,13 +61,14 @@ describe("Notifications page", () => {
     await screen.findByText("Judul 45");
     fireEvent.click(screen.getByRole("button", { name: "Selanjutnya" }));
     await screen.findByText("Judul 25");
-    fireEvent.click(screen.getByRole("button", { name: /^Belum dibaca/ }));
+    await pickOption("Filter notifikasi", /^Belum dibaca/);
     await screen.findByText("Judul 45");
     expect(screen.queryByText("Judul 44")).toBeNull();
     const query = api.calls("GET /api/v1/notifications").at(-1)!.query;
     expect(query.get("unreadOnly")).toBe("true");
     expect(query.get("page")).toBe("1");
-    fireEvent.click(screen.getByRole("button", { name: "Semua" }));
+    await waitFor(() => expect(screen.queryByRole("listbox")).toBeNull());
+    await pickOption("Filter notifikasi", "Semua notifikasi");
     await screen.findByText("Judul 44");
     expect(api.calls("GET /api/v1/notifications").at(-1)?.query.has("unreadOnly")).toBe(false);
   });
@@ -81,7 +83,7 @@ describe("Notifications page", () => {
   it("marks all read and clears the unread filter results", async () => {
     const api = setup();
     await screen.findByText("Judul 45");
-    fireEvent.click(screen.getByRole("button", { name: /^Belum dibaca/ }));
+    await pickOption("Filter notifikasi", /^Belum dibaca/);
     await waitFor(() => expect(api.calls("GET /api/v1/notifications").at(-1)?.query.get("unreadOnly")).toBe("true"));
     await screen.findByText("Judul 45");
     fireEvent.click(screen.getByRole("button", { name: "Tandai semua dibaca" }));

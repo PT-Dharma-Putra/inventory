@@ -36,7 +36,7 @@ function PoTerbaru() {
         columns={[
           { key: "tgl", label: "Tanggal", render: (r) => formatDate(r.tanggalPo) },
           { key: "no", label: "Nomor PO", className: "font-semibold", render: (r) => r.nomorPo },
-          { key: "supplier", label: "Supplier", render: (r) => r.supplierName },
+          { key: "supplier", label: "Supplier", grow: true, render: (r) => r.supplierName },
           { key: "status", label: "Status", render: (r) => <StatusBadge tone={STATUS_TONE[r.status]}>{PO_STATUS_LABEL[r.status] ?? r.status}</StatusBadge> },
         ]}
       />

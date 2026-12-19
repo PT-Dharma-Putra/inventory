@@ -12,8 +12,8 @@ import { listNotifications, markAllNotificationsRead, markNotificationRead } fro
 import { notificationDestination } from "../destination";
 import type { Notification } from "../types";
 import NotificationItem from "./NotificationItem";
+import SelectField from '@/shared/components/SelectField';
 import PageTitle from '@/shared/components/PageTitle';
-
 
 export default function Notifications() {
   const pageSize = usePageSize();
@@ -81,21 +81,20 @@ export default function Notifications() {
 
   return (
     <div className="flex flex-col">
-      <PageTitle title="Notifikasi" />
+      <PageTitle title="Notifikasi" actions={
+        <Button type="button" variant="outline" disabled={marking || loading || !!error || unreadCount === 0} onClick={() => void markAll()}>
+          <CheckCheck aria-hidden="true" className="h-4 w-4" />Tandai semua dibaca
+        </Button>
+      } />
       <div className="list-card">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 px-4 py-3">
-          <div className="flex gap-1 rounded-xl bg-gray-100 p-1" aria-label="Filter notifikasi">
-            {[{ label: "Semua", value: false }, { label: "Belum dibaca", value: true }].map((filter) => (
-              <button key={filter.label} type="button" aria-pressed={unreadOnly === filter.value} onClick={() => { setPage(1); setUnreadOnly(filter.value); setActionError(""); }}
-                className={`h-8 rounded-lg px-3 text-sm font-medium transition-colors ${unreadOnly === filter.value ? "bg-white text-primary shadow-sm" : "text-gray-500 hover:text-gray-800"}`}>
-                {filter.label}{filter.value && unreadCount > 0 ? ` (${unreadCount})` : ""}
-              </button>
-            ))}
-          </div>
-          <Button type="button" variant="ghost" disabled={marking || loading || !!error || unreadCount === 0} onClick={() => void markAll()}
-            className="h-9 font-semibold text-primary hover:bg-primary-tint hover:text-primary">
-            <CheckCheck aria-hidden="true" className="h-4 w-4" />Tandai semua dibaca
-          </Button>
+        <div className="flex flex-wrap items-center gap-2 border-b border-gray-100 px-4 py-2">
+          <SelectField
+            aria-label="Filter notifikasi"
+            className="h-9 w-52"
+            value={unreadOnly ? "unread" : ""}
+            onValueChange={(v) => { setPage(1); setUnreadOnly(v === "unread"); setActionError(""); }}
+            options={[{ value: "", label: "Semua notifikasi" }, { value: "unread", label: `Belum dibaca${unreadCount > 0 ? ` (${unreadCount})` : ""}` }]}
+          />
         </div>
         {(error || actionError) && <p role="alert" className="mx-4 mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-600">{actionError || error}</p>}
         {loading && <p role="status" className="p-10 text-center text-sm text-gray-400">Memuat notifikasi...</p>}

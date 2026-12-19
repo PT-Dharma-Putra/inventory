@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
-import { ArrowLeft } from "lucide-react";
 import { useParams, useRouter } from "next/navigation";
 import { ApiError } from "@/shared/lib/api-client";
 import { getItem } from "@/domains/inventory/api";
@@ -84,16 +83,8 @@ export default function DetailRekapPermintaan() {
     const header = detail;
 
   return (
-    <div className="flex flex-col bg-white min-h-screen p-6">
-      <div className="flex items-center gap-3 mb-8">
-        <button
-          onClick={() => router.back()}
-          className="text-gray-800 hover:opacity-70 transition-opacity"
-        >
-          <ArrowLeft className="w-5 h-5" strokeWidth={2.5} />
-        </button>
-        <PageTitle title="Detail rekap permintaan" />
-      </div>
+    <div className="flex flex-col pb-10">
+      <PageTitle title="Detail rekap permintaan" back={{ onClick: () => router.back() }} />
 
       <h2 className="mb-6 text-center text-lg font-bold text-gray-900">
         Permintaan Pengambilan Bahan

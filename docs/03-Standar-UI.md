@@ -15,7 +15,7 @@ Catatan ini menjelaskan standar tampilan frontend seperti yang sudah dibangun: k
 ### Warna per divisi
 
 - `--primary` dan `--primary-tint` didefinisikan di `src/app/globals.css`. Nilai bawaannya oranye (Gudang).
-- Layout dashboard (`src/app/dashboard/layout.tsx`) mengisi `data-divisi` pada `<html>` dari segmen kedua path. `globals.css` menimpa warna untuk `gudang-barang-jadi`, `ppic`, `purchasing`, `superadmin`, `keuangan`, dan `produksi`.
+- Layout dashboard (`src/app/dashboard/layout.tsx`) mengisi `data-divisi` pada `<html>` dari segmen kedua path; halaman bersama (Notifikasi, Daftar proyek) memakai divisi pengguna (`landingPath`). `globals.css` menimpa warna untuk `gudang-barang-jadi`, `ppic`, `purchasing`, `superadmin`, `keuangan`, dan `produksi`.
 - Atribut dipasang di `<html>`, bukan di wrapper halaman, supaya dialog yang di-portal ke `body` ikut berwarna sama.
 - Gunakan `bg-primary`, `text-primary`, `border-primary`, `bg-primary-tint`, dan `bg-primary/5`. Jangan menulis warna divisi secara langsung.
 
@@ -23,10 +23,10 @@ Catatan ini menjelaskan standar tampilan frontend seperti yang sudah dibangun: k
 
 - Top bar dashboard setinggi 48 px (`h-12`, sama dengan baris logo sidebar). Kiri: breadcrumb saja, `Divisi › Grup menu › Nama halaman`; kanan: notifikasi dan menu profil. Di bawah `sm` hanya crumb terakhir yang tampil.
 - Breadcrumb dihitung oleh `breadcrumbFor` (`src/domains/auth/breadcrumb.ts`) dari `NAV_DIVISIONS` dan path saat ini, tanpa konfigurasi per halaman. Semua crumb `text-sm text-gray-500` dan menjadi tautan bila menu punya tujuan; crumb terakhir `text-gray-700` dan bukan `<h1>`. Halaman turunan (mis. detail) menampilkan menu induknya sebagai tautan.
-- Header halaman (content-header) digambar layout di luar area gulir, tepat di bawah top bar (layar `h-dvh`, hanya area isi yang menggulir, jadi gulir otomatis Next.js tidak bisa menyorong header ke bawah bar) dari `<PageTitle title description notice actions />` (`px-6 pt-4 pb-2`, tanpa border; toolbar langsung di bawahnya dengan jarak 8 px). Judul adalah satu-satunya `<h1>` (`text-xl font-semibold text-gray-900`); deskripsi di bawahnya `text-sm text-gray-500` hanya dipakai bila perlu (lihat Aturan teks). Bila halaman memberi `notice` dan pemberitahuannya sudah ditutup, tombol teks "Tampilkan panduan" muncul di samping deskripsi. Slot `actions` di kanan memuat aksi tingkat halaman. Semua tombol bertulisan dan bergaya `outline`: Impor, Ekspor (tidak ada tombol hanya-ikon); aksi utama (Tambah/Buat) paling kanan dengan varian `default`. Tanpa `PageTitle`, judulnya nama menu di sidebar. `document.title` menjadi `<judul> · DPSA Sys`.
+- Header halaman (content-header) digambar layout di luar area gulir, tepat di bawah top bar (layar `h-dvh`, hanya area isi yang menggulir, jadi gulir otomatis Next.js tidak bisa menyorong header ke bawah bar) dari `<PageTitle title back badge description notice actions />` (`px-6 pt-4 pb-2`, tanpa border; toolbar langsung di bawahnya dengan jarak 8 px). Judul adalah satu-satunya `<h1>` (`text-xl font-semibold text-gray-900`); deskripsi di bawahnya `text-sm text-gray-500` hanya dipakai bila perlu (lihat Aturan teks). Bila halaman memberi `notice` dan pemberitahuannya sudah ditutup, tombol teks "Tampilkan panduan" muncul di samping deskripsi. Halaman detail dan form satu halaman penuh memberi `back` (`href` atau `onClick`, `label` untuk pembaca layar) sehingga panah kembali ada di kiri judul, juga saat memuat dan saat gagal; `badge` menaruh status di samping judul. Jangan membuat tautan atau panah kembali sendiri di isi halaman. Slot `actions` di kanan memuat aksi tingkat halaman. Semua tombol bertulisan dan bergaya `outline`: Impor, Ekspor (tidak ada tombol hanya-ikon); aksi utama (Tambah/Buat) paling kanan dengan varian `default`. Tanpa `PageTitle`, judulnya nama menu di sidebar. `document.title` menjadi `<judul> · DPSA Sys`.
 - Deskripsi halaman tidak ditulis sebagai paragraf. Ia tampil di tombol ⓘ di samping judul (popover). `notice` (`dismissKey` dan `title` dari `Notice` halaman) menambah tombol ⓘ kedua yang menampilkan kembali pemberitahuan yang sudah ditutup.
 - Tombol buka-tutup sidebar ada di baris logo sidebar (ikon « atau »), setinggi header supaya garisnya sejajar. Ctrl+B atau Cmd+B juga membukanya, kecuali saat mengetik. Pilihan disimpan di `localStorage` (`sidebarOpen`). Di desktop, sidebar yang ditutup menjadi rail ikon selebar `w-14` dengan tooltip (`title`); di layar kecil sidebar berupa drawer.
-- Area isi berlatar abu-abu (`bg-gray-50`) dengan padding `p-4 md:p-6`; header halaman ada di atas latar yang sama. Halaman daftar menaruh isinya dalam satu kotak `list-card` (lihat Halaman daftar); halaman form dan dashboard memakai kartu putih sendiri.
+- Area isi berlatar abu-abu (`bg-gray-50`) dengan padding `p-4 md:p-6`; header halaman ada di atas latar yang sama, dan bila header digambar padding atas area isi menjadi `pt-2` (8 px, jadi jarak judul ke kotak sekitar 16 px). Halaman daftar menaruh isinya dalam satu kotak `list-card` (lihat Halaman daftar); halaman form dan dashboard memakai kartu putih sendiri.
 
 ### Sidebar
 
@@ -144,6 +144,10 @@ Tautan dashboard memakai query ini; daftar membacanya saat dibuka (`useUrlFilter
 - `DetailSheet` memuat prev/next antar baris (juga lewat panah atas/bawah), tombol tutup, dan footer aksi.
 - Record yang terbuka disimpan di URL (`?detail=<id>`) lewat `useDetailParam` (`src/shared/hooks/useDetailParam.ts`), bukan state lokal: membuka baris menambah riwayat (tombol Back menutup panel), pindah prev/next mengganti (`setDetail`/`show`), dan tautan bisa dibagikan. `detailNav` menghitung baris terbuka dan tetangganya dari halaman yang tampil. Dua daftar dalam satu halaman memakai kunci berbeda: `useDetailParam('detail2')`. Test yang membuka panel memakai mock bersama `navMock` dari `src/test/next-navigation.ts`.
 
+### Halaman galat
+
+`src/app/dashboard/error.tsx` menangkap galat halaman di dalam layout dashboard, jadi sidebar dan header tetap bisa dipakai. Isinya "Coba lagi" (`unstable_retry`, Next 16), "Laporkan masalah" (membuka `LaporMasalahModal`), dan `error.digest` sebagai "Kode: ...". Pesan dan stack asli tidak pernah ditampilkan. Next mengatur ulang batas galat saat rute berubah. `src/app/global-error.tsx` menangani galat root layout: `<html lang="id">` sendiri, tanpa provider, hanya "Coba lagi". `not-found.tsx` dan `AccessDenied` memakai tampilan yang sama dengan `Button` bersama.
+
 ### Komponen bersama
 
 Semua berkas ada di `src/shared/components` kecuali disebut lain.
@@ -169,6 +173,7 @@ Semua berkas ada di `src/shared/components` kecuali disebut lain.
 | `PageTitle` (`PageTitle.tsx`) | Mendaftarkan judul, deskripsi, `notice`, dan `actions` halaman; layout menggambarnya sebagai header halaman (`PageHeader`). Di luar layout (mis. di test) ia menggambar header yang sama sendiri. |
 | `DetailSheet` | Panel detail di kanan untuk satu record, dengan prev/next dan footer aksi. Dibuka lewat `useDetailParam` (`?detail=`). |
 | `DetailFields` | Pasangan label/nilai dua kolom untuk isi `DetailSheet`; nilai kosong tampil "-". |
+| `DetailCard` (`DetailFields.tsx`) | Kotak informasi di halaman detail, sejajar dengan kotak tabel di bawahnya. Data yang hanya dibaca memakai ini, bukan kotak isian `readOnly`. |
 | `ListToolbar` | Baris toolbar halaman daftar: cari, filter inline, aksi di kanan, dan bar pilihan (`selection`) yang menggantikan toolbar saat ada baris terpilih. |
 | `PrintPdfButton`, `ExportExcellButton` (`Tombol.tsx`) | Tombol `outline` bertulisan: Cetak dan "Ekspor" (`aria-label` "Ekspor Excel"). Prop `iconOnly` tidak lagi menyembunyikan teks. |
 | `Notice` | Pemberitahuan dengan `tone` `info`, `warning`, atau `error`. Bentuknya `rounded-lg border`, ikon, judul `font-semibold`, isi `text-sm`. `dismissKey` membuatnya bisa ditutup dan ditutupnya diingat di `localStorage` (`notice:<key>`); `error` tidak bisa ditutup. `NoticeInfoButton` (lewat `notice` pada `PageTitle`) menampilkannya lagi. |

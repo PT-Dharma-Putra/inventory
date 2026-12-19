@@ -7,6 +7,7 @@ import { useCan } from '@/domains/auth/user-context';
 import { listItems } from '@/domains/inventory/api';
 import type { ItemListRow } from '@/domains/inventory/types';
 import { useApiData } from '@/shared/lib/use-api-data';
+import { TABLE, THEAD, TH, TD } from '@/shared/components/table-styles';
 import { fetchAllPages } from '@/shared/lib/fetch-all';
 
 export const isDiBawahMinimum = (item: ItemListRow) => item.minimumStock != null && item.stock <= item.minimumStock;
@@ -56,11 +57,11 @@ function Panel({ existingItemIds, onAdd }: {
           {!error && !loading && items.length === 0 && <p className="text-sm text-gray-600">Tidak ada barang di bawah stok minimum.</p>}
           {items.length > 0 && (
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[640px] text-left text-sm">
-                <thead className="text-xs font-bold text-gray-700">
+              <table className={`${TABLE} min-w-[640px]`}>
+                <thead className={THEAD}>
                   <tr>
                     {['Barang', 'Stok', 'Minimum', 'Satuan', 'Supplier', 'Saran QTY', ''].map((label, i) => (
-                      <th key={`${label}-${i}`} className="border-b border-amber-200 px-2 py-2">{label}</th>
+                      <th key={`${label}-${i}`} className={TH}>{label}</th>
                     ))}
                   </tr>
                 </thead>
@@ -69,16 +70,16 @@ function Panel({ existingItemIds, onAdd }: {
                     const sudahAda = existingItemIds.has(item.id);
                     return (
                       <tr key={item.id} className="border-b border-amber-100 last:border-0">
-                        <td className="px-2 py-2">
+                        <td className={TD}>
                           <p className="font-medium text-gray-800">{item.name}</p>
                           {item.code && <p className="text-xs text-gray-500">{item.code}</p>}
                         </td>
-                        <td className="px-2 py-2 font-medium text-red-600">{angka(item.stock)}</td>
-                        <td className="px-2 py-2">{angka(item.minimumStock ?? 0)}</td>
-                        <td className="px-2 py-2">{item.unit}</td>
-                        <td className="px-2 py-2 text-gray-600">{item.supplierName ?? 'Belum dipetakan'}</td>
-                        <td className="px-2 py-2">{qtySaranRestock(item)}</td>
-                        <td className="px-2 py-2 text-right">
+                        <td className={`${TD} font-medium text-red-600`}>{angka(item.stock)}</td>
+                        <td className={TD}>{angka(item.minimumStock ?? 0)}</td>
+                        <td className={TD}>{item.unit}</td>
+                        <td className={`${TD} text-gray-600`}>{item.supplierName ?? 'Belum dipetakan'}</td>
+                        <td className={TD}>{qtySaranRestock(item)}</td>
+                        <td className={`${TD} text-right`}>
                           <Button type="button" size="xs" disabled={sudahAda} onClick={() => onAdd(item)}
                             aria-label={`Tambah ${item.name} ke permintaan`}>
                             <Plus aria-hidden="true" className="h-3 w-3" />

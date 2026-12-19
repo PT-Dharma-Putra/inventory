@@ -7,9 +7,8 @@ import { useState } from 'react';
 import { useDirty, useUnsavedChanges } from '@/shared/hooks/useUnsavedChanges';
 import { useCan } from '@/domains/auth/user-context';
 import NoPermission from './NoPermission';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, Plus } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { dokubah_path, formatAngka, type StatusDokubah } from '@/domains/ppic/data/dokubah';
 import { createDokubah } from '@/domains/ppic/api';
 import { useSpkSearch } from '@/domains/ppic/use-spk-search';
@@ -106,12 +105,7 @@ export default function BuatDokubahPPIC() {
 
   return (
     <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 pb-10">
-      <div className="flex items-center gap-3 mb-6">
-        <Link href={dokubah_path} replace aria-label="Kembali ke daftar Dokubah" className="text-gray-800 hover:opacity-70 transition-opacity">
-          <ArrowLeft className="w-5 h-5" strokeWidth={2.5} />
-        </Link>
-        <PageTitle title="Buat dokubah" />
-      </div>
+      <PageTitle title="Buat dokubah" back={{ href: dokubah_path, replace: true, label: 'Kembali ke daftar Dokubah' }} />
 
       <div className="bg-white">
         <fieldset disabled={saving} className="min-w-0 border-0 p-0 m-0">

@@ -54,7 +54,7 @@ function Isi({ permintaan }: { permintaan: PermintaanPembelian }) {
             columns={[
               { key: 'nomorPo', label: 'Nomor PO', className: 'font-medium text-gray-800', render: (po) => canView ? <Link href={detailPoPath(po.id)} className="text-primary hover:underline">{po.nomorPo}</Link> : po.nomorPo },
               { key: 'tanggal', label: 'Tanggal', render: (po) => formatDate(po.tanggalPo?.slice(0, 10) ?? '') },
-              { key: 'supplier', label: 'Supplier', render: (po) => po.supplierName },
+              { key: 'supplier', label: 'Supplier', grow: true, render: (po) => po.supplierName },
               { key: 'grandTotal', label: 'Grand Total', align: 'right', render: (po) => `Rp. ${formatAngka(po.grandTotal)}` },
             ]}
           />

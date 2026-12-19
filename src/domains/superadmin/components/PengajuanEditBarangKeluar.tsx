@@ -169,7 +169,7 @@ export function DaftarPengajuanEdit({ riwayatHref }: { riwayatHref?: string }) {
                 </>
               ),
             },
-            { key: "itemName", label: "Produk/Proyek", render: ({ outbound }) => outbound.itemName },
+            { key: "itemName", label: "Produk/Proyek", grow: true, render: ({ outbound }) => outbound.itemName },
             { key: "requestedByName", label: "Pengaju" },
             { key: "reason", label: "Alasan", className: "max-w-48 truncate", render: ({ request }) => <span title={request.reason ?? undefined}>{request.reason || "—"}</span> },
             { key: "requestedAt", label: "Waktu Pengajuan", className: "whitespace-nowrap", render: ({ request }) => formatDateTime(request.requestedAt) },

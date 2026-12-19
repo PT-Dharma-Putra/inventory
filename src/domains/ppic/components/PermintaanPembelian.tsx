@@ -4,8 +4,8 @@ import DataTable from '@/shared/components/DataTable';
 import React, { useEffect, useRef } from 'react';
 import { useCan } from '@/domains/auth/user-context';
 import Link from 'next/link';
+import { buttonVariants } from '@/components/ui/button';
 import { useParams } from 'next/navigation';
-import { ArrowLeft } from 'lucide-react';
 import { formatAngka } from '@/domains/ppic/data/dokubah';
 import { AKSI_LABEL, fetchPermintaan, rekap_pembelian_path, revisiPath, statusTampilanPermintaan, type PermintaanPembelian } from '@/domains/ppic/data/pembelian';
 import { useApiData } from '@/shared/lib/use-api-data';
@@ -14,7 +14,7 @@ import StatusBadge, { type BadgeTone } from '@/shared/components/StatusBadge';
 import type { ApprovalStatus } from '@/domains/ppic/types';
 import { formatDate, formatDateTime } from '@/shared/lib/format-date';
 import PageTitle from '@/shared/components/PageTitle';
-import { LABEL } from '@/shared/components/form-styles';
+import { DetailCard } from '@/shared/components/DetailFields';
 
 const STATUS_TONE: Record<ApprovalStatus, BadgeTone> = {
   pending: 'amber',
@@ -24,22 +24,12 @@ const STATUS_TONE: Record<ApprovalStatus, BadgeTone> = {
   cancelled: 'gray',
 };
 
-const readOnlyFieldClass = 'w-full px-3 py-2 border border-gray-300 rounded-lg text-sm text-gray-800 bg-gray-50 cursor-default focus:outline-none';
-const dividerClass = 'border-t border-gray-400 my-6';
-
-function Field({ id, label, value }: { id: string; label: string; value: string }) {
-  return (
-    <div>
-      <label htmlFor={id} className={LABEL}>{label}</label>
-      <input id={id} type="text" readOnly value={value} className={readOnlyFieldClass} />
-    </div>
-  );
-}
+const dividerClass = 'border-t border-gray-200 my-6';
 
 function Lampiran({ label, file }: { label: string; file?: string }) {
   return (
     <div className="flex items-center gap-6">
-      <span className="w-32 shrink-0 text-sm font-bold text-gray-900">{label}</span>
+      <span className="w-32 shrink-0 text-sm text-gray-500">{label}</span>
       {file ? (
         <span className="px-4 py-1 rounded-full bg-slate-200 text-sm text-gray-800">{file}</span>
       ) : (
@@ -87,13 +77,7 @@ export default function PermintaanPembelianPPIC({ backPath = rekap_pembelian_pat
   }, []);
 
   const header = (status?: { api: ApprovalStatus; label: string }) => (
-    <div className="flex flex-wrap items-center gap-3 mb-6">
-      <Link href={backPath} aria-label="Kembali" className="text-gray-800 hover:opacity-70 transition-opacity">
-        <ArrowLeft className="w-5 h-5" strokeWidth={2.5} />
-      </Link>
-      <PageTitle title={title} />
-      {status && <StatusBadge tone={STATUS_TONE[status.api]}>{status.label}</StatusBadge>}
-    </div>
+    <PageTitle title={title} back={{ href: backPath }} badge={status && <StatusBadge tone={STATUS_TONE[status.api]}>{status.label}</StatusBadge>} />
   );
 
   if (!permintaan) {
@@ -111,32 +95,27 @@ export default function PermintaanPembelianPPIC({ backPath = rekap_pembelian_pat
     <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 pb-10">
       {header({ api: statusTampilanPermintaan(permintaan.statusApi, permintaan.bagian), label: permintaan.status })}
 
-      <div className="bg-white">
-        <h2 className="text-base font-bold text-gray-900 text-center mb-6">Permintaan Pembelian</h2>
-
-        {/* Info pengaju */}
-        <div className="flex flex-col gap-2 max-w-sm">
-          <Field id="permintaan-bagian" label="Bagian/Sub bagian" value={permintaan.bagian} />
-          <Field id="permintaan-nama" label="Nama" value={permintaan.nama} />
-          <Field id="permintaan-jabatan" label="Jabatan" value={permintaan.jabatan} />
-          <Field id="permintaan-tanggal" label="Tanggal Pengajuan" value={formatDate(permintaan.tanggal)} />
-        </div>
-
-        <hr className={dividerClass} />
+      <div>
+        <DetailCard items={[
+          ['Bagian/Sub bagian', permintaan.bagian],
+          ['Nama', permintaan.nama],
+          ['Jabatan', permintaan.jabatan],
+          ['Tanggal Pengajuan', formatDate(permintaan.tanggal)],
+        ]} />
 
         {detailBarang ? detailBarang(permintaan) : (<>
         {/* Detail barang */}
-        <h2 className="text-base font-bold text-gray-900 mb-4">Detail Barang</h2>
-        <div className="overflow-x-auto max-w-4xl">
+        <h2 className="mb-2 text-sm font-semibold text-gray-900">Detail Barang</h2>
+        <div className="overflow-x-auto rounded-lg border border-gray-200 bg-white">
           <DataTable
             columns={[
               { key: 'no', label: 'No.', width: '56px', render: (b) => `${permintaan.barang.indexOf(b) + 1}.` },
-              { key: 'namaBarang', label: 'Nama Barang', align: 'center', className: 'font-medium text-gray-800' },
-              { key: 'qty', label: 'QTY', align: 'center', render: (b) => formatAngka(b.qty) },
-              ...(canSeeRealisasi ? [{ key: 'realisasi', label: 'Qty Realisasi', align: 'center' as const, render: (b: (typeof permintaan.barang)[number]) => mapping ? formatAngka(mapping.lines.find((line) => line.lineIndex === permintaan.barang.indexOf(b))?.mappedQty ?? 0) : '-' }] : []),
-              { key: 'satuan', label: 'Satuan', align: 'center' },
-              { key: 'proyek', label: 'Proyek', align: 'center' },
-              { key: 'noSpk', label: 'No SPK', align: 'center', render: (b) => b.noSpk || '-' },
+              { key: 'namaBarang', label: 'Nama Barang', grow: true, render: (b) => <span className="font-medium text-gray-800">{b.namaBarang}</span> },
+              { key: 'qty', label: 'QTY', align: 'right', render: (b) => formatAngka(b.qty) },
+              ...(canSeeRealisasi ? [{ key: 'realisasi', label: 'Qty Realisasi', align: 'right' as const, render: (b: (typeof permintaan.barang)[number]) => mapping ? formatAngka(mapping.lines.find((line) => line.lineIndex === permintaan.barang.indexOf(b))?.mappedQty ?? 0) : '-' }] : []),
+              { key: 'satuan', label: 'Satuan' },
+              { key: 'proyek', label: 'Proyek' },
+              { key: 'noSpk', label: 'No SPK', render: (b) => b.noSpk || '-' },
             ]}
             rows={permintaan.barang}
             rowKey={(b) => `${b.namaBarang}-${permintaan.barang.indexOf(b)}`}
@@ -151,8 +130,8 @@ export default function PermintaanPembelianPPIC({ backPath = rekap_pembelian_pat
         <hr className={dividerClass} />
 
         {/* Lampiran */}
-        <h2 className="text-base font-bold text-gray-900 mb-6">Lampiran</h2>
-        <div className="flex flex-col gap-4 pb-10">
+        <h2 className="mb-2 text-sm font-semibold text-gray-900">Lampiran</h2>
+        <div className="flex flex-col gap-2">
           <Lampiran label="Rekap Dokubah" file={permintaan.lampiranRekapDokubah} />
           <Lampiran label="Kartu Stok" file={permintaan.lampiranKartuStok} />
         </div>
@@ -160,8 +139,8 @@ export default function PermintaanPembelianPPIC({ backPath = rekap_pembelian_pat
         {showApprovalHistory && (permintaan.riwayat?.length ?? 0) > 0 && (
           <>
             <hr className={dividerClass} />
-            <h2 className="text-base font-bold text-gray-900 mb-4">Riwayat Persetujuan</h2>
-            <div className="overflow-x-auto max-w-4xl">
+            <h2 className="mb-2 text-sm font-semibold text-gray-900">Riwayat Persetujuan</h2>
+            <div className="overflow-x-auto rounded-lg border border-gray-200 bg-white">
               <DataTable
                 columns={[
                   { key: 'tanggal', label: 'Tanggal', render: (r) => formatDateTime(r.createdAt) },
@@ -177,7 +156,7 @@ export default function PermintaanPembelianPPIC({ backPath = rekap_pembelian_pat
                       )}
                     </>
                   ) },
-                  { key: 'note', label: 'Catatan', render: (r) => r.note ?? '-' },
+                  { key: 'note', label: 'Catatan', grow: true, render: (r) => r.note ?? '-' },
                 ]}
                 rows={permintaan.riwayat ?? []}
                 rowKey={(r) => r.id}
@@ -193,7 +172,7 @@ export default function PermintaanPembelianPPIC({ backPath = rekap_pembelian_pat
           <>
             <p className="text-sm text-gray-600">Status permintaan: <span className="font-bold text-gray-900">{permintaan.status}</span></p>
             {canResubmit && permintaan.statusApi === 'revision_requested' && (
-              <Link href={revisiPath(permintaan.id)} className="min-w-24 px-8 py-2.5 bg-primary text-white font-semibold rounded-xl hover:bg-primary/90 shadow-sm shadow-orange-500/20 transition-all text-sm text-center">
+              <Link href={revisiPath(permintaan.id)} className={buttonVariants()}>
                 Perbaiki dan Kirim Ulang
               </Link>
             )}
