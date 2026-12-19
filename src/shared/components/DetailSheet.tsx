@@ -58,9 +58,9 @@ export default function DetailSheet({
         side="right"
         showCloseButton={false}
         overlayClassName="bg-gray-900/30 backdrop-blur-[2px]"
-        className={cn("gap-0 bg-white p-0", compact ? "data-[side=right]:sm:max-w-[480px]" : "data-[side=right]:sm:max-w-[540px]", width ?? (compact ? "w-full sm:max-w-[480px]" : "w-full sm:max-w-[540px]"))}
+        className={cn("gap-0 bg-white p-0 data-[side=right]:w-full", compact ? "data-[side=right]:sm:max-w-[480px]" : "data-[side=right]:sm:max-w-[540px]", width ?? (compact ? "w-full sm:max-w-[480px]" : "w-full sm:max-w-[540px]"))}
       >
-        <header className="flex shrink-0 items-start gap-2 border-b border-gray-100 px-5 py-4">
+        <header className="flex shrink-0 items-start gap-2 border-b border-gray-100 px-3 py-3 sm:px-5 sm:py-4">
           <div className="flex items-center gap-1">
             <Button type="button" variant="ghost" size="icon-sm" aria-label="Sebelumnya" disabled={atStart} onClick={onPrev}>
               <ChevronLeft aria-hidden />
@@ -78,8 +78,8 @@ export default function DetailSheet({
             <X aria-hidden />
           </Button>
         </header>
-        <div className={cn("min-h-0 overflow-y-auto px-5 py-4 text-sm", !compact && "flex-1")}>{children}</div>
-        {footer && <footer className="empty:hidden shrink-0 border-t border-gray-100 px-5 py-3">{footer}</footer>}
+        <div className={cn("min-h-0 overflow-y-auto px-4 py-4 text-sm sm:px-5", !compact && "flex-1")}>{children}</div>
+        {footer && <footer className="empty:hidden shrink-0 border-t border-gray-100 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-5 max-sm:[&_button]:flex-auto">{footer}</footer>}
       </SheetContent>
     </Sheet>
   );

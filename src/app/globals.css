@@ -111,6 +111,11 @@
 [data-divisi="keuangan"] { --primary: #047857; --primary-tint: #ecfdf5; }
 [data-divisi="produksi"] { --primary: #1d4ed8; --primary-tint: #eff6ff; }
 
+/* Layar sentuh: kotak centang bawaan diperbesar (hit area asli input tidak bisa diperluas dengan padding). */
+@media (pointer: coarse) {
+  input[type="checkbox"] { width: 1.5rem; height: 1.5rem; }
+}
+
 /* Halaman belakang tidak ikut ter-scroll saat dialog terbuka. */
 body:has([data-slot="dialog-content"], [data-slot="alert-dialog-content"]) { overflow: hidden; }
 

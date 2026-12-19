@@ -28,7 +28,7 @@ import { escapeHtml } from '@/shared/lib/escape-html';
 import { formatDate } from '@/shared/lib/format-date';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { pin, ROW_IGNORE, TABLE, TD, TD_EMPTY, TH, THEAD, TR } from '@/shared/components/table-styles';
+import { CARD, pin, ROW_IGNORE, TABLE, TD, TD_EMPTY, TH, THEAD, TR } from '@/shared/components/table-styles';
 import DetailSheet from '@/shared/components/DetailSheet';
 import { useDetailParam } from "@/shared/hooks/useDetailParam";
 import { ExportExcellButton } from '@/shared/components/Tombol';
@@ -268,10 +268,10 @@ export default function BarangMasukGudang() {
         <SelectionBanner count={selection.size} onClear={selection.clear} className="mx-4" selectAll={{ total, onSelectAll: selectAllResults, busy: selectingAll }} />
 
         <ScrollableTable tableId="inventory.barang-masuk" ariaLabel="Tabel barang masuk" reserve={40}>
-          <table className={cn(TABLE, 'whitespace-nowrap')}>
-            <thead className={`${STICKY_HEAD_CLASS} ${THEAD}`}>
-              <tr>
-                <th scope="col" {...at(0, TH, true)}>
+          <table className={cn(TABLE, 'whitespace-nowrap', CARD.table)} data-cards>
+            <thead className={`${STICKY_HEAD_CLASS} ${THEAD} ${CARD.thead}`}>
+              <tr className={CARD.headRow}>
+                <th scope="col" {...at(0, cn(TH, CARD.thSort), true)}>
                   <SelectAllCheckbox
                     ariaLabel="Centang semua baris"
                     checked={allChecked}
@@ -281,26 +281,26 @@ export default function BarangMasukGudang() {
                     className="w-4 h-4 accent-primary"
                   />
                 </th>
-                <SortableTh label="Informasi Barang" sortKey="itemName" sort={sort} onSort={toggle} {...at(1, TH, true)} />
-                <SortableTh label="Tanggal" sortKey="date" sort={sort} onSort={toggle} {...at(2, TH, true)} />
-                <SortableTh label="Nomor PO" sortKey="referenceNo" sort={sort} onSort={toggle} {...at(3, TH, true)} />
-                <th scope="col" {...at(4, TH, true)}>No. SPK</th>
-                <th scope="col" {...at(5, TH, true)}>Supplier</th>
-                <th scope="col" {...at(6, cn(TH, 'text-center'), true)}>Jumlah Kedatangan</th>
-                <th scope="col" {...at(7, cn(TH, 'text-center'), true)}>Jumlah Rekap</th>
+                <SortableTh label="Informasi Barang" sortKey="itemName" sort={sort} onSort={toggle} {...at(1, cn(TH, CARD.thSort), true)} />
+                <SortableTh label="Tanggal" sortKey="date" sort={sort} onSort={toggle} {...at(2, cn(TH, CARD.thSort), true)} />
+                <SortableTh label="Nomor PO" sortKey="referenceNo" sort={sort} onSort={toggle} {...at(3, cn(TH, CARD.thSort), true)} />
+                <th scope="col" {...at(4, cn(TH, CARD.th), true)}>No. SPK</th>
+                <th scope="col" {...at(5, cn(TH, CARD.th), true)}>Supplier</th>
+                <th scope="col" {...at(6, cn(TH, 'text-center', CARD.th), true)}>Jumlah Kedatangan</th>
+                <th scope="col" {...at(7, cn(TH, 'text-center', CARD.th), true)}>Jumlah Rekap</th>
               </tr>
             </thead>
-            <tbody>
+            <tbody className={CARD.tbody}>
               {loading && (
-                <tr><td colSpan={8} className={TD_EMPTY}>Memuat data...</td></tr>
+                <tr className={CARD.full}><td colSpan={8} className={cn(TD_EMPTY, CARD.full)}>Memuat data...</td></tr>
               )}
               {!loading && error && (
-                <tr><td colSpan={8} className="px-4 py-10 text-center text-red-500">{error}</td></tr>
+                <tr className={CARD.full}><td colSpan={8} className={cn("px-4 py-10 text-center text-red-500", CARD.full)}>{error}</td></tr>
               )}
               {!loading && !error && rows.map((item) => (
                 <tr
                   key={item.id}
-                  className={cn(TR, 'group cursor-pointer', item.id === detailId && 'bg-primary-tint [--pin-bg:var(--primary-tint)] shadow-[inset_3px_0_0_var(--primary)]')}
+                  className={cn(TR, CARD.tr, CARD.trExpand, 'group cursor-pointer', item.id === detailId && 'bg-primary-tint [--pin-bg:var(--primary-tint)] shadow-[inset_3px_0_0_var(--primary)]')}
                   tabIndex={0}
                   onClick={baris(item)}
                   onKeyDown={(event) => {
@@ -309,27 +309,27 @@ export default function BarangMasukGudang() {
                     setDetailId(item.id);
                   }}
                 >
-                  <td {...at(0, TD)}>
+                  <td {...at(0, cn(TD, CARD.expand))}>
                     <input type="checkbox" aria-label={`Centang ${item.itemName}`} checked={selection.isSelected(item.id)} onChange={() => selection.toggle(item)} className={cn('w-4 h-4 accent-primary', selection.size === 0 && REVEAL)} />
                   </td>
-                  <td {...at(1, TD)}>
+                  <td data-label="Informasi Barang" {...at(1, cn(TD, CARD.td, CARD.title))}>
                     <div className="flex flex-col">
                       <span className="font-medium text-gray-800 truncate">{item.itemName}</span>
                       <span className="text-xs font-mono text-gray-500 mt-0.5">{item.itemCode ?? '-'}</span>
                       <BadgeDibatalkan row={item} />
                     </div>
                   </td>
-                  <td {...at(2, cn(TD, 'text-gray-500'))}>{formatDate(item.date)}</td>
-                  <td {...at(3, cn(TD, 'text-gray-500'))}>{item.referenceNo ?? '-'}</td>
-                  <td {...at(4, cn(TD, 'text-gray-500'))}>{item.spk || '-'}</td>
-                  <td {...at(5, cn(TD, 'text-gray-600'))}>{item.supplierName ?? '-'}</td>
-                  <td {...at(6, cn(TD, 'text-center text-gray-800'))}>{item.qtyArrived}</td>
-                  <td {...at(7, cn(TD, 'text-center font-bold text-primary'))}>{item.qtyPurchased ?? '-'}</td>
+                  <td data-label="Tanggal" {...at(2, cn(TD, 'text-gray-500', CARD.td))}>{formatDate(item.date)}</td>
+                  <td data-label="Nomor PO" {...at(3, cn(TD, 'text-gray-500', CARD.td))}>{item.referenceNo ?? '-'}</td>
+                  <td data-label="No. SPK" {...at(4, cn(TD, 'text-gray-500', CARD.td))}>{item.spk || '-'}</td>
+                  <td data-label="Supplier" {...at(5, cn(TD, 'text-gray-600', CARD.td))}>{item.supplierName ?? '-'}</td>
+                  <td data-label="Jumlah Kedatangan" {...at(6, cn(TD, 'text-center text-gray-800', CARD.td))}>{item.qtyArrived}</td>
+                  <td data-label="Jumlah Rekap" {...at(7, cn(TD, 'text-center font-bold text-primary', CARD.td))}>{item.qtyPurchased ?? '-'}</td>
                 </tr>
               ))}
               {!loading && !error && rows.length === 0 && (
-                <tr>
-                  <td colSpan={8} className="px-4 py-10 text-center text-gray-400 italic">
+                <tr className={CARD.full}>
+                  <td colSpan={8} className={cn("px-4 py-10 text-center text-gray-400 italic", CARD.full)}>
                     Data tidak ditemukan untuk filter tersebut.
                   </td>
                 </tr>

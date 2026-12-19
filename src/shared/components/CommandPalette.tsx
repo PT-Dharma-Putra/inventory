@@ -25,7 +25,7 @@ export function CommandPaletteButton({ onClick }: { onClick: () => void }) {
   return (
     <button
       onClick={onClick}
-      className="flex items-center gap-2 h-8 px-2.5 rounded-lg border border-gray-200 text-sm text-gray-500 hover:bg-gray-50"
+      className="flex items-center gap-2 h-8 pointer-coarse:h-11 px-2.5 rounded-lg border border-gray-200 text-sm text-gray-500 hover:bg-gray-50"
       aria-label="Cari (Ctrl K)"
     >
       <Search className="w-4 h-4" />

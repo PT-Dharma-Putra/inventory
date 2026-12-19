@@ -9,7 +9,7 @@ type Props = {
   iconOnly?: boolean;
 };
 
-const singleClass = "flex h-10 w-10 items-center justify-center rounded-lg text-gray-600 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40";
+const singleClass = "flex h-10 w-10 pointer-coarse:h-11 pointer-coarse:w-11 items-center justify-center rounded-lg text-gray-600 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40";
 
 // Satu aksi tampil langsung; lebih dari satu aksi masuk menu titik tiga.
 export default function RowActions({ label, items, iconOnly = true }: Props) {

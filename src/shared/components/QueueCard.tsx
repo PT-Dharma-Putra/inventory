@@ -21,7 +21,7 @@ interface Props {
 export default function QueueCard({ title, href, actions, loading, error, empty = "Belum ada data.", hasRows, children }: Props) {
   return (
     <section className="flex h-full flex-col overflow-hidden rounded-lg border border-gray-200 bg-white">
-      <div className="flex items-center justify-between border-b border-gray-100 px-4 py-3">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-gray-100 px-4 py-3">
         <h2 className="text-sm font-semibold text-gray-900">{title}</h2>
         {actions ?? (href && <Link href={href} className="text-sm font-semibold text-primary hover:text-primary/80">Lihat semua</Link>)}
       </div>

@@ -23,6 +23,28 @@ export const TD_EMPTY = 'px-4 py-12 text-center text-gray-500';
 export const CELL_CLAMP = 'line-clamp-2 break-words whitespace-normal';
 export const CELL_NUMBER = 'text-right tabular-nums';
 
+// Mode kartu (di bawah sm, CSS saja, satu DOM): tiap baris jadi kartu, sel menampilkan labelnya lewat atribut data-label.
+// DataTable `cards` memakainya; tabel mentah memasang kelas yang sama dan data-label di tiap <td>. Semua `!` agar menang atas kelas sel (w-px, h-(--row-h), kolom beku).
+// Sel pertama = judul kartu (title). Kolom yang disembunyikan di kartu: hide. Header hanya tersisa sebagai baris tombol sortir (headRow/thSort).
+export const CARD = {
+  table: 'max-sm:block! max-sm:min-w-0! max-sm:w-full!',
+  thead: 'max-sm:block!',
+  theadHide: 'max-sm:hidden!',
+  headRow: 'max-sm:flex! max-sm:flex-wrap max-sm:gap-1 max-sm:px-2 max-sm:py-1',
+  th: 'max-sm:hidden!',
+  thSort: 'max-sm:block! max-sm:h-9 max-sm:w-auto! max-sm:min-w-0! max-sm:max-w-none! max-sm:px-2!',
+  tbody: 'max-sm:block!',
+  tr: 'max-sm:block! max-sm:relative max-sm:px-3 max-sm:py-2.5',
+  // Baris tanpa sel data (kosong, rincian): hanya jadi blok.
+  full: 'max-sm:block! max-sm:w-auto!',
+  td: 'max-sm:flow-root! max-sm:static! max-sm:h-auto! max-sm:w-auto! max-sm:min-w-0! max-sm:max-w-none! max-sm:overflow-visible! max-sm:whitespace-normal! max-sm:bg-transparent! max-sm:px-0! max-sm:py-0.5! max-sm:text-right! max-sm:before:float-left max-sm:before:mr-3 max-sm:before:text-xs max-sm:before:leading-5 max-sm:before:text-gray-500 max-sm:before:content-[attr(data-label)]',
+  title: 'max-sm:text-left! max-sm:font-semibold max-sm:text-gray-900 max-sm:before:hidden',
+  // Sel chevron (baris yang bisa dibuka) pindah ke pojok kanan atas kartu; baris itu diberi ruang di kanan.
+  expand: 'max-sm:absolute! max-sm:right-1 max-sm:top-1.5 max-sm:z-[1] max-sm:w-auto! max-sm:p-0!',
+  trExpand: 'max-sm:pr-10',
+  hide: 'max-sm:hidden!',
+};
+
 // Kolom beku (sticky). Kolom yang di-pin wajib berlebar tetap (px); offset dihitung dari lebar kolom di depannya.
 // Kiri tidak di-pin di bawah sm; bayangan tepi muncul hanya saat area scroll bergeser (atribut data-sl / data-sr, lihat syncScrollEdges).
 const PIN_EDGE_L = 'sm:[[data-sl]_&]:shadow-[6px_0_6px_-6px_rgba(0,0,0,0.2)]';

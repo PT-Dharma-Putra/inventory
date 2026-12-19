@@ -20,7 +20,7 @@ export default function ColumnChooser({ tableId }: { tableId: string }) {
       <PopoverContent align="end" className="w-56 p-2">
         <div className="flex max-h-72 flex-col overflow-y-auto">
           {items.map((c) => (
-            <label key={c.label} className="flex cursor-pointer items-center gap-2 rounded px-2 py-1.5 text-sm text-gray-700 hover:bg-gray-50">
+            <label key={c.label} className="flex cursor-pointer items-center gap-2 rounded px-2 py-1.5 pointer-coarse:min-h-11 text-sm text-gray-700 hover:bg-gray-50">
               <input type="checkbox" className="accent-primary" checked={!hidden.includes(c.label)} onChange={(e) => tablePrefs.setHidden(tableId, c.label, !e.target.checked)} />
               {c.label}
             </label>

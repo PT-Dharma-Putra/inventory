@@ -154,6 +154,7 @@ export function DaftarPengajuanEdit({ riwayatHref }: { riwayatHref?: string }) {
       )}
       <ScrollableTable ariaLabel="Tabel pengajuan edit barang keluar" reserve={80}>
         <DataTable<OutboundEditRow>
+          cards
           stickyHeader
           columns={[
             { key: "noTransaksi", label: "Transaksi", className: "font-semibold", render: ({ outbound }) => outbound.noTransaksi ?? outbound.id },

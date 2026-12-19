@@ -3,7 +3,7 @@ import { Search, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import ColumnChooser from './ColumnChooser';
 
-const SEARCH_INPUT = 'block h-9 w-full rounded-lg border border-gray-200 bg-white py-1.5 pl-10 pr-3 leading-5 placeholder-gray-400 transition-all focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 sm:text-sm';
+const SEARCH_INPUT = 'block h-9 w-full rounded-lg border border-gray-200 bg-white py-1.5 pl-10 pr-3 leading-5 placeholder-gray-400 transition-all focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 text-base md:text-sm pointer-coarse:h-11';
 
 type Props = {
   /** Kolom cari tampil bila `onSearchChange` diisi. */
@@ -39,7 +39,7 @@ export default function ListToolbar({ searchValue = '', onSearchChange, placehol
             · {selection.selectAll.busy ? 'Mengambil…' : `Pilih semua ${selection.selectAll.total.toLocaleString('id-ID')} hasil`}
           </button>
         )}
-        <button type="button" onClick={selection.onClear} aria-label="Hapus pilihan" title="Hapus pilihan" className="inline-flex size-9 items-center justify-center rounded-lg text-gray-600 hover:bg-white/70">
+        <button type="button" onClick={selection.onClear} aria-label="Hapus pilihan" title="Hapus pilihan" className="inline-flex size-9 pointer-coarse:size-11 items-center justify-center rounded-lg text-gray-600 hover:bg-white/70">
           <X className="size-4" />
         </button>
         {selection.actions}
@@ -63,14 +63,14 @@ export default function ListToolbar({ searchValue = '', onSearchChange, placehol
             className={cn(SEARCH_INPUT, searchValue && 'pr-9')}
           />
           {searchValue && (
-            <button type="button" onClick={() => onSearchChange('')} aria-label="Hapus pencarian" className="absolute inset-y-0 right-0 flex w-9 items-center justify-center text-gray-400 hover:text-gray-700">
+            <button type="button" onClick={() => onSearchChange('')} aria-label="Hapus pencarian" className="absolute inset-y-0 right-0 flex w-9 pointer-coarse:w-11 items-center justify-center text-gray-400 hover:text-gray-700">
               <X className="size-4" />
             </button>
           )}
         </div>
       )}
       {children}
-      {(actions || tableId) && <div className="ml-auto flex shrink-0 flex-wrap items-center gap-2 lg:flex-nowrap">{tableId && <ColumnChooser tableId={tableId} />}{actions}</div>}
+      {(actions || tableId) && <div className="ml-auto flex max-w-full shrink-0 flex-wrap items-center gap-2 lg:flex-nowrap">{tableId && <ColumnChooser tableId={tableId} />}{actions}</div>}
     </div>
   );
 }

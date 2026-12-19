@@ -86,11 +86,13 @@ export default function ColumnPrefs({ tableId, rootRef }: { tableId: string; roo
   });
 
   const sel = (i: number) => `table[data-tcols="${tableId}"] > :is(thead,tbody) > tr > :nth-child(${i + 1}):not([colspan])`;
+  // Tabel mode kartu (data-cards): lebar kolom hanya berlaku dari sm; di bawahnya sel mengikuti kartu.
+  const widthSel = (i: number) => `@media (min-width:640px){${sel(i)}`;
   const css = prefs.cols.flatMap((c, i) => {
     const w = prefs.widths[c.label];
     return [
-      !c.locked && prefs.hidden.includes(c.label) ? `${sel(i)}{display:none}` : '',
-      w ? `${sel(i)}{width:${w}px!important;min-width:${w}px!important;max-width:${w}px!important;overflow:hidden;text-overflow:ellipsis}` : '',
+      !c.locked && prefs.hidden.includes(c.label) ? `${sel(i)}{display:none!important}` : '',
+      w ? `table[data-tcols="${tableId}"]:not([data-cards]) > :is(thead,tbody) > tr > :nth-child(${i + 1}):not([colspan]){width:${w}px!important;min-width:${w}px!important;max-width:${w}px!important;overflow:hidden;text-overflow:ellipsis}${widthSel(i)}{width:${w}px!important;min-width:${w}px!important;max-width:${w}px!important;overflow:hidden;text-overflow:ellipsis}}` : '',
     ];
   }).filter(Boolean).join('');
 

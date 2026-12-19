@@ -42,7 +42,7 @@ export default function ConfirmHost() {
 
   return (
     <AlertDialog open={pending !== null} onOpenChange={(open) => { if (!open) close(false); }}>
-      <AlertDialogContent className="bg-white p-6 shadow-xl">
+      <AlertDialogContent className="max-h-[calc(100dvh-1rem)] overflow-y-auto bg-white p-6 shadow-xl">
         <AlertDialogHeader>
           <AlertDialogTitle className="text-base font-semibold text-gray-900">{pending?.title}</AlertDialogTitle>
           {pending?.description && <AlertDialogDescription className="text-sm text-gray-600">{pending.description}</AlertDialogDescription>}
@@ -54,10 +54,10 @@ export default function ConfirmHost() {
             placeholder={`Ketik ${pending.typeToConfirm}`}
             value={typed}
             onChange={(e) => setTyped(e.target.value)}
-            className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary"
+            className="w-full rounded-lg border border-gray-300 px-3 py-2 text-base md:text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary"
           />
         )}
-        <AlertDialogFooter>
+        <AlertDialogFooter className="max-sm:flex-row max-sm:*:flex-1">
           <AlertDialogCancel onClick={() => close(false)}>{pending?.cancelLabel ?? 'Batal'}</AlertDialogCancel>
           <AlertDialogAction disabled={!!pending?.typeToConfirm && typed !== pending.typeToConfirm} variant={pending?.destructive ? 'destructive' : 'default'} onClick={() => close(true)}>
             {pending?.confirmLabel ?? 'Ya, lanjutkan'}

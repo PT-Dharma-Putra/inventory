@@ -64,7 +64,7 @@ function PergerakanTerakhir({ base }: { base: string }) {
   const router = useRouter();
   const { data, loading, error } = useApiData(loadMovements, "dash-movements");
   const actions = (
-    <div className="flex gap-4 text-sm font-semibold">
+    <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm font-semibold">
       <Link href={`${base}/laporan/barang-masuk`} className="text-primary hover:text-primary/80">Semua barang masuk</Link>
       <Link href={`${base}/laporan/barang-keluar`} className="text-primary hover:text-primary/80">Semua barang keluar</Link>
     </div>

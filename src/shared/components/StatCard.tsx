@@ -36,5 +36,5 @@ export default function StatCard({ label, value, hint, title, error, href }: Pro
       {error ? <p role="alert" className="text-xs text-red-600">{error}</p> : hint && <p className="text-xs text-gray-500">{hint}</p>}
     </div>
   );
-  return href ? <Link href={href} className="group/stat block h-full rounded-lg outline-none">{body}</Link> : body;
+  return href ? <Link href={href} className="group/stat block h-full min-w-0 rounded-lg outline-none">{body}</Link> : body;
 }

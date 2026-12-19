@@ -12,9 +12,9 @@ export const PageMetaSetterContext = createContext<Dispatch<SetStateAction<PageM
 /** Header halaman (content-header): judul h1, deskripsi satu baris, tombol panduan, dan slot aksi di kanan. */
 export function PageHeader({ title, description, notice, actions }: PageMeta) {
   return (
-    <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2 px-6 pt-4 pb-2">
-      <div className="min-w-0">
-        <h1 className="text-xl font-semibold text-gray-900">{title}</h1>
+    <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2 px-4 md:px-6 pt-4 pb-2">
+      <div className="min-w-0 max-w-full">
+        <h1 className="text-xl font-semibold text-gray-900 break-words">{title}</h1>
         {(description || notice) && (
           <p className="mt-1 flex flex-wrap items-center gap-x-3 text-sm text-gray-500">
             {description}
@@ -22,7 +22,7 @@ export function PageHeader({ title, description, notice, actions }: PageMeta) {
           </p>
         )}
       </div>
-      {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
+      {actions && <div className="flex max-w-full flex-wrap items-center gap-2">{actions}</div>}
     </div>
   );
 }

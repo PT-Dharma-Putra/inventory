@@ -7,7 +7,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 import type { Sort } from './SortableTh';
 import ColumnPrefs from './ColumnPrefs';
-import { CELL_CLAMP, CELL_NUMBER, PIN_ZEBRA, pin, ROW_IGNORE, syncScrollEdges, TD, TD_EMPTY, TH, THEAD, TR } from './table-styles';
+import { CARD, CELL_CLAMP, CELL_NUMBER, PIN_ZEBRA, pin, ROW_IGNORE, syncScrollEdges, TD, TD_EMPTY, TH, THEAD, TR } from './table-styles';
 
 export type Column<T> = {
   key: string;
@@ -23,6 +23,8 @@ export type Column<T> = {
   clamp?: boolean;
   /** Kolom yang mengambil sisa lebar (satu per tabel). Tanpa penanda, kolom teks pertama yang tidak di-pin dipakai. */
   grow?: boolean;
+  /** Kolom ini disembunyikan di tampilan kartu (hanya berlaku bila `cards`). */
+  hideInCards?: boolean;
   className?: string;
 };
 
@@ -45,6 +47,11 @@ type Props<T> = {
   /** Bekukan N kolom terakhir di kanan. */
   pinRight?: number;
   className?: string;
+  /**
+   * Di bawah sm tiap baris tampil sebagai kartu (CSS saja, DOM tetap satu): kolom tampak pertama = judul kartu, sel lain
+   * menampilkan labelnya lewat data-label. Kolom beku tidak berlaku; header tersisa sebagai tombol sortir. Tanpa ini, tabel menggulir ke samping.
+   */
+  cards?: boolean;
   /** Aktifkan pilih kolom dan tarik lebar kolom (lihat ColumnPrefs); pasangkan dengan `tableId` pada ListToolbar. */
   tableId?: string;
   /**
@@ -63,7 +70,7 @@ const JUSTIFY = { left: 'justify-start', right: 'justify-end', center: 'justify-
 // skeleton saat memuat, pesan kosong. Pagination dan pencarian tetap di halaman pemanggil.
 export default function DataTable<T>({
   columns: baseColumns, rows, rowKey, onRowClick, sort = null, onSort, loading = false,
-  empty = 'Belum ada data.', stickyHeader = false, rowClassName, pinLeft: basePinLeft = 0, pinRight = 0, className, expand, tableId,
+  empty = 'Belum ada data.', stickyHeader = false, rowClassName, pinLeft: basePinLeft = 0, pinRight = 0, className, expand, tableId, cards = false,
 }: Props<T>) {
   const [open, setOpen] = React.useState<Set<React.Key>>(() => new Set());
   const can = (row: T) => !!expand && (expand.canExpand?.(row) ?? true);
@@ -101,10 +108,16 @@ export default function DataTable<T>({
     return <span className={CELL_CLAMP} title={typeof value === 'string' ? value : undefined}>{value}</span>;
   };
 
+  // Mode kartu: peran ARIA ditulis eksplisit karena display blok/flex membuat browser melepas semantik tabel.
+  const role = (r: string) => (cards ? { role: r } : {});
+  const titleKey = cards ? columns.find((c) => c.key !== '__expand' && !c.hideInCards)?.key : undefined;
+  const sortBar = cards && !!onSort && columns.some((c) => c.sortKey && !c.hideInCards);
+  const cardCell = (col: Column<T>) => !cards ? undefined : col.key === '__expand' ? CARD.expand : col.hideInCards ? CARD.hide : cn(CARD.td, col.key === titleKey && CARD.title);
+
   const table = (
-    <Table className={cn('border-collapse', className)}>
-      <TableHeader className={cn(THEAD, stickyHeader && 'sticky top-0 z-10')}>
-        <TableRow className="hover:bg-transparent border-gray-200">
+    <Table className={cn('border-collapse', cards && CARD.table, className)} data-cards={cards ? '' : undefined} {...role('table')}>
+      <TableHeader className={cn(THEAD, stickyHeader && 'sticky top-0 z-10', cards && (sortBar ? CARD.thead : CARD.theadHide))} {...role('rowgroup')}>
+        <TableRow className={cn('hover:bg-transparent border-gray-200', cards && CARD.headRow)} {...role('row')}>
           {columns.map((col, ci) => {
             const p = pin(widths, ci, pinLeft, pinRight, true);
             const align = col.align ?? 'left';
@@ -114,9 +127,10 @@ export default function DataTable<T>({
               <TableHead
                 key={col.key}
                 scope="col"
+                {...role('columnheader')}
                 style={p.style ?? (col.width ? { width: col.width } : undefined)}
                 aria-sort={col.sortKey ? (active ? (sort!.dir === 'asc' ? 'ascending' : 'descending') : 'none') : undefined}
-                className={cn(TH, ALIGN[align], !p.className && !col.width && (ci !== growIdx ? 'w-px' : 'w-full'), col.className, p.className)}
+                className={cn(TH, ALIGN[align], !p.className && !col.width && (ci !== growIdx ? 'w-px' : 'w-full'), col.className, p.className, cards && (col.sortKey && onSort && !col.hideInCards ? CARD.thSort : CARD.th))}
               >
                 {col.sortKey && onSort ? (
                   <button type="button" onClick={() => onSort(col.sortKey!)} className={cn('group/th inline-flex w-full items-center gap-1 hover:text-gray-900', active ? 'font-semibold text-gray-900' : 'font-medium', JUSTIFY[align])}>
@@ -129,18 +143,18 @@ export default function DataTable<T>({
           })}
         </TableRow>
       </TableHeader>
-      <TableBody>
+      <TableBody className={cn(cards && CARD.tbody)} {...role('rowgroup')}>
         {loading ? (
           Array.from({ length: 5 }, (_, i) => (
-            <TableRow key={`sk-${i}`} className={TR} aria-hidden>
-              {columns.map((col) => (
-                <TableCell key={col.key} className={TD}><Skeleton className="h-4 w-3/4" /></TableCell>
+            <TableRow key={`sk-${i}`} className={cn(TR, cards && CARD.tr)} aria-hidden {...role('row')}>
+              {columns.map((col, ci) => (
+                <TableCell key={col.key} className={cn(TD, cards && (ci < 3 && col.key !== '__expand' ? CARD.td : CARD.hide))} {...role('cell')}><Skeleton className="h-4 w-3/4" /></TableCell>
               ))}
             </TableRow>
           ))
         ) : rows.length === 0 ? (
-          <TableRow className="hover:bg-transparent">
-            <TableCell colSpan={columns.length} className={TD_EMPTY}>{empty}</TableCell>
+          <TableRow className={cn('hover:bg-transparent', cards && CARD.full)} {...role('row')}>
+            <TableCell colSpan={columns.length} className={cn(TD_EMPTY, cards && CARD.full)} {...role('cell')}>{empty}</TableCell>
           </TableRow>
         ) : (
           rows.flatMap((row, ri) => {
@@ -155,7 +169,8 @@ export default function DataTable<T>({
                 key={key}
                 tabIndex={interactive ? 0 : undefined}
                 aria-expanded={expandable ? opened : undefined}
-                className={cn(TR, zebra, interactive && 'cursor-pointer', opened && 'bg-primary-tint [--pin-bg:var(--primary-tint)]', rowClassName?.(row))}
+                {...role('row')}
+                className={cn(TR, cards && CARD.tr, cards && expandable && CARD.trExpand, zebra, interactive && 'cursor-pointer', opened && 'bg-primary-tint [--pin-bg:var(--primary-tint)]', rowClassName?.(row))}
                 onClick={click ? (event) => {
                   // Klik dari portal (modal) atau kontrol di dalam baris tidak membuka detail.
                   if (!event.currentTarget.contains(event.target as Node)) return;
@@ -174,7 +189,7 @@ export default function DataTable<T>({
                 {columns.map((col, ci) => {
                   const p = pin(widths, ci, pinLeft, pinRight);
                   return (
-                    <TableCell key={col.key} style={p.style} className={cn(TD, 'whitespace-nowrap', ALIGN[col.align ?? 'left'], col.align === 'right' && CELL_NUMBER, !p.className && !col.width && (ci !== growIdx ? 'w-px' : 'w-full'), col.className, p.className)}>
+                    <TableCell key={col.key} style={p.style} {...role('cell')} data-label={cards && typeof col.label === 'string' ? col.label : undefined} className={cn(TD, 'whitespace-nowrap', ALIGN[col.align ?? 'left'], col.align === 'right' && CELL_NUMBER, !p.className && !col.width && (ci !== growIdx ? 'w-px' : 'w-full'), col.className, p.className, cardCell(col))}>
                       {col.key === '__expand' ? (expandable && (
                         <button type="button" onClick={() => toggle(key)} aria-expanded={opened} aria-label={`${opened ? 'Tutup' : 'Buka'} rincian ${expand?.label?.(row) ?? ''}`.trim()} className="p-0.5 rounded text-gray-500 hover:text-gray-900 hover:bg-gray-200/60">
                           <ChevronRight className={cn('size-4 transition-transform', opened && 'rotate-90')} />
@@ -187,9 +202,9 @@ export default function DataTable<T>({
             );
             if (!opened) return [main];
             return [main, (
-              <TableRow key={`${String(key)}-sub`} className={cn('border-b border-gray-100 hover:bg-transparent', zebra)}>
-                <TableCell colSpan={columns.length} className="p-0">
-                  <div className="py-2 pl-14 pr-6">{expand!.render(row)}</div>
+              <TableRow key={`${String(key)}-sub`} className={cn('border-b border-gray-100 hover:bg-transparent', zebra, cards && CARD.full)} {...role('row')}>
+                <TableCell colSpan={columns.length} className={cn('p-0', cards && CARD.full)} {...role('cell')}>
+                  <div className={cn('py-2', cards ? 'px-3 sm:pl-14 sm:pr-6' : 'pl-14 pr-6')}>{expand!.render(row)}</div>
                 </TableCell>
               </TableRow>
             )];

@@ -6,7 +6,7 @@ import ItemPhoto from '@/domains/inventory/components/ItemPhoto';
 import type { ItemListRow } from '@/domains/inventory/types';
 import { formatDateTime } from '@/shared/lib/format-date';
 import { cn } from '@/lib/utils';
-import { pin, ROW_FOCUS, ROW_IGNORE, TABLE, TD, TD_EMPTY, TH, THEAD } from '@/shared/components/table-styles';
+import { CARD, pin, ROW_FOCUS, ROW_IGNORE, TABLE, TD, TD_EMPTY, TH, THEAD } from '@/shared/components/table-styles';
 
 export type BarangColumn = {
   label: string;
@@ -77,11 +77,11 @@ export default function DataBarangTable({ rows, loading, columns, sort, onSort, 
   const colSpan = columns.length + f + Number(!!selection) + Number(!!rowActions);
   return (
     <ScrollableTable ariaLabel="Tabel Data Barang" reserve={bottomReserve} tableId={tableId}>
-      <table className={cn(TABLE, 'whitespace-nowrap')}>
-        <thead className={`${STICKY_HEAD_CLASS} ${THEAD}`}>
-          <tr>
+      <table className={cn(TABLE, 'whitespace-nowrap', CARD.table)} data-cards>
+        <thead className={`${STICKY_HEAD_CLASS} ${THEAD} ${CARD.thead}`}>
+          <tr className={CARD.headRow}>
             {selection && (
-              <th scope="col" {...at(0, TH, true)}>
+              <th scope="col" {...at(0, cn(TH, CARD.thSort), true)}>
                 <SelectAllCheckbox
                   ariaLabel="Pilih semua barang"
                   checked={selection.allSelected}
@@ -92,26 +92,26 @@ export default function DataBarangTable({ rows, loading, columns, sort, onSort, 
                 />
               </th>
             )}
-            {photo && <th scope="col" {...at(b, TH, true)}>Foto</th>}
+            {photo && <th scope="col" {...at(b, cn(TH, CARD.th), true)}>Foto</th>}
             {columns.map((col, j) => col.sortKey ? (
-              <SortableTh key={col.label} label={col.label} sortKey={col.sortKey} sort={sort} onSort={onSort} align={col.align} {...at(lead + j, cn('px-(--cell-x) h-10 whitespace-nowrap', fit(j)), true)} />
+              <SortableTh key={col.label} label={col.label} sortKey={col.sortKey} sort={sort} onSort={onSort} align={col.align} {...at(lead + j, cn('px-(--cell-x) h-10 whitespace-nowrap', fit(j), CARD.thSort), true)} />
             ) : (
-              <th key={col.label} scope="col" {...at(lead + j, cn(TH, ALIGN[col.align ?? 'left'], fit(j)), true)}>{col.label}</th>
+              <th key={col.label} scope="col" {...at(lead + j, cn(TH, ALIGN[col.align ?? 'left'], fit(j), CARD.th), true)}>{col.label}</th>
             ))}
-            {rowActions && <th scope="col" {...at(widths.length - 1, cn(TH, 'text-center'), true)}>Aksi</th>}
+            {rowActions && <th scope="col" {...at(widths.length - 1, cn(TH, 'text-center', CARD.th), true)}>Aksi</th>}
           </tr>
         </thead>
-        <tbody className={tbodyClassName}>
+        <tbody className={cn(tbodyClassName, CARD.tbody)}>
           {loading && (
-            <tr><td colSpan={colSpan} className={TD_EMPTY}>Memuat data...</td></tr>
+            <tr className={CARD.full}><td colSpan={colSpan} className={cn(TD_EMPTY, CARD.full)}>Memuat data...</td></tr>
           )}
           {!loading && rows.length === 0 && (
-            <tr><td colSpan={colSpan} className={TD_EMPTY}>Belum ada data barang.</td></tr>
+            <tr className={CARD.full}><td colSpan={colSpan} className={cn(TD_EMPTY, CARD.full)}>Belum ada data barang.</td></tr>
           )}
           {!loading && rows.map((item, index) => (
             <tr
               key={item.id}
-              className={cn(rowClassName(item, index), ROW_FOCUS)}
+              className={cn(rowClassName(item, index), ROW_FOCUS, CARD.tr, selection && CARD.trExpand)}
               tabIndex={onRowClick ? 0 : undefined}
               onClick={onRowClick ? (event) => {
                 // Klik dari modal yang di-portal tetap naik lewat pohon React; abaikan yang bukan dari DOM baris ini.
@@ -126,19 +126,19 @@ export default function DataBarangTable({ rows, loading, columns, sort, onSort, 
               } : undefined}
             >
               {selection && (
-                <td {...at(0, TD)}>
+                <td {...at(0, cn(TD, CARD.expand))}>
                   <input type="checkbox" aria-label={`Pilih ${item.name}`} checked={selection.selected.has(item.id)} onChange={() => selection.onToggleRow(item)} className={cn(selection.checkboxClassName, selection.revealOnHover && selection.selected.size === 0 && 'opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100')} />
                 </td>
               )}
               {photo && (
-                <td {...at(b, TD)}>
+                <td {...at(b, cn(TD, CARD.hide))}>
                   <ItemPhoto item={item} canUpload={photo.canUpload} onUploaded={photo.onUploaded} />
                 </td>
               )}
               {columns.map((col, j) => col.cell && (
-                <td key={col.label} {...at(lead + j, cn(TD, 'whitespace-nowrap', (col.tdClassName ?? '').replace(/\bp[xy]-\d+\b/g, ''), ALIGN[col.align ?? 'left'], fit(j)))}>{col.cell(item, index)}</td>
+                <td key={col.label} data-label={col.label} {...at(lead + j, cn(TD, 'whitespace-nowrap', (col.tdClassName ?? '').replace(/\bp[xy]-\d+\b/g, ''), ALIGN[col.align ?? 'left'], fit(j), CARD.td, j === 0 && CARD.title))}>{col.cell(item, index)}</td>
               ))}
-              {rowActions && <td {...at(widths.length - 1, cn(TD, 'text-center'))}>{rowActions(item)}</td>}
+              {rowActions && <td data-label="Aksi" {...at(widths.length - 1, cn(TD, 'text-center', CARD.td))}>{rowActions(item)}</td>}
             </tr>
           ))}
         </tbody>

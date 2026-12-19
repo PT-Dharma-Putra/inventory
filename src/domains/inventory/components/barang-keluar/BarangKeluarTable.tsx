@@ -9,7 +9,7 @@ import { BadgeDibatalkan } from "../BatalkanTransaksi";
 import { AksiPengajuan, TombolEdit } from "./AksiEdit";
 import { formatDate } from "@/shared/lib/format-date";
 import { cn } from '@/lib/utils';
-import { PIN_ACTIVE, PIN_TINT, PIN_ZEBRA, pin, ROW_FOCUS, ROW_IGNORE, TABLE, TD, TD_EMPTY, TH, THEAD } from '@/shared/components/table-styles';
+import { CARD, PIN_ACTIVE, PIN_TINT, PIN_ZEBRA, pin, ROW_FOCUS, ROW_IGNORE, TABLE, TD, TD_EMPTY, TH, THEAD } from '@/shared/components/table-styles';
 
 // Lebar kolom (px). Kolom yang dibekukan (centang, chevron, No, Transaksi di kiri; Aksi di kanan) wajib tetap.
 const WIDTHS = [44, 32, 48, 176, 0, 0, 0, 0, 0, 150];
@@ -70,10 +70,10 @@ export default function BarangKeluarTable({
 
   return (
     <ScrollableTable tableId="inventory.barang-keluar" ariaLabel="Tabel barang keluar" reserve={112}>
-      <table className={cn(TABLE, 'whitespace-nowrap')}>
-        <thead className={`${STICKY_HEAD_CLASS} ${THEAD}`}>
-          <tr>
-            <th scope="col" {...at(0, cn(TH, 'text-center'), true)}>
+      <table className={cn(TABLE, 'whitespace-nowrap', CARD.table)} data-cards>
+        <thead className={`${STICKY_HEAD_CLASS} ${THEAD} ${CARD.thead}`}>
+          <tr className={CARD.headRow}>
+            <th scope="col" {...at(0, cn(TH, 'text-center', CARD.thSort), true)}>
               <label className="inline-flex items-center gap-2 cursor-pointer">
                 <SelectAllCheckbox
                   ariaLabel="Centang semua transaksi"
@@ -85,7 +85,7 @@ export default function BarangKeluarTable({
                 />
               </label>
             </th>
-            <th scope="col" {...at(1, cn(TH, 'px-1 text-center'), true)}>
+            <th scope="col" {...at(1, cn(TH, 'px-1 text-center', CARD.th), true)}>
               {expandable.length > 0 && (
                 <button
                   type="button"
@@ -98,42 +98,42 @@ export default function BarangKeluarTable({
                 </button>
               )}
             </th>
-            <th scope="col" {...at(2, cn(TH, 'px-2 text-right'), true)}>
+            <th scope="col" {...at(2, cn(TH, 'px-2 text-right', CARD.th), true)}>
               No
             </th>
-            <SortableTh label="Transaksi" sortKey="tanggal" sort={sort} onSort={onSort} {...at(3, 'px-(--cell-x) h-10 whitespace-nowrap', true)} />
-            <SortableTh label="Client / SPK" sortKey="clientName" sort={sort} onSort={onSort} />
-            <SortableTh label="Nama Item/Projek" sortKey="itemName" sort={sort} onSort={onSort} className="px-(--cell-x) h-10 w-full min-w-48" />
-            <th scope="col" className={TH}>
+            <SortableTh label="Transaksi" sortKey="tanggal" sort={sort} onSort={onSort} {...at(3, cn('px-(--cell-x) h-10 whitespace-nowrap', CARD.thSort), true)} />
+            <SortableTh label="Client / SPK" sortKey="clientName" sort={sort} onSort={onSort} className={cn('px-(--cell-x) h-10 whitespace-nowrap', CARD.thSort)} />
+            <SortableTh label="Nama Item/Projek" sortKey="itemName" sort={sort} onSort={onSort} className={cn('px-(--cell-x) h-10 w-full min-w-48', CARD.thSort)} />
+            <th scope="col" className={cn(TH, CARD.th)}>
               Pengambil
             </th>
-            <th scope="col" className={TH}>
+            <th scope="col" className={cn(TH, CARD.th)}>
               Barang
             </th>
-            <th scope="col" className={cn(TH, 'w-px text-right')}>
+            <th scope="col" className={cn(TH, 'w-px text-right', CARD.th)}>
               Jumlah
             </th>
-            <th scope="col" {...at(9, cn(TH, 'text-center'), true)}>
+            <th scope="col" {...at(9, cn(TH, 'text-center', CARD.th), true)}>
               Aksi
             </th>
           </tr>
         </thead>
-        <tbody>
+        <tbody className={CARD.tbody}>
           {loading && (
-            <tr>
+            <tr className={CARD.full}>
               <td
                 colSpan={10}
-                className={TD_EMPTY}
+                className={cn(TD_EMPTY, CARD.full)}
               >
                 Memuat data...
               </td>
             </tr>
           )}
           {!loading && error && (
-            <tr>
+            <tr className={CARD.full}>
               <td
                 colSpan={10}
-                className="px-6 py-10 text-center text-red-500"
+                className={cn("px-6 py-10 text-center text-red-500", CARD.full)}
               >
                 {error}
               </td>
@@ -197,12 +197,12 @@ export default function BarangKeluarTable({
                   <tr
                     {...hoverProps}
                     {...rowProps}
-                    className={cn("transition-colors group border-t border-gray-200", warna, rowClass)}
+                    className={cn("transition-colors group border-t border-gray-200", warna, rowClass, CARD.tr, "max-sm:pr-16")}
                   >
-                    <td {...at(0, cn(TD, 'text-center', aksen))}>
+                    <td {...at(0, cn(TD, 'text-center', aksen, CARD.expand, 'max-sm:right-9'))}>
                       <input type="checkbox" aria-label={`Centang transaksi ${trx.noTransaksi ?? trx.id}`} checked={isSelected(trx.id)} onChange={() => onToggle(trx)} className={cn("w-4 h-4 accent-primary cursor-pointer", selectedCount === 0 && "opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100")} />
                     </td>
-                    <td {...at(1, cn(TD, 'px-1 text-center'))}>
+                    <td {...at(1, cn(TD, 'px-1 text-center', CARD.expand))}>
                       {banyak && (
                         <button
                           type="button"
@@ -217,11 +217,11 @@ export default function BarangKeluarTable({
                         </button>
                       )}
                     </td>
-                    <td {...at(2, cn(TD, 'px-2 text-right tabular-nums text-gray-500'))}>
+                    <td {...at(2, cn(TD, 'px-2 text-right tabular-nums text-gray-500', CARD.hide))}>
                       {trxNo}
                     </td>
 
-                    <td {...at(3, TD)}>
+                    <td data-label="Transaksi" {...at(3, cn(TD, CARD.td, CARD.title))}>
                       <div className="flex flex-col items-start">
                         {/* Nomor transaksi membuka panel rincian; klik di tempat lain pada baris membuka/menutup barangnya. */}
                         <button
@@ -239,7 +239,7 @@ export default function BarangKeluarTable({
                       </div>
                     </td>
 
-                    <td className={TD}>
+                    <td data-label="Client / SPK" className={cn(TD, CARD.td)}>
                       <div className="flex flex-col">
                         <span className="font-medium text-gray-800">
                           {trx.clientName}
@@ -250,15 +250,15 @@ export default function BarangKeluarTable({
                       </div>
                     </td>
 
-                    <td className={cn(TD, 'w-full min-w-48 whitespace-normal break-words text-gray-600')} title={trx.itemName}>
+                    <td data-label="Nama Item/Projek" className={cn(TD, 'w-full min-w-48 whitespace-normal break-words text-gray-600', CARD.td)} title={trx.itemName}>
                       <span className="line-clamp-2">{trx.itemName}</span>
                     </td>
 
-                    <td className={cn(TD, 'text-gray-700')}>
+                    <td data-label="Pengambil" className={cn(TD, 'text-gray-700', CARD.td)}>
                       {pertama?.pic ?? "-"}
                     </td>
 
-                    <td className={TD}>
+                    <td data-label="Barang" className={cn(TD, CARD.td)}>
                       <div className="flex flex-col items-start">
                         <span className="font-medium text-gray-800">
                           {pertama?.itemName ?? "-"}
@@ -272,11 +272,11 @@ export default function BarangKeluarTable({
                       </div>
                     </td>
 
-                    <td className={cn(TD, 'w-px text-right tabular-nums text-gray-800')}>
+                    <td data-label="Jumlah" className={cn(TD, 'w-px text-right tabular-nums text-gray-800', CARD.td)}>
                       {jumlah}
                     </td>
 
-                    <td {...at(9, TD)}>
+                    <td data-label="Aksi" {...at(9, cn(TD, CARD.td))}>
                       {/* Menggunakan kontainer flex agar tombol berjejer rapi ke samping */}
                       <div className="flex items-center justify-center gap-2">
                         {/* Aksi pengajuan selalu terlihat pada baris transaksi. */}
@@ -295,16 +295,16 @@ export default function BarangKeluarTable({
                         {...rowProps}
                         tabIndex={undefined}
                         aria-expanded={undefined}
-                        className={cn("transition-colors group", warnaSub, rowClass)}
+                        className={cn("transition-colors group", warnaSub, rowClass, CARD.tr)}
                       >
-                        <td {...at(0, cn(TD, aksen))} />
-                        <td {...at(1, TD)} />
-                        <td {...at(2, TD)} />
-                        <td {...at(3, TD)} />
-                        <td className={TD} />
-                        <td className={TD} />
-                        <td className={TD} />
-                        <td className="py-3 pl-6 pr-6">
+                        <td {...at(0, cn(TD, aksen, CARD.hide))} />
+                        <td {...at(1, cn(TD, CARD.hide))} />
+                        <td {...at(2, cn(TD, CARD.hide))} />
+                        <td {...at(3, cn(TD, CARD.hide))} />
+                        <td className={cn(TD, CARD.hide)} />
+                        <td className={cn(TD, CARD.hide)} />
+                        <td className={cn(TD, CARD.hide)} />
+                        <td data-label="Barang" className={cn("py-3 pl-6 pr-6", CARD.td)}>
                           <div className="flex items-start gap-2">
                             <span aria-hidden className="text-gray-300 leading-5">{lineIndex === trx.lines.length - 1 ? "└" : "├"}</span>
                             <div className="flex flex-col">
@@ -317,10 +317,10 @@ export default function BarangKeluarTable({
                             </div>
                           </div>
                         </td>
-                        <td className={cn(TD, 'w-px text-right tabular-nums text-gray-800')}>
+                        <td data-label="Jumlah" className={cn(TD, 'w-px text-right tabular-nums text-gray-800', CARD.td)}>
                           {line.qty}
                         </td>
-                        <td {...at(9, TD)}>
+                        <td data-label="Aksi" {...at(9, cn(TD, CARD.td))}>
                           <div className="flex items-center justify-center gap-2">
                             <TombolEdit trx={trx} lineIndex={lineIndex} {...editProps} />
                           </div>
@@ -331,10 +331,10 @@ export default function BarangKeluarTable({
               );
             })}
           {!loading && !error && rows.length === 0 && (
-            <tr>
+            <tr className={CARD.full}>
               <td
                 colSpan={10}
-                className="px-6 py-10 text-center text-gray-400 italic"
+                className={cn("px-6 py-10 text-center text-gray-400 italic", CARD.full)}
               >
                 Data tidak ditemukan untuk filter tersebut.
               </td>

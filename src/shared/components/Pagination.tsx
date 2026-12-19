@@ -14,7 +14,7 @@ interface Props {
   className?: string;
 }
 
-const btn = 'h-8 min-w-8 rounded-md border px-2 text-sm font-medium transition-colors';
+const btn = 'h-8 min-w-8 pointer-coarse:h-11 pointer-coarse:min-w-11 rounded-md border px-2 text-sm font-medium transition-colors';
 
 // Footer seragam di dalam kotak daftar: "Menampilkan 1–20 dari 56", ukuran halaman (diingat per pengguna), dan tombol halaman.
 export default function Pagination({ page, pageSize, total, onPageChange, unit, className = '' }: Props) {
@@ -34,7 +34,7 @@ export default function Pagination({ page, pageSize, total, onPageChange, unit, 
             aria-label="Baris per halaman"
             value={pageSize}
             onChange={(e) => { setPageSize(Number(e.target.value)); onPageChange(1); }}
-            className="h-8 rounded-md border border-gray-200 bg-white px-1.5 text-sm text-gray-700"
+            className="h-8 pointer-coarse:h-11 rounded-md border border-gray-200 bg-white px-1.5 text-base md:text-sm text-gray-700"
           >
             {[...new Set([...PAGE_SIZES, pageSize])].sort((a, b) => a - b).map((n) => <option key={n} value={n}>{n}</option>)}
           </select>

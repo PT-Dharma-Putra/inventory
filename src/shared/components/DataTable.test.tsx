@@ -35,4 +35,15 @@ describe('DataTable', () => {
     fireEvent.click(screen.getByText('Mur M10').closest('tr')!);
     expect(onRowClick).toHaveBeenCalledWith(two[1]);
   });
+
+  it('cards: labels each cell, hides flagged columns, keeps one DOM per row and table roles', () => {
+    const cols: Column<Row>[] = [...columns, { key: 'id', label: 'ID', hideInCards: true }];
+    render(<DataTable cards columns={cols} rows={rows} rowKey={(r) => r.id} onSort={() => {}} />);
+    expect(screen.getAllByText('Baut M10')).toHaveLength(1);
+    const cell = screen.getByText('12').closest('td')!;
+    expect(cell.getAttribute('data-label')).toBe('Stok');
+    expect(cell.getAttribute('role')).toBe('cell');
+    expect(screen.getByText('1', { selector: 'td' }).className).toContain('max-sm:hidden!');
+    expect(screen.getByRole('table')).toBeTruthy();
+  });
 });

@@ -171,7 +171,7 @@ export default function NotificationBell() {
         </Button>
 
         {open && (
-          <div className="absolute right-0 top-full z-30 mt-2 flex max-h-96 w-[360px] max-w-[calc(100vw-1rem)] flex-col overflow-hidden rounded-lg border border-gray-200 bg-white shadow-md">
+          <div className="absolute right-0 max-sm:fixed max-sm:inset-x-2 max-sm:right-2 max-sm:w-auto top-full max-sm:top-14 z-30 mt-2 flex max-h-96 w-[360px] max-w-[calc(100vw-1rem)] flex-col overflow-hidden rounded-lg border border-gray-200 bg-white shadow-md">
             <div className="flex items-center justify-between border-b border-gray-100 px-4 py-2.5">
               <span className="text-sm font-semibold text-gray-900">Notifikasi</span>
               <Button type="button" variant="ghost" size="xs" onClick={markAll} disabled={count === 0} className="font-medium text-primary hover:text-primary">

@@ -36,7 +36,7 @@ export default function DatePicker({ value, onChange, placeholder = 'Pilih tangg
         disabled={disabled}
         aria-label={rest['aria-label']}
         className={cn(
-          'flex h-9 items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 text-sm text-gray-700 shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-primary/30 disabled:opacity-50',
+          'flex h-9 pointer-coarse:h-11 items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 text-base md:text-sm text-gray-700 shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-primary/30 disabled:opacity-50',
           !selected && 'text-gray-400',
           className,
         )}

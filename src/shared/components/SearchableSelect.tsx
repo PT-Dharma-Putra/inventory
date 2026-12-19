@@ -178,7 +178,7 @@ export default function SearchableSelect({ value, onChange, options, groups, pla
         aria-selected={o.value === value}
         onMouseEnter={() => setActive(i)}
         onClick={() => { pilih(o); onPicked?.(); }}
-        className={`px-3 py-2 text-sm cursor-pointer ${i === active ? 'bg-gray-200' : ''} ${o.value === value ? 'font-semibold text-gray-900' : 'text-gray-800'}`}
+        className={`px-3 py-2 pointer-coarse:py-3 text-sm cursor-pointer ${i === active ? 'bg-gray-200' : ''} ${o.value === value ? 'font-semibold text-gray-900' : 'text-gray-800'}`}
       >
         <span className="block">{sorot(o.label)}</span>
         {o.description && <span className="block text-xs text-gray-500">{sorot(o.description)}</span>}

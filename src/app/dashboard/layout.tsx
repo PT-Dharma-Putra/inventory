@@ -120,9 +120,9 @@ export default function DashboardLayout({
   const userJabatan = user.position || (user.isSuperadmin ? "Super Admin" : user.roleName || "Guest");
 
   return (
-    <div className="h-dvh overflow-hidden bg-white flex flex-col md:flex-row font-sans">
+    <div className="h-dvh overflow-hidden bg-white flex flex-col lg:flex-row font-sans">
       {/* Sidebar for Desktop: penuh (w-60) atau rail ikon (w-14) */}
-      <aside className={`hidden md:flex flex-col ${sidebarOpen ? 'w-60' : 'w-14'} shrink-0 bg-white shadow-xl border-r border-gray-100 z-10 md:sticky md:top-0 md:h-screen self-start transition-[width]`}>
+      <aside className={`hidden lg:flex flex-col ${sidebarOpen ? 'w-60' : 'w-14'} shrink-0 bg-white shadow-xl border-r border-gray-100 z-10 lg:sticky lg:top-0 lg:h-screen self-start transition-[width]`}>
         <div className={`flex items-center h-12 shrink-0 border-b border-gray-100 ${sidebarOpen ? 'justify-between pl-5 pr-3' : 'justify-center'}`}>
           {sidebarOpen && (
             <div className="flex items-center gap-2">
@@ -148,7 +148,7 @@ export default function DashboardLayout({
 
       {/* Mobile navigation drawer */}
       {mobileNavOpen && (
-        <div className="fixed inset-0 z-40 md:hidden">
+        <div className="fixed inset-0 z-40 lg:hidden">
           <div className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm" onClick={() => setMobileNavOpen(false)}></div>
           <aside className="relative flex flex-col w-72 max-w-[85%] h-full bg-white shadow-xl">
             <div className="flex items-center justify-between h-12 px-4 border-b border-gray-100">
@@ -174,7 +174,7 @@ export default function DashboardLayout({
           <div className="flex min-w-0 items-center gap-2">
             <button
               onClick={() => setMobileNavOpen(true)}
-              className="p-2 -ml-2 text-gray-600 rounded-lg hover:bg-gray-100 md:hidden"
+              className="p-2 -ml-2 text-gray-600 rounded-lg hover:bg-gray-100 lg:hidden pointer-coarse:p-3 pointer-coarse:-ml-3"
               aria-label="Buka menu"
             >
               <Menu className="w-5 h-5" />
@@ -192,7 +192,7 @@ export default function DashboardLayout({
             </nav>
           </div>
 
-          <div className="flex items-center gap-4">
+          <div className="flex shrink-0 items-center gap-2 sm:gap-4">
              <CommandPaletteButton onClick={() => setPaletteOpen(true)} />
              <NotificationBell />
              <DropdownMenu>
@@ -224,7 +224,7 @@ export default function DashboardLayout({
         {meta && canAccess(user, pathname) && <div className="shrink-0"><PageHeader {...meta} /></div>}
 
         {/* Page Content: satu-satunya area gulir. */}
-        <div className="flex-1 min-h-0 p-4 md:p-6 scroll-pt-4 md:scroll-pt-6 overflow-y-auto">
+        <div className="flex-1 min-h-0 min-w-0 p-4 md:p-6 scroll-pt-4 md:scroll-pt-6 overflow-y-auto overflow-x-hidden">
           <AuthUserProvider user={user}>
             <GlobalScan />
             <PageMetaSetterContext.Provider value={setMeta}>

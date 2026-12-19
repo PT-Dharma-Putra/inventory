@@ -35,9 +35,9 @@ describe('dashboard layout guard', () => {
     const { container } = renderLayout();
     await screen.findByText('ISI HALAMAN');
     const aside = container.querySelector('aside')!;
-    expect(aside.className).toContain('md:sticky');
-    expect(aside.className).toContain('md:top-0');
-    expect(aside.className).toContain('md:h-screen');
+    expect(aside.className).toContain('lg:sticky');
+    expect(aside.className).toContain('lg:top-0');
+    expect(aside.className).toContain('lg:h-screen');
     expect(aside.className).not.toContain('min-h-screen'); // min-h membuatnya ikut memanjang dan ikut tergulung bersama halaman
   });
 

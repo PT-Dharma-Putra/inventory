@@ -231,6 +231,7 @@ export function DaftarPermintaanPembelian({ basePath = permintaan_pembelian_path
 
       <div className="overflow-x-auto">
         <DataTable
+          cards
           className="min-w-250"
           pinLeft={1}
           pinRight={1}
