@@ -1,323 +1,183 @@
 "use client";
 
-import React, { useState } from 'react';
-import { ChevronRight, Plus } from 'lucide-react';
-import Link from 'next/link';
-import { LazyLineTable } from '@/shared/components/LineTable';
+import { useRef, useState } from 'react';
+import { Plus } from 'lucide-react';
 import { usePathname, useRouter } from 'next/navigation';
+import { toast } from 'sonner';
 import { gudangBasePath } from '../base-path';
-import { getStockOpname, listStockOpname, openStockOpname, submitStockOpname } from '@/domains/inventory/api';
-import type { StockOpnameStatus } from '@/domains/inventory/types';
+import { listStockOpname, openStockOpname } from '@/domains/inventory/api';
+import type { StockOpnameRow, StockOpnameScope, StockOpnameStatus } from '@/domains/inventory/types';
+import { CancelOpnameModal, ProgressBar, opnameScope, opnameStatus, useOpnameFilterOptions } from './stock-opname-common';
+import { useCan } from '@/domains/auth/user-context';
 import { ApiError } from '@/shared/lib/api-client';
+import { randomId } from '@/shared/lib/random-id';
 import { useApiData } from '@/shared/lib/use-api-data';
-import { fetchAllPagesResult } from '@/shared/lib/fetch-all';
-import { mapConcurrent } from '@/shared/lib/map-concurrent';
-import { useSelection } from '@/shared/lib/use-selection';
-import SortableTh, { useSort } from '@/shared/components/SortableTh';
-import DateFilter from '@/shared/components/DateFilter';
-import ScrollableTable, { STICKY_HEAD_CLASS } from '@/shared/components/ScrollableTable';
-import SelectAllCheckbox from '@/shared/components/SelectAllCheckbox';
-import Pagination from '@/shared/components/Pagination';
-import Notice from '@/shared/components/Notice';
 import { usePageSize } from '@/shared/lib/use-page-size';
 import { useClampPage, usePage } from '@/shared/lib/use-page';
-import SelectionBanner from '@/shared/components/SelectionBanner';
-import Modal from '@/shared/components/Modal';
+import { useUrlFilter } from '@/shared/hooks/useUrlFilter';
+import { formatDate } from '@/shared/lib/format-date';
+import DataTable from '@/shared/components/DataTable';
+import DateFilter from '@/shared/components/DateFilter';
+import ListToolbar from '@/shared/components/ListToolbar';
+import SelectField from '@/shared/components/SelectField';
+import FormModal from '@/shared/components/FormModal';
+import Pagination from '@/shared/components/Pagination';
+import PageTitle from '@/shared/components/PageTitle';
 import RowActions from '@/shared/components/RowActions';
 import ActionIcon from '@/shared/components/ActionIcon';
-import { ExportExcellButton } from '@/shared/components/Tombol';
-import { useCan } from '@/domains/auth/user-context';
+import ScrollableTable from '@/shared/components/ScrollableTable';
+import StatusBadge from '@/shared/components/StatusBadge';
+import { useSort } from '@/shared/components/SortableTh';
+import { FORM_ERROR, INPUT, LABEL } from '@/shared/components/form-styles';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { pin, PIN_TINT, PIN_ZEBRA, ROW_IGNORE, TABLE, TD, TD_EMPTY, TH, THEAD, TR } from '@/shared/components/table-styles';
-import SelectField from '@/shared/components/SelectField';
-import { LABEL } from '@/shared/components/form-styles';
-import DataBarangToolbar, { FilterToggle } from './data-barang/DataBarangToolbar';
 
-// Centang baris tersembunyi sampai baris di-hover/fokus; semua tampil begitu ada yang terpilih.
-const REVEAL = 'opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100';
-const W = { check: 40, chevron: 32, periode: 240, status: 140, progress: 140, aksi: 72 };
-import PageTitle from '@/shared/components/PageTitle';
-
-const BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
-const periodeLabel = (month: number, year: number) => `Stok Opname ${BULAN[month - 1]} ${year}`;
-const STATUS_LABEL: Record<StockOpnameStatus, string> = { OPEN: 'Open', SUBMITTED: 'Disubmit', POSTED: 'Diposting' };
+const STATUSES: StockOpnameStatus[] = ['OPEN', 'SUBMITTED', 'CANCELLED'];
+const STATUS_OPTION: Record<StockOpnameStatus, string> = { OPEN: 'Sedang dihitung', SUBMITTED: 'Dikirim ke PPIC', CANCELLED: 'Dibatalkan' };
+const SCOPES: { value: StockOpnameScope; title: string; hint: string }[] = [
+  { value: 'MOVED_TODAY', title: 'Barang yang bergerak hari ini', hint: 'Barang yang masuk atau keluar hari ini.' },
+  { value: 'FILTER', title: 'Per rak atau kategori', hint: 'Pilih rak, kategori, atau keduanya.' },
+  { value: 'ALL', title: 'Semua barang', hint: 'Seluruh barang. Butuh waktu lebih lama.' },
+];
 
 type Props = { basePath: string; mode: 'gudang' | 'ppic' };
 
 export function StockOpnameList({ basePath, mode }: Props) {
   const router = useRouter();
   const canOpen = useCan('stock-opname.open');
+  const canCount = useCan('stock-opname.create') && mode === 'gudang';
+  const seesDiff = useCan('stock-reconciliation.create');
   const { sort, toggle, params: sortParams } = useSort();
-  const [showFilter, setShowFilter] = useState(false);
-  const [searchQuery, setSearchQuery] = useState("");
-  const [filterDay, setFilterDay] = useState("");
-  const [filterMonth, setFilterMonth] = useState("");
-  const [filterYear, setFilterYear] = useState("");
-  const activeDateFilters = [filterMonth, filterYear].filter(Boolean).length;
+  const [search, setSearch] = useState('');
+  const [month, setMonth] = useState('');
+  const [year, setYear] = useState('');
+  const [status, setStatus] = useUrlFilter<StockOpnameStatus>('status', STATUSES);
+  const [starting, setStarting] = useState(false);
+  const [cancelling, setCancelling] = useState<StockOpnameRow | null>(null);
 
-  const [actionError, setActionError] = useState('');
-  const [showOpen, setShowOpen] = useState(false);
-  const [openMonth, setOpenMonth] = useState(String(new Date().getMonth() + 1));
-  const [openYear, setOpenYear] = useState(String(new Date().getFullYear()));
-  const [opening, setOpening] = useState(false);
-  const [closingRow, setClosingRow] = useState<{ id: number; month: number; year: number } | null>(null);
-  const [closing, setClosing] = useState(false);
-  const [closeError, setCloseError] = useState('');
-
-  const filterKey = JSON.stringify([searchQuery, filterMonth, filterYear, sortParams]);
-  const selection = useSelection<{ id: number }>();
+  const filterKey = JSON.stringify([search, month, year, status, sortParams]);
   const pageSize = usePageSize();
   const [page, setPage] = usePage(filterKey);
-  const listParams = { search: searchQuery || undefined, month: filterMonth ? Number(filterMonth) : undefined, year: filterYear ? Number(filterYear) : undefined, ...sortParams };
-  const { data: result, loading, error, reload } = useApiData(
-    () => listStockOpname({ page, pageSize, ...listParams }),
+  const { data, loading, error, reload } = useApiData(
+    () => listStockOpname({ page, pageSize, search: search.trim() || undefined, month: month ? Number(month) : undefined, year: year ? Number(year) : undefined, status: status || undefined, ...sortParams }),
     `${filterKey}|${page}`,
     'Gagal memuat data stok opname.',
   );
-  const rows = result?.rows ?? [];
-  const total = result?.total ?? 0;
+  const rows = data?.rows ?? [];
+  const total = data?.total ?? 0;
   useClampPage(page, total, pageSize, setPage);
-  const allSelected = selection.allSelected(rows);
 
-  const handleExportExcel = async () => {
-    if (loading || rows.length === 0) return;
-    setActionError("");
-    try {
-      const XLSX = await import("xlsx");
-      const ids = selection.size > 0 ? [...selection.map.keys()] : (await fetchAllPagesResult((p, size) => listStockOpname({ page: p, pageSize: size, ...listParams }))).rows.map((row) => row.id);
-      const details = await mapConcurrent(ids, 4, (id) => getStockOpname(id));
-      const headers = ["No", "Kode Barang", "Nama Barang", "Satuan", "Kategori", "Status", "Jumlah di Sistem", "Jumlah Fisik", "Selisih", "Keterangan"];
-      const workbook = XLSX.utils.book_new();
-      for (const detailData of details) {
-        const dataRows = detailData.lines.map((line, index) => [
-          index + 1,
-          line.itemCode ?? "-",
-          line.itemName,
-          line.unit,
-          line.category,
-          STATUS_LABEL[detailData.status],
-          line.systemQty ?? "-",
-          line.physicalQty ?? "-",
-          line.difference ?? "-",
-          line.note ?? "-",
-        ]);
-        const worksheet = XLSX.utils.aoa_to_sheet([headers, ...dataRows]);
-        worksheet["!cols"] = [{ wch: 6 }, { wch: 18 }, { wch: 30 }, { wch: 12 }, { wch: 20 }, { wch: 12 }, { wch: 20 }, { wch: 16 }, { wch: 12 }, { wch: 30 }];
-        XLSX.utils.book_append_sheet(workbook, worksheet, `Opname ${detailData.month}-${detailData.year} #${detailData.id}`);
-      }
-      const first = details[0];
-      XLSX.writeFile(workbook, details.length === 1 ? `Stok_Opname_Bulan_${first.month}_${first.year}.xlsx` : "Stok_Opname.xlsx");
-    } catch (err) {
-      setActionError(err instanceof ApiError ? err.message : "Gagal mengekspor data stok opname.");
-    }
-  };
-
-  const handleOpen = async () => {
-    if (opening) return;
-    setOpening(true);
-    setActionError('');
-    try {
-      const detail = await openStockOpname({ month: Number(openMonth), year: Number(openYear) });
-      setShowOpen(false);
-      router.push(`${basePath}/transaksi/stock-opname/${detail.id}`);
-    } catch (err) {
-      if (err instanceof ApiError && err.status === 409) {
-        try {
-          const existing = await listStockOpname({ month: Number(openMonth), year: Number(openYear), page: 1, pageSize: 1 });
-          if (existing.rows[0]) {
-            setShowOpen(false);
-            router.push(`${basePath}/transaksi/stock-opname/${existing.rows[0].id}`);
-            return;
-          }
-        } catch {
-          // fall through to reload the list below
-        }
-        setActionError('Opname untuk periode ini sudah ada. Muat ulang daftar untuk membukanya.');
-        reload();
-      } else {
-        setActionError(err instanceof ApiError ? err.message : 'Gagal membuka periode stok opname.');
-      }
-    } finally {
-      setOpening(false);
-    }
-  };
-
-  const handleCloseSession = async () => {
-    if (!closingRow || closing) return;
-    setClosing(true);
-    setCloseError('');
-    try {
-      await submitStockOpname(closingRow.id);
-      setClosingRow(null);
-      reload();
-    } catch (err) {
-      setCloseError(err instanceof ApiError ? err.message : 'Gagal menutup sesi stok opname.');
-    } finally {
-      setClosing(false);
-    }
-  };
-
-  const actionHref = (id: number, status: StockOpnameStatus | undefined) =>
-    mode === 'gudang' && status === 'OPEN' ? `${basePath}/transaksi/stock-opname/isi/${id}` : `${basePath}/transaksi/stock-opname/${id}`;
-
-  const widths = [W.check, W.chevron, W.periode, W.status, W.progress, W.aksi];
-  const P = (i: number, head = false) => pin(widths, i, 3, 1, head);
-  // Opname yang barisnya dibuka di tabel; baris dimuat dari detail saat dibuka.
-  const [expanded, setExpanded] = useState<Set<number>>(() => new Set());
-  const toggleOpen = (id: number, to?: boolean) => setExpanded((prev) => {
-    const next = new Set(prev);
-    if (to ?? !next.has(id)) next.add(id); else next.delete(id);
-    return next;
-  });
-  const at = (i: number, cls = '', head = false) => ({ className: cn(cls, P(i, head).className), style: P(i, head).style });
+  const countHref = (id: number) => `${basePath}/transaksi/stock-opname/isi/${id}`;
+  const detailHref = (id: number) => `${basePath}/transaksi/stock-opname/${id}`;
+  const open = (row: StockOpnameRow) => router.push(row.status === 'OPEN' && canCount ? countHref(row.id) : detailHref(row.id));
+  const cancellable = (row: StockOpnameRow) => canOpen && row.status !== 'CANCELLED' && row.reconciliationId === null;
 
   return (
     <div className="flex flex-col animate-in fade-in duration-500">
-      <PageTitle title="Stock opname" notice={{ dismissKey: 'stock-opname-alur', title: 'Alur stock opname' }}
-        actions={<>
-          <ExportExcellButton iconOnly onClick={handleExportExcel} disabled={loading || rows.length === 0} />
-          {mode === 'ppic' && canOpen && (
-            <Button type="button" size="lg" onClick={() => setShowOpen(true)} className="flex items-center justify-center gap-2 shrink-0">
-              <Plus className="w-4 h-4" /><span>Buka periode</span>
-            </Button>
-          )}
-        </>}
-      />
-
-      <Notice tone="info" title="Alur stock opname" dismissKey="stock-opname-alur" className="mb-4">
-        {mode === 'ppic' ? 'Buka periode opname dan pantau pengisian Gudang.' : 'Isi jumlah fisik untuk opname yang dibuka PPIC.'}
-      </Notice>
+      <PageTitle title="Stock opname" actions={canOpen ? (
+        <Button type="button" size="lg" onClick={() => setStarting(true)} className="flex shrink-0 items-center justify-center gap-2"><Plus className="size-4" /><span>Mulai</span></Button>
+      ) : undefined} />
 
       <div className="list-card">
-        <DataBarangToolbar
-          searchValue={searchQuery}
-          onSearchChange={setSearchQuery}
-          placeholder="Cari periode"
-          filter={<FilterToggle open={showFilter} count={activeDateFilters} onToggle={() => setShowFilter((v) => !v)} />}
-        />
-
-        {showFilter && <DateFilter day={filterDay} month={filterMonth} year={filterYear} onDayChange={setFilterDay} onMonthChange={setFilterMonth} onYearChange={setFilterYear} onReset={() => { setFilterDay(''); setFilterMonth(''); setFilterYear(''); }} showDay={false} />}
-        <SelectionBanner count={selection.size} onClear={selection.clear} className="mx-4" />
-        {(actionError || (error && !loading)) && <p role="alert" className="px-4 pt-3 text-sm text-red-500">{actionError || error}</p>}
-
+        <ListToolbar searchValue={search} onSearchChange={setSearch} placeholder="Cari cakupan atau catatan" searchLabel="Cari opname">
+          <DateFilter className="flex items-center gap-2" day="" month={month} year={year} onDayChange={() => undefined} onMonthChange={setMonth} onYearChange={setYear} onReset={() => { setMonth(''); setYear(''); }} showDay={false} />
+          <SelectField aria-label="Status" prefix="Status" className="h-9 w-auto min-w-28 bg-white" value={status} onValueChange={(v) => setStatus(v as StockOpnameStatus | '')} options={[{ value: '', label: 'Semua' }, ...STATUSES.map((s) => ({ value: s, label: STATUS_OPTION[s] }))]} />
+        </ListToolbar>
         <ScrollableTable ariaLabel="Tabel stok opname" reserve={40}>
-          <table className={cn(TABLE, 'whitespace-nowrap')}>
-            <thead className={`${STICKY_HEAD_CLASS} ${THEAD}`}>
-              <tr>
-                <th scope="col" {...at(0, cn(TH, 'print:hidden'), true)}>
-                  <SelectAllCheckbox ariaLabel="Pilih semua stok opname" checked={allSelected} indeterminate={rows.some((row) => selection.isSelected(row.id))} onChange={() => selection.toggleMany(rows)} className="w-4 h-4 accent-primary cursor-pointer" />
-                </th>
-                <th scope="col" {...at(1, cn(TH, 'px-1'), true)} />
-                <SortableTh label='Periode Stock Opname' sortKey='period' sort={sort} onSort={toggle} {...at(2, TH, true)} />
-                <th scope="col" {...at(3, TH, true)}>Status</th>
-                <th scope="col" {...at(4, TH, true)}>Progress</th>
-                <th scope="col" {...at(5, cn(TH, 'text-center'), true)}>Aksi</th>
-              </tr>
-            </thead>
-            <tbody>
-              {loading && <tr><td colSpan={6} className={TD_EMPTY}>Memuat data...</td></tr>}
-              {!loading && error && <tr><td colSpan={6} className="px-4 py-10 text-center text-red-500">{error}</td></tr>}
-              {!loading && !error && rows.map((item, rowIndex) => {
-                const terbuka = expanded.has(item.id);
-                const warna = terbuka || selection.isSelected(item.id) ? PIN_TINT : rowIndex % 2 === 1 ? PIN_ZEBRA : undefined;
-                return (
-                <React.Fragment key={item.id}>
-                <tr
-                  tabIndex={0}
-                  aria-expanded={terbuka}
-                  className={cn(TR, 'group cursor-pointer', warna)}
-                  onClick={(event) => { if (!(event.target as Element).closest(ROW_IGNORE)) toggleOpen(item.id); }}
-                  onKeyDown={(event) => {
-                    if (event.target !== event.currentTarget) return;
-                    if (event.key === 'ArrowRight') toggleOpen(item.id, true);
-                    else if (event.key === 'ArrowLeft') toggleOpen(item.id, false);
-                    else if (event.key === 'Enter' || event.key === ' ') toggleOpen(item.id);
-                    else return;
-                    event.preventDefault();
-                  }}
-                >
-                  <td {...at(0, cn(TD, 'print:hidden'))}>
-                    <input type="checkbox" aria-label={`Pilih ${periodeLabel(item.month, item.year)} #${item.id}`} checked={selection.isSelected(item.id)} onChange={() => selection.toggle(item)} className={cn('w-4 h-4 accent-primary cursor-pointer', selection.size === 0 && REVEAL)} />
-                  </td>
-                  <td {...at(1, cn(TD, 'px-1 text-center'))}>
-                    <button type="button" onClick={() => toggleOpen(item.id)} aria-expanded={terbuka} aria-label={`${terbuka ? 'Tutup' : 'Buka'} barang ${periodeLabel(item.month, item.year)}`} className="p-0.5 rounded text-gray-500 hover:text-gray-900 hover:bg-gray-200/60">
-                      <ChevronRight className={cn('w-4 h-4 transition-transform', terbuka && 'rotate-90')} />
-                    </button>
-                  </td>
-                  <td {...at(2, TD)}>
-                    <Link href={actionHref(item.id, item.status)} className="font-semibold text-primary hover:underline">{periodeLabel(item.month, item.year)}</Link>
-                  </td>
-                  <td {...at(3, TD)}>{item.status ? STATUS_LABEL[item.status] : '-'}</td>
-                  <td {...at(4, TD)}>{item.progress ? `${item.progress.filled} / ${item.progress.total}` : '-'}</td>
-                  <td {...at(5, cn(TD, 'text-center'))}>
-                    <div className="flex items-center justify-center">
-                      <RowActions label={`Aksi stok opname ${item.id}`} items={[
-                        { key: 'detail', label: mode === 'gudang' && item.status === 'OPEN' ? 'Isi Opname' : 'Detail', href: actionHref(item.id, item.status), icon: <ActionIcon action={mode === 'gudang' && item.status === 'OPEN' ? 'edit' : 'detail'} /> },
-                        { key: 'close', label: 'Tutup Sesi', icon: <ActionIcon action="close" />, onClick: () => { setCloseError(''); setClosingRow(item); }, hidden: !(mode === 'ppic' && canOpen && item.status === 'OPEN') },
-                      ]} />
-                    </div>
-                  </td>
-                </tr>
-                {terbuka && (
-                  <tr className={cn('border-b border-gray-100', warna)}>
-                    <td colSpan={6} className="p-0">
-                      <div className="py-2 pl-14 pr-6">
-                        <LazyLineTable
-                          cacheKey={`stock-opname|${item.id}`}
-                          load={async () => (await getStockOpname(item.id)).lines}
-                          columns={[
-                            { label: 'Kode', render: (l) => <span className="font-mono text-xs text-gray-500">{l.itemCode ?? '-'}</span> },
-                            { label: 'Barang', render: (l) => l.itemName },
-                            { label: 'Sistem', align: 'right', render: (l) => l.systemQty ?? '-' },
-                            { label: 'Fisik', align: 'right', render: (l) => l.physicalQty ?? '-' },
-                            { label: 'Selisih', align: 'right', render: (l) => l.difference ?? '-' },
-                          ]}
-                        />
-                      </div>
-                    </td>
-                  </tr>
-                )}
-                </React.Fragment>
-                );
-              })}
-              {!loading && !error && rows.length === 0 && <tr><td colSpan={6} className="px-4 py-10 text-center text-gray-400 italic">Data tidak ditemukan untuk filter tersebut.</td></tr>}
-            </tbody>
-          </table>
+          <DataTable
+            cards
+            stickyHeader
+            loading={loading}
+            empty={error || 'Belum ada stock opname.'}
+            rows={rows}
+            rowKey={(row) => row.id}
+            sort={sort}
+            onSort={toggle}
+            onRowClick={open}
+            columns={[
+              { key: 'tanggal', label: 'Tanggal', sortKey: 'createdAt', width: '130px', render: (row) => <span className="font-semibold text-primary">{formatDate(row.createdAt)}</span> },
+              { key: 'cakupan', label: 'Cakupan', clamp: true, grow: true, render: (row) => opnameScope(row) },
+              { key: 'progres', label: 'Progres', width: '140px', render: (row) => (
+                <div className="min-w-24"><span>{row.progress.filled} / {row.progress.total}</span><ProgressBar filled={row.progress.filled} total={row.progress.total} className="mt-1" /></div>
+              ) },
+              { key: 'dibuat', label: 'Dibuat oleh', sortKey: 'createdBy', render: (row) => row.createdByName ?? '-' },
+              { key: 'status', label: 'Status', render: (row) => { const s = opnameStatus(row); return <StatusBadge tone={s.tone}>{s.label}</StatusBadge>; } },
+              ...(seesDiff ? [{ key: 'selisih', label: 'Selisih', align: 'right' as const, render: (row: StockOpnameRow) => row.status === 'CANCELLED' ? '-' : `${(row.diffCount ?? 0).toLocaleString('id-ID')} barang` }] : []),
+              { key: 'aksi', label: 'Aksi', align: 'center', width: '72px', render: (row) => (
+                <RowActions label={`Aksi stok opname ${row.id}`} items={[
+                  { key: 'buka', label: row.status === 'OPEN' && canCount ? 'Hitung' : 'Lihat', icon: <ActionIcon action={row.status === 'OPEN' && canCount ? 'edit' : 'detail'} />, onClick: () => open(row) },
+                  { key: 'batal', label: 'Batalkan', icon: <ActionIcon action="close" />, onClick: () => setCancelling(row), hidden: !cancellable(row) },
+                ]} />
+              ) },
+            ]}
+          />
         </ScrollableTable>
         <Pagination page={page} pageSize={pageSize} total={total} onPageChange={setPage} />
       </div>
 
-      {showOpen && (
-        <Modal title="Buka Periode Stok Opname" onClose={() => { if (!opening) setShowOpen(false); }} footer={<>
-          <Button type="button" disabled={opening} onClick={() => setShowOpen(false)} variant="outline">Batal</Button>
-          <Button type="button" disabled={opening} onClick={() => void handleOpen()}>{opening ? 'Membuka...' : 'Buka Periode'}</Button>
-        </>}>
-          <p className="mb-4 text-sm text-gray-700">Satu bulan hanya boleh punya satu stok opname. Gudang akan mengisi jumlah fisik setelah periode dibuka.</p>
-          <div className="flex gap-3">
-            <div className="flex-1">
-              <span className={LABEL}>Bulan</span>
-              <SelectField aria-label="Bulan opname" value={openMonth} onValueChange={setOpenMonth} className="h-10 w-full" options={BULAN.map((b, i) => ({ value: String(i + 1), label: b }))} />
-            </div>
-            <div className="flex-1">
-              <span className={LABEL}>Tahun</span>
-              <SelectField aria-label="Tahun opname" value={openYear} onValueChange={setOpenYear} className="h-10 w-full" options={[new Date().getFullYear() - 1, new Date().getFullYear(), new Date().getFullYear() + 1].map((y) => ({ value: String(y), label: String(y) }))} />
-            </div>
-          </div>
-          {actionError && <p role="alert" className="mt-3 text-sm text-red-600">{actionError}</p>}
-        </Modal>
-      )}
-      {closingRow && (
-        <Modal title="Tutup Sesi Stok Opname?" onClose={() => { if (!closing) setClosingRow(null); }} footer={<>
-          <Button type="button" disabled={closing} onClick={() => setClosingRow(null)} variant="outline">Batal</Button>
-          <Button type="button" disabled={closing} onClick={() => void handleCloseSession()}>{closing ? 'Menutup...' : 'Ya, Tutup Sesi'}</Button>
-        </>}>
-          <p className="text-sm text-gray-700">Tutup sesi {periodeLabel(closingRow.month, closingRow.year)}? Gudang tidak bisa lagi mengisi jumlah fisik setelah sesi ditutup.</p>
-          <p className="mt-2 text-sm text-gray-500">Stok sistem belum berubah. Selisih diproses lewat pemutihan.</p>
-          {closeError && <p role="alert" className="mt-3 text-sm text-red-600">{closeError}</p>}
-        </Modal>
-      )}
+      {starting && <StartOpnameModal onClose={() => setStarting(false)} onStarted={(id) => { setStarting(false); router.push(canCount ? countHref(id) : detailHref(id)); }} />}
+      {cancelling && <CancelOpnameModal opname={cancelling} onClose={() => setCancelling(null)} onDone={() => { setCancelling(null); toast.success('Opname dibatalkan.'); reload(); }} />}
     </div>
+  );
+}
+
+function StartOpnameModal({ onClose, onStarted }: { onClose: () => void; onStarted: (id: number) => void }) {
+  const [scope, setScope] = useState<StockOpnameScope>('MOVED_TODAY');
+  const [categories, setCategories] = useState<string[]>([]);
+  const [racks, setRacks] = useState<string[]>([]);
+  const [notes, setNotes] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const options = useOpnameFilterOptions();
+  // Satu kunci per percobaan: dipakai ulang saat mengulang dengan isian yang sama.
+  const attempt = useRef({ body: '', key: '' });
+
+  const submit = async () => {
+    if (busy) return;
+    const input = { scope, notes: notes.trim() || undefined, ...(scope === 'FILTER' ? { categories: categories.length ? categories : undefined, racks: racks.length ? racks : undefined } : {}) };
+    if (scope === 'FILTER' && !input.categories && !input.racks) { setError('Pilih minimal satu rak atau kategori.'); return; }
+    const body = JSON.stringify(input);
+    if (attempt.current.body !== body) attempt.current = { body, key: randomId() };
+    setBusy(true);
+    setError('');
+    try {
+      onStarted((await openStockOpname(input, attempt.current.key)).id);
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : 'Gagal memulai stock opname.');
+      setBusy(false);
+    }
+  };
+  const toggle = (list: string[], set: (next: string[]) => void, name: string) => set(list.includes(name) ? list.filter((n) => n !== name) : [...list, name]);
+  const checks = (title: string, all: string[], list: string[], set: (next: string[]) => void) => (
+    <fieldset className="min-w-0 flex-1">
+      <legend className="mb-1 text-sm font-medium text-gray-800">{title}</legend>
+      <div className="max-h-40 space-y-1 overflow-y-auto rounded-lg border border-gray-200 p-2">
+        {all.map((name) => <label key={name} className="flex min-h-8 items-center gap-2 text-sm pointer-coarse:min-h-11"><input type="checkbox" className="size-4 accent-primary" checked={list.includes(name)} onChange={() => toggle(list, set, name)} />{name}</label>)}
+        {all.length === 0 && <p className="text-xs text-gray-400">Tidak ada pilihan.</p>}
+      </div>
+    </fieldset>
+  );
+
+  return (
+    <FormModal title="Mulai stock opname" dirtyValue={[scope, categories, racks, notes]} onClose={() => { if (!busy) onClose(); }} footer={(close) => <>
+      <Button type="button" variant="outline" disabled={busy} onClick={close}>Batal</Button>
+      <Button type="button" disabled={busy} onClick={() => void submit()}>{busy ? 'Memulai...' : 'Mulai'}</Button>
+    </>}>
+      <div role="radiogroup" aria-label="Cakupan" className="space-y-2">
+        {SCOPES.map((s) => (
+          <label key={s.value} className={cn('block min-h-14 cursor-pointer rounded-xl border p-3 has-checked:border-primary has-checked:bg-primary-tint', scope === s.value ? 'border-primary' : 'border-gray-200')}>
+            <input type="radio" name="scope" value={s.value} checked={scope === s.value} onChange={() => setScope(s.value)} className="sr-only" />
+            <span className="block text-sm font-semibold text-gray-900">{s.title}</span>
+            <span className="block text-xs text-gray-500">{s.hint}</span>
+          </label>
+        ))}
+      </div>
+      {scope === 'FILTER' && <div className="mt-3 flex flex-col gap-3 sm:flex-row">{checks('Rak', options.racks, racks, setRacks)}{checks('Kategori', options.categories, categories, setCategories)}</div>}
+      <label className={`${LABEL} mt-3`}>Catatan (boleh kosong)
+        <input type="text" maxLength={500} value={notes} onChange={(e) => setNotes(e.target.value)} className={`${INPUT} mt-1.5`} />
+      </label>
+      {error && <p role="alert" className={`${FORM_ERROR} mt-3`}>{error}</p>}
+    </FormModal>
   );
 }
 

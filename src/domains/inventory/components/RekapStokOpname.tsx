@@ -15,12 +15,11 @@ import { cn } from '@/lib/utils';
 import { pin, rowOpen, TABLE, TD, TH, THEAD, TR } from '@/shared/components/table-styles';
 import ScrollableTable, { STICKY_HEAD_CLASS } from '@/shared/components/ScrollableTable';
 
-const W = { periode: 240, tanggal: 180, auditor: 160 };
+const W = { periode: 240, cakupan: 280, tanggal: 180, auditor: 160 };
 import PageTitle from '@/shared/components/PageTitle';
 import ListToolbar from '@/shared/components/ListToolbar';
+import { opnameScope, opnameTitle } from './stock-opname-common';
 
-
-const BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 
 export default function RekapStokOpname() {
   const pageSize = usePageSize();
@@ -51,7 +50,7 @@ export default function RekapStokOpname() {
     );
     const filteredData = report?.rows ?? [];
 
-    const widths = [W.periode, W.tanggal, W.auditor];
+    const widths = [W.periode, W.cakupan, W.tanggal, W.auditor];
     const P = (i: number, head = false) => pin(widths, i, 1, 0, head);
     const at = (i: number, cls = '', head = false) => ({ className: cn(cls, P(i, head).className), style: P(i, head).style });
 
@@ -63,7 +62,7 @@ export default function RekapStokOpname() {
                 <ListToolbar
                     searchValue={searchQuery}
                     onSearchChange={setSearchQuery}
-                    placeholder="Cari auditor atau nama"
+                    placeholder="Cari cakupan atau catatan"
                     searchLabel="Pencarian"
                 >
                     <DatePicker aria-label="Tanggal opname" value={filterDate} onChange={setFilterDate} />
@@ -83,14 +82,15 @@ export default function RekapStokOpname() {
                         <thead className={`${STICKY_HEAD_CLASS} ${THEAD}`}>
                             <tr>
                                 <SortableTh label="Stock Opname" sortKey="period" sort={sort} onSort={toggle} align="left" {...at(0, TH, true)} />
-                                <SortableTh label="Tanggal" sortKey="createdAt" sort={sort} onSort={toggle} align="left" {...at(1, TH, true)} />
-                                <SortableTh label="Auditor" sortKey="createdBy" sort={sort} onSort={toggle} align="left" {...at(2, TH, true)} />
+                                <th scope="col" {...at(1, TH, true)}>Cakupan</th>
+                                <SortableTh label="Tanggal" sortKey="createdAt" sort={sort} onSort={toggle} align="left" {...at(2, TH, true)} />
+                                <SortableTh label="Auditor" sortKey="createdBy" sort={sort} onSort={toggle} align="left" {...at(3, TH, true)} />
                             </tr>
                         </thead>
                         <tbody>
                             {isLoading ? (
                             <tr>
-                                <td colSpan={3} className="px-4 py-12 text-center text-gray-500">
+                                <td colSpan={4} className="px-4 py-12 text-center text-gray-500">
                                 <div className="flex items-center justify-center gap-2.5">
                                     <Loader2 className="w-5 h-5 animate-spin text-primary" />
                                     <span>Memuat data rekap stok opname...</span>
@@ -99,7 +99,7 @@ export default function RekapStokOpname() {
                             </tr>
                             ) : errorMessage ? (
                             <tr>
-                                <td colSpan={3} className="px-4 py-12 text-center text-red-500">
+                                <td colSpan={4} className="px-4 py-12 text-center text-red-500">
                                 <div className="flex flex-col items-center justify-center gap-2">
                                     <AlertCircle className="w-6 h-6 text-red-500" />
                                     <span className="font-semibold">{errorMessage}</span>
@@ -108,7 +108,7 @@ export default function RekapStokOpname() {
                             </tr>
                             ) : filteredData.length === 0 ? (
                             <tr>
-                                <td colSpan={3} className="px-4 py-14 text-center">
+                                <td colSpan={4} className="px-4 py-14 text-center">
                                     <div className="flex flex-col items-center justify-center gap-2">
                                         <div className="w-12 h-12 rounded-full bg-gray-100 text-gray-400 flex items-center justify-center">
                                             <ClipboardList className="w-6 h-6" />
@@ -121,10 +121,11 @@ export default function RekapStokOpname() {
                         ) : (
                             filteredData.map((item) => (
                             <tr key={item.id} {...rowOpen(() => router.push(`${pathname}/${item.id}`))} className={cn(TR, 'cursor-pointer')}>
-                            <td {...at(0, cn(TD, 'font-medium text-gray-800'))}>Stok Opname {BULAN[item.month - 1]} {item.year}</td>
-                            <td {...at(1, cn(TD, 'text-gray-600'))}>{formatDateTime(item.createdAt)}</td>
-                            <td {...at(2, TD)}>
-                                <StatusBadge tone="gray">User #{item.createdBy}</StatusBadge>
+                            <td {...at(0, cn(TD, 'font-medium text-gray-800'))}>{opnameTitle(item)}</td>
+                            <td {...at(1, cn(TD, 'text-gray-600'))}>{opnameScope(item)}</td>
+                            <td {...at(2, cn(TD, 'text-gray-600'))}>{formatDateTime(item.createdAt)}</td>
+                            <td {...at(3, TD)}>
+                                <StatusBadge tone="gray">{item.createdByName ?? '-'}</StatusBadge>
                             </td>
                             </tr>
                         ))

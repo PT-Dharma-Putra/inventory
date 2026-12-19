@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { installFakeApi, paged } from "@/test/fake-api";
 import { AuthUserProvider } from "@/domains/auth/user-context";
 import { canAccess } from "@/domains/auth/nav";
@@ -7,8 +7,8 @@ import type { AuthUser } from "@/domains/auth/types";
 import GudangDashboard from "./GudangDashboard";
 import StockOpname from "./StockOpname";
 
-const nav = vi.hoisted(() => ({ pathname: "" }));
-vi.mock("next/navigation", () => ({ usePathname: () => nav.pathname, useRouter: () => ({ push: vi.fn() }), useParams: () => ({ id: "7" }) }));
+const nav = vi.hoisted(() => ({ pathname: "", push: vi.fn() }));
+vi.mock("next/navigation", () => ({ usePathname: () => nav.pathname, useRouter: () => ({ push: nav.push }), useParams: () => ({ id: "7" }), useSearchParams: () => new URLSearchParams() }));
 
 const user = (domainCode: string): AuthUser => ({
   id: 1, username: "u", email: "u@x", roleId: 1, roleName: "r", isSuperadmin: false, domainCode,
@@ -34,11 +34,12 @@ describe.each([
     }
   });
 
-  it("Isi opname opens the division route", async () => {
+  it("Opening an OPEN opname goes to the division count route", async () => {
     nav.pathname = `${base}/transaksi/stock-opname`;
-    installFakeApi({ "GET /api/v1/stock-opname": paged([{ id: 7, month: 3, year: 2026, status: "OPEN", progress: { filled: 0, total: 10 }, notes: null, createdBy: 1, createdAt: "2026-03-01T00:00:00Z", lineCount: 0 }]) });
+    installFakeApi({ "GET /api/v1/stock-opname": paged([{ id: 7, month: 3, year: 2026, scope: "ALL", scopeLabel: null, status: "OPEN", progress: { filled: 0, total: 10 }, notes: null, createdBy: 1, createdByName: "Ani", createdAt: "2026-03-01T00:00:00Z", submittedAt: null, reconciliationId: null, lineCount: 0 }]) });
     wrap(<StockOpname />);
-    const href = (await screen.findByRole("link", { name: /Isi Opname/ })).getAttribute("href")!;
+    fireEvent.click((await screen.findByText("Sedang dihitung")).closest("tr")!);
+    const href = nav.push.mock.calls[0][0] as string;
     expect(href).toBe(`${base}/transaksi/stock-opname/isi/7`);
     expect(canAccess(u, href)).toBe(true);
   });

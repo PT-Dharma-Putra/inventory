@@ -266,18 +266,31 @@ export interface OutboundReport {
   filteredSummary?: { bahanBaku: number; wip: number; barangJadi: number };
 }
 
-export type StockOpnameStatus = "OPEN" | "SUBMITTED" | "POSTED";
+export type StockOpnameStatus = "OPEN" | "SUBMITTED" | "CANCELLED";
+export type StockOpnameScope = "ALL" | "MOVED_TODAY" | "FILTER";
+export type StockOpnameLineState = "uncounted" | "counted" | "diff" | "recount";
 
-export interface StockOpnameRow {
+export interface StockOpnameHeader {
   id: number;
+  // Jakarta date the opname was opened.
   month: number;
   year: number;
+  scope: StockOpnameScope;
+  scopeLabel: string | null;
   notes: string | null;
-  status?: StockOpnameStatus;
-  progress?: { filled: number; total: number };
+  status: StockOpnameStatus;
   createdBy: number;
+  createdByName: string | null;
   createdAt: string;
+  submittedAt: string | null;
+  progress: { filled: number; total: number; recount?: number };
+  reconciliationId: number | null;
+}
+
+export interface StockOpnameRow extends StockOpnameHeader {
   lineCount: number;
+  // PPIC only.
+  diffCount?: number;
 }
 
 export interface StockOpnameLine {
@@ -286,18 +299,24 @@ export interface StockOpnameLine {
   itemName: string;
   category: string;
   unit: string;
-  // Null for Gudang: system figures stay hidden from the counting form.
-  systemQty: number | null;
   physicalQty: number | null;
-  difference: number | null;
-  systemPrice: number | null;
-  physicalPrice: number | null;
   note: string | null;
+  countedByName: string | null;
+  countedAt: string | null;
+  recountRequested: boolean;
+  locationCode: string | null;
+  rackName: string | null;
+  photo: { thumb: string; display: string } | null;
+  // PPIC only: the BE leaves these out for everybody else (blind count).
+  systemQty?: number | null;
+  difference?: number | null;
+  systemPrice?: number | null;
+  currentStock?: number | null;
+  movedSinceCount?: boolean;
 }
 
-export interface StockOpnameDetail extends Omit<StockOpnameRow, "lineCount"> {
-  status: StockOpnameStatus;
-  progress: { filled: number; total: number };
+// GET /stock-opname/:id: the header plus every line. Screens read lines page by page from /lines instead.
+export interface StockOpnameDetail extends StockOpnameHeader {
   lines: StockOpnameLine[];
 }
 
@@ -307,31 +326,67 @@ export interface StockOpnameListParams extends SortParams {
   search?: string;
   month?: number;
   year?: number;
+  status?: StockOpnameStatus;
+}
+
+export interface StockOpnameLinesParams {
+  page?: number;
+  pageSize?: number;
+  search?: string;
+  category?: string;
+  rack?: string;
+  state?: StockOpnameLineState;
+  itemId?: number;
+  sortBy?: "location" | "difference";
+  sortDir?: "asc" | "desc";
 }
 
 export interface OpenStockOpnameInput {
-  month: number;
-  year: number;
+  scope: StockOpnameScope;
+  categories?: string[];
+  racks?: string[];
+  notes?: string;
 }
 
-export interface SaveStockOpnameLinesInput {
-  lines: { itemId: number; physicalQty: number | null; note?: string }[];
+export interface SaveStockOpnameLine {
+  itemId: number;
+  physicalQty: number | null;
+  // Omitted keeps the stored note; null clears it.
+  note?: string | null;
+  // One id per count, reused on retry so the BE never snapshots the same count twice.
+  countId?: string;
+  // Overwrite a count somebody else saved.
+  replace?: boolean;
+}
+
+export interface SavedStockOpnameLine {
+  itemId: number;
+  physicalQty: number | null;
+  countedByName: string | null;
+  countedAt: string | null;
+}
+
+export interface SaveStockOpnameLinesResult {
+  saved: SavedStockOpnameLine[];
+  conflicts: SavedStockOpnameLine[];
+  progress: { filled: number; total: number; recount?: number };
 }
 
 export type StockReconciliationStatus = "DRAFT" | "POSTED";
 
 export interface StockReconciliationRow {
   id: number;
+  opnameId: number;
   month: number;
   year: number;
   status: StockReconciliationStatus;
   lineCount?: number;
-  notes?: string | null;
-  createdBy?: number;
-  createdAt?: string;
-  postedBy?: number | null;
-  postedByName?: string | null;
-  postedAt?: string | null;
+  notes: string | null;
+  createdBy: number;
+  createdAt: string;
+  postedBy: number | null;
+  postedByName: string | null;
+  postedAt: string | null;
 }
 
 export interface StockReconciliationLine {
@@ -339,20 +394,23 @@ export interface StockReconciliationLine {
   itemCode: string | null;
   itemName: string;
   unit: string;
-  category: string;
-  systemQty: number | null;
-  physicalQty: number | null;
+  physicalQty: number;
+  unitPrice: number;
+  note: string | null;
+  countedByName: string | null;
+  countedAt: string | null;
+  // Null for Gudang (blind count).
+  reviewedSystemQty: number | null;
   difference: number | null;
-  unitPrice: number | null;
-  reviewedSystemQty?: number | null;
-  note?: string | null;
+  stockBefore: number | null;
+  stockAfter: number | null;
 }
 
 export interface StockReconciliationDetail extends StockReconciliationRow {
   lines: StockReconciliationLine[];
+  // Only on the response of create and post: counted items another opname already superseded.
+  skipped?: { itemId: number; itemCode: string | null; itemName: string }[];
 }
-
-export type StockReconciliationSuggestion = StockReconciliationLine;
 
 export interface StockReconciliationListParams extends SortParams {
   page?: number;
@@ -363,11 +421,10 @@ export interface StockReconciliationListParams extends SortParams {
   status?: StockReconciliationStatus;
 }
 
-export interface SaveStockReconciliationInput {
-  month: number;
-  year: number;
+export interface CreateStockReconciliationInput {
+  opnameId: number;
   notes?: string;
-  lines: { itemId: number; physicalQty: number; reviewedSystemQty?: number; note?: string }[];
+  lines?: { itemId: number; note: string | null }[];
 }
 
 export type MaterialRequestStatus = "PENDING" | "PROSES" | "SELESAI";

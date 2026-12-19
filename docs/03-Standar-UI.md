@@ -132,7 +132,7 @@ Tautan dashboard memakai query ini; daftar membacanya saat dibuka (`useUrlFilter
 | Barang Keluar | Baris dibuka (barang dari daftar); nomor transaksi membuka `DetailSheet`; transaksi satu barang membuka sheet langsung |
 | PO Barang (Purchasing) | Baris dibuka (barang dimuat dari detail PO, tampil juga Diterima); nomor PO membuka sheet |
 | Dokubah (PPIC) | Baris dibuka (bahan dimuat dari detail Dokubah); No. SPK menautkan ke halaman detail (belum ada sheet) |
-| Stock Opname, Pemutihan Stok | Baris dibuka (baris barang dimuat dari detail); periode menautkan ke halaman detail |
+| Stock Opname, Pemutihan Stok | Kartu di bawah sm; klik baris membuka layar hitung (opname berjalan, Gudang) atau halaman detail. Barang dimuat per halaman dari `/stock-opname/:id/lines`, tidak dibuka di daftar |
 | Permintaan Barang (Produksi) | Baris dibuka (barang dimuat dari detail); SPK membuka sheet |
 | Rekap Pembelian (PPIC) | Baris dibuka (barang dari daftar); aksi Lihat Permintaan ke halaman detail. Tampilan Purchasing memuat daftar barang di kolomnya, jadi tetap datar |
 | Daftar Permintaan Pembelian | Antrean persetujuan: klik baris membuka sheet berisi aksi setujui/tolak; ringkasan barang sudah ada di kolom |
@@ -291,3 +291,10 @@ Kolom yang sering diubah satu per satu (misalnya Lokasi di Data barang Gudang) b
 - Placeholder pencarian pendek tetapi menyebut yang bisa dicari ("Cari nama atau email"), tanpa titik-titik di akhir, dan kolom cari cukup lebar (`w-72`) supaya tidak terpotong.
 - Toast dan pesan sukses: "Tersimpan" untuk simpan biasa; hapus, setujui, dan aksi massal menyebut objek dan jumlah ("3 barang dihapus").
 - Label kolom tetap lengkap ("Nama barang"), dan pesan galat tetap lengkap.
+
+## Stock opname dan pemutihan
+
+- Opname bersifat ad hoc: tombol Mulai (izin `stock-opname.open`) memilih cakupan (barang bergerak hari ini, per rak atau kategori, atau semua barang). Beberapa opname boleh berjalan bersamaan.
+- Layar hitung (`stock-opname/isi/[id]`) satu halaman: tabel dari md, kartu di bawahnya, dengan Pindai dan Selesai di bar bawah. Hitung buta: stok sistem, selisih, dan nilainya tidak pernah ditampilkan ke Gudang.
+- Simpan otomatis per barang saat Enter atau blur. Tiap hitungan membawa `countId` yang dipakai ulang saat mengulang. Isian yang belum tersimpan juga disimpan di `localStorage` (kunci pengguna dan opname) dan dicoba lagi saat jaringan kembali. Hitungan orang lain tidak ditimpa tanpa pilihan (`replace`).
+- PPIC memeriksa opname yang dikirim: ringkasan, hanya selisih secara bawaan, Hitung ulang, Buka lagi, dan Setujui. Setujui membuat sekaligus mem-posting pemutihan dengan satu `Idempotency-Key` per percobaan. Daftar pemutihan hanya untuk dilihat; dokumen DRAFT lama masih bisa disetujui.

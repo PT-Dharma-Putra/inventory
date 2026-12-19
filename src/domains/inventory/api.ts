@@ -12,7 +12,10 @@ import type {
   CreateLocationInput,
   CreateOutboundInput,
   OpenStockOpnameInput,
-  SaveStockOpnameLinesInput,
+  SaveStockOpnameLine,
+  SaveStockOpnameLinesResult,
+  StockOpnameLinesParams,
+  CreateStockReconciliationInput,
   ChecklistDokubahDetail,
   ChecklistDokubahInput,
   ChecklistDokubahRow,
@@ -39,13 +42,12 @@ import type {
   RequestReport,
   RequestReportParams,
   StockOpnameDetail,
+  StockOpnameLine,
   StockOpnameListParams,
   StockOpnameRow,
-  SaveStockReconciliationInput,
   StockReconciliationDetail,
   StockReconciliationListParams,
   StockReconciliationRow,
-  StockReconciliationSuggestion,
 
 } from "./types";
 import type { KartuStokData } from '@/domains/inventory/components/KartuStok';
@@ -306,24 +308,41 @@ export function listStockOpname(params?: StockOpnameListParams) {
   return apiClient.get<PaginatedResult<StockOpnameRow>>(`/api/v1/stock-opname${toQuery(params)}`);
 }
 
-export function getStockOpname(id: number) {
+export function getStockOpname(id: number | string) {
   return apiClient.get<StockOpnameDetail>(`/api/v1/stock-opname/${id}`);
 }
 
-export function openStockOpname(input: OpenStockOpnameInput) {
-  return apiClient.post<StockOpnameDetail>("/api/v1/stock-opname", input);
+// Header and progress only (lines is empty), for the count screen.
+export function getStockOpnameHeader(id: number | string) {
+  return apiClient.get<StockOpnameDetail>(`/api/v1/stock-opname/${id}?lines=false`);
 }
 
-export function saveStockOpnameLines(id: number | string, input: SaveStockOpnameLinesInput) {
-  return apiClient.patch<StockOpnameDetail>(`/api/v1/stock-opname/${id}/lines`, input);
+export function listStockOpnameLines(id: number | string, params?: StockOpnameLinesParams) {
+  return apiClient.get<PaginatedResult<StockOpnameLine>>(`/api/v1/stock-opname/${id}/lines${toQuery(params)}`);
 }
 
-export function submitStockOpname(id: number | string) {
-  return apiClient.post<StockOpnameDetail>(`/api/v1/stock-opname/${id}/submit`);
+export function openStockOpname(input: OpenStockOpnameInput, idempotencyKey: string) {
+  return apiClient.post<StockOpnameDetail>("/api/v1/stock-opname", input, { "Idempotency-Key": idempotencyKey });
+}
+
+export function saveStockOpnameLines(id: number | string, lines: SaveStockOpnameLine[]) {
+  return apiClient.patch<SaveStockOpnameLinesResult>(`/api/v1/stock-opname/${id}/lines`, { lines });
+}
+
+export function submitStockOpname(id: number | string, allowUncounted?: boolean) {
+  return apiClient.post<StockOpnameDetail>(`/api/v1/stock-opname/${id}/submit`, allowUncounted ? { allowUncounted } : undefined);
 }
 
 export function reopenStockOpname(id: number | string) {
   return apiClient.post<StockOpnameDetail>(`/api/v1/stock-opname/${id}/reopen`);
+}
+
+export function recountStockOpname(id: number | string, itemIds: number[]) {
+  return apiClient.post<StockOpnameDetail>(`/api/v1/stock-opname/${id}/recount`, { itemIds });
+}
+
+export function cancelStockOpname(id: number | string, reason?: string) {
+  return apiClient.post<StockOpnameDetail>(`/api/v1/stock-opname/${id}/cancel`, reason ? { reason } : undefined);
 }
 
 export function listStockReconciliations(params?: StockReconciliationListParams) {
@@ -334,18 +353,11 @@ export function getStockReconciliation(id: number | string) {
   return apiClient.get<StockReconciliationDetail>(`/api/v1/stock-reconciliations/${id}`);
 }
 
-export function getStockReconciliationSuggestions(params: { month: number; year: number }) {
-  return apiClient.get<StockReconciliationSuggestion[]>(`/api/v1/stock-reconciliations/suggestions${toQuery(params)}`);
-}
-
-export function createStockReconciliation(input: SaveStockReconciliationInput, idempotencyKey: string) {
+export function createStockReconciliation(input: CreateStockReconciliationInput, idempotencyKey: string) {
   return apiClient.post<StockReconciliationDetail>("/api/v1/stock-reconciliations", input, { "Idempotency-Key": idempotencyKey });
 }
 
-export function updateStockReconciliation(id: number | string, input: SaveStockReconciliationInput) {
-  return apiClient.put<StockReconciliationDetail>(`/api/v1/stock-reconciliations/${id}`, input);
-}
-
+// Only for legacy DRAFT documents.
 export function postStockReconciliation(id: number | string, idempotencyKey: string) {
   return apiClient.post<StockReconciliationDetail>(`/api/v1/stock-reconciliations/${id}/post`, undefined, { "Idempotency-Key": idempotencyKey });
 }

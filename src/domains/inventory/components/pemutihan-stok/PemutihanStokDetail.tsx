@@ -5,21 +5,23 @@ import Link from 'next/link';
 import { useParams, usePathname } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
 import { getStockReconciliation, postStockReconciliation } from '@/domains/inventory/api';
-import type { StockReconciliationDetail } from '@/domains/inventory/types';
+import type { StockReconciliationLine } from '@/domains/inventory/types';
+import { diffTone, fmtDiff, fmtJam, fmtQty } from '../stock-opname-common';
 import { ApiError } from '@/shared/lib/api-client';
+import { formatDateTime } from '@/shared/lib/format-date';
+import { randomId } from '@/shared/lib/random-id';
 import { useApiData } from '@/shared/lib/use-api-data';
 import { useCan } from '@/domains/auth/user-context';
-import Modal from '@/shared/components/Modal';
-import ScrollableTable, { STICKY_HEAD_CLASS } from '@/shared/components/ScrollableTable';
-import { KategoriBadge } from '@/domains/inventory/components/data-barang/DataBarangTable';
-import { formatDateTime } from '@/shared/lib/format-date';
+import { confirmAction } from '@/shared/components/ConfirmHost';
+import DataTable from '@/shared/components/DataTable';
+import DetailFields from '@/shared/components/DetailFields';
+import ScrollableTable from '@/shared/components/ScrollableTable';
+import StatusBadge from '@/shared/components/StatusBadge';
+import PageTitle from '@/shared/components/PageTitle';
+import { FORM_ERROR } from '@/shared/components/form-styles';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { TABLE, TD, THEAD, TR } from '@/shared/components/table-styles';
-import PageTitle from '@/shared/components/PageTitle';
-
-const BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
-const fmt = (value: number | null | undefined) => value == null ? '-' : value.toLocaleString('id-ID');
+import { pemutihanDate } from './PemutihanStokList';
 
 export default function PemutihanStokDetail() {
   const { id } = useParams<{ id: string }>();
@@ -27,99 +29,64 @@ export default function PemutihanStokDetail() {
   const base = pathname.startsWith('/dashboard/gudang') ? '/dashboard/gudang' : '/dashboard/ppic';
   const listPath = `${base}/transaksi/pemutihan-stok`;
   const canPost = useCan('stock-reconciliation.post');
-  const canEdit = useCan('stock-reconciliation.create');
-  const { data: fetched, loading, error, reload } = useApiData(
-    () => getStockReconciliation(id),
-    `stock-reconciliation:${id}`,
-    'Gagal memuat pemutihan stok.',
-  );
-  const [posted, setPosted] = useState<StockReconciliationDetail | null>(null);
-  const [confirming, setConfirming] = useState(false);
+  const seesSystem = useCan('stock-reconciliation.create'); // Gudang: BE mengosongkan stok sistem, selisih, dan stok sebelum/sesudah
+  const { data: detail, loading, error, reload } = useApiData(() => getStockReconciliation(id), `stock-reconciliation:${id}`, 'Gagal memuat pemutihan stok.');
   const [posting, setPosting] = useState(false);
   const [postError, setPostError] = useState('');
-  const idempotencyKey = useRef<string | null>(null);
-  const detail = posted ?? fetched;
-  const isGudang = base === '/dashboard/gudang';
+  const key = useRef('');
 
-  if (loading) return <p role="status" className="p-6 text-sm text-gray-500">Memuat pemutihan stok...</p>;
-  if (error) return <div className="p-6"><p role="alert" className="text-sm text-red-600">{error}</p><Link href={listPath} className="mt-4 inline-block text-sm text-blue-600 underline">Kembali ke daftar</Link></div>;
-  if (!detail) return <p role="alert" className="p-6 text-sm text-red-600">Pemutihan tidak ditemukan.</p>;
-  if (isGudang && detail.status === 'DRAFT') return <p role="alert" className="p-6 text-sm text-red-600">Pemutihan belum tersedia untuk divisi Anda.</p>;
+  if (loading && !detail) return <p role="status" className="p-6 text-sm text-gray-500">Memuat pemutihan stok...</p>;
+  if (!detail) return <div className="p-6"><p role="alert" className="text-sm text-red-600">{error || 'Pemutihan tidak ditemukan.'}</p><Link href={listPath} className="mt-4 inline-block text-sm text-blue-600 underline">Kembali ke daftar</Link></div>;
 
-  const handlePost = async () => {
-    if (posting) return;
-    if (!idempotencyKey.current) idempotencyKey.current = crypto.randomUUID();
+  // Hanya untuk dokumen lama yang masih DRAFT; dokumen baru langsung diputihkan saat opname disetujui.
+  const post = async () => {
+    if (posting || !(await confirmAction({ title: 'Setujui pemutihan ini?', description: 'Stok sistem dikoreksi sebesar selisih. Tindakan ini tidak bisa dibatalkan.', confirmLabel: 'Setujui' }))) return;
+    key.current ||= randomId();
     setPosting(true);
     setPostError('');
     try {
-      const result = await postStockReconciliation(detail.id, idempotencyKey.current);
-      setPosted(result);
-      setConfirming(false);
+      await postStockReconciliation(detail.id, key.current);
       reload();
     } catch (err) {
-      setPostError(err instanceof ApiError ? err.message : 'Gagal memposting pemutihan.');
+      setPostError(err instanceof ApiError ? err.message : 'Gagal menyetujui pemutihan.');
     } finally {
       setPosting(false);
     }
   };
 
-  const systemQty = (line: StockReconciliationDetail['lines'][number]) => detail.status === 'DRAFT' ? line.reviewedSystemQty ?? line.systemQty : line.systemQty;
+  const columns = [
+    { key: 'barang', label: 'Barang', render: (l: StockReconciliationLine) => <span className="whitespace-normal"><span className="block font-medium text-gray-900">{l.itemName}</span><span className="font-mono text-xs text-gray-500">{l.itemCode ?? '-'}</span></span> },
+    ...(seesSystem ? [{ key: 'sistem', label: 'Stok sistem saat dihitung', align: 'right' as const, render: (l: StockReconciliationLine) => fmtQty(l.reviewedSystemQty) }] : []),
+    { key: 'fisik', label: 'Fisik', align: 'right' as const, render: (l: StockReconciliationLine) => `${fmtQty(l.physicalQty)} ${l.unit}` },
+    ...(seesSystem ? [
+      { key: 'selisih', label: 'Selisih', align: 'right' as const, render: (l: StockReconciliationLine) => <span className={cn('font-semibold', diffTone(l.difference))}>{fmtDiff(l.difference)}</span> },
+      { key: 'sebelum', label: 'Stok sebelum', align: 'right' as const, render: (l: StockReconciliationLine) => fmtQty(l.stockBefore) },
+      { key: 'sesudah', label: 'Stok sesudah', align: 'right' as const, render: (l: StockReconciliationLine) => fmtQty(l.stockAfter) },
+    ] : []),
+    { key: 'oleh', label: 'Dihitung oleh', render: (l: StockReconciliationLine) => l.countedByName ? `${l.countedByName}, ${fmtJam(l.countedAt)}` : '-' },
+    { key: 'catatan', label: 'Catatan', clamp: true, render: (l: StockReconciliationLine) => l.note ?? '-' },
+  ];
 
   return (
     <div className="pb-10">
-      <Link href={listPath} className="mb-6 inline-flex items-center gap-2 text-sm font-medium text-gray-600 hover:text-gray-900"><ArrowLeft className="h-4 w-4" />Kembali ke Pemutihan Stok</Link>
-      <div className="-mx-4 md:-mx-6 overflow-hidden">
-        <div className="flex flex-wrap items-start justify-between gap-4 px-6 pb-4">
-          <div>
-            <PageTitle title={`Pemutihan stok ${BULAN[detail.month - 1]} ${detail.year}`} />
-            <p className="mt-2 text-sm text-gray-500">Status: <span className="font-semibold text-gray-700">{detail.status === 'POSTED' ? 'Diposting' : 'Draft'}</span></p>
-            {detail.status === 'POSTED' && <p className="mt-1 text-sm text-gray-500">Diposting oleh {detail.postedByName ?? detail.postedBy ?? '-'}{detail.postedAt ? ` · ${formatDateTime(detail.postedAt)}` : ''}</p>}
-            {detail.notes && <p className="mt-2 text-sm text-gray-600">{detail.notes}</p>}
-          </div>
-          {!isGudang && detail.status === 'DRAFT' && (
-            <div className="flex gap-2">
-              {canEdit && <Link href={`${listPath}/${detail.id}/edit`} className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50">Edit Draft</Link>}
-              {canPost && <Button type="button" onClick={() => { setPostError(''); setConfirming(true); }}>Posting Pemutihan</Button>}
-            </div>
-          )}
-        </div>
-        <ScrollableTable ariaLabel="Tabel detail pemutihan stok">
-          <table className={cn(TABLE, 'whitespace-nowrap')}>
-            <thead className={`${STICKY_HEAD_CLASS} ${THEAD}`}>
-              <tr>
-                {['No', 'Kode Barang', 'Nama Barang', 'Kategori', 'Satuan', 'Stok Sistem', 'Jumlah Fisik', 'Selisih', 'Harga Satuan', 'Keterangan'].map((label) => <th key={label} scope="col" className={`px-6 py-3 ${label.startsWith('Stok') || label.startsWith('Jumlah') || label.startsWith('Selisih') || label.startsWith('Harga') ? 'text-right' : ''}`}>{label}</th>)}
-              </tr>
-            </thead>
-            <tbody>
-              {detail.lines.map((line, index) => (
-                <tr key={line.itemId} className={TR}>
-                  <td className={cn(TD, 'text-gray-500')}>{index + 1}</td>
-                  <td className={cn(TD, 'font-mono text-xs text-gray-600')}>{line.itemCode ?? '-'}</td>
-                  <td className={cn(TD, 'font-medium text-gray-800')}>{line.itemName}</td>
-                  <td className={TD}><KategoriBadge category={line.category} /></td>
-                  <td className={cn(TD, 'text-gray-700')}>{line.unit}</td>
-                  <td className={cn(TD, 'text-right text-gray-700')}>{fmt(systemQty(line))}</td>
-                  <td className={cn(TD, 'text-right text-gray-800')}>{fmt(line.physicalQty)}</td>
-                  <td className={`px-6 py-3 text-right font-bold ${line.difference != null && line.difference < 0 ? 'text-red-600' : 'text-gray-700'}`}>{line.difference == null ? '-' : `${line.difference > 0 ? '+' : ''}${line.difference.toLocaleString('id-ID')}`}</td>
-                  <td className={cn(TD, 'text-right text-gray-700')}>{fmt(line.unitPrice)}</td>
-                  <td className={cn(TD, 'whitespace-normal text-gray-700')}>{line.note ?? '-'}</td>
-                </tr>
-              ))}
-              {detail.lines.length === 0 && <tr><td colSpan={10} className="px-6 py-8 text-center text-gray-400">Tidak ada barang pada pemutihan ini.</td></tr>}
-            </tbody>
-          </table>
+      <Link href={listPath} className="mb-6 inline-flex items-center gap-2 px-4 text-sm font-medium text-gray-600 hover:text-gray-900 md:px-6"><ArrowLeft className="h-4 w-4" />Kembali ke Pemutihan Stok</Link>
+      <PageTitle title={`Pemutihan ${pemutihanDate(detail)}`} actions={detail.status === 'DRAFT' && canPost ? <Button type="button" disabled={posting} onClick={() => void post()}>{posting ? 'Memproses...' : 'Setujui'}</Button> : undefined} />
+      <div className="px-4 md:px-6">
+        {postError && <p role="alert" className={FORM_ERROR}>{postError}</p>}
+        <DetailFields items={[
+          ['Status', <StatusBadge key="s" tone={detail.status === 'POSTED' ? 'green' : 'amber'}>{detail.status === 'POSTED' ? 'Sudah diputihkan' : 'Draft (lama)'}</StatusBadge>],
+          ['Opname', <Link key="o" href={`${base}/transaksi/stock-opname/${detail.opnameId}`} className="text-primary hover:underline">Opname #{detail.opnameId}</Link>],
+          ['Disetujui oleh', detail.postedByName],
+          ['Waktu disetujui', detail.postedAt ? formatDateTime(detail.postedAt) : '-'],
+          ['Dibuat', formatDateTime(detail.createdAt)],
+          ['Catatan', detail.notes],
+        ]} />
+      </div>
+      <div className="list-card">
+        <ScrollableTable ariaLabel="Tabel detail pemutihan stok" reserve={40}>
+          <DataTable cards stickyHeader rows={detail.lines} rowKey={(l) => l.itemId} columns={columns} empty="Tidak ada barang pada pemutihan ini." />
         </ScrollableTable>
       </div>
-
-      {confirming && (
-        <Modal title="Posting Pemutihan?" onClose={() => { if (!posting) setConfirming(false); }} footer={<>
-          <Button type="button" disabled={posting} onClick={() => setConfirming(false)} variant="outline">Batal</Button>
-          <Button type="button" disabled={posting} onClick={() => void handlePost()}>{posting ? 'Memposting...' : 'Ya, Posting'}</Button>
-        </>}>
-          <p className="text-sm text-gray-700">Setelah diposting, stok sistem disesuaikan dan seluruh selisih menjadi 0. Tindakan ini tidak bisa dibatalkan.</p>
-          {postError && <p role="alert" className="mt-3 text-sm text-red-600">{postError}</p>}
-        </Modal>
-      )}
     </div>
   );
 }

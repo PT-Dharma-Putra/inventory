@@ -1,86 +1,48 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { fail, installFakeApi, paged, type FakeRequest } from '@/test/fake-api';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { installFakeApi, paged } from '@/test/fake-api';
 import { withUser } from '@/test/as-user';
 import PemutihanStokPpic from './PemutihanStokPpic';
-import PemutihanStokGudang from './PemutihanStokGudang';
 import PemutihanStokDetail from './PemutihanStokDetail';
-import PemutihanStokForm from './PemutihanStokForm';
 
-const nav = vi.hoisted(() => ({ id: undefined as string | undefined, pathname: '/dashboard/ppic/transaksi/pemutihan-stok', push: vi.fn() }));
-vi.mock('next/navigation', () => ({
-  usePathname: () => nav.pathname,
-  useParams: () => ({ id: nav.id }),
-  useRouter: () => ({ push: nav.push }),
-}));
-beforeEach(() => { nav.id = undefined; nav.pathname = '/dashboard/ppic/transaksi/pemutihan-stok'; nav.push.mockClear(); });
+const nav = vi.hoisted(() => ({ id: '5', pathname: '/dashboard/ppic/transaksi/pemutihan-stok/5', push: vi.fn(), confirm: vi.fn(async () => true) }));
+vi.mock('next/navigation', () => ({ usePathname: () => nav.pathname, useParams: () => ({ id: nav.id }), useRouter: () => ({ push: nav.push }) }));
+vi.mock('@/shared/components/ConfirmHost', () => ({ confirmAction: nav.confirm, default: () => null }));
+beforeEach(() => { nav.pathname = '/dashboard/ppic/transaksi/pemutihan-stok/5'; nav.push.mockClear(); });
 
-const row = (id: number, status: 'DRAFT' | 'POSTED') => ({ id, month: 11, year: 2026, status, lineCount: 2 });
-const line = {
-  itemId: 1, itemCode: 'B-1', itemName: 'Triplex', unit: 'lbr', category: 'Lembaran',
-  systemQty: null, physicalQty: 8, difference: -2, unitPrice: 1000, reviewedSystemQty: 10, note: 'rak A',
-};
-const draft = { ...row(5, 'DRAFT'), notes: null, lines: [line] };
-const posted = { ...row(5, 'POSTED'), postedBy: 3, postedByName: 'PPIC', postedAt: '2026-11-26T08:00:00Z', lines: [{ ...line, systemQty: 10, difference: 0 }] };
+const head = { id: 5, opnameId: 7, month: 12, year: 2026, notes: null, createdBy: 1, createdAt: '2026-12-19T05:00:00Z' };
+const line = { itemId: 1, itemCode: 'B-1', itemName: 'Triplex', unit: 'lbr', physicalQty: 8, unitPrice: 1000, note: 'rak A', countedByName: 'Ani', countedAt: '2026-12-19T03:00:00Z', reviewedSystemQty: 10, difference: -2, stockBefore: 10, stockAfter: 8 };
+const posted = { ...head, status: 'POSTED', postedBy: 3, postedByName: 'PPIC', postedAt: '2026-12-19T06:00:00Z', lines: [line] };
 const ppicPerms = ['stock-reconciliation.view', 'stock-reconciliation.create', 'stock-reconciliation.post'];
 
 describe('pemutihan stok', () => {
-  it('PPIC sees draft and posted rows with a create button; Gudang only sees posted rows', async () => {
-    installFakeApi({ 'GET /api/v1/stock-reconciliations': paged([row(5, 'DRAFT'), row(6, 'POSTED')]) });
-    const { unmount } = render(withUser(<PemutihanStokPpic />, ppicPerms));
-    expect(await screen.findByRole('link', { name: /^Buat$/ })).not.toBeNull();
-    expect(screen.getAllByText('Pemutihan November 2026')).toHaveLength(2);
-    expect(screen.getByText('Draft')).not.toBeNull();
-    unmount();
-
-    nav.pathname = '/dashboard/gudang/transaksi/pemutihan-stok';
-    render(withUser(<PemutihanStokGudang />, ['stock-reconciliation.view']));
-    await screen.findByText('Diposting');
-    expect(screen.queryByText('Draft')).toBeNull();
+  it('daftar tanpa tombol buat dan menautkan ke opname', async () => {
+    nav.pathname = '/dashboard/ppic/transaksi/pemutihan-stok';
+    installFakeApi({ 'GET /api/v1/stock-reconciliations': paged([{ ...posted, lineCount: 1 }]) });
+    render(withUser(<PemutihanStokPpic />, ppicPerms));
+    expect(await screen.findByText('Sudah diputihkan')).not.toBeNull();
     expect(screen.queryByRole('link', { name: /^Buat$/ })).toBeNull();
+    expect(screen.getByRole('link', { name: 'Opname #7' }).getAttribute('href')).toBe('/dashboard/ppic/transaksi/stock-opname/7');
   });
 
-  it('creates a draft from suggestions with an Idempotency-Key', async () => {
-    nav.id = undefined;
-    const api = installFakeApi({
-      'GET /api/v1/stock-reconciliations/suggestions': [line],
-      'POST /api/v1/stock-reconciliations': { ...draft, id: 9 },
-    });
-    render(withUser(<PemutihanStokForm />, ppicPerms));
-    fireEvent.click(await screen.findByRole('button', { name: 'Muat Saran' }));
-    expect(await screen.findByLabelText('Jumlah fisik Triplex')).toHaveProperty('value', '8');
-    fireEvent.change(screen.getByLabelText('Jumlah fisik Triplex'), { target: { value: '7' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Simpan Draft' }));
-    await waitFor(() => expect(api.calls('POST /api/v1/stock-reconciliations')).toHaveLength(1));
-    const call = api.calls('POST /api/v1/stock-reconciliations')[0];
-    expect(call.headers.get('Idempotency-Key')).toBeTruthy();
-    expect(call.body).toMatchObject({ lines: [{ itemId: 1, physicalQty: 7, reviewedSystemQty: 10 }] });
-    expect(nav.push).toHaveBeenCalledWith('/dashboard/ppic/transaksi/pemutihan-stok/9');
+  it('detail Gudang menyembunyikan kolom stok sistem, selisih, dan stok sebelum/sesudah', async () => {
+    nav.pathname = '/dashboard/gudang/transaksi/pemutihan-stok/5';
+    installFakeApi({ 'GET /api/v1/stock-reconciliations/5': { ...posted, lines: [{ ...line, reviewedSystemQty: null, difference: null, stockBefore: null, stockAfter: null }] } });
+    render(withUser(<PemutihanStokDetail />, ['stock-reconciliation.view']));
+    await screen.findByText('Triplex');
+    expect(screen.queryByRole('columnheader', { name: /Stok sistem|Selisih|Stok sebelum|Stok sesudah/ })).toBeNull();
+    expect(screen.getByRole('columnheader', { name: 'Fisik' })).not.toBeNull();
   });
 
-  it('shows reviewedSystemQty on a draft and posts once with an Idempotency-Key', async () => {
-    nav.id = '5';
-    nav.pathname = '/dashboard/ppic/transaksi/pemutihan-stok/5';
+  it('detail PPIC menampilkan stok sebelum dan sesudah; DRAFT lama diposting lewat /post', async () => {
     const api = installFakeApi({
-      'GET /api/v1/stock-reconciliations/5': draft,
-      'POST /api/v1/stock-reconciliations/5/post': (req: FakeRequest) => ({ ...posted, key: req.headers.get('Idempotency-Key') }),
+      'GET /api/v1/stock-reconciliations/5': { ...posted, status: 'DRAFT', postedBy: null, postedByName: null, postedAt: null, lines: [{ ...line, stockBefore: null, stockAfter: null }] },
+      'POST /api/v1/stock-reconciliations/5/post': posted,
     });
     render(withUser(<PemutihanStokDetail />, ppicPerms));
-    expect(await screen.findByText('10')).not.toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Posting Pemutihan' }));
-    const dialog = screen.getByRole('dialog');
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Ya, Posting' }));
+    expect(await screen.findByRole('columnheader', { name: 'Stok sebelum' })).not.toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Setujui' }));
     await waitFor(() => expect(api.calls('POST /api/v1/stock-reconciliations/5/post')).toHaveLength(1));
     expect(api.calls('POST /api/v1/stock-reconciliations/5/post')[0].headers.get('Idempotency-Key')).toBeTruthy();
-    expect(await screen.findByText(/Diposting oleh PPIC/)).not.toBeNull();
-  });
-
-  it('Gudang gets a friendly 404 for a draft and cannot post', async () => {
-    nav.id = '5';
-    nav.pathname = '/dashboard/gudang/transaksi/pemutihan-stok/5';
-    installFakeApi({ 'GET /api/v1/stock-reconciliations/5': fail(404, 'Pemutihan tidak ditemukan') });
-    render(withUser(<PemutihanStokDetail />, ['stock-reconciliation.view']));
-    expect(await screen.findByText('Pemutihan tidak ditemukan')).not.toBeNull();
-    expect(screen.queryByRole('button', { name: 'Posting Pemutihan' })).toBeNull();
   });
 });

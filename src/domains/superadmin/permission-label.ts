@@ -50,6 +50,11 @@ const OVERRIDE: Record<string, string> = {
   "item.upload-photo": "Unggah Foto Barang",
   "role-permission.assign": "Atur Hak Akses Role",
   "material-request.update": "Ubah Status Permintaan Material",
+  "stock-opname.open": "Mulai dan Batalkan Stock Opname",
+  "stock-opname.create": "Hitung Stock Opname",
+  "stock-reconciliation.view": "Lihat Pemutihan Stok",
+  "stock-reconciliation.create": "Lihat Stok Sistem dan Periksa Opname",
+  "stock-reconciliation.post": "Setujui Pemutihan Stok",
 };
 
 export const resourceLabel = (resource: string) => RESOURCE[resource] ?? resource;

@@ -1,94 +1,70 @@
-import { describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
-import { installFakeApi, paged, fail } from '@/test/fake-api';
-import { AuthUserProvider } from '@/domains/auth/user-context';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { fail, installFakeApi, paged, type FakeRequest } from '@/test/fake-api';
+import { withUser } from '@/test/as-user';
 import StockOpnameDetail from './StockOpnameDetail';
-import StockOpname from './StockOpname';
-import RekapStokOpname from './RekapStokOpname';
 
-const nav = vi.hoisted(() => ({ pathname: '', id: '7', push: vi.fn() }));
-vi.mock('next/navigation', () => ({ usePathname: () => nav.pathname, useParams: () => ({ id: nav.id }), useRouter: () => ({ push: nav.push }) }));
+const nav = vi.hoisted(() => ({ pathname: '', push: vi.fn(), confirm: vi.fn(async () => true) }));
+vi.mock('next/navigation', () => ({ usePathname: () => nav.pathname, useParams: () => ({ id: '7' }), useRouter: () => ({ push: nav.push }) }));
+vi.mock('@/shared/components/ConfirmHost', () => ({ confirmAction: nav.confirm, default: () => null }));
+beforeEach(() => { nav.push.mockClear(); nav.confirm.mockClear(); });
 
-const row = { id: 7, month: 3, year: 2026, status: 'SUBMITTED', progress: { filled: 1, total: 1 }, createdBy: 1, createdAt: '2026-03-31T00:00:00Z', lineCount: 1, notes: null };
-const detail = { ...row, lines: [{ itemId: 1, itemName: 'Triplex', itemCode: 'BRG-1', category: 'Bahan', unit: 'lbr', systemQty: 10, physicalQty: 8, difference: -2, systemPrice: 1000, physicalPrice: 1000, note: 'Hasil audit' }] };
-const paths = [
-  '/dashboard/gudang/transaksi/stock-opname',
-  '/dashboard/gudang-barang-jadi/transaksi/stock-opname',
-  '/dashboard/gudang/laporan/stock-opname',
-  '/dashboard/gudang-barang-jadi/laporan/stock-opname',
-];
+const line = { itemId: 1, itemCode: 'B-1', itemName: 'Triplex', category: 'Bahan', unit: 'lbr', physicalQty: 8, note: 'Hasil audit', countedByName: 'Ani', countedAt: '2026-12-19T03:00:00Z', recountRequested: false, locationCode: 'A01', rackName: 'A', photo: null, systemQty: 10, difference: -2, systemPrice: 1000, currentStock: 10, movedSinceCount: false };
+const header = { id: 7, month: 12, year: 2026, scope: 'ALL', scopeLabel: null, notes: null, status: 'SUBMITTED', createdBy: 1, createdByName: 'Ani', createdAt: '2026-12-19T02:00:00Z', submittedAt: '2026-12-19T05:00:00Z', progress: { filled: 1, total: 1 }, reconciliationId: null, lines: [line] };
+const ppic = ['stock-opname.view', 'stock-opname.open', 'stock-reconciliation.view', 'stock-reconciliation.create', 'stock-reconciliation.post'];
 
-describe.each(paths)('Stok opname %s', (base) => {
-  it('detail mengarah ke halaman di divisi yang sama dan Download disembunyikan', async () => {
-    nav.pathname = base;
-    installFakeApi({ 'GET /api/v1/stock-opname': paged([row]) });
-    render(base.includes('/laporan/') ? <RekapStokOpname /> : <StockOpname />);
-    if (base.includes('/laporan/')) {
-      fireEvent.click(await screen.findByText('Stok Opname Maret 2026')); // laporan hanya baca: klik baris membuka detail, tanpa kolom Aksi
-      expect(nav.push).toHaveBeenCalledWith(`${base}/7`);
-    } else {
-      expect((await screen.findByRole('link', { name: /Detail/ })).getAttribute('href')).toBe(`${base}/7`);
-    }
-    expect(screen.queryByRole('button', { name: 'Download' })).toBeNull();
-    expect(screen.queryByRole('dialog')).toBeNull();
+const routes = (extra: Record<string, unknown> = {}) => ({ 'GET /api/v1/stock-opname/7': header, 'GET /api/v1/stock-opname/7/lines': paged([line]), ...extra });
+
+describe('detail stok opname', () => {
+  it('Gudang tidak pernah melihat stok sistem atau selisih', async () => {
+    nav.pathname = '/dashboard/gudang/transaksi/stock-opname/7';
+    installFakeApi(routes());
+    render(withUser(<StockOpnameDetail />, ['stock-opname.view']));
+    expect((await screen.findAllByText('Triplex')).length).toBeGreaterThan(0);
+    expect(screen.queryByRole('columnheader', { name: /Stok sistem|Selisih|Nilai selisih/ })).toBeNull();
+    expect(screen.queryByText('Bergerak setelah dihitung')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Setujui' })).toBeNull();
+    expect(screen.queryByText('-2')).toBeNull();
   });
 
-  it('halaman detail menampilkan kolom hasil final dan link kembali ke daftar semula', async () => {
-    nav.id = '7';
-    nav.pathname = `${base}/7`;
-    installFakeApi({ 'GET /api/v1/stock-opname/7': detail });
-    render(<StockOpnameDetail />);
-    expect(await screen.findByText('Triplex')).not.toBeNull();
-    for (const label of ['Jumlah Administrasi', 'Jumlah Fisik', 'Jumlah Selisih', 'Keterangan']) {
-      expect(screen.getByRole('columnheader', { name: label })).not.toBeNull();
-    }
+  it('PPIC: hitung ulang mengirim barang yang dipilih', async () => {
+    nav.pathname = '/dashboard/ppic/transaksi/stock-opname/7';
+    const api = installFakeApi(routes({ 'POST /api/v1/stock-opname/7/recount': { ...header, status: 'OPEN' } }));
+    render(withUser(<StockOpnameDetail />, ppic));
+    expect(await screen.findByRole('columnheader', { name: 'Stok sistem' })).not.toBeNull();
     expect(screen.getByText('-2')).not.toBeNull();
-    expect(screen.getByText('Hasil audit')).not.toBeNull();
-    const nama = screen.getByText('Triplex').closest('td') as HTMLElement;
-    expect(nama.className).toContain('whitespace-normal');
-    expect(nama.className).toContain('break-words');
-    expect(screen.getByRole('columnheader', { name: 'Jumlah Fisik' }).className).toContain('w-24');
-    expect(screen.getByRole('link', { name: 'Kembali ke Stok Opname' }).getAttribute('href')).toBe(base);
-    expect(screen.queryByRole('dialog')).toBeNull();
-  });
-});
-
-describe('Stok opname detail: validasi dan permission', () => {
-  it('menampilkan kegagalan API', async () => {
-    nav.id = '7';
-    installFakeApi({ 'GET /api/v1/stock-opname/7': fail(404, 'Opname tidak ditemukan') });
-    render(<StockOpnameDetail />);
-    expect((await screen.findByRole('alert')).textContent).toBe('Opname tidak ditemukan');
-    expect(screen.queryByRole('table')).toBeNull();
+    fireEvent.click(await screen.findByLabelText('Pilih Triplex'));
+    fireEvent.click(screen.getByRole('button', { name: 'Hitung ulang (1)' }));
+    await waitFor(() => expect(api.calls('POST /api/v1/stock-opname/7/recount')).toHaveLength(1));
+    expect(api.calls('POST /api/v1/stock-opname/7/recount')[0].body).toEqual({ itemIds: [1] });
   });
 
-  it('menolak ID tidak valid', () => {
-    nav.id = 'abc';
-    installFakeApi({});
-    render(<StockOpnameDetail />);
-    expect(screen.getByRole('alert').textContent).toContain('tidak valid');
+  it('PPIC: Setujui memakai satu Idempotency-Key walau diulang dan menampilkan pesan 409 utuh', async () => {
+    nav.pathname = '/dashboard/ppic/transaksi/stock-opname/7';
+    let calls = 0;
+    const api = installFakeApi(routes({
+      'POST /api/v1/stock-reconciliations': (req: FakeRequest) => (++calls === 1 ? fail(409, 'Stok Triplex akan menjadi negatif (-3)') : { id: 12, skipped: [], lines: [], opnameId: 7, body: req.body }),
+    }));
+    render(withUser(<StockOpnameDetail />, ppic));
+    fireEvent.click(await screen.findByRole('button', { name: 'Setujui' }));
+    const dialog = await screen.findByRole('dialog');
+    expect(within(dialog).getByText(/1 barang akan berubah stoknya/)).not.toBeNull();
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Setujui' }));
+    expect((await within(dialog).findByRole('alert')).textContent).toBe('Stok Triplex akan menjadi negatif (-3)');
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Setujui' }));
+    await waitFor(() => expect(nav.push).toHaveBeenCalledWith('/dashboard/ppic/transaksi/pemutihan-stok/12'));
+    const keys = api.calls('POST /api/v1/stock-reconciliations').map((c) => c.headers.get('Idempotency-Key'));
+    expect(keys).toHaveLength(2);
+    expect(keys[0]).toBeTruthy();
+    expect(keys[1]).toBe(keys[0]);
+    expect(api.calls('POST /api/v1/stock-reconciliations')[0].body).toEqual({ opnameId: 7 });
   });
 
-  it('tidak meminta data tanpa izin yang membuka daftar Rekap', () => {
-    nav.id = '7';
-    const api = installFakeApi({ 'GET /api/v1/stock-opname/7': detail });
-    const user = { id: 1, username: 'u', email: 'u@x.id', roleId: 2, roleName: 'Staff', isSuperadmin: false, permissions: [] };
-    render(<AuthUserProvider user={user}><StockOpnameDetail /></AuthUserProvider>);
+  it('menolak ID atau izin yang tidak sesuai', async () => {
+    nav.pathname = '/dashboard/gudang/transaksi/stock-opname/7';
+    const api = installFakeApi(routes());
+    render(withUser(<StockOpnameDetail />, []));
     expect(screen.getByRole('alert').textContent).toContain('tidak punya izin');
     expect(api.calls('GET /api/v1/stock-opname/7')).toHaveLength(0);
-  });
-
-  it.each([
-    ['Purchasing (supplier.create)', 'supplier.create'],
-    ['Purchasing (item.set-price)', 'item.set-price'],
-    ['Keuangan (report.view)', 'report.view'],
-  ])('membuka detail untuk user %s tanpa stock-opname.view', async (_, permission) => {
-    nav.id = '7';
-    const api = installFakeApi({ 'GET /api/v1/stock-opname/7': detail });
-    const user = { id: 1, username: 'u', email: 'u@x.id', roleId: 2, roleName: 'Staff', isSuperadmin: false, permissions: [permission] };
-    const { unmount } = render(<AuthUserProvider user={user}><StockOpnameDetail /></AuthUserProvider>);
-    expect(await screen.findByText('Triplex')).not.toBeNull();
-    expect(api.calls('GET /api/v1/stock-opname/7')).toHaveLength(1);
-    unmount();
   });
 });

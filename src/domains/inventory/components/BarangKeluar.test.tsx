@@ -1405,6 +1405,8 @@ describe('BarangKeluar safety paths', () => {
     await screen.findAllByText('Klien 1');
     fireEvent.change(label('Cari barang keluar'), { target: { value: 'paku' } });
     await waitFor(() => expect(lastQ(api).get('search')).toBe('paku'));
+    // Ekspor nonaktif selama hasil pencarian dimuat.
+    await waitFor(() => expect((screen.getByRole('button', { name: 'Ekspor' }) as HTMLButtonElement).disabled).toBe(false));
     fireEvent.click(screen.getByRole('button', { name: 'Ekspor' }));
     await waitFor(() => expect(exportToExcel).toHaveBeenCalledTimes(1));
     const file = vi.mocked(exportToExcel).mock.calls[0][0];
@@ -1425,6 +1427,8 @@ describe('BarangKeluar safety paths', () => {
     await screen.findAllByText('Klien 1');
     fireEvent.change(label('Cari barang keluar'), { target: { value: 'paku' } });
     await waitFor(() => expect(lastQ(api).get('search')).toBe('paku'));
+    // Ekspor nonaktif selama hasil pencarian dimuat.
+    await waitFor(() => expect((screen.getByRole('button', { name: 'Ekspor' }) as HTMLButtonElement).disabled).toBe(false));
     fireEvent.click(screen.getByRole('button', { name: 'Ekspor' }));
     expect(await screen.findByText('Gagal membuat Excel')).toBeTruthy();
     expect(screen.queryByText('Mengekspor...')).toBeNull();

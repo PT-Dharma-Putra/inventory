@@ -40878,7 +40878,7 @@
           "Stock Opname"
         ],
         "summary": "List stock opnames",
-        "description": "Newest period first. search matches the notes or the code/name of any counted item. Rows carry lineCount, lines are on the detail endpoint.",
+        "description": "Newest first. search matches the notes, the scope label or the code/name of any item in the opname. Rows carry lineCount, progress and reconciliationId (the pemutihan, if any). diffCount (counted lines whose count differs from the system quantity) is only present for PPIC. Lines are on the lines and detail endpoints.",
         "security": [
           {
             "bearerAuth": []
@@ -40943,7 +40943,8 @@
               "type": "string",
               "enum": [
                 "OPEN",
-                "SUBMITTED"
+                "SUBMITTED",
+                "CANCELLED"
               ]
             },
             "required": false,
@@ -41014,6 +41015,18 @@
                               "year": {
                                 "type": "number"
                               },
+                              "scope": {
+                                "type": "string",
+                                "enum": [
+                                  "ALL",
+                                  "MOVED_TODAY",
+                                  "FILTER"
+                                ]
+                              },
+                              "scopeLabel": {
+                                "type": "string",
+                                "nullable": true
+                              },
                               "notes": {
                                 "type": "string",
                                 "nullable": true
@@ -41022,11 +41035,16 @@
                                 "type": "string",
                                 "enum": [
                                   "OPEN",
-                                  "SUBMITTED"
+                                  "SUBMITTED",
+                                  "CANCELLED"
                                 ]
                               },
                               "createdBy": {
                                 "type": "number"
+                              },
+                              "createdByName": {
+                                "type": "string",
+                                "nullable": true
                               },
                               "createdAt": {
                                 "type": "string"
@@ -41039,7 +41057,32 @@
                                 "type": "string",
                                 "nullable": true
                               },
+                              "progress": {
+                                "type": "object",
+                                "properties": {
+                                  "filled": {
+                                    "type": "number"
+                                  },
+                                  "total": {
+                                    "type": "number"
+                                  },
+                                  "recount": {
+                                    "type": "number"
+                                  }
+                                },
+                                "required": [
+                                  "filled",
+                                  "total"
+                                ]
+                              },
+                              "reconciliationId": {
+                                "type": "number",
+                                "nullable": true
+                              },
                               "lineCount": {
+                                "type": "number"
+                              },
+                              "diffCount": {
                                 "type": "number"
                               }
                             },
@@ -41047,12 +41090,17 @@
                               "id",
                               "month",
                               "year",
+                              "scope",
+                              "scopeLabel",
                               "notes",
                               "status",
                               "createdBy",
+                              "createdByName",
                               "createdAt",
                               "submittedBy",
                               "submittedAt",
+                              "progress",
+                              "reconciliationId",
                               "lineCount"
                             ]
                           }
@@ -41242,8 +41290,8 @@
         "tags": [
           "Stock Opname"
         ],
-        "summary": "Open one stock opname period",
-        "description": "PPIC opens exactly one opname per month and year. No stock value changes. Optional Idempotency-Key header (8 to 100 characters) replays the stored answer within 24 hours.",
+        "summary": "Open a stock opname",
+        "description": "Needs stock-opname.open (PPIC and Gudang). scope ALL covers every item, MOVED_TODAY every item with a non-cancelled inbound or outbound dated or created today (Jakarta), FILTER needs categories and/or racks (rackName; both given = AND). 409 when no item matches. Any number of opnames may be open at once. month and year are set by the server. No stock value changes. Optional Idempotency-Key header (8 to 100 characters) replays the stored answer within 24 hours.",
         "security": [
           {
             "bearerAuth": []
@@ -41269,15 +41317,33 @@
               "schema": {
                 "type": "object",
                 "properties": {
-                  "month": {
-                    "type": "integer",
-                    "minimum": 1,
-                    "maximum": 12
+                  "scope": {
+                    "type": "string",
+                    "enum": [
+                      "ALL",
+                      "MOVED_TODAY",
+                      "FILTER"
+                    ]
                   },
-                  "year": {
-                    "type": "integer",
-                    "minimum": 2000,
-                    "maximum": 2100
+                  "categories": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 100
+                    },
+                    "minItems": 1,
+                    "maxItems": 100
+                  },
+                  "racks": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 100
+                    },
+                    "minItems": 1,
+                    "maxItems": 100
                   },
                   "notes": {
                     "type": "string",
@@ -41286,8 +41352,7 @@
                   }
                 },
                 "required": [
-                  "month",
-                  "year"
+                  "scope"
                 ]
               }
             }
@@ -41322,6 +41387,18 @@
                         "year": {
                           "type": "number"
                         },
+                        "scope": {
+                          "type": "string",
+                          "enum": [
+                            "ALL",
+                            "MOVED_TODAY",
+                            "FILTER"
+                          ]
+                        },
+                        "scopeLabel": {
+                          "type": "string",
+                          "nullable": true
+                        },
                         "notes": {
                           "type": "string",
                           "nullable": true
@@ -41330,11 +41407,16 @@
                           "type": "string",
                           "enum": [
                             "OPEN",
-                            "SUBMITTED"
+                            "SUBMITTED",
+                            "CANCELLED"
                           ]
                         },
                         "createdBy": {
                           "type": "number"
+                        },
+                        "createdByName": {
+                          "type": "string",
+                          "nullable": true
                         },
                         "createdAt": {
                           "type": "string"
@@ -41355,6 +41437,9 @@
                             },
                             "total": {
                               "type": "number"
+                            },
+                            "recount": {
+                              "type": "number"
                             }
                           },
                           "required": [
@@ -41362,18 +41447,23 @@
                             "total"
                           ]
                         },
+                        "reconciliationId": {
+                          "type": "number",
+                          "nullable": true
+                        },
                         "lines": {
                           "type": "array",
                           "items": {
                             "type": "object",
                             "properties": {
-                              "id": {
-                                "type": "number"
-                              },
                               "itemId": {
                                 "type": "number"
                               },
                               "itemCode": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "externalCode": {
                                 "type": "string",
                                 "nullable": true
                               },
@@ -41386,11 +41476,53 @@
                               "unit": {
                                 "type": "string"
                               },
-                              "systemQty": {
+                              "locationCode": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "rackName": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "photo": {
+                                "type": "object",
+                                "nullable": true,
+                                "properties": {
+                                  "thumb": {
+                                    "type": "string"
+                                  },
+                                  "display": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "thumb",
+                                  "display"
+                                ]
+                              },
+                              "physicalQty": {
                                 "type": "number",
                                 "nullable": true
                               },
-                              "physicalQty": {
+                              "note": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "countedByName": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "countedAt": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "recountRequested": {
+                                "type": "boolean"
+                              },
+                              "id": {
+                                "type": "number"
+                              },
+                              "systemQty": {
                                 "type": "number",
                                 "nullable": true
                               },
@@ -41407,24 +41539,32 @@
                                 "type": "number",
                                 "nullable": true
                               },
-                              "note": {
-                                "type": "string",
+                              "currentStock": {
+                                "type": "number",
                                 "nullable": true
                               }
                             },
                             "required": [
-                              "id",
                               "itemId",
                               "itemCode",
+                              "externalCode",
                               "itemName",
                               "category",
                               "unit",
-                              "systemQty",
+                              "locationCode",
+                              "rackName",
+                              "photo",
                               "physicalQty",
+                              "note",
+                              "countedByName",
+                              "countedAt",
+                              "recountRequested",
+                              "id",
+                              "systemQty",
                               "difference",
                               "systemPrice",
                               "physicalPrice",
-                              "note"
+                              "currentStock"
                             ]
                           }
                         }
@@ -41433,13 +41573,17 @@
                         "id",
                         "month",
                         "year",
+                        "scope",
+                        "scopeLabel",
                         "notes",
                         "status",
                         "createdBy",
+                        "createdByName",
                         "createdAt",
                         "submittedBy",
                         "submittedAt",
                         "progress",
+                        "reconciliationId",
                         "lines"
                       ]
                     }
@@ -41613,8 +41757,8 @@
         "tags": [
           "Stock Opname"
         ],
-        "summary": "Get one stock opname with its lines",
-        "description": "Detail is reachable with stock-opname.view, report.view, item.set-price, supplier.create, or supplier.update, matching the menus that link here. systemQty, systemPrice, physicalPrice and difference are null for Gudang until PPIC posts the pemutihan. PPIC sees the snapshotted values after submit.",
+        "summary": "Get one stock opname with all its lines",
+        "description": "Detail is reachable with stock-opname.view, report.view, item.set-price, supplier.create, or supplier.update, matching the menus that link here. systemQty, systemPrice, physicalPrice, difference and currentStock are null for roles without stock-reconciliation.create (blind count). lines=false returns the header and progress with an empty lines array; page through GET /{id}/lines instead for large opnames.",
         "security": [
           {
             "bearerAuth": []
@@ -41629,6 +41773,18 @@
             "required": true,
             "name": "id",
             "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ]
+            },
+            "required": false,
+            "name": "lines",
+            "in": "query"
           },
           {
             "$ref": "#/components/parameters/XRequestId"
@@ -41663,6 +41819,18 @@
                         "year": {
                           "type": "number"
                         },
+                        "scope": {
+                          "type": "string",
+                          "enum": [
+                            "ALL",
+                            "MOVED_TODAY",
+                            "FILTER"
+                          ]
+                        },
+                        "scopeLabel": {
+                          "type": "string",
+                          "nullable": true
+                        },
                         "notes": {
                           "type": "string",
                           "nullable": true
@@ -41671,11 +41839,16 @@
                           "type": "string",
                           "enum": [
                             "OPEN",
-                            "SUBMITTED"
+                            "SUBMITTED",
+                            "CANCELLED"
                           ]
                         },
                         "createdBy": {
                           "type": "number"
+                        },
+                        "createdByName": {
+                          "type": "string",
+                          "nullable": true
                         },
                         "createdAt": {
                           "type": "string"
@@ -41696,6 +41869,9 @@
                             },
                             "total": {
                               "type": "number"
+                            },
+                            "recount": {
+                              "type": "number"
                             }
                           },
                           "required": [
@@ -41703,18 +41879,23 @@
                             "total"
                           ]
                         },
+                        "reconciliationId": {
+                          "type": "number",
+                          "nullable": true
+                        },
                         "lines": {
                           "type": "array",
                           "items": {
                             "type": "object",
                             "properties": {
-                              "id": {
-                                "type": "number"
-                              },
                               "itemId": {
                                 "type": "number"
                               },
                               "itemCode": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "externalCode": {
                                 "type": "string",
                                 "nullable": true
                               },
@@ -41727,11 +41908,53 @@
                               "unit": {
                                 "type": "string"
                               },
-                              "systemQty": {
+                              "locationCode": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "rackName": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "photo": {
+                                "type": "object",
+                                "nullable": true,
+                                "properties": {
+                                  "thumb": {
+                                    "type": "string"
+                                  },
+                                  "display": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "thumb",
+                                  "display"
+                                ]
+                              },
+                              "physicalQty": {
                                 "type": "number",
                                 "nullable": true
                               },
-                              "physicalQty": {
+                              "note": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "countedByName": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "countedAt": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "recountRequested": {
+                                "type": "boolean"
+                              },
+                              "id": {
+                                "type": "number"
+                              },
+                              "systemQty": {
                                 "type": "number",
                                 "nullable": true
                               },
@@ -41748,24 +41971,32 @@
                                 "type": "number",
                                 "nullable": true
                               },
-                              "note": {
-                                "type": "string",
+                              "currentStock": {
+                                "type": "number",
                                 "nullable": true
                               }
                             },
                             "required": [
-                              "id",
                               "itemId",
                               "itemCode",
+                              "externalCode",
                               "itemName",
                               "category",
                               "unit",
-                              "systemQty",
+                              "locationCode",
+                              "rackName",
+                              "photo",
                               "physicalQty",
+                              "note",
+                              "countedByName",
+                              "countedAt",
+                              "recountRequested",
+                              "id",
+                              "systemQty",
                               "difference",
                               "systemPrice",
                               "physicalPrice",
-                              "note"
+                              "currentStock"
                             ]
                           }
                         }
@@ -41774,13 +42005,17 @@
                         "id",
                         "month",
                         "year",
+                        "scope",
+                        "scopeLabel",
                         "notes",
                         "status",
                         "createdBy",
+                        "createdByName",
                         "createdAt",
                         "submittedBy",
                         "submittedAt",
                         "progress",
+                        "reconciliationId",
                         "lines"
                       ]
                     }
@@ -41950,12 +42185,447 @@
       }
     },
     "/api/v1/stock-opname/{id}/lines": {
+      "get": {
+        "tags": [
+          "Stock Opname"
+        ],
+        "summary": "Page through the lines of an opname",
+        "description": "Same permissions as the detail. Default order is location code, then item name. state: uncounted, counted, diff (counted with a difference) or recount (PPIC asked for a new count). systemQty, difference, systemPrice, currentStock and movedSinceCount are only returned to PPIC; state=diff and sortBy=difference are 403 for everyone else, so system values cannot leak through a filter or an order.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "example": "1"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "exclusiveMinimum": true,
+              "default": 1
+            },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "exclusiveMinimum": true,
+              "maximum": 100,
+              "default": 50
+            },
+            "required": false,
+            "name": "pageSize",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            },
+            "required": false,
+            "name": "search",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            },
+            "required": false,
+            "name": "category",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 10
+            },
+            "required": false,
+            "name": "rack",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "uncounted",
+                "counted",
+                "diff",
+                "recount"
+              ]
+            },
+            "required": false,
+            "name": "state",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "exclusiveMinimum": true
+            },
+            "required": false,
+            "name": "itemId",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "location",
+                "difference"
+              ],
+              "default": "location"
+            },
+            "required": false,
+            "name": "sortBy",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "default": "asc"
+            },
+            "required": false,
+            "name": "sortDir",
+            "in": "query"
+          },
+          {
+            "$ref": "#/components/parameters/XRequestId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lines page",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "rows": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "itemId": {
+                                "type": "number"
+                              },
+                              "itemCode": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "externalCode": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "itemName": {
+                                "type": "string"
+                              },
+                              "category": {
+                                "type": "string"
+                              },
+                              "unit": {
+                                "type": "string"
+                              },
+                              "locationCode": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "rackName": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "photo": {
+                                "type": "object",
+                                "nullable": true,
+                                "properties": {
+                                  "thumb": {
+                                    "type": "string"
+                                  },
+                                  "display": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "thumb",
+                                  "display"
+                                ]
+                              },
+                              "physicalQty": {
+                                "type": "number",
+                                "nullable": true
+                              },
+                              "note": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "countedByName": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "countedAt": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "recountRequested": {
+                                "type": "boolean"
+                              },
+                              "systemQty": {
+                                "type": "number",
+                                "nullable": true
+                              },
+                              "difference": {
+                                "type": "number",
+                                "nullable": true
+                              },
+                              "systemPrice": {
+                                "type": "number",
+                                "nullable": true
+                              },
+                              "currentStock": {
+                                "type": "number"
+                              },
+                              "movedSinceCount": {
+                                "type": "boolean",
+                                "description": "currentStock differs from systemQty. PPIC only."
+                              }
+                            },
+                            "required": [
+                              "itemId",
+                              "itemCode",
+                              "externalCode",
+                              "itemName",
+                              "category",
+                              "unit",
+                              "locationCode",
+                              "rackName",
+                              "photo",
+                              "physicalQty",
+                              "note",
+                              "countedByName",
+                              "countedAt",
+                              "recountRequested"
+                            ]
+                          }
+                        },
+                        "total": {
+                          "type": "number"
+                        },
+                        "page": {
+                          "type": "number"
+                        },
+                        "pageSize": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "rows",
+                        "total",
+                        "page",
+                        "pageSize"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "message",
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        false
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "description": "Value of X-Request-Id for this request, or a generated one when the caller did not send it"
+                    },
+                    "errors": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "message"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid access token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        false
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "description": "Value of X-Request-Id for this request, or a generated one when the caller did not send it"
+                    },
+                    "errors": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "message"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Authenticated, but not authorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        false
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "description": "Value of X-Request-Id for this request, or a generated one when the caller did not send it"
+                    },
+                    "errors": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "message"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        false
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "description": "Value of X-Request-Id for this request, or a generated one when the caller did not send it"
+                    },
+                    "errors": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "message"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
       "patch": {
         "tags": [
           "Stock Opname"
         ],
         "summary": "Save counted quantities in batches",
-        "description": "Gudang saves a few scanned items at a time while the opname is OPEN. A null physicalQty removes that line. Repeating an item replaces its previous value.",
+        "description": "Up to 500 lines per call, one transaction. Each new count snapshots the item's system stock and price at that moment; the response never contains system values. countId equal to the one stored on the line is a no-op success (safe retry). Same quantity without a new countId only updates the note. A line counted by another user (and not marked for recount) is not written unless replace is true; it is returned under conflicts. physicalQty null clears the count but keeps the line. An item outside the opname's scope is added as a line.",
         "security": [
           {
             "bearerAuth": []
@@ -42002,6 +42672,14 @@
                           "nullable": true,
                           "minLength": 1,
                           "maxLength": 255
+                        },
+                        "countId": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 64
+                        },
+                        "replace": {
+                          "type": "boolean"
                         }
                       },
                       "required": [
@@ -42040,12 +42718,87 @@
                     "data": {
                       "type": "object",
                       "properties": {
-                        "id": {
-                          "type": "number"
+                        "saved": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "itemId": {
+                                "type": "number"
+                              },
+                              "physicalQty": {
+                                "type": "number",
+                                "nullable": true
+                              },
+                              "countedAt": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "countedByName": {
+                                "type": "string",
+                                "nullable": true
+                              }
+                            },
+                            "required": [
+                              "itemId",
+                              "physicalQty",
+                              "countedAt",
+                              "countedByName"
+                            ]
+                          }
+                        },
+                        "conflicts": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "itemId": {
+                                "type": "number"
+                              },
+                              "physicalQty": {
+                                "type": "number",
+                                "nullable": true
+                              },
+                              "countedAt": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "countedByName": {
+                                "type": "string",
+                                "nullable": true
+                              }
+                            },
+                            "required": [
+                              "itemId",
+                              "physicalQty",
+                              "countedAt",
+                              "countedByName"
+                            ]
+                          }
+                        },
+                        "progress": {
+                          "type": "object",
+                          "properties": {
+                            "filled": {
+                              "type": "number"
+                            },
+                            "total": {
+                              "type": "number"
+                            },
+                            "recount": {
+                              "type": "number"
+                            }
+                          },
+                          "required": [
+                            "filled",
+                            "total"
+                          ]
                         }
                       },
                       "required": [
-                        "id"
+                        "saved",
+                        "conflicts",
+                        "progress"
                       ]
                     }
                   },
@@ -42219,7 +42972,7 @@
           "Stock Opname"
         ],
         "summary": "Close the physical count",
-        "description": "Gudang submits after every item has a physical quantity. The live stock and price are snapshotted into the lines, but items.stock is not changed.",
+        "description": "Needs at least one counted line (409 otherwise). Lines still blank are left out of pemutihan; without allowUncounted the call is 409 with their number. Lines recount-requested but not yet recounted count as blank. Snapshots are not renewed; only legacy lines without one get it now.",
         "security": [
           {
             "bearerAuth": []
@@ -42239,6 +42992,21 @@
             "$ref": "#/components/parameters/XRequestId"
           }
         ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "allowUncounted": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "Stock opname submitted",
@@ -42268,6 +43036,18 @@
                         "year": {
                           "type": "number"
                         },
+                        "scope": {
+                          "type": "string",
+                          "enum": [
+                            "ALL",
+                            "MOVED_TODAY",
+                            "FILTER"
+                          ]
+                        },
+                        "scopeLabel": {
+                          "type": "string",
+                          "nullable": true
+                        },
                         "notes": {
                           "type": "string",
                           "nullable": true
@@ -42276,11 +43056,16 @@
                           "type": "string",
                           "enum": [
                             "OPEN",
-                            "SUBMITTED"
+                            "SUBMITTED",
+                            "CANCELLED"
                           ]
                         },
                         "createdBy": {
                           "type": "number"
+                        },
+                        "createdByName": {
+                          "type": "string",
+                          "nullable": true
                         },
                         "createdAt": {
                           "type": "string"
@@ -42301,6 +43086,9 @@
                             },
                             "total": {
                               "type": "number"
+                            },
+                            "recount": {
+                              "type": "number"
                             }
                           },
                           "required": [
@@ -42308,18 +43096,23 @@
                             "total"
                           ]
                         },
+                        "reconciliationId": {
+                          "type": "number",
+                          "nullable": true
+                        },
                         "lines": {
                           "type": "array",
                           "items": {
                             "type": "object",
                             "properties": {
-                              "id": {
-                                "type": "number"
-                              },
                               "itemId": {
                                 "type": "number"
                               },
                               "itemCode": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "externalCode": {
                                 "type": "string",
                                 "nullable": true
                               },
@@ -42332,11 +43125,53 @@
                               "unit": {
                                 "type": "string"
                               },
-                              "systemQty": {
+                              "locationCode": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "rackName": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "photo": {
+                                "type": "object",
+                                "nullable": true,
+                                "properties": {
+                                  "thumb": {
+                                    "type": "string"
+                                  },
+                                  "display": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "thumb",
+                                  "display"
+                                ]
+                              },
+                              "physicalQty": {
                                 "type": "number",
                                 "nullable": true
                               },
-                              "physicalQty": {
+                              "note": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "countedByName": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "countedAt": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "recountRequested": {
+                                "type": "boolean"
+                              },
+                              "id": {
+                                "type": "number"
+                              },
+                              "systemQty": {
                                 "type": "number",
                                 "nullable": true
                               },
@@ -42353,24 +43188,32 @@
                                 "type": "number",
                                 "nullable": true
                               },
-                              "note": {
-                                "type": "string",
+                              "currentStock": {
+                                "type": "number",
                                 "nullable": true
                               }
                             },
                             "required": [
-                              "id",
                               "itemId",
                               "itemCode",
+                              "externalCode",
                               "itemName",
                               "category",
                               "unit",
-                              "systemQty",
+                              "locationCode",
+                              "rackName",
+                              "photo",
                               "physicalQty",
+                              "note",
+                              "countedByName",
+                              "countedAt",
+                              "recountRequested",
+                              "id",
+                              "systemQty",
                               "difference",
                               "systemPrice",
                               "physicalPrice",
-                              "note"
+                              "currentStock"
                             ]
                           }
                         }
@@ -42379,13 +43222,17 @@
                         "id",
                         "month",
                         "year",
+                        "scope",
+                        "scopeLabel",
                         "notes",
                         "status",
                         "createdBy",
+                        "createdByName",
                         "createdAt",
                         "submittedBy",
                         "submittedAt",
                         "progress",
+                        "reconciliationId",
                         "lines"
                       ]
                     }
@@ -42560,7 +43407,7 @@
           "Stock Opname"
         ],
         "summary": "Reopen a submitted opname",
-        "description": "PPIC reopens the count so Gudang can correct lines before pemutihan is posted.",
+        "description": "Needs stock-reconciliation.create (PPIC). Back to OPEN without touching any snapshot. 409 once a pemutihan has been posted.",
         "security": [
           {
             "bearerAuth": []
@@ -42609,6 +43456,18 @@
                         "year": {
                           "type": "number"
                         },
+                        "scope": {
+                          "type": "string",
+                          "enum": [
+                            "ALL",
+                            "MOVED_TODAY",
+                            "FILTER"
+                          ]
+                        },
+                        "scopeLabel": {
+                          "type": "string",
+                          "nullable": true
+                        },
                         "notes": {
                           "type": "string",
                           "nullable": true
@@ -42617,11 +43476,16 @@
                           "type": "string",
                           "enum": [
                             "OPEN",
-                            "SUBMITTED"
+                            "SUBMITTED",
+                            "CANCELLED"
                           ]
                         },
                         "createdBy": {
                           "type": "number"
+                        },
+                        "createdByName": {
+                          "type": "string",
+                          "nullable": true
                         },
                         "createdAt": {
                           "type": "string"
@@ -42642,6 +43506,9 @@
                             },
                             "total": {
                               "type": "number"
+                            },
+                            "recount": {
+                              "type": "number"
                             }
                           },
                           "required": [
@@ -42649,18 +43516,23 @@
                             "total"
                           ]
                         },
+                        "reconciliationId": {
+                          "type": "number",
+                          "nullable": true
+                        },
                         "lines": {
                           "type": "array",
                           "items": {
                             "type": "object",
                             "properties": {
-                              "id": {
-                                "type": "number"
-                              },
                               "itemId": {
                                 "type": "number"
                               },
                               "itemCode": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "externalCode": {
                                 "type": "string",
                                 "nullable": true
                               },
@@ -42673,11 +43545,53 @@
                               "unit": {
                                 "type": "string"
                               },
-                              "systemQty": {
+                              "locationCode": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "rackName": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "photo": {
+                                "type": "object",
+                                "nullable": true,
+                                "properties": {
+                                  "thumb": {
+                                    "type": "string"
+                                  },
+                                  "display": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "thumb",
+                                  "display"
+                                ]
+                              },
+                              "physicalQty": {
                                 "type": "number",
                                 "nullable": true
                               },
-                              "physicalQty": {
+                              "note": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "countedByName": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "countedAt": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "recountRequested": {
+                                "type": "boolean"
+                              },
+                              "id": {
+                                "type": "number"
+                              },
+                              "systemQty": {
                                 "type": "number",
                                 "nullable": true
                               },
@@ -42694,24 +43608,32 @@
                                 "type": "number",
                                 "nullable": true
                               },
-                              "note": {
-                                "type": "string",
+                              "currentStock": {
+                                "type": "number",
                                 "nullable": true
                               }
                             },
                             "required": [
-                              "id",
                               "itemId",
                               "itemCode",
+                              "externalCode",
                               "itemName",
                               "category",
                               "unit",
-                              "systemQty",
+                              "locationCode",
+                              "rackName",
+                              "photo",
                               "physicalQty",
+                              "note",
+                              "countedByName",
+                              "countedAt",
+                              "recountRequested",
+                              "id",
+                              "systemQty",
                               "difference",
                               "systemPrice",
                               "physicalPrice",
-                              "note"
+                              "currentStock"
                             ]
                           }
                         }
@@ -42720,13 +43642,898 @@
                         "id",
                         "month",
                         "year",
+                        "scope",
+                        "scopeLabel",
                         "notes",
                         "status",
                         "createdBy",
+                        "createdByName",
                         "createdAt",
                         "submittedBy",
                         "submittedAt",
                         "progress",
+                        "reconciliationId",
+                        "lines"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "message",
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        false
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "description": "Value of X-Request-Id for this request, or a generated one when the caller did not send it"
+                    },
+                    "errors": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "message"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid access token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        false
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "description": "Value of X-Request-Id for this request, or a generated one when the caller did not send it"
+                    },
+                    "errors": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "message"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Authenticated, but not authorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        false
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "description": "Value of X-Request-Id for this request, or a generated one when the caller did not send it"
+                    },
+                    "errors": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "message"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        false
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "description": "Value of X-Request-Id for this request, or a generated one when the caller did not send it"
+                    },
+                    "errors": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "message"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/stock-opname/{id}/recount": {
+      "post": {
+        "tags": [
+          "Stock Opname"
+        ],
+        "summary": "Ask for a recount of some lines",
+        "description": "Needs stock-reconciliation.create (PPIC). Only for a SUBMITTED opname that is not posted yet. The given lines are marked recountRequested (old values stay for the trail but no longer count as filled), the opname goes back to OPEN and the people who counted and submitted are notified. Other lines keep their snapshot.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "example": "1"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "$ref": "#/components/parameters/XRequestId"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "itemIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "exclusiveMinimum": true
+                    },
+                    "minItems": 1,
+                    "maxItems": 500
+                  }
+                },
+                "required": [
+                  "itemIds"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Recount requested",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "number"
+                        },
+                        "month": {
+                          "type": "number"
+                        },
+                        "year": {
+                          "type": "number"
+                        },
+                        "scope": {
+                          "type": "string",
+                          "enum": [
+                            "ALL",
+                            "MOVED_TODAY",
+                            "FILTER"
+                          ]
+                        },
+                        "scopeLabel": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "notes": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "OPEN",
+                            "SUBMITTED",
+                            "CANCELLED"
+                          ]
+                        },
+                        "createdBy": {
+                          "type": "number"
+                        },
+                        "createdByName": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "createdAt": {
+                          "type": "string"
+                        },
+                        "submittedBy": {
+                          "type": "number",
+                          "nullable": true
+                        },
+                        "submittedAt": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "progress": {
+                          "type": "object",
+                          "properties": {
+                            "filled": {
+                              "type": "number"
+                            },
+                            "total": {
+                              "type": "number"
+                            },
+                            "recount": {
+                              "type": "number"
+                            }
+                          },
+                          "required": [
+                            "filled",
+                            "total"
+                          ]
+                        },
+                        "reconciliationId": {
+                          "type": "number",
+                          "nullable": true
+                        },
+                        "lines": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "itemId": {
+                                "type": "number"
+                              },
+                              "itemCode": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "externalCode": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "itemName": {
+                                "type": "string"
+                              },
+                              "category": {
+                                "type": "string"
+                              },
+                              "unit": {
+                                "type": "string"
+                              },
+                              "locationCode": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "rackName": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "photo": {
+                                "type": "object",
+                                "nullable": true,
+                                "properties": {
+                                  "thumb": {
+                                    "type": "string"
+                                  },
+                                  "display": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "thumb",
+                                  "display"
+                                ]
+                              },
+                              "physicalQty": {
+                                "type": "number",
+                                "nullable": true
+                              },
+                              "note": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "countedByName": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "countedAt": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "recountRequested": {
+                                "type": "boolean"
+                              },
+                              "id": {
+                                "type": "number"
+                              },
+                              "systemQty": {
+                                "type": "number",
+                                "nullable": true
+                              },
+                              "difference": {
+                                "type": "number",
+                                "nullable": true,
+                                "description": "physicalQty minus systemQty"
+                              },
+                              "systemPrice": {
+                                "type": "number",
+                                "nullable": true
+                              },
+                              "physicalPrice": {
+                                "type": "number",
+                                "nullable": true
+                              },
+                              "currentStock": {
+                                "type": "number",
+                                "nullable": true
+                              }
+                            },
+                            "required": [
+                              "itemId",
+                              "itemCode",
+                              "externalCode",
+                              "itemName",
+                              "category",
+                              "unit",
+                              "locationCode",
+                              "rackName",
+                              "photo",
+                              "physicalQty",
+                              "note",
+                              "countedByName",
+                              "countedAt",
+                              "recountRequested",
+                              "id",
+                              "systemQty",
+                              "difference",
+                              "systemPrice",
+                              "physicalPrice",
+                              "currentStock"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "month",
+                        "year",
+                        "scope",
+                        "scopeLabel",
+                        "notes",
+                        "status",
+                        "createdBy",
+                        "createdByName",
+                        "createdAt",
+                        "submittedBy",
+                        "submittedAt",
+                        "progress",
+                        "reconciliationId",
+                        "lines"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "message",
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        false
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "description": "Value of X-Request-Id for this request, or a generated one when the caller did not send it"
+                    },
+                    "errors": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "message"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid access token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        false
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "description": "Value of X-Request-Id for this request, or a generated one when the caller did not send it"
+                    },
+                    "errors": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "message"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Authenticated, but not authorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        false
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "description": "Value of X-Request-Id for this request, or a generated one when the caller did not send it"
+                    },
+                    "errors": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "message"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        false
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "description": "Value of X-Request-Id for this request, or a generated one when the caller did not send it"
+                    },
+                    "errors": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "message"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/stock-opname/{id}/cancel": {
+      "post": {
+        "tags": [
+          "Stock Opname"
+        ],
+        "summary": "Cancel an opname",
+        "description": "Needs stock-opname.open. Allowed from OPEN or SUBMITTED, never once a pemutihan exists. The reason goes to the audit log.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "example": "1"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "$ref": "#/components/parameters/XRequestId"
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "reason": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 255
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Stock opname cancelled",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "number"
+                        },
+                        "month": {
+                          "type": "number"
+                        },
+                        "year": {
+                          "type": "number"
+                        },
+                        "scope": {
+                          "type": "string",
+                          "enum": [
+                            "ALL",
+                            "MOVED_TODAY",
+                            "FILTER"
+                          ]
+                        },
+                        "scopeLabel": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "notes": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "OPEN",
+                            "SUBMITTED",
+                            "CANCELLED"
+                          ]
+                        },
+                        "createdBy": {
+                          "type": "number"
+                        },
+                        "createdByName": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "createdAt": {
+                          "type": "string"
+                        },
+                        "submittedBy": {
+                          "type": "number",
+                          "nullable": true
+                        },
+                        "submittedAt": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "progress": {
+                          "type": "object",
+                          "properties": {
+                            "filled": {
+                              "type": "number"
+                            },
+                            "total": {
+                              "type": "number"
+                            },
+                            "recount": {
+                              "type": "number"
+                            }
+                          },
+                          "required": [
+                            "filled",
+                            "total"
+                          ]
+                        },
+                        "reconciliationId": {
+                          "type": "number",
+                          "nullable": true
+                        },
+                        "lines": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "itemId": {
+                                "type": "number"
+                              },
+                              "itemCode": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "externalCode": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "itemName": {
+                                "type": "string"
+                              },
+                              "category": {
+                                "type": "string"
+                              },
+                              "unit": {
+                                "type": "string"
+                              },
+                              "locationCode": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "rackName": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "photo": {
+                                "type": "object",
+                                "nullable": true,
+                                "properties": {
+                                  "thumb": {
+                                    "type": "string"
+                                  },
+                                  "display": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "thumb",
+                                  "display"
+                                ]
+                              },
+                              "physicalQty": {
+                                "type": "number",
+                                "nullable": true
+                              },
+                              "note": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "countedByName": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "countedAt": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "recountRequested": {
+                                "type": "boolean"
+                              },
+                              "id": {
+                                "type": "number"
+                              },
+                              "systemQty": {
+                                "type": "number",
+                                "nullable": true
+                              },
+                              "difference": {
+                                "type": "number",
+                                "nullable": true,
+                                "description": "physicalQty minus systemQty"
+                              },
+                              "systemPrice": {
+                                "type": "number",
+                                "nullable": true
+                              },
+                              "physicalPrice": {
+                                "type": "number",
+                                "nullable": true
+                              },
+                              "currentStock": {
+                                "type": "number",
+                                "nullable": true
+                              }
+                            },
+                            "required": [
+                              "itemId",
+                              "itemCode",
+                              "externalCode",
+                              "itemName",
+                              "category",
+                              "unit",
+                              "locationCode",
+                              "rackName",
+                              "photo",
+                              "physicalQty",
+                              "note",
+                              "countedByName",
+                              "countedAt",
+                              "recountRequested",
+                              "id",
+                              "systemQty",
+                              "difference",
+                              "systemPrice",
+                              "physicalPrice",
+                              "currentStock"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "month",
+                        "year",
+                        "scope",
+                        "scopeLabel",
+                        "notes",
+                        "status",
+                        "createdBy",
+                        "createdByName",
+                        "createdAt",
+                        "submittedBy",
+                        "submittedAt",
+                        "progress",
+                        "reconciliationId",
                         "lines"
                       ]
                     }
@@ -43249,8 +45056,8 @@
         "tags": [
           "Stock Reconciliation"
         ],
-        "summary": "Create a write-off draft from a submitted opname",
-        "description": "Identify the opname with either opnameId or month+year (the period is unique). lines is optional; when sent it must cover every active item and only physicalQty and note may differ from the count. An item absent from the count must first be reviewed through GET /stock-reconciliations/suggestions, and its line must carry reviewedSystemQty copied from the suggestion the caller saw; 409 when that baseline does not match the current snapshot, the item was never reviewed, or its stock changed since review. Without lines the counted quantities are used. Optional Idempotency-Key replays the stored answer within 24 hours.",
+        "summary": "Write off a submitted opname (create and post)",
+        "description": "Needs stock-reconciliation.create and stock-reconciliation.post. One call creates the document and posts it. Every counted line of the opname is applied as a difference: physicalQty minus the system stock when it was counted, so transactions after the count are kept. Lines with a zero difference are stored without a stock write; stockBefore and stockAfter record the real stock. lines may only carry a note per counted item. An item with a newer count in another non-cancelled opname is skipped (returned in skipped); 409 if all are. 409 also when the opname is not submitted, already written off, or a difference would take an item below 0 (the message names the items; ask for a recount). Optional Idempotency-Key replays the stored answer within 24 hours.",
         "security": [
           {
             "bearerAuth": []
@@ -43277,16 +45084,6 @@
               "schema": {
                 "type": "object",
                 "properties": {
-                  "month": {
-                    "type": "integer",
-                    "minimum": 1,
-                    "maximum": 12
-                  },
-                  "year": {
-                    "type": "integer",
-                    "minimum": 2000,
-                    "maximum": 2100
-                  },
                   "opnameId": {
                     "type": "integer",
                     "minimum": 0,
@@ -43307,16 +45104,6 @@
                           "minimum": 0,
                           "exclusiveMinimum": true
                         },
-                        "physicalQty": {
-                          "type": "number",
-                          "minimum": 0,
-                          "maximum": 1000000
-                        },
-                        "reviewedSystemQty": {
-                          "type": "number",
-                          "minimum": 0,
-                          "maximum": 1000000
-                        },
                         "note": {
                           "type": "string",
                           "nullable": true,
@@ -43325,20 +45112,22 @@
                         }
                       },
                       "required": [
-                        "itemId",
-                        "physicalQty"
+                        "itemId"
                       ]
                     },
                     "minItems": 1
                   }
-                }
+                },
+                "required": [
+                  "opnameId"
+                ]
               }
             }
           }
         },
         "responses": {
           "201": {
-            "description": "Draft created",
+            "description": "Write-off posted",
             "content": {
               "application/json": {
                 "schema": {
@@ -43421,24 +45210,38 @@
                               "reviewedSystemQty": {
                                 "type": "number",
                                 "nullable": true,
-                                "description": "Stock snapshot from the submitted opname. Null for Gudang."
-                              },
-                              "systemQty": {
-                                "type": "number",
-                                "nullable": true,
-                                "description": "Null in DRAFT; equals physicalQty after posting."
+                                "description": "System stock when the line was counted. Null for Gudang."
                               },
                               "physicalQty": {
                                 "type": "number"
+                              },
+                              "stockBefore": {
+                                "type": "number",
+                                "nullable": true,
+                                "description": "Real stock just before posting. Null for Gudang, drafts and older documents."
+                              },
+                              "stockAfter": {
+                                "type": "number",
+                                "nullable": true,
+                                "description": "Real stock just after posting. Null for Gudang, drafts and older documents."
                               },
                               "unitPrice": {
                                 "type": "number"
                               },
                               "difference": {
                                 "type": "number",
-                                "description": "physicalQty minus effective systemQty"
+                                "nullable": true,
+                                "description": "physicalQty minus reviewedSystemQty, the amount applied to stock. Stays after posting. Null for Gudang."
                               },
                               "note": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "countedByName": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "countedAt": {
                                 "type": "string",
                                 "nullable": true
                               }
@@ -43450,13 +45253,39 @@
                               "itemName",
                               "unit",
                               "reviewedSystemQty",
-                              "systemQty",
                               "physicalQty",
+                              "stockBefore",
+                              "stockAfter",
                               "unitPrice",
                               "difference",
-                              "note"
+                              "note",
+                              "countedByName",
+                              "countedAt"
                             ]
                           }
+                        },
+                        "skipped": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "itemId": {
+                                "type": "number"
+                              },
+                              "itemCode": {
+                                "type": "string"
+                              },
+                              "itemName": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "itemId",
+                              "itemCode",
+                              "itemName"
+                            ]
+                          },
+                          "description": "Counted items left out because another opname holds a newer count of the same item"
                         }
                       },
                       "required": [
@@ -43471,298 +45300,9 @@
                         "postedBy",
                         "postedByName",
                         "postedAt",
-                        "lines"
+                        "lines",
+                        "skipped"
                       ]
-                    }
-                  },
-                  "required": [
-                    "success",
-                    "message",
-                    "data"
-                  ]
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Validation failed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "success": {
-                      "type": "boolean",
-                      "enum": [
-                        false
-                      ]
-                    },
-                    "message": {
-                      "type": "string"
-                    },
-                    "requestId": {
-                      "type": "string",
-                      "description": "Value of X-Request-Id for this request, or a generated one when the caller did not send it"
-                    },
-                    "errors": {
-                      "type": "object",
-                      "additionalProperties": {
-                        "type": "array",
-                        "items": {
-                          "type": "string"
-                        }
-                      }
-                    }
-                  },
-                  "required": [
-                    "success",
-                    "message"
-                  ]
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Missing or invalid access token",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "success": {
-                      "type": "boolean",
-                      "enum": [
-                        false
-                      ]
-                    },
-                    "message": {
-                      "type": "string"
-                    },
-                    "requestId": {
-                      "type": "string",
-                      "description": "Value of X-Request-Id for this request, or a generated one when the caller did not send it"
-                    },
-                    "errors": {
-                      "type": "object",
-                      "additionalProperties": {
-                        "type": "array",
-                        "items": {
-                          "type": "string"
-                        }
-                      }
-                    }
-                  },
-                  "required": [
-                    "success",
-                    "message"
-                  ]
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Authenticated, but not authorized",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "success": {
-                      "type": "boolean",
-                      "enum": [
-                        false
-                      ]
-                    },
-                    "message": {
-                      "type": "string"
-                    },
-                    "requestId": {
-                      "type": "string",
-                      "description": "Value of X-Request-Id for this request, or a generated one when the caller did not send it"
-                    },
-                    "errors": {
-                      "type": "object",
-                      "additionalProperties": {
-                        "type": "array",
-                        "items": {
-                          "type": "string"
-                        }
-                      }
-                    }
-                  },
-                  "required": [
-                    "success",
-                    "message"
-                  ]
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "success": {
-                      "type": "boolean",
-                      "enum": [
-                        false
-                      ]
-                    },
-                    "message": {
-                      "type": "string"
-                    },
-                    "requestId": {
-                      "type": "string",
-                      "description": "Value of X-Request-Id for this request, or a generated one when the caller did not send it"
-                    },
-                    "errors": {
-                      "type": "object",
-                      "additionalProperties": {
-                        "type": "array",
-                        "items": {
-                          "type": "string"
-                        }
-                      }
-                    }
-                  },
-                  "required": [
-                    "success",
-                    "message"
-                  ]
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Opname not submitted, stale review baseline, stock changed, unreviewed item, or draft already exists"
-          }
-        }
-      }
-    },
-    "/api/v1/stock-reconciliations/suggestions": {
-      "get": {
-        "tags": [
-          "Stock Reconciliation"
-        ],
-        "summary": "Prefill a write-off from a submitted opname",
-        "description": "Returns the submitted opname lines with item display fields, followed by items created after the count (physicalQty null). issue marks a MISSING item or a STOCK_CHANGED snapshot. Reading the suggestions stores a per-reviewer stock/price snapshot for those new items; POST /stock-reconciliations uses that snapshot and rejects an unreviewed item or stock that changed since review. The opname id is returned by POST /stock-reconciliations.",
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "parameters": [
-          {
-            "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 12
-            },
-            "required": true,
-            "name": "month",
-            "in": "query"
-          },
-          {
-            "schema": {
-              "type": "integer",
-              "minimum": 2000,
-              "maximum": 2100
-            },
-            "required": true,
-            "name": "year",
-            "in": "query"
-          },
-          {
-            "$ref": "#/components/parameters/XRequestId"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Suggested lines",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "success": {
-                      "type": "boolean",
-                      "enum": [
-                        true
-                      ]
-                    },
-                    "message": {
-                      "type": "string"
-                    },
-                    "data": {
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "properties": {
-                          "itemId": {
-                            "type": "number"
-                          },
-                          "itemCode": {
-                            "type": "string",
-                            "nullable": true
-                          },
-                          "itemName": {
-                            "type": "string"
-                          },
-                          "unit": {
-                            "type": "string"
-                          },
-                          "category": {
-                            "type": "string"
-                          },
-                          "systemQty": {
-                            "type": "number",
-                            "nullable": true
-                          },
-                          "physicalQty": {
-                            "type": "number",
-                            "nullable": true
-                          },
-                          "difference": {
-                            "type": "number",
-                            "nullable": true
-                          },
-                          "unitPrice": {
-                            "type": "number",
-                            "nullable": true
-                          },
-                          "reviewedSystemQty": {
-                            "type": "number",
-                            "nullable": true
-                          },
-                          "note": {
-                            "type": "string",
-                            "nullable": true
-                          },
-                          "issue": {
-                            "type": "string",
-                            "enum": [
-                              "MISSING",
-                              "STOCK_CHANGED"
-                            ]
-                          }
-                        },
-                        "required": [
-                          "itemId",
-                          "itemCode",
-                          "itemName",
-                          "unit",
-                          "category",
-                          "systemQty",
-                          "physicalQty",
-                          "difference",
-                          "unitPrice",
-                          "reviewedSystemQty",
-                          "note"
-                        ]
-                      }
                     }
                   },
                   "required": [
@@ -44040,24 +45580,38 @@
                               "reviewedSystemQty": {
                                 "type": "number",
                                 "nullable": true,
-                                "description": "Stock snapshot from the submitted opname. Null for Gudang."
-                              },
-                              "systemQty": {
-                                "type": "number",
-                                "nullable": true,
-                                "description": "Null in DRAFT; equals physicalQty after posting."
+                                "description": "System stock when the line was counted. Null for Gudang."
                               },
                               "physicalQty": {
                                 "type": "number"
+                              },
+                              "stockBefore": {
+                                "type": "number",
+                                "nullable": true,
+                                "description": "Real stock just before posting. Null for Gudang, drafts and older documents."
+                              },
+                              "stockAfter": {
+                                "type": "number",
+                                "nullable": true,
+                                "description": "Real stock just after posting. Null for Gudang, drafts and older documents."
                               },
                               "unitPrice": {
                                 "type": "number"
                               },
                               "difference": {
                                 "type": "number",
-                                "description": "physicalQty minus effective systemQty"
+                                "nullable": true,
+                                "description": "physicalQty minus reviewedSystemQty, the amount applied to stock. Stays after posting. Null for Gudang."
                               },
                               "note": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "countedByName": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "countedAt": {
                                 "type": "string",
                                 "nullable": true
                               }
@@ -44069,11 +45623,14 @@
                               "itemName",
                               "unit",
                               "reviewedSystemQty",
-                              "systemQty",
                               "physicalQty",
+                              "stockBefore",
+                              "stockAfter",
                               "unitPrice",
                               "difference",
-                              "note"
+                              "note",
+                              "countedByName",
+                              "countedAt"
                             ]
                           }
                         }
@@ -44254,399 +45811,6 @@
                 }
               }
             }
-          }
-        }
-      },
-      "put": {
-        "tags": [
-          "Stock Reconciliation"
-        ],
-        "summary": "Edit a write-off draft after review",
-        "description": "The line set must match the document; only quantities and notes change. month and year are accepted for the FE form and, when sent, must match the document.",
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "parameters": [
-          {
-            "schema": {
-              "type": "string",
-              "example": "1"
-            },
-            "required": true,
-            "name": "id",
-            "in": "path"
-          },
-          {
-            "$ref": "#/components/parameters/XRequestId"
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "month": {
-                    "type": "integer",
-                    "minimum": 1,
-                    "maximum": 12
-                  },
-                  "year": {
-                    "type": "integer",
-                    "minimum": 2000,
-                    "maximum": 2100
-                  },
-                  "notes": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 500
-                  },
-                  "lines": {
-                    "type": "array",
-                    "items": {
-                      "type": "object",
-                      "properties": {
-                        "itemId": {
-                          "type": "integer",
-                          "minimum": 0,
-                          "exclusiveMinimum": true
-                        },
-                        "physicalQty": {
-                          "type": "number",
-                          "minimum": 0,
-                          "maximum": 1000000
-                        },
-                        "reviewedSystemQty": {
-                          "type": "number",
-                          "minimum": 0,
-                          "maximum": 1000000
-                        },
-                        "note": {
-                          "type": "string",
-                          "nullable": true,
-                          "minLength": 1,
-                          "maxLength": 255
-                        }
-                      },
-                      "required": [
-                        "itemId",
-                        "physicalQty"
-                      ]
-                    },
-                    "minItems": 1
-                  }
-                },
-                "required": [
-                  "lines"
-                ]
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Draft updated",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "success": {
-                      "type": "boolean",
-                      "enum": [
-                        true
-                      ]
-                    },
-                    "message": {
-                      "type": "string"
-                    },
-                    "data": {
-                      "type": "object",
-                      "properties": {
-                        "id": {
-                          "type": "number"
-                        },
-                        "opnameId": {
-                          "type": "number"
-                        },
-                        "month": {
-                          "type": "number"
-                        },
-                        "year": {
-                          "type": "number"
-                        },
-                        "status": {
-                          "type": "string",
-                          "enum": [
-                            "DRAFT",
-                            "POSTED"
-                          ]
-                        },
-                        "notes": {
-                          "type": "string",
-                          "nullable": true
-                        },
-                        "createdBy": {
-                          "type": "number"
-                        },
-                        "createdAt": {
-                          "type": "string"
-                        },
-                        "postedBy": {
-                          "type": "number",
-                          "nullable": true
-                        },
-                        "postedByName": {
-                          "type": "string",
-                          "nullable": true,
-                          "description": "Username of the PPIC user who posted the document"
-                        },
-                        "postedAt": {
-                          "type": "string",
-                          "nullable": true
-                        },
-                        "lines": {
-                          "type": "array",
-                          "items": {
-                            "type": "object",
-                            "properties": {
-                              "id": {
-                                "type": "number"
-                              },
-                              "itemId": {
-                                "type": "number"
-                              },
-                              "itemCode": {
-                                "type": "string"
-                              },
-                              "itemName": {
-                                "type": "string"
-                              },
-                              "unit": {
-                                "type": "string"
-                              },
-                              "reviewedSystemQty": {
-                                "type": "number",
-                                "nullable": true,
-                                "description": "Stock snapshot from the submitted opname. Null for Gudang."
-                              },
-                              "systemQty": {
-                                "type": "number",
-                                "nullable": true,
-                                "description": "Null in DRAFT; equals physicalQty after posting."
-                              },
-                              "physicalQty": {
-                                "type": "number"
-                              },
-                              "unitPrice": {
-                                "type": "number"
-                              },
-                              "difference": {
-                                "type": "number",
-                                "description": "physicalQty minus effective systemQty"
-                              },
-                              "note": {
-                                "type": "string",
-                                "nullable": true
-                              }
-                            },
-                            "required": [
-                              "id",
-                              "itemId",
-                              "itemCode",
-                              "itemName",
-                              "unit",
-                              "reviewedSystemQty",
-                              "systemQty",
-                              "physicalQty",
-                              "unitPrice",
-                              "difference",
-                              "note"
-                            ]
-                          }
-                        }
-                      },
-                      "required": [
-                        "id",
-                        "opnameId",
-                        "month",
-                        "year",
-                        "status",
-                        "notes",
-                        "createdBy",
-                        "createdAt",
-                        "postedBy",
-                        "postedByName",
-                        "postedAt",
-                        "lines"
-                      ]
-                    }
-                  },
-                  "required": [
-                    "success",
-                    "message",
-                    "data"
-                  ]
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Validation failed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "success": {
-                      "type": "boolean",
-                      "enum": [
-                        false
-                      ]
-                    },
-                    "message": {
-                      "type": "string"
-                    },
-                    "requestId": {
-                      "type": "string",
-                      "description": "Value of X-Request-Id for this request, or a generated one when the caller did not send it"
-                    },
-                    "errors": {
-                      "type": "object",
-                      "additionalProperties": {
-                        "type": "array",
-                        "items": {
-                          "type": "string"
-                        }
-                      }
-                    }
-                  },
-                  "required": [
-                    "success",
-                    "message"
-                  ]
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Missing or invalid access token",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "success": {
-                      "type": "boolean",
-                      "enum": [
-                        false
-                      ]
-                    },
-                    "message": {
-                      "type": "string"
-                    },
-                    "requestId": {
-                      "type": "string",
-                      "description": "Value of X-Request-Id for this request, or a generated one when the caller did not send it"
-                    },
-                    "errors": {
-                      "type": "object",
-                      "additionalProperties": {
-                        "type": "array",
-                        "items": {
-                          "type": "string"
-                        }
-                      }
-                    }
-                  },
-                  "required": [
-                    "success",
-                    "message"
-                  ]
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Authenticated, but not authorized",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "success": {
-                      "type": "boolean",
-                      "enum": [
-                        false
-                      ]
-                    },
-                    "message": {
-                      "type": "string"
-                    },
-                    "requestId": {
-                      "type": "string",
-                      "description": "Value of X-Request-Id for this request, or a generated one when the caller did not send it"
-                    },
-                    "errors": {
-                      "type": "object",
-                      "additionalProperties": {
-                        "type": "array",
-                        "items": {
-                          "type": "string"
-                        }
-                      }
-                    }
-                  },
-                  "required": [
-                    "success",
-                    "message"
-                  ]
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "success": {
-                      "type": "boolean",
-                      "enum": [
-                        false
-                      ]
-                    },
-                    "message": {
-                      "type": "string"
-                    },
-                    "requestId": {
-                      "type": "string",
-                      "description": "Value of X-Request-Id for this request, or a generated one when the caller did not send it"
-                    },
-                    "errors": {
-                      "type": "object",
-                      "additionalProperties": {
-                        "type": "array",
-                        "items": {
-                          "type": "string"
-                        }
-                      }
-                    }
-                  },
-                  "required": [
-                    "success",
-                    "message"
-                  ]
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Already posted, stock changed, or line set differs"
           }
         }
       }
@@ -44657,7 +45821,7 @@
           "Stock Reconciliation"
         ],
         "summary": "Post the write-off to stock",
-        "description": "Only PPIC. Applies every line to items.stock and the FIFO cost layers in one transaction. After posting every line has difference 0 and the old snapshot stays in the audit log. Optional Idempotency-Key prevents double posting.",
+        "description": "Only for DRAFT documents made before create posted at once. Applies the same differences as POST /stock-reconciliations. Optional Idempotency-Key prevents double posting.",
         "security": [
           {
             "bearerAuth": []
@@ -44772,24 +45936,38 @@
                               "reviewedSystemQty": {
                                 "type": "number",
                                 "nullable": true,
-                                "description": "Stock snapshot from the submitted opname. Null for Gudang."
-                              },
-                              "systemQty": {
-                                "type": "number",
-                                "nullable": true,
-                                "description": "Null in DRAFT; equals physicalQty after posting."
+                                "description": "System stock when the line was counted. Null for Gudang."
                               },
                               "physicalQty": {
                                 "type": "number"
+                              },
+                              "stockBefore": {
+                                "type": "number",
+                                "nullable": true,
+                                "description": "Real stock just before posting. Null for Gudang, drafts and older documents."
+                              },
+                              "stockAfter": {
+                                "type": "number",
+                                "nullable": true,
+                                "description": "Real stock just after posting. Null for Gudang, drafts and older documents."
                               },
                               "unitPrice": {
                                 "type": "number"
                               },
                               "difference": {
                                 "type": "number",
-                                "description": "physicalQty minus effective systemQty"
+                                "nullable": true,
+                                "description": "physicalQty minus reviewedSystemQty, the amount applied to stock. Stays after posting. Null for Gudang."
                               },
                               "note": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "countedByName": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "countedAt": {
                                 "type": "string",
                                 "nullable": true
                               }
@@ -44801,13 +45979,39 @@
                               "itemName",
                               "unit",
                               "reviewedSystemQty",
-                              "systemQty",
                               "physicalQty",
+                              "stockBefore",
+                              "stockAfter",
                               "unitPrice",
                               "difference",
-                              "note"
+                              "note",
+                              "countedByName",
+                              "countedAt"
                             ]
                           }
+                        },
+                        "skipped": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "itemId": {
+                                "type": "number"
+                              },
+                              "itemCode": {
+                                "type": "string"
+                              },
+                              "itemName": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "itemId",
+                              "itemCode",
+                              "itemName"
+                            ]
+                          },
+                          "description": "Counted items left out because another opname holds a newer count of the same item"
                         }
                       },
                       "required": [
@@ -44822,7 +46026,8 @@
                         "postedBy",
                         "postedByName",
                         "postedAt",
-                        "lines"
+                        "lines",
+                        "skipped"
                       ]
                     }
                   },
@@ -44988,7 +46193,7 @@
             }
           },
           "409": {
-            "description": "Already posted, stock changed, or new active item is missing"
+            "description": "Already posted, or a difference would take an item below 0"
           }
         }
       }

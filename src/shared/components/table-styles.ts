@@ -28,11 +28,11 @@ export const CELL_NUMBER = 'text-right tabular-nums';
 // Sel pertama = judul kartu (title). Kolom yang disembunyikan di kartu: hide. Header hanya tersisa sebagai baris tombol sortir (headRow/thSort).
 export const CARD = {
   table: 'max-sm:block! max-sm:min-w-0! max-sm:w-full!',
-  thead: 'max-sm:block!',
+  thead: 'max-sm:block! max-sm:static!',
   theadHide: 'max-sm:hidden!',
-  headRow: 'max-sm:flex! max-sm:flex-wrap max-sm:gap-1 max-sm:px-2 max-sm:py-1',
+  headRow: "max-sm:flex! max-sm:flex-wrap max-sm:items-center max-sm:gap-1 max-sm:px-3 max-sm:py-1 max-sm:before:text-xs max-sm:before:text-gray-400 max-sm:before:content-['Urutkan']",
   th: 'max-sm:hidden!',
-  thSort: 'max-sm:block! max-sm:h-9 max-sm:w-auto! max-sm:min-w-0! max-sm:max-w-none! max-sm:px-2!',
+  thSort: 'max-sm:flex! max-sm:items-center max-sm:h-9 max-sm:w-auto! max-sm:min-w-0! max-sm:max-w-none! max-sm:px-2!',
   tbody: 'max-sm:block!',
   tr: 'max-sm:block! max-sm:relative max-sm:px-3 max-sm:py-2.5',
   // Baris tanpa sel data (kosong, rincian): hanya jadi blok.
