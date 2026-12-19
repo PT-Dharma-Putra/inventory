@@ -93,6 +93,12 @@ export interface PurchaseOrder {
   supplierPhone?: string;
   supplierNpwp?: string;
   supplierBank?: string;
+  supplierPajak?: Pajak;
+  // Identitas penerima dibekukan di PO saat dibuat; tidak ada di daftar PO.
+  companyName?: string;
+  companyNpwp?: string;
+  companyAddress?: string;
+  companyPhone?: string;
   picSupplier: string;
   dppLain: number;
   persenPpn: number;

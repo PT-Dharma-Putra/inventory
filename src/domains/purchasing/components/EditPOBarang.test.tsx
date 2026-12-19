@@ -29,11 +29,11 @@ describe('Edit PO Barang', () => {
     setup();
     await screen.findByRole('form', { name: 'Edit PO-012' });
     expect(screen.getByLabelText('Tanggal PO')).toHaveProperty('value', '2026-11-23');
-    expect(screen.getByRole('heading', { name: 'Tujuan Pemesanan (Supplier)' })).toBeTruthy();
-    expect(screen.getByRole('heading', { name: 'Pemesan' })).toBeTruthy();
-    expect(within(screen.getByRole('table', { name: 'Data supplier PO' })).getByLabelText('PIC / Telp Supplier')).toHaveProperty('value', 'Andi');
-    expect(within(screen.getByRole('table', { name: 'Data pemesan PO' })).getByText('SPK-1')).toBeTruthy();
-    expect(within(screen.getByRole('table', { name: 'Daftar barang PO' })).getAllByRole('columnheader').map((el) => el.textContent)).toEqual(['Pilih', 'No.', 'Kode Barang', 'Nama Item / Barang', 'Satuan', 'No SPK', 'Jumlah', 'Harga / Sat (Rp)', 'Diskon (Rp)', 'Total Harga (Rp)']);
+    expect(screen.getByRole('heading', { name: 'Supplier' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Penerima' })).toBeTruthy();
+    expect(within(screen.getByRole('region', { name: 'Supplier' })).getByLabelText('PIC / Telp Supplier')).toHaveProperty('value', 'Andi');
+    expect(within(screen.getByRole('region', { name: 'Penerima' })).getByText('SPK-1')).toBeTruthy();
+    expect(within(screen.getByRole('table', { name: 'Daftar barang PO' })).getAllByRole('columnheader').map((el) => el.textContent)).toEqual(['Pilih', 'No.', 'Kode', 'Nama barang', 'Satuan', 'No. SPK', 'Jumlah', 'Harga', 'Diskon', 'Total']);
     expect(within(screen.getByRole('table', { name: 'Daftar barang PO' })).getByText('SPK-1')).toBeTruthy();
     expect(screen.getByLabelText('PIC / Telp Supplier')).toHaveProperty('value', 'Andi');
     expect(screen.getByLabelText('Kode barang baris 1')).toHaveProperty('value', 'A1');
@@ -77,9 +77,9 @@ describe('Edit PO Barang', () => {
     await screen.findByRole('form', { name: 'Edit PO-012' });
     expect(screen.getByLabelText('Pilih baris 1')).toHaveProperty('checked', true);
     expect(screen.getByLabelText('Pilih baris 2')).toHaveProperty('checked', true);
-    expect(screen.getByLabelText('Total harga setelah diskon').textContent).toBe('16.000');
+    expect(screen.getByLabelText('Subtotal').textContent).toBe('16.000');
     fireEvent.click(screen.getByLabelText('Pilih baris 2'));
-    expect(screen.getByLabelText('Total harga setelah diskon').textContent).toBe('12.000');
+    expect(screen.getByLabelText('Subtotal').textContent).toBe('12.000');
     fireEvent.click(screen.getByRole('button', { name: 'Simpan Perubahan' }));
     await screen.findByText('Perubahan PO PO-012 berhasil disimpan.');
     expect(api.calls('PUT /api/v1/purchase-orders/12')[0].body).toMatchObject({ barang: [{ lineIndex: 0, kodeBarang: 'A1', namaBarang: 'Triplex', satuan: 'Lembar', jumlah: 12, hargaSatuan: 1000, diskon: 0 }] });

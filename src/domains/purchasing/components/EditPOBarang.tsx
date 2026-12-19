@@ -51,7 +51,7 @@ export default function EditPOBarang() {
 function FormEditPO({ po }: { po: PurchaseOrder }) {
   const [tanggal, setTanggal] = useState(po.tanggalPo.slice(0, 10));
   // Supplier is fixed on a PO; the backend PUT rejects supplierId, so it is display only.
-  const supplier: Supplier = { id: po.supplierId, code: '', name: po.supplierName, address: po.supplierAddress ?? '', phone: po.supplierPhone ?? '', bank: po.supplierBank ?? '', npwp: po.supplierNpwp ?? '', pajak: 'NON_PKP' };
+  const supplier: Supplier = { id: po.supplierId, code: '', name: po.supplierName, address: po.supplierAddress ?? '', phone: po.supplierPhone ?? '', bank: po.supplierBank ?? '', npwp: po.supplierNpwp ?? '', pic: po.picSupplier, pajak: po.supplierPajak ?? 'NON_PKP' };
   const [pic, setPic] = useState(po.picSupplier);
   // SPK berasal dari baris permintaan yang disalin backend; bukan field PO yang bisa diedit.
   const noSpk = purchaseOrderSpk(po.barang);
@@ -143,7 +143,7 @@ function FormEditPO({ po }: { po: PurchaseOrder }) {
   return (
     <form aria-label={`Edit ${po.nomorPo}`} onSubmit={save} noValidate>
       <fieldset disabled={saving} className="min-w-0 space-y-4 border-0 p-0 m-0">
-        <DetailCard items={[['Nomor PO', po.nomorPo], ['Status', <StatusBadge key="s" tone={statusTone(po.status)}>{PO_STATUS_LABEL[po.status] ?? po.status}</StatusBadge>], ['No SPK', noSpk || '-'], ['Supplier', po.supplierName]]} />
+        <DetailCard items={[['Nomor PO', po.nomorPo], ['Status', <StatusBadge key="s" tone={statusTone(po.status)}>{PO_STATUS_LABEL[po.status] ?? po.status}</StatusBadge>], ['No. SPK', noSpk || '-'], ['Supplier', po.supplierName]]} />
         <div className="rounded-lg border border-gray-200 bg-white p-4">
           <div className={FIELD_GRID}>
             <div>
@@ -158,16 +158,16 @@ function FormEditPO({ po }: { po: PurchaseOrder }) {
           pic={pic}
           onPicChange={setPic}
           picLabel="PIC / Telp Supplier"
-          projectLabel="No SPK"
+          projectLabel="No. SPK"
           project={noSpk || '-'}
         />
         <div>
-        <h3 className="text-sm font-semibold text-gray-900">Daftar / Spesifikasi Barang yang Dipesan</h3>
+        <h3 className="text-sm font-semibold text-gray-900">Barang</h3>
         <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_21rem] lg:items-start lg:gap-6">
         <div className="min-w-0">
         <div className={LINE_WRAP}>
           <table aria-label="Daftar barang PO" className={`${LINE_TABLE} whitespace-nowrap`}>
-            <thead className={LINE_THEAD}><tr>{['Pilih', 'No.', 'Kode Barang', 'Nama Item / Barang', 'Satuan', 'No SPK', 'Jumlah', 'Harga / Sat (Rp)', 'Diskon (Rp)', 'Total Harga (Rp)'].map((title) => <th scope="col" key={title} className={cn(LINE_TH, 'text-center', title === 'Pilih' && 'w-24', title === 'No.' && 'w-12')}>{title}</th>)}</tr></thead>
+            <thead className={LINE_THEAD}><tr>{['Pilih', 'No.', 'Kode', 'Nama barang', 'Satuan', 'No. SPK', 'Jumlah', 'Harga', 'Diskon', 'Total'].map((title) => <th scope="col" key={title} className={cn(LINE_TH, 'text-center', title === 'Pilih' && 'w-24', title === 'No.' && 'w-12')}>{title}</th>)}</tr></thead>
             <tbody className="text-gray-800">{lines.map((line, index) => <tr key={index} className={(selected[index] ?? true) ? '' : 'opacity-50'}>
               <td className={`${LINE_TD} text-center`}><input type="checkbox" aria-label={`Pilih baris ${index + 1}`} checked={selected[index] ?? true} onChange={() => setSelected((prev) => ({ ...prev, [index]: !(prev[index] ?? true) }))} /></td>
               <td className={`${LINE_TD} text-center`}>{index + 1}.</td>

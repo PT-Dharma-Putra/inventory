@@ -371,7 +371,7 @@ function FormPemesanan({ permintaan, proyek, noSpk, showHeader, poState, initial
 
         {/* Daftar barang */}
         <div>
-        <h3 className="text-sm font-semibold text-gray-900">Daftar / Spesifikasi Barang yang Dipesan</h3>
+        <h3 className="text-sm font-semibold text-gray-900">Barang</h3>
         {poError && <p role="alert" className={FORM_ERROR}>{poError} <Button type="button" variant="link" onClick={reload} className="h-auto p-0 text-sm text-red-600 underline">Coba lagi</Button></p>}
         {!proyek && <p role="alert" className={FORM_ERROR}>Proyek barang belum diisi. Perbaiki permintaan pembelian terlebih dahulu.</p>}
         {poLoading && <p className="mb-3 text-sm text-gray-500">Memuat PO sebelumnya...</p>}
@@ -383,13 +383,13 @@ function FormPemesanan({ permintaan, proyek, noSpk, showHeader, poState, initial
               <tr>
                 <th scope="col" className={cn(LINE_TH, 'w-24 text-center')}>Pilih</th>
                 <th scope="col" className={cn(LINE_TH, 'w-12 text-center')}>No.</th>
-                <th scope="col" className={cn(LINE_TH, 'text-center')}>Kode Barang</th>
-                <th scope="col" className={cn(LINE_TH, 'text-center')}>Nama Item / Barang</th>
+                <th scope="col" className={cn(LINE_TH, 'text-center')}>Kode</th>
+                <th scope="col" className={cn(LINE_TH, 'text-center')}>Nama barang</th>
                 <th scope="col" className={cn(LINE_TH, 'text-center')}>Satuan</th>
                 <th scope="col" className={cn(LINE_TH, 'text-center')}>Jumlah</th>
-                <th scope="col" className={cn(LINE_TH, 'text-center')}>Harga / Sat (Rp)</th>
-                <th scope="col" className={cn(LINE_TH, 'text-center')}>Diskon (Rp)</th>
-                <th scope="col" className={cn(LINE_TH, 'text-center')}>Total Harga (Rp)</th>
+                <th scope="col" className={cn(LINE_TH, 'text-center')}>Harga</th>
+                <th scope="col" className={cn(LINE_TH, 'text-center')}>Diskon</th>
+                <th scope="col" className={cn(LINE_TH, 'text-center')}>Total</th>
               </tr>
             </thead>
             <tbody className="text-gray-800">

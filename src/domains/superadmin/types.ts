@@ -150,12 +150,20 @@ export interface AuditLogParams {
 
 // Profil perusahaan yang tercetak di PO Barang. poPic.fullName/phone dibaca langsung dari user; null = PIC belum dipilih.
 export interface CompanyProfile {
+  name: string;
+  npwp: string;
+  address: string;
+  phone: string;
   directorName: string;
   directorTitle: string;
   poPic: { userId: number; fullName: string | null; phone: string | null; inactive: boolean } | null;
 }
 
 export interface UpdateCompanyProfileInput {
+  name?: string;
+  npwp?: string;
+  address?: string;
+  phone?: string;
   directorName: string;
   directorTitle: string;
   poPicUserId: number | null;

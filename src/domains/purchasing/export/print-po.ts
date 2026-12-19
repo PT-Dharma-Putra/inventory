@@ -1,5 +1,5 @@
 import type { PurchaseOrder } from '@/domains/purchasing/types';
-import { PEMESAN, picPemesanText, purchaseOrderSpk } from '@/domains/purchasing/data/pembelian';
+import { picPemesanText, purchaseOrderSpk } from '@/domains/purchasing/data/pembelian';
 import { getCompanyProfile } from '@/domains/superadmin/api';
 import type { CompanyProfile } from '@/domains/superadmin/types';
 import { formatAngka } from '@/domains/ppic/data/dokubah';
@@ -23,6 +23,12 @@ const amount = (value: number) => escapeHtml(amountFormatter.format(value));
 const infoRow = (label: string, value: string) => `<tr><td class="info-label">${escapeHtml(label)}</td><td>${escapeHtml(value)}</td></tr>`;
 
 export function buildPurchaseOrderHtml(po: PurchaseOrder, profile: CompanyProfile): string {
+  // Identitas penerima dibekukan di PO; profil perusahaan hanya cadangan untuk PO lama.
+  const buyer = {
+    name: po.companyName ?? profile.name ?? '',
+    npwp: po.companyNpwp ?? profile.npwp ?? '',
+    address: po.companyAddress ?? profile.address ?? '',
+  };
   const rows = po.barang.map((item, index) => `<tr>
     <td class="c">${index + 1}</td><td>${escapeHtml(item.kodeBarang)}</td>
     <td>${escapeHtml(item.namaBarang)}</td><td class="c">${escapeHtml(item.satuan)}</td>
@@ -101,9 +107,9 @@ export function buildPurchaseOrderHtml(po: PurchaseOrder, profile: CompanyProfil
       ${infoRow('PIC / Telp', po.picSupplier)}
     </tbody></table></section>
     <section><h2>Pemesan</h2><table class="buyer" aria-label="Pemesan"><colgroup><col style="width:39%"><col style="width:61%"></colgroup><tbody>
-      <tr><th colspan="2">${escapeHtml(PEMESAN.nama)}</th></tr>
-      ${infoRow('NPWP', PEMESAN.npwp)}
-      <tr class="address-row"><td>Alamat Pengiriman</td><td>${escapeHtml(PEMESAN.alamatPengiriman)}</td></tr>
+      <tr><th colspan="2">${escapeHtml(buyer.name)}</th></tr>
+      ${infoRow('NPWP', buyer.npwp)}
+      <tr class="address-row"><td>Alamat Pengiriman</td><td>${escapeHtml(buyer.address)}</td></tr>
       ${infoRow('No SPK', purchaseOrderSpk(po.barang) || '-')}
       ${infoRow('PIC / Telp', picPemesanText(profile.poPic))}
     </tbody></table></section>
@@ -121,9 +127,9 @@ export function buildPurchaseOrderHtml(po: PurchaseOrder, profile: CompanyProfil
     </tfoot>
   </table>
   <div class="approval-area">
-    <div class="watermark" aria-hidden="true">DHARMA PUTRA SEJAHTERA ABADI</div>
+    <div class="watermark" aria-hidden="true">${escapeHtml(buyer.name.replace(/^PT\.?\s+/i, '').toUpperCase())}</div>
     <section class="notes"><p>Catatan :</p><ol>${notes.map((note) => `<li>${escapeHtml(note)}</li>`).join('')}</ol></section>
-    <section class="signatures"><p>Pemesan,</p><p class="buyer-name">${escapeHtml(PEMESAN.nama)}</p>
+    <section class="signatures"><p>Pemesan,</p><p class="buyer-name">${escapeHtml(buyer.name)}</p>
       <table><colgroup>${[24, 14, 16, 22, 24].map((width) => `<col style="width:${width}%">`).join('')}</colgroup><tbody>
         <tr class="sign-heading"><td colspan="2">Diajukan oleh</td><td>Diperiksa oleh</td><td colspan="2"></td></tr>
         <tr class="space"><td></td><td></td><td></td><td></td><td></td></tr>

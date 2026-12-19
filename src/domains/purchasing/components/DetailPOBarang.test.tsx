@@ -10,7 +10,8 @@ vi.mock('next/navigation', () => ({ useParams: () => ({ id: '54' }) }));
 const po: PurchaseOrder = {
   id: 54, nomorPo: 'PO-054', approvalRequestId: null, tanggalPo: '2026-11-14',
   supplierId: 540, supplierName: 'Jaya Kusuma', picSupplier: 'Rina / 081200000540',
-  supplierAddress: 'Jl Banjeng', supplierPhone: '0383989383', supplierNpwp: '023973838', supplierBank: 'Bank Indonesia',
+  supplierAddress: 'Jl Banjeng', supplierPhone: '0383989383', supplierNpwp: '023973838', supplierBank: 'Bank Indonesia', supplierPajak: 'PKP',
+  companyName: 'PT Mitra Baru', companyNpwp: '11.222.333', companyAddress: 'Jl Baru 1', companyPhone: '',
   dppLain: 1833, persenPpn: 12, jasa: 0,
   subtotal: 2000, nilaiPpn: 220, grandTotal: 2220, createdBy: 1, createdAt: '2026-11-14T00:00:00Z',
   status: 'ISSUED', submittedAt: '2026-11-14T08:00:00Z', submittedBy: 1, cancelledAt: null, cancelledBy: null, cancelReason: null,
@@ -22,28 +23,22 @@ describe('Detail PO Barang', () => {
     const api = installFakeApi({ 'GET /api/v1/purchase-orders/54': po, 'GET /api/v1/company-profile': { directorName: 'Yosef Boyke Dharma', directorTitle: 'Direktur Utama', poPic: { userId: 3, fullName: 'Betty', phone: '83104928042', inactive: false } } });
     render(withUser(<DetailPOBarang />, ['purchase-order.view']));
     expect(screen.getByRole('status').textContent).toBe('Memuat detail PO...');
-    await screen.findByText('PO-054');
+    await screen.findByRole('heading', { name: 'PO-054' });
     expect(screen.getAllByText('14/11/2026').length).toBeGreaterThanOrEqual(2);
-    const supplierTable = screen.getByRole('table', { name: 'Data supplier PO' });
-    const pemesanTable = screen.getByRole('table', { name: 'Data pemesan PO' });
-    expect(within(supplierTable).getByRole('row', { name: 'Nama Perusahaan Jaya Kusuma' })).toBeTruthy();
-    expect(within(supplierTable).getByText('Jl Banjeng / 0383989383')).toBeTruthy();
-    expect(within(supplierTable).getByText('023973838')).toBeTruthy();
-    expect(within(supplierTable).getByText('Bank Indonesia')).toBeTruthy();
-    expect(within(pemesanTable).getByText('SPK-9')).toBeTruthy();
-    expect(within(pemesanTable).getByText('Betty / 83104928042')).toBeTruthy();
-    expect(screen.getByRole('heading', { name: 'Tujuan Pemesanan (Supplier)' })).toBeTruthy();
-    expect(screen.getByRole('heading', { name: 'Pemesan' })).toBeTruthy();
-    expect(screen.getByText('Rina / 081200000540')).toBeTruthy();
-    const row = screen.getByRole('row', { name: /b01-tri4-jk-001/ });
-    expect(within(row).getByText('Triplex 4mm')).toBeTruthy();
-    expect(within(row).getByText('Lembar')).toBeTruthy();
-    expect(within(row).getByText('SPK-9')).toBeTruthy();
-    expect(within(row).getByText('0')).toBeTruthy();
-    expect(within(row).getByText('Rp. 0')).toBeTruthy();
-    expect(screen.getByText('Grand Total').parentElement?.textContent).toContain('Rp. 2.220');
+    const supplier = within(screen.getByRole('region', { name: 'Supplier' }));
+    const buyer = within(screen.getByRole('region', { name: 'Penerima' }));
+    for (const text of ['Jaya Kusuma', 'PKP', 'Jl Banjeng', '0383989383', '023973838', 'Bank Indonesia', 'Rina / 081200000540']) expect(supplier.getByText(text)).toBeTruthy();
+    for (const text of ['PT Mitra Baru', '11.222.333', 'Jl Baru 1', 'Betty / 83104928042']) expect(buyer.getByText(text)).toBeTruthy();
+    expect(buyer.queryByText('Telepon')).toBeNull();
+    expect(screen.getByText('SPK-9')).toBeTruthy();
+    expect(screen.queryByText('Setelah PPN')).toBeNull();
+    const row = screen.getByRole('row', { name: /Triplex 4mm/ });
+    expect(within(row).getByText('b01-tri4-jk-001')).toBeTruthy();
+    expect(within(row).getByText('1 Lembar')).toBeTruthy();
+    expect(within(row).getByText('Rp. 2.000', { selector: 'td[data-label="Total"]' })).toBeTruthy();
+    expect(screen.getByText('Total', { selector: 'dt' }).parentElement?.textContent).toContain('Rp. 2.220');
     expect(screen.queryByRole('textbox')).toBeNull();
-    expect(screen.queryByRole('link', { name: 'Lihat Permintaan Pembelian Asal' })).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Lihat permintaan' })).toBeNull();
     expect(screen.getByRole('link', { name: 'Kembali ke PO Barang' }).getAttribute('href')).toBe('/dashboard/purchasing/transaksi/buat-po-barang');
     expect(api.calls('GET /api/v1/purchase-orders/54')).toHaveLength(1);
     expect(api.calls('GET /api/v1/approvals/54')).toHaveLength(0);
@@ -54,7 +49,7 @@ describe('Detail PO Barang', () => {
     installFakeApi({ 'GET /api/v1/purchase-orders/54': { ...po, approvalRequestId: 9 } });
     render(withUser(<DetailPOBarang />, ['purchase-order.view', ...(canReview ? ['purchase-request.approve'] : [])]));
     await screen.findByText('PO-054');
-    const link = screen.queryByRole('link', { name: 'Lihat Permintaan Pembelian Asal' });
+    const link = screen.queryByRole('link', { name: 'Lihat permintaan' });
     expect(!!link).toBe(canReview);
     if (link) expect(link.getAttribute('href')).toBe('/dashboard/purchasing/transaksi/buat-po-barang/permintaan-pembelian/9');
   });

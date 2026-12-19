@@ -11,6 +11,7 @@ vi.mock('@/shared/lib/print-html', () => print);
 const po: PurchaseOrder = {
   id: 54, nomorPo: 'PO-054', tanggalPo: '2026-11-20', approvalRequestId: null,
   supplierId: 1, supplierName: 'PT Kayu', supplierAddress: 'Jl Supplier', supplierPhone: '081234', supplierNpwp: '123.456', supplierBank: 'Bank A',
+  supplierPajak: 'PKP', companyName: 'PT Mitra Baru', companyNpwp: '11.222.333', companyAddress: 'Jl Baru 1',
   picSupplier: 'Andi / 081234',
   subtotal: 39000, dppLain: 35750, persenPpn: 12, nilaiPpn: 4290, jasa: 1000, grandTotal: 44290,
   status: 'ISSUED', cancelledAt: null, cancelledBy: null, cancelReason: null, createdBy: 1, createdAt: '2026-11-20',
@@ -18,6 +19,7 @@ const po: PurchaseOrder = {
 };
 
 const profile: CompanyProfile = {
+  name: 'PT Lama', npwp: '00.000', address: 'Jl Lama', phone: '',
   directorName: 'Yosef Boyke Dharma',
   directorTitle: 'Direktur Utama',
   poPic: { userId: 3, fullName: 'Betty', phone: '83104928042', inactive: false },
@@ -59,6 +61,18 @@ describe('Purchase order print template', () => {
     expect(doc.querySelector('.dpp-formula')?.textContent).toContain('11/12');
     expect(Array.from(doc.querySelectorAll('.signature-name'), (node) => node.textContent)).toEqual(['', '', '', '', 'Yosef Boyke Dharma']);
     expect(doc.querySelector('.signatures')?.textContent).toContain('Yosef Boyke Dharma');
+  });
+
+  it('prints the company data saved on the PO, and falls back to the profile for older POs', () => {
+    const doc = new DOMParser().parseFromString(buildPurchaseOrderHtml(po, profile), 'text/html');
+    expect(doc.querySelector('.buyer')?.textContent).toContain('PT Mitra Baru');
+    expect(doc.querySelector('.buyer')?.textContent).toContain('11.222.333');
+    expect(doc.querySelector('.buyer')?.textContent).toContain('Jl Baru 1');
+    expect(doc.querySelector('.watermark')?.textContent).toBe('MITRA BARU');
+    expect(doc.body.textContent).not.toContain('PT Lama');
+    const old = new DOMParser().parseFromString(buildPurchaseOrderHtml({ ...po, companyName: undefined, companyNpwp: undefined, companyAddress: undefined }, profile), 'text/html');
+    expect(old.querySelector('.buyer')?.textContent).toContain('PT Lama');
+    expect(old.querySelector('.buyer')?.textContent).toContain('Jl Lama');
   });
 
   it('escapes PO, supplier and item text rather than inserting markup', () => {

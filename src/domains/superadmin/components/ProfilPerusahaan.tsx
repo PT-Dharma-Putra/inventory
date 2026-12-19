@@ -29,7 +29,7 @@ export default function ProfilPerusahaan() {
     <div className="space-y-6">
       <div>
         <PageTitle title="Profil perusahaan" notice={{ dismissKey: "profil-perusahaan-po", title: "Dipakai di PO Barang" }} />
-        <Notice tone="info" title="Dipakai di PO Barang" dismissKey="profil-perusahaan-po" className="mt-2 max-w-2xl">Direktur dan PIC pemesan tercetak di PO Barang.</Notice>
+        <Notice tone="info" title="Dipakai di PO Barang" dismissKey="profil-perusahaan-po" className="mt-2 max-w-2xl">Dipakai di PO. PO yang sudah disubmit tetap memakai data lamanya.</Notice>
       </div>
       <div className="bg-white max-w-2xl">
         {loadError ? (
@@ -50,11 +50,15 @@ function ProfilForm({ profile, users, usersError, onSaved }: {
   usersError?: string;
   onSaved: (profile: CompanyProfile) => void;
 }) {
+  const [name, setName] = useState(profile.name);
+  const [npwp, setNpwp] = useState(profile.npwp);
+  const [address, setAddress] = useState(profile.address);
+  const [phone, setPhone] = useState(profile.phone);
   const [directorName, setDirectorName] = useState(profile.directorName);
   const [directorTitle, setDirectorTitle] = useState(profile.directorTitle);
   // A deleted PIC is not offered in the list, so the field starts empty and the user picks again.
   const [poPicUserId, setPoPicUserId] = useState(profile.poPic && !profile.poPic.inactive ? String(profile.poPic.userId) : "");
-  const { dirty, markSaved } = useDirty({ directorName, directorTitle, poPicUserId });
+  const { dirty, markSaved } = useDirty({ name, npwp, address, phone, directorName, directorTitle, poPicUserId });
   useUnsavedChanges(dirty);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -74,6 +78,10 @@ function ProfilForm({ profile, users, usersError, onSaved }: {
     setNotice("");
     try {
       const next = await updateCompanyProfile({
+        name: name.trim(),
+        npwp: npwp.trim(),
+        address: address.trim(),
+        phone: phone.trim(),
         directorName: directorName.trim(),
         directorTitle: directorTitle.trim(),
         poPicUserId: poPicUserId ? Number(poPicUserId) : null,
@@ -92,20 +100,32 @@ function ProfilForm({ profile, users, usersError, onSaved }: {
   return (
     <form onSubmit={handleSubmit} noValidate aria-label="Profil perusahaan">
       <fieldset disabled={saving} className="min-w-0 border-0 p-0 m-0 space-y-5">
+      {([
+        ['name', 'Nama perusahaan', name, setName, 191],
+        ['npwp', 'NPWP', npwp, setNpwp, 50],
+        ['address', 'Alamat', address, setAddress, 255],
+        ['phone', 'Telepon (opsional)', phone, setPhone, 30],
+      ] as const).map(([key, label, value, set, max]) => (
+        <div key={key}>
+          <label htmlFor={`profil-${key}`} className={LABEL}>{label}</label>
+          <input id={`profil-${key}`} type="text" maxLength={max} value={value} aria-invalid={!!fieldErrors[key]} onChange={(e) => set(e.target.value)} className={INPUT} />
+          {fieldErrors[key]?.[0] && <p role="alert" className={FIELD_ERROR}>{fieldErrors[key][0]}</p>}
+        </div>
+      ))}
       <div>
-        <label htmlFor="profil-director-name" className={LABEL}>Nama Direktur</label>
+        <label htmlFor="profil-director-name" className={LABEL}>Nama direktur</label>
         <input id="profil-director-name" type="text" maxLength={150} value={directorName} aria-invalid={!!fieldErrors.directorName} onChange={(e) => setDirectorName(e.target.value)} className={INPUT} />
         {fieldErrors.directorName?.[0] && <p role="alert" className={FIELD_ERROR}>{fieldErrors.directorName[0]}</p>}
       </div>
       <div>
-        <label htmlFor="profil-director-title" className={LABEL}>Jabatan Direktur</label>
+        <label htmlFor="profil-director-title" className={LABEL}>Jabatan direktur</label>
         <input id="profil-director-title" type="text" maxLength={100} value={directorTitle} aria-invalid={!!fieldErrors.directorTitle} onChange={(e) => setDirectorTitle(e.target.value)} className={INPUT} />
         {fieldErrors.directorTitle?.[0] && <p role="alert" className={FIELD_ERROR}>{fieldErrors.directorTitle[0]}</p>}
       </div>
       <div>
-        <span className={LABEL}>PIC Pemesan</span>
+        <span className={LABEL}>PIC pemesan</span>
         <SearchableSelect
-          aria-label="PIC Pemesan"
+          aria-label="PIC pemesan"
           value={poPicUserId}
           onChange={setPoPicUserId}
           options={options}

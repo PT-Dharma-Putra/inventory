@@ -1,4 +1,3 @@
-import { COMPANY_NAME } from '@/shared/lib/company';
 import type { CompanyProfile } from '@/domains/superadmin/types';
 
 export const po_barang_path = '/dashboard/purchasing/transaksi/buat-po-barang';
@@ -20,13 +19,6 @@ export const buatPoPath = (id: number | string) => `/dashboard/purchasing/transa
 export function purchaseOrderSpk(lines: { noSpk?: string | null }[]): string {
   return [...new Set(lines.map((line) => line.noSpk).filter((value): value is string => Boolean(value)))].join(', ');
 }
-
-// Data perusahaan pemesan yang tercetak di PO. PIC pemesan dan direktur datang dari GET /api/v1/company-profile.
-export const PEMESAN = {
-  nama: COMPANY_NAME,
-  npwp: '74.978.025.0.542.000',
-  alamatPengiriman: 'Jl. Mataram No.88, Ringinsari, Maguwoharjo, Depok, Sleman, Yogyakarta',
-};
 
 // "Nama / telepon" dari PIC pemesan; bagian yang kosong dilewati, PIC belum dipilih atau sudah dihapus = ''.
 export function picPemesanText(poPic: CompanyProfile['poPic']): string {

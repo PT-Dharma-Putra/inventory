@@ -116,11 +116,11 @@ describe('PemesananPembelian preview totals', () => {
     await ready();
     await fillValid();
     type('Jasa', '300');
-    expect(val('Total harga setelah diskon')).toBe('14.500');
-    expect(val('DPP Lain')).toBe('13.292');
+    expect(val('Subtotal')).toBe('14.500');
+    expect(val('DPP')).toBe('13.292');
     expect(val('Nilai PPN')).toBe('1.595');
-    expect(val('Total harga setelah PPN')).toBe('16.095');
-    expect(val('Grand total')).toBe('16.395');
+    expect(val('Setelah PPN')).toBe('16.095');
+    expect(val('Total')).toBe('16.395');
     type('PPN (persen)', '11');
     expect(val('Nilai PPN')).toBe('1.462'); // round(13292*0.11)=1462.12
   });
@@ -387,7 +387,7 @@ describe('pemisahan otomatis per proyek', () => {
     const formA = await fillProject('Proyek A', ['Triplex', 'Lem']);
     fireEvent.change(formA.getByLabelText('Jasa'), { target: { value: '300' } });
     expect((b.getByLabelText('Jasa') as HTMLInputElement).value).toBe('');
-    expect(formA.getByLabelText('Total harga setelah diskon').textContent).toBe('13.000');
+    expect(formA.getByLabelText('Subtotal').textContent).toBe('13.000');
     const formB = await fillProject('Proyek B', ['Paku'], 'S4 - PT Cat');
     fireEvent.change(formB.getByLabelText('PPN (persen)'), { target: { value: '11' } });
     fireEvent.click(formA.getByRole('button', { name: 'Simpan Draft' }));

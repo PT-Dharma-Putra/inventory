@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { installFakeApi, fail, paged, type FakeRequest } from '@/test/fake-api';
 import ProfilPerusahaan from './ProfilPerusahaan';
 
-const profile = { directorName: 'Yosef Boyke Dharma', directorTitle: 'Direktur Utama', poPic: { userId: 3, fullName: 'Betty', phone: '83104928042', inactive: false } };
+const profile = { name: 'PT Maju', npwp: '11.222', address: 'Jl Raya 1', phone: '', directorName: 'Yosef Boyke Dharma', directorTitle: 'Direktur Utama', poPic: { userId: 3, fullName: 'Betty', phone: '83104928042', inactive: false } };
 const users = paged([{ id: 3, username: 'betty', fullName: 'Betty', phone: '83104928042' }, { id: 4, username: 'andi', fullName: null, phone: null }]);
 
 describe('Profil Perusahaan', () => {
@@ -14,16 +14,17 @@ describe('Profil Perusahaan', () => {
       'GET /api/v1/superadmin/users': users,
     });
     render(<ProfilPerusahaan />);
-    const name = await screen.findByLabelText('Nama Direktur');
+    const name = await screen.findByLabelText('Nama direktur');
     expect((name as HTMLInputElement).value).toBe('Yosef Boyke Dharma');
     fireEvent.change(name, { target: { value: 'Budi Santoso' } });
+    fireEvent.change(screen.getByLabelText('Alamat'), { target: { value: ' Jl Baru 2 ' } });
 
-    fireEvent.focus(screen.getByRole('combobox', { name: 'PIC Pemesan' }));
+    fireEvent.focus(screen.getByRole('combobox', { name: 'PIC pemesan' }));
     fireEvent.click(await screen.findByRole('option', { name: 'Tanpa PIC' }));
     fireEvent.click(screen.getByRole('button', { name: 'Simpan' }));
 
     expect(await screen.findByText('Tersimpan')).toBeTruthy();
-    expect(api.calls('PUT /api/v1/company-profile')[0].body).toEqual({ directorName: 'Budi Santoso', directorTitle: 'Direktur Utama', poPicUserId: null });
+    expect(api.calls('PUT /api/v1/company-profile')[0].body).toEqual({ name: 'PT Maju', npwp: '11.222', address: 'Jl Baru 2', phone: '', directorName: 'Budi Santoso', directorTitle: 'Direktur Utama', poPicUserId: null });
     expect(screen.getByText('PIC pemesan belum dipilih.')).toBeTruthy();
   });
 
