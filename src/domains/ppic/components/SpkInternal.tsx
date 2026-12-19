@@ -18,6 +18,8 @@ import { useApiData } from '@/shared/lib/use-api-data';
 import SelectField from '@/shared/components/SelectField';
 import PageTitle from '@/shared/components/PageTitle';
 import ListToolbar from '@/shared/components/ListToolbar';
+import { useSort } from '@/shared/components/SortableTh';
+import { useDebouncedValue } from '@/shared/lib/use-debounced-value';
 
 const actionButtonClass = 'px-3 py-1 text-xs font-semibold rounded-lg border transition-colors';
 const orangeButtonClass = 'flex items-center justify-center gap-2 px-5 h-9 bg-primary text-white font-semibold rounded-lg hover:bg-primary/90 transition-all text-sm disabled:opacity-50 disabled:cursor-not-allowed';
@@ -36,12 +38,13 @@ export default function SpkInternalMutasiStokPPIC() {
   const [searchQuery, setSearchQuery] = useState('');
   const [filterStatus, setFilterStatus] = useState<'' | StatusBarang>('');
 
-  const filters = { search: searchQuery || undefined, status: filterStatus || undefined };
-  const filterKey = JSON.stringify(filters);
+  const filters = { search: useDebouncedValue(searchQuery.trim()) || undefined, status: filterStatus || undefined };
+  const { sort, toggle, params: sortParams } = useSort();
+  const filterKey = JSON.stringify([filters, sortParams]);
   const [pageState, setPageState] = useState({ key: filterKey, page: 1 });
   const page = pageState.key === filterKey ? pageState.page : 1;
   const { data: result, loading, error } = useApiData(
-    () => listSpkInternal({ ...filters, page, pageSize }),
+    () => listSpkInternal({ ...filters, ...sortParams, page, pageSize }),
     `${filterKey}|${page}`,
     'Gagal memuat SPK Internal.',
   );
@@ -54,7 +57,7 @@ export default function SpkInternalMutasiStokPPIC() {
     setExporting(true);
     try {
       toast.info(`Menyiapkan ${total.toLocaleString('id-ID')} baris…`);
-      const all = (await fetchAllPagesResult((p, size) => listSpkInternal({ ...filters, page: p, pageSize: size }))).rows;
+      const all = (await fetchAllPagesResult((p, size) => listSpkInternal({ ...filters, ...sortParams, page: p, pageSize: size }))).rows;
       await exportToExcel({
         filename: 'SPK_Internal.xlsx',
         sheetName: 'SPK Internal',
@@ -75,7 +78,7 @@ export default function SpkInternalMutasiStokPPIC() {
   ];
 
   return (
-    <div className="list-card animate-in fade-in duration-500">
+    <div className="list-card">
       <PageTitle
         title="SPK internal & mutasi stok"
         actions={canCreate ? (
@@ -117,13 +120,15 @@ export default function SpkInternalMutasiStokPPIC() {
           className="min-w-240"
           pinLeft={1}
           pinRight={1}
+          sort={sort}
+          onSort={toggle}
           onRowClick={canAllocate ? (item) => router.push(alokasiBarangPath(item.id)) : undefined}
           columns={[
-            { key: 'noSpk', label: 'No. SPK Internal', width: '230px', className: 'font-medium text-gray-800' },
-            { key: 'barang', label: 'SKU & Nama Barang', width: '260px', render: (item) => `${item.sku} - ${item.namaBarang}` },
-            { key: 'periode', label: 'Periode Pembuatan', width: '160px' },
-            { key: 'totalStock', label: 'Total Stock', width: '120px', render: (item) => `${item.totalStock} pcs` },
-            { key: 'totalBisaPakai', label: 'Total Stock Bisa Pakai', width: '180px', render: (item) => `${item.totalBisaPakai} pcs` },
+            { key: 'noSpk', label: 'No. SPK Internal', sortKey: 'noSpk', width: '230px', className: 'font-medium text-gray-800' },
+            { key: 'barang', label: 'SKU & Nama Barang', sortKey: 'sku', width: '260px', render: (item) => `${item.sku} - ${item.namaBarang}` },
+            { key: 'periode', label: 'Periode Pembuatan', sortKey: 'tanggalTerbit', width: '160px' },
+            { key: 'totalStock', label: 'Total Stock', sortKey: 'totalQty', width: '120px', render: (item) => `${item.totalStock} pcs` },
+            { key: 'totalBisaPakai', label: 'Total Stock Bisa Pakai', sortKey: 'totalBisaPakai', width: '180px', render: (item) => `${item.totalBisaPakai} pcs` },
             { key: 'status', label: 'Status', width: '110px', render: (item) => (
               <span className={`${actionButtonClass} ${statusButtonClass[item.status]}`}>{item.status}</span>
             ) },

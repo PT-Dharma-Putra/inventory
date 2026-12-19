@@ -80,7 +80,7 @@ export interface CreatePurchaseOrderInput {
   jasa: number;
 }
 
-export type PurchaseOrderStatus = "DRAFT" | "ISSUED" | "PARTIALLY_RECEIVED" | "RECEIVED" | "CANCELLED";
+export type PurchaseOrderStatus = "DRAFT" | "ISSUED" | "PARTIALLY_RECEIVED" | "RECEIVED" | "CANCELLED" | "CLOSED";
 
 export interface PurchaseOrder {
   id: number;
@@ -108,6 +108,9 @@ export interface PurchaseOrder {
   cancelledAt: string | null;
   cancelledBy: number | null;
   cancelReason: string | null;
+  closedAt?: string | null;
+  closedBy?: number | null;
+  closeReason?: string | null;
   barang: PurchaseOrderLine[];
 }
 
@@ -124,6 +127,6 @@ export interface PurchaseRequestMapping {
     itemId?: number;
     mappedQty: number;
     remainingQty: number;
-    mappings: { supplierId: number; supplierName: string; qty: number; purchaseOrderId: number | null; nomorPo: string | null }[];
+    mappings: { supplierId: number; supplierName: string; qty: number; purchaseOrderId: number | null; nomorPo: string | null; poClosed?: boolean }[];
   }[];
 }

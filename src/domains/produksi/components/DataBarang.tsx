@@ -49,7 +49,7 @@ function DataBarangList() {
   ];
 
   return (
-    <div className="list-card animate-in fade-in duration-500">
+    <div className="list-card">
       <PageTitle title="Data barang"
         actions={<ExportExcellButton iconOnly onClick={handleExport} disabled={d.loading || dataBarang.length === 0} />}
       />

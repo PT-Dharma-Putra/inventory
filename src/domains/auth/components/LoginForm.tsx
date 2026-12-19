@@ -27,7 +27,7 @@ export function LoginForm({ onSubmit, loading, error }: Props) {
         <span className="text-base font-semibold tracking-tight">DPSA Sys</span>
       </div>
       <div className="flex flex-1 items-center justify-center py-10">
-      <div className="w-full max-w-[360px] animate-in fade-in duration-500 motion-reduce:animate-none">
+      <div className="w-full max-w-[360px] motion-reduce:animate-none">
         <h1 className="text-2xl font-semibold tracking-tight">Selamat datang</h1>
         <p className="mt-1.5 text-sm text-muted-foreground">Silakan masuk.</p>
 

@@ -299,7 +299,7 @@ export default function DataBarangGudang() {
   const showFooter = canAdjust || canDelete || canView;
 
   return (
-    <div className="flex flex-col animate-in fade-in duration-500">
+    <div className="flex flex-col">
       <StockNotificationDetail />
       {supplierAction.modal}
       <PageTitle title="Data barang"

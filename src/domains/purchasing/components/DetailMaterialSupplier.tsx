@@ -64,7 +64,7 @@ export default function DetailMaterialSupplier() {
   const validId = /^\d+$/.test(id) && Number.isSafeInteger(itemId) && itemId > 0;
 
   return (
-    <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
+    <div>
       {!canView ? <><PageTitle title="Detail supplier material" /><p role="alert" className="px-6 py-4">Anda tidak memiliki izin melihat detail supplier material.</p></> : !validId ? <><PageTitle title="Detail supplier material" /><p role="alert" className="px-6 py-4">ID barang tidak valid.</p></> : <MaterialSuppliers key={itemId} itemId={itemId} />}
     </div>
   );

@@ -182,7 +182,7 @@ export default function RekapPermintaan(){
     const at = (i: number, cls = '', head = false) => ({ className: cn(cls, P(i, head).className), style: P(i, head).style });
 
     return (
-        <div className="list-card animate-in fade-in duration-500">
+        <div className="list-card">
             <PageTitle title="Permintaan" />
 
             <div className="flex flex-col">

@@ -116,7 +116,7 @@ export default function ChecklistDokubahDetailPage() {
 
   if (!detail) {
     return (
-      <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 pb-10">
+      <div className="pb-10">
         <PageTitle title="Checklist dokubah" back={{ onClick: () => router.back() }} />
         <div className="bg-white px-6 py-10 text-center text-gray-400 italic">
           {loading ? "Memuat..." : error || "Checklist Dokubah tidak ditemukan."}
@@ -215,7 +215,7 @@ function ChecklistForm({ detail }: { detail: ChecklistDokubahDetail }) {
   };
 
   return (
-    <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 pb-10">
+    <div className="pb-10">
       {header}
 
       <form onSubmit={handleSimpan} noValidate className="bg-white">

@@ -217,7 +217,7 @@ export default function BarangMasukGudang() {
   };
 
   return (
-    <div className="flex flex-col animate-in fade-in duration-500">
+    <div className="flex flex-col">
       <PageTitle title="Barang masuk"
         actions={<>
           {canCreate && (

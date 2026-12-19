@@ -156,7 +156,7 @@ export default function RolesPage() {
   };
 
   return (
-    <div className="list-card animate-in fade-in duration-500">
+    <div className="list-card">
       <PageTitle title="Roles" />
 
       {loadError && (

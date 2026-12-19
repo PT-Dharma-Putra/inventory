@@ -116,7 +116,7 @@ export default function DataSupplierScreen({ detailHref }: DataSupplierProps) {
   };
 
   return (
-    <div className="flex flex-col animate-in fade-in duration-500">
+    <div className="flex flex-col">
       <PageTitle
         title="Data supplier"
         actions={canCreate ? (

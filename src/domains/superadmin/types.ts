@@ -143,6 +143,9 @@ export interface AuditLogParams {
   action?: AuditAction;
   startDate?: string;
   endDate?: string;
+  search?: string;
+  sortBy?: string;
+  sortDir?: "asc" | "desc";
 }
 
 // Profil perusahaan yang tercetak di PO Barang. poPic.fullName/phone dibaca langsung dari user; null = PIC belum dipilih.

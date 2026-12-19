@@ -162,7 +162,7 @@ export default function MasterLookup({ config }: { config: LookupConfig }) {
   ];
 
   return (
-    <div className="list-card animate-in fade-in duration-500">
+    <div className="list-card">
       <PageTitle title={title}
         actions={canCreate ? (
           <Button onClick={() => setOpen(true)} className="h-9 font-semibold">

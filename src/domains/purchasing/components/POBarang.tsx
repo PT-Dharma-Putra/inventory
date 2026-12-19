@@ -46,6 +46,7 @@ export const STATUS_TONE: Record<PurchaseOrderStatus, BadgeTone> = {
   PARTIALLY_RECEIVED: 'amber',
   RECEIVED: 'green',
   CANCELLED: 'red',
+  CLOSED: 'gray',
 };
 
 export const PO_STATUS_LABEL: Record<PurchaseOrderStatus, string> = {
@@ -54,6 +55,7 @@ export const PO_STATUS_LABEL: Record<PurchaseOrderStatus, string> = {
   PARTIALLY_RECEIVED: 'Diterima Sebagian',
   RECEIVED: 'Diterima',
   CANCELLED: 'Dibatalkan',
+  CLOSED: 'Ditutup',
 };
 
 // Lebar kolom (px). Kolom beku (centang, chevron, Nomor PO di kiri; Aksi di kanan) wajib tetap.
@@ -195,7 +197,7 @@ export default function POBarang() {
   });
 
   return (
-    <div className="flex flex-col animate-in fade-in duration-500">
+    <div className="flex flex-col">
       <PageTitle title="PO barang"
         actions={<ExportExcellButton iconOnly onClick={handleExportCSV} disabled={loading || filteredData.length === 0} />}
       />

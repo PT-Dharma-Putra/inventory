@@ -126,7 +126,7 @@ export function RealisasiSpkReport({ rowHref }: { rowHref?: (id: string) => stri
   );
 
   return (
-    <div className="flex flex-col animate-in fade-in duration-500">
+    <div className="flex flex-col">
       <PageTitle title="Realisasi SPK" notice={{ dismissKey: "realisasi-spk-sumber", title: "Sumber data realisasi" }}
         actions={<>
           <ExportExcellButton iconOnly onClick={handleExcel} disabled={exporting || loading || total === 0} />

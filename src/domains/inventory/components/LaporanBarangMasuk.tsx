@@ -231,7 +231,7 @@ export default function LaporanBarangMasuk() {
   const at = (i: number, cls = '', head = false) => ({ className: cn(cls, P(i, head).className), style: P(i, head).style });
 
   return (
-    <div className="flex flex-col animate-in fade-in duration-500">
+    <div className="flex flex-col">
       <PageTitle title="Laporan barang masuk"
       actions={<>
           <ExportExcellButton iconOnly onClick={handleExport} disabled={exporting || loading || rows.length === 0} />

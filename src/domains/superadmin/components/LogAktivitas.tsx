@@ -5,6 +5,9 @@ import { monthStart, todayIso } from '@/domains/inventory/date';
 import { usePageSize } from '@/shared/lib/use-page-size';
 import DatePicker from '@/shared/components/DatePicker';
 import DataTable from "@/shared/components/DataTable";
+import ListToolbar from "@/shared/components/ListToolbar";
+import { useSort } from "@/shared/components/SortableTh";
+import { useDebouncedValue } from "@/shared/lib/use-debounced-value";
 import ScrollableTable from "@/shared/components/ScrollableTable";
 import DetailSheet from "@/shared/components/DetailSheet";
 import { useDetailParam } from "@/shared/hooks/useDetailParam";
@@ -129,9 +132,12 @@ export default function LogAktivitas() {
   const [endDate, setEndDate] = useState(todayIso());
   // Log yang detailnya terbuka di panel kanan (diambil dari baris daftar, tanpa panggilan API baru).
   const { detailNo: detailId, show: setDetailId } = useDetailParam();
+  const [searchQuery, setSearchQuery] = useState("");
+  const query = useDebouncedValue(searchQuery.trim()) || undefined;
+  const { sort, toggle, params: sortParams } = useSort();
   const filterKey = [tableName, action, recordId, startDate, endDate].join("|");
-  const [page, setPage] = usePage(filterKey);
-  const filtered = filterKey !== "||||";
+  const [page, setPage] = usePage(JSON.stringify([filterKey, query, sortParams]));
+  const filtered = filterKey !== "||||" || !!query;
 
   const { data: tables } = useApiData(listAuditTables, "audit-tables", "Gagal memuat daftar tabel.");
   const { data, loading, error, reload } = useApiData(
@@ -139,13 +145,15 @@ export default function LogAktivitas() {
       listAuditLogs({
         page,
         pageSize: pageSize,
+        ...sortParams,
+        search: query,
         tableName: tableName || undefined,
         action: action || undefined,
         recordId: Number(recordId) || undefined,
         startDate: startDate || undefined,
         endDate: endDate || undefined,
       }),
-    `${page}|${filterKey}`,
+    `${page}|${filterKey}|${query}|${JSON.stringify(sortParams)}`,
     "Gagal memuat log aktivitas.",
   );
 
@@ -167,8 +175,9 @@ export default function LogAktivitas() {
   const label = "flex flex-col gap-1.5 text-xs font-medium text-gray-500";
 
   return (
-    <div className="list-card animate-in fade-in duration-500">
+    <div className="list-card">
       <PageTitle title="Log aktivitas" />
+      <ListToolbar searchValue={searchQuery} onSearchChange={setSearchQuery} placeholder="Cari pengguna, data, atau IP" searchLabel="Cari log aktivitas" />
 
       <div className="flex flex-wrap items-end gap-3 border-b border-gray-100 px-4 py-3">
         <label className={label}>
@@ -210,11 +219,14 @@ export default function LogAktivitas() {
       <ScrollableTable ariaLabel="Tabel log aktivitas" reserve={80}>
         <DataTable<AuditLog>
           stickyHeader
+          sort={sort}
+          onSort={toggle}
           columns={[
-            { key: "createdAt", label: "Waktu", className: "whitespace-nowrap font-medium text-gray-800", render: (r) => formatDateTime(r.createdAt) },
+            { key: "createdAt", label: "Waktu", sortKey: "createdAt", className: "whitespace-nowrap font-medium text-gray-800", render: (r) => formatDateTime(r.createdAt) },
             {
               key: "username",
               label: "Pengguna",
+              sortKey: "username",
               render: (r) => (
                 <div className="flex items-center gap-2.5">
                   <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary-tint text-xs font-semibold uppercase text-primary">
@@ -227,6 +239,7 @@ export default function LogAktivitas() {
             {
               key: "action",
               label: "Aksi",
+              sortKey: "action",
               render: (r) => {
                 const a = ACTIONS[r.action] ?? { label: r.action, tone: "gray" as const };
                 return <StatusBadge tone={a.tone}>{a.label}</StatusBadge>;
@@ -234,7 +247,7 @@ export default function LogAktivitas() {
             },
             {
               key: "tableName",
-              label: "Data", grow: true,
+              label: "Data", sortKey: "tableName", grow: true,
               render: (r) => (
                 <span className="font-medium text-gray-800">
                   {tableLabel(r.tableName)} <span className="font-normal text-gray-400">#{r.recordId}</span>

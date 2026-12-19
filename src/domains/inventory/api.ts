@@ -412,7 +412,7 @@ export function getOutboundEditHistory(id: number) {
   return apiClient.get<OutboundEditHistory | null>(`/api/v1/outbound/${id}/edit-history`);
 }
 
-export function listOutboundEditRequests(params?: { page?: number; pageSize?: number; status?: OutboundEditRequest["status"] }) {
+export function listOutboundEditRequests(params?: { page?: number; pageSize?: number; status?: OutboundEditRequest["status"]; search?: string; sortBy?: string; sortDir?: "asc" | "desc" }) {
   return apiClient.get<PaginatedResult<OutboundEditRequestRow>>(`/api/v1/outbound/edit-requests${toQuery(params)}`);
 }
 

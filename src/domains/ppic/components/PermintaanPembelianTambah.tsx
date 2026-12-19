@@ -1,6 +1,7 @@
 "use client";
 
 import { Button } from '@/components/ui/button';
+import { randomId } from '@/shared/lib/random-id';
 import React, { useState, useRef, useEffect } from 'react';
 import { useCan } from '@/domains/auth/user-context';
 import NoPermission from './NoPermission';
@@ -49,6 +50,8 @@ export default function TambahPermintaanPembelianPPIC({ permintaan, basePath = p
   const { dirty, markSaved } = useDirty({ header, rows: tableData.map(({ stok: _stok, ...row }) => row) });
   useUnsavedChanges(dirty);
   const submitting = useRef(false);
+  // Satu kunci per draf: dipakai ulang saat mengulang dengan isian yang sama, baru bila isian berubah.
+  const draftKey = useRef({ key: '', payload: '' });
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [preview, setPreview] = useState(false);
@@ -194,7 +197,12 @@ export default function TambahPermintaanPembelianPPIC({ permintaan, basePath = p
       };
       if (permintaan && editing) await editPurchaseRequest(permintaan.id, payload);
       else if (permintaan) await resubmitApproval(permintaan.id, payload);
-      else await createPurchaseRequest(payload);
+      else {
+        const body = JSON.stringify(payload);
+        if (draftKey.current.payload !== body) draftKey.current = { key: randomId(), payload: body };
+        await createPurchaseRequest(payload, draftKey.current.key);
+        draftKey.current = { key: '', payload: '' };
+      }
       markSaved();
       router.push(basePath);
     } catch (err) {

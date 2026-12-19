@@ -8,6 +8,7 @@ import { usePoPermintaan } from '../use-po-permintaan';
 import { detailPoPath } from '../data/pembelian';
 import DataTable from '@/shared/components/DataTable';
 import StatusBadge from '@/shared/components/StatusBadge';
+import { PO_STATUS_LABEL, STATUS_TONE } from './POBarang';
 import { formatDate } from '@/shared/lib/format-date';
 
 const PROGRES_LABEL: Record<string, string> = {
@@ -56,6 +57,7 @@ function Isi({ permintaan }: { permintaan: PermintaanPembelian }) {
               { key: 'tanggal', label: 'Tanggal', render: (po) => formatDate(po.tanggalPo?.slice(0, 10) ?? '') },
               { key: 'supplier', label: 'Supplier', grow: true, render: (po) => po.supplierName },
               { key: 'grandTotal', label: 'Grand Total', align: 'right', render: (po) => `Rp. ${formatAngka(po.grandTotal)}` },
+              { key: 'status', label: 'Status', render: (po) => <StatusBadge tone={STATUS_TONE[po.status] ?? 'gray'}>{PO_STATUS_LABEL[po.status] ?? po.status}</StatusBadge> },
             ]}
           />
         </div>

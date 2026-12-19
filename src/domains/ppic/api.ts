@@ -1,5 +1,5 @@
 import { apiClient, toQuery } from "@/shared/lib/api-client";
-import type { ListParams, PaginatedResult } from "@/domains/inventory/types";
+import type { ListParams, PaginatedResult, SortParams } from "@/domains/inventory/types";
 import type { BahanDokubah, DokubahItem, StatusDokubah } from "./data/dokubah";
 import type { SpkInternal } from "./data/spk-internal";
 import type { PenawaranDetail, PenawaranHeaderInput, PenawaranRow, SavePenawaranInput, ApprovalAction, ApprovalListParams, ApprovalRequest, PurchaseRequestPayload, CreateDokubahInput, CreateSpkInternalInput, SpkInternalListParams, TrackingSpk, TrackingPic, MutationListParams, MutationRow, MutationSummary, SpkInternalSummary, StockOpnameSummary, DokubahApiDetail, DokubahApiRow, DokubahApiStatus, DokubahListParams, DokubahSummary, TrackingSpkDetail } from "./types";
@@ -121,8 +121,9 @@ export function normalizeApprovalPayload(payload: unknown): Partial<PurchaseRequ
 type StoredApproval = Omit<ApprovalRequest, 'payload'> & { payload: unknown };
 export const normalizeApproval = (raw: StoredApproval): ApprovalRequest => ({ ...raw, payload: normalizeApprovalPayload(raw.payload) });
 
-export function createPurchaseRequest(payload: PurchaseRequestPayload) {
-  return apiClient.post<StoredApproval>("/api/v1/approvals", { type: "purchase-request", payload }).then(normalizeApproval);
+// Same Idempotency-Key + same payload replays the first request; same key + different payload is 409.
+export function createPurchaseRequest(payload: PurchaseRequestPayload, idempotencyKey: string) {
+  return apiClient.post<StoredApproval>("/api/v1/approvals", { type: "purchase-request", payload }, { "Idempotency-Key": idempotencyKey }).then(normalizeApproval);
 }
 
 // Returns the request plus its action history (same shape as /approvals/{id}/actions).
@@ -144,7 +145,7 @@ export const rejectApproval = (id: number, note: string) => apiClient.post(`/api
 export const requestApprovalRevision = (id: number, note: string) =>
   apiClient.post(`/api/v1/approvals/${id}/request-revision`, { note });
 
-export const listPenawaran = (params?: ListParams & { status?: string }) =>
+export const listPenawaran = (params?: ListParams & SortParams & { status?: string }) =>
   apiClient.get<PaginatedResult<PenawaranRow>>(`/api/v1/penawaran-harga${toQuery(params)}`);
 export const createPenawaran = (input: PenawaranHeaderInput) => apiClient.post<PenawaranDetail>("/api/v1/penawaran-harga", input);
 export const getPenawaran = (id: number | string) => apiClient.get<PenawaranDetail>(`/api/v1/penawaran-harga/${id}`);

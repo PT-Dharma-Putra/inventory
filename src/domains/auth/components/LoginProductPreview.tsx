@@ -13,7 +13,7 @@ const MENU = ["Dashboard", "Data barang", "Barang masuk", "Barang keluar", "Stok
 /** Static, decorative mock of the app. No real data. */
 export function LoginProductPreview() {
   return (
-    <div aria-hidden className="pointer-events-none relative select-none motion-safe:animate-in motion-safe:fade-in duration-700">
+    <div aria-hidden className="pointer-events-none relative select-none">
       <div className="h-[330px] w-[760px] origin-top-left scale-[0.78] overflow-hidden rounded-xl bg-white text-slate-800 shadow-2xl shadow-black/40 ring-1 ring-white/10 xl:scale-[0.9]">
         <div className="flex h-full">
           <div className="w-44 shrink-0 border-r border-slate-200 bg-slate-50 p-3">

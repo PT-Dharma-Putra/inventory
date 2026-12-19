@@ -176,7 +176,7 @@ export function RincianSpkDetail({ noSpk, mode, backHref }: {
         : [];
 
     return (
-        <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 pb-10">
+        <div className="pb-10">
             <PageTitle title={`Realisasi SPK${rincian ? ` ${rincian.noSpk}` : ''}`} back={{ href: backHref, label: 'Kembali ke daftar' }} />
 
             {mode === 'biaya' && (

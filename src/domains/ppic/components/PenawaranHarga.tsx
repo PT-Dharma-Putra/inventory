@@ -17,6 +17,8 @@ import { INPUT, LABEL } from '@/shared/components/form-styles';
 import Modal from '@/shared/components/Modal';
 import Pagination from '@/shared/components/Pagination';
 import { useApiData } from '@/shared/lib/use-api-data';
+import { useSort } from '@/shared/components/SortableTh';
+import { useDebouncedValue } from '@/shared/lib/use-debounced-value';
 import PageTitle from '@/shared/components/PageTitle';
 import ListToolbar from '@/shared/components/ListToolbar';
 import SelectField from '@/shared/components/SelectField';
@@ -29,11 +31,13 @@ export default function PenawaranHargaPPIC() {
   const base = penawaranBasePath(usePathname());
   const [searchQuery, setSearchQuery] = useState('');
   const [status, setStatus] = useState<'' | PenawaranApiStatus>('');
-  const filterKey = `${searchQuery.trim()}|${status}`;
+  const query = useDebouncedValue(searchQuery.trim()) || undefined;
+  const { sort, toggle, params: sortParams } = useSort();
+  const filterKey = JSON.stringify([query, status, sortParams]);
   const [pageState, setPageState] = useState({ key: filterKey, page: 1 });
   const page = pageState.key === filterKey ? pageState.page : 1;
   const { data: result, loading, error } = useApiData(
-    () => listPenawaran({ search: searchQuery.trim() || undefined, status: status || undefined, page, pageSize }),
+    () => listPenawaran({ ...sortParams, search: query, status: status || undefined, page, pageSize }),
     `${filterKey}|${page}`,
     'Gagal memuat penawaran harga.',
   );
@@ -75,7 +79,7 @@ export default function PenawaranHargaPPIC() {
   };
 
   return (
-    <div className="list-card animate-in fade-in duration-500">
+    <div className="list-card">
       <PageTitle
         title="Penawaran harga"
         actions={canCreate ? (
@@ -104,15 +108,17 @@ export default function PenawaranHargaPPIC() {
       <div className="overflow-x-auto">
         <DataTable
           className="min-w-200"
+          sort={sort}
+          onSort={toggle}
           pinLeft={1}
           pinRight={1}
           // Ketiga aksi membuka halaman Estimasi Penawaran Biaya yang sama, jadi klik baris cukup.
           onRowClick={(item) => router.push(estimasiPenawaranPath(item.id, base))}
           columns={[
-            { key: 'noOrder', label: 'No Order', width: '200px', className: 'font-medium text-gray-800' },
-            { key: 'namaClient', label: 'Nama Client', width: '220px' },
-            { key: 'namaProyek', label: 'Nama Projek', width: '240px' },
-            { key: 'status', label: 'Status', width: '120px', render: (item) => <StatusBadge tone={STATUS_UI[item.status] === 'Publish' ? 'green' : 'gray'}>{STATUS_UI[item.status]}</StatusBadge> },
+            { key: 'noOrder', label: 'No Order', sortKey: 'noOrder', width: '200px', className: 'font-medium text-gray-800' },
+            { key: 'namaClient', label: 'Nama Client', sortKey: 'namaClient', width: '220px' },
+            { key: 'namaProyek', label: 'Nama Projek', sortKey: 'namaProyek', width: '240px' },
+            { key: 'status', label: 'Status', sortKey: 'status', width: '120px', render: (item) => <StatusBadge tone={STATUS_UI[item.status] === 'Publish' ? 'green' : 'gray'}>{STATUS_UI[item.status]}</StatusBadge> },
             { key: 'action', label: 'Aksi', width: '224px', render: (item) => (
               /* Ketiga tombol membuka halaman Estimasi Penawaran Biaya yang sama */
               <div className="flex items-center gap-2">

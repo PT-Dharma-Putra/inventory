@@ -54,7 +54,7 @@ export default function BarangKeluarGudang() {
   });
 
   return (
-    <div className="flex flex-col animate-in fade-in duration-500">
+    <div className="flex flex-col">
       {ajukanPending && (
         <AjukanEditModal no={ajukanPending.noTransaksi ?? ajukanPending.id} busy={requesting !== null} onCancel={batalAjukan} onSubmit={(r) => void kirimAjukan(r)} />
       )}

@@ -2,6 +2,7 @@
 
 import { Button, buttonVariants } from '@/components/ui/button';
 import React, { useId, useRef, useState } from 'react';
+import { randomId } from '@/shared/lib/random-id';
 import { useDirty, useUnsavedChanges } from '@/shared/hooks/useUnsavedChanges';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
@@ -30,7 +31,6 @@ import PageTitle from '@/shared/components/PageTitle';
 type BarisHarga = { kodeBarang: string; harga: string; diskon: string };
 
 const cellInputClass = `${LINE_INPUT} min-w-28`;
-const dividerClass = 'border-t border-gray-400 my-6';
 
 // Input kosong atau bukan angka dihitung 0
 const toNumber = (value: string) => {
@@ -58,7 +58,7 @@ export default function PemesananPembelianPurchasing() {
 
   if (!permintaan) {
     return (
-      <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 pb-10">
+      <div className="pb-10">
         <PageTitle title="Rekap pembelian gudang" back={{ href: rekap_pembelian_path }} />
         <div className="bg-white px-6 py-10 text-center text-gray-400 italic">
           Permintaan pembelian tidak ditemukan.
@@ -143,6 +143,7 @@ function FormPemesanan({ permintaan, proyek, noSpk, showHeader, poState, initial
   const [formError, setFormError] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
+  const draftKey = useRef({ key: '', payload: '' });
 
   // Baris permintaan yang sudah masuk PO aktif tidak boleh dipesan lagi.
   // Pada draf Generate PO, satu baris boleh dipecah ke beberapa supplier, jadi kunci per baris tidak dipakai.
@@ -163,7 +164,7 @@ function FormPemesanan({ permintaan, proyek, noSpk, showHeader, poState, initial
       : lihatPermintaanPath(permintaan.id);
 
   const header = (
-    <PageTitle title="Rekap pembelian gudang" back={{ href: backPath }} />
+    <PageTitle title="Buat PO barang" back={{ href: backPath }} />
   );
 
   const barisSemua = permintaan.barang.map((b, index) => {
@@ -243,7 +244,7 @@ function FormPemesanan({ permintaan, proyek, noSpk, showHeader, poState, initial
         })));
       }
       // Totals shown on screen are a preview; the backend computes and stores the real ones.
-      const po = await createPurchaseOrder({
+      const input = {
           approvalRequestId: permintaan.id,
           tanggalPo,
           supplierId: supplier.id,
@@ -259,7 +260,12 @@ function FormPemesanan({ permintaan, proyek, noSpk, showHeader, poState, initial
           })),
           persenPpn: ppn,
           jasa: toNumber(jasa),
-        });
+        };
+      // Satu kunci per draf: dipakai ulang bila percobaan yang sama diulang, baru bila isian berubah.
+      const body = JSON.stringify(input);
+      if (draftKey.current.payload !== body) draftKey.current = { key: randomId(), payload: body };
+      const po = await createPurchaseOrder(input, draftKey.current.key);
+      draftKey.current = { key: '', payload: '' };
       setPesanan((prev) => [...prev, { po, indices: barang.map((b) => b.index) }]);
       setDibuat(po);
       markSaved();
@@ -300,9 +306,9 @@ function FormPemesanan({ permintaan, proyek, noSpk, showHeader, poState, initial
   if (dibuat) {
     const isDraft = !dibuat.status || dibuat.status === 'DRAFT';
     return (
-      <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 pb-10">
+      <div className="pb-10">
         {showHeader && header}
-        <div className="bg-white px-6 py-10 text-center">
+        <div className="rounded-lg border border-gray-200 bg-white px-6 py-10 text-center">
           <p className="mb-2 text-sm font-semibold text-gray-900">Proyek: {proyek || 'Belum diisi'}{noSpk ? ` · No SPK: ${noSpk}` : ''}</p>
           <p className="text-base font-bold text-gray-900">PO {dibuat.nomorPo} berhasil disimpan sebagai {dibuat.status || 'DRAFT'}</p>
           <p className="mt-2 text-sm text-gray-600">Supplier {dibuat.supplierName}, grand total Rp. {formatAngka(dibuat.grandTotal)}</p>
@@ -321,23 +327,21 @@ function FormPemesanan({ permintaan, proyek, noSpk, showHeader, poState, initial
   }
 
   return (
-    <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 pb-10">
+    <div className="pb-10">
       {showHeader && header}
 
-      <form aria-label={`PO ${proyek || 'Belum diisi'}${initialSupplier ? ` — ${initialSupplier.name}` : ''}`} onSubmit={handleBuat} noValidate className="bg-white">
-        <h2 className="text-base font-bold text-gray-900 text-center mb-6">Pemesanan Pembelian</h2>
-
-        <h3 className="mb-4 text-sm font-bold text-gray-900">Proyek: {proyek || 'Belum diisi'}{noSpk ? ` — No SPK: ${noSpk}` : ''}{initialSupplier && ` — Supplier: ${initialSupplier.name}`}</h3>
+      <form aria-label={`PO ${proyek || 'Belum diisi'}${initialSupplier ? ` — ${initialSupplier.name}` : ''}`} onSubmit={handleBuat} noValidate>
+        <h3 className="mb-3 text-sm font-semibold text-gray-900">Proyek: {proyek || 'Belum diisi'}{noSpk ? ` — No SPK: ${noSpk}` : ''}{initialSupplier && ` — Supplier: ${initialSupplier.name}`}</h3>
         {pesanan.map(({ po }) => <p key={po.id} role="status" className="mb-3 text-sm text-green-700">PO {po.nomorPo} berhasil disimpan sebagai DRAFT untuk proyek {proyek}.</p>)}
-        <fieldset disabled={saving} className="min-w-0 border-0 p-0 m-0">
-        <div className={FIELD_GRID}>
-          <div>
-            <label htmlFor={`${idPrefix}-po-tanggal`} className={LABEL}>Tanggal PO</label>
-            <DatePicker id={`${idPrefix}-po-tanggal`} value={tanggalPo} onChange={setTanggalPo} className="h-10 w-full justify-start" />
+        <fieldset disabled={saving} className="min-w-0 space-y-4 border-0 p-0 m-0">
+        <div className="rounded-lg border border-gray-200 bg-white p-4">
+          <div className={FIELD_GRID}>
+            <div>
+              <label htmlFor={`${idPrefix}-po-tanggal`} className={LABEL}>Tanggal PO</label>
+              <DatePicker id={`${idPrefix}-po-tanggal`} value={tanggalPo} onChange={setTanggalPo} className="h-10 w-full justify-start" />
+            </div>
           </div>
         </div>
-
-        <hr className={dividerClass} />
 
         <PurchaseOrderParties
           supplier={supplier}
@@ -365,10 +369,9 @@ function FormPemesanan({ permintaan, proyek, noSpk, showHeader, poState, initial
           project={proyek}
         />
 
-        <hr className={dividerClass} />
-
         {/* Daftar barang */}
-        <h3 className="text-sm font-semibold text-gray-900 mb-3">Daftar / Spesifikasi Barang yang Dipesan</h3>
+        <div>
+        <h3 className="text-sm font-semibold text-gray-900">Daftar / Spesifikasi Barang yang Dipesan</h3>
         {poError && <p role="alert" className={FORM_ERROR}>{poError} <Button type="button" variant="link" onClick={reload} className="h-auto p-0 text-sm text-red-600 underline">Coba lagi</Button></p>}
         {!proyek && <p role="alert" className={FORM_ERROR}>Proyek barang belum diisi. Perbaiki permintaan pembelian terlebih dahulu.</p>}
         {poLoading && <p className="mb-3 text-sm text-gray-500">Memuat PO sebelumnya...</p>}
@@ -463,7 +466,7 @@ function FormPemesanan({ permintaan, proyek, noSpk, showHeader, poState, initial
         )}
         </div>
 
-        <div className="mt-6 lg:mt-0">
+        <div className="mt-4 lg:mt-4">
         <PurchaseOrderTotalsSection
           totals={{ subtotal: totalSetelahDiskon, dppLain, nilaiPpn, totalSetelahPpn, grandTotal }}
           ppn={persenPpn}
@@ -473,14 +476,13 @@ function FormPemesanan({ permintaan, proyek, noSpk, showHeader, poState, initial
         />
         </div>
         </div>
-
-        <div className="border-t-4 border-double border-gray-400 mt-6" />
+        </div>
 
         {formError && (
-          <p role="alert" className={`${FORM_ERROR} mt-4`}>{formError}</p>
+          <p role="alert" className={FORM_ERROR}>{formError}</p>
         )}
 
-        <div className={`${FORM_FOOTER} mt-6`}>
+        <div className={FORM_FOOTER}>
           <Button type="submit" disabled={saving || poLoading || !!poError || sisaBarang.length === 0 || !proyek}>{saving ? 'Menyimpan...' : 'Simpan Draft'}</Button>
         </div>
         </fieldset>

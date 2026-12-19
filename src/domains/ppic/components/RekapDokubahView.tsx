@@ -170,7 +170,7 @@ export default function RekapDokubahView({ detailPath, showAnggaran = false, sor
     : <th scope="col" {...at(n, TH, true)}>{label}</th>;
 
   return (
-    <div className="list-card animate-in fade-in duration-500">
+    <div className="list-card">
       <PageTitle
         title="Dokubah"
         actions={<>

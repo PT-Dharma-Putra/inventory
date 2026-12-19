@@ -41,7 +41,7 @@ export default function EstimasiPenawaranBiayaPPIC() {
 
   if (loading || error || !detail) {
     return (
-      <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 pb-10">
+      <div className="pb-10">
         <PageHeader />
         <div className={`bg-white px-6 py-10 text-center italic ${error ? 'text-red-600' : 'text-gray-400'}`}>
           {error || (loading ? 'Memuat data...' : 'Penawaran harga tidak ditemukan.')}
@@ -174,7 +174,7 @@ function FormEstimasi({ detail }: { detail: PenawaranDetail }) {
   };
 
   return (
-    <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 pb-10">
+    <div className="pb-10">
       <PageHeader />
 
       <form onSubmit={handleSimpan} noValidate className="bg-white">

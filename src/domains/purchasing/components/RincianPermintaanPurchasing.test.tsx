@@ -460,12 +460,33 @@ describe('rincian permintaan Purchasing', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Generate PO' }));
     await waitFor(() => expect(nav.push).toHaveBeenCalledTimes(1));
     expect(api.calls('PUT /api/v1/approvals/7/mapping')[0].body).toEqual({
-      lines: [{ lineIndex: 0, suppliers: [{ supplierId: 1, qty: 10 }, { supplierId: 2, qty: 4 }] }, { lineIndex: 1, suppliers: [{ supplierId: 1, qty: 2 }] }, { lineIndex: 2, suppliers: [{ supplierId: 1, qty: 3 }] }, { lineIndex: 3, suppliers: [{ supplierId: 1, qty: 4 }] }],
+      lines: [{ lineIndex: 0, suppliers: [{ supplierId: 2, qty: 4 }] }, { lineIndex: 1, suppliers: [{ supplierId: 1, qty: 2 }] }, { lineIndex: 2, suppliers: [{ supplierId: 1, qty: 3 }] }, { lineIndex: 3, suppliers: [{ supplierId: 1, qty: 4 }] }],
     });
     const token = new URL(nav.push.mock.calls[0][0], 'http://localhost').searchParams.get('draft');
     const saved = JSON.parse(sessionStorage.getItem(`po-preparation:${token}`)!);
     expect(saved.lines.filter((line: { lineIndex: number }) => line.lineIndex === 0)).toHaveLength(1);
     expect(saved.lines.find((line: { lineIndex: number }) => line.lineIndex === 0).supplier.id).toBe(2);
+  });
+
+  it('mengunci baris PO yang ditutup, mengizinkan supplier yang sama lagi, dan tidak mengirim ulang baris itu', async () => {
+    const { api } = setup({
+      'GET /api/v1/approvals/7/mapping': {
+        approvalRequestId: 7, status: 'COMPLETE', lines: [{
+          lineIndex: 0, namaBarang: 'Triplex', qty: 10, satuan: 'lbr', proyek: 'Proyek A', noSpk: '', mappedQty: 6, remainingQty: 4,
+          mappings: [{ supplierId: 1, supplierName: 'PT Kayu', qty: 6, purchaseOrderId: 11, nomorPo: 'PO/11', poClosed: true }],
+        }],
+      },
+    });
+    await readyGenerate();
+    expect(screen.queryByLabelText('Qty Dibeli baris 1 supplier 1')).toBeNull();
+    expect(screen.getByText(/PO PO\/11 ditutup/)).toBeTruthy();
+    fireEvent.click(screen.getByLabelText('Tambah supplier baris 1'));
+    await pick(1, 2);
+    fireEvent.change(screen.getByLabelText('Qty Dibeli baris 1 supplier 2'), { target: { value: '4' } });
+    await pick(2); await pick(3); await pick(4);
+    fireEvent.click(screen.getByRole('button', { name: 'Generate PO' }));
+    await waitFor(() => expect(nav.push).toHaveBeenCalledTimes(1));
+    expect((api.calls('PUT /api/v1/approvals/7/mapping')[0].body as { lines: { suppliers: unknown[] }[] }).lines[0].suppliers).toEqual([{ supplierId: 1, qty: 4 }]);
   });
 
   it('menampilkan error untuk draft yang hilang alih-alih memakai Qty permintaan asli', async () => {

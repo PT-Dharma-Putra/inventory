@@ -61,6 +61,28 @@ describe("Log Aktivitas (superadmin)", () => {
   });
 });
 
+describe("Log Aktivitas search and sort", () => {
+  it("sends search and sortBy to the API and returns to page 1", async () => {
+    const api = installFakeApi({
+      "GET /api/v1/audit-logs": paged([row]),
+      "GET /api/v1/audit-logs/tables": ["items"],
+    });
+    render(<LogAktivitas />);
+    await screen.findByText("superadmin");
+    expect(api.calls("GET /api/v1/audit-logs").at(-1)!.query.has("search")).toBe(false);
+
+    fireEvent.change(screen.getByLabelText("Cari log aktivitas"), { target: { value: "baut" } });
+    await waitFor(() => expect(api.calls("GET /api/v1/audit-logs").at(-1)!.query.get("search")).toBe("baut"));
+    fireEvent.click(screen.getByRole("button", { name: /Pengguna/ }));
+    await waitFor(() => {
+      const query = api.calls("GET /api/v1/audit-logs").at(-1)!.query;
+      expect(query.get("sortBy")).toBe("username");
+      expect(query.get("sortDir")).toBe("asc");
+      expect(query.get("page")).toBe("1");
+    });
+  });
+});
+
 describe("Log Aktivitas menu", () => {
   const user = (isSuperadmin: boolean) => ({ isSuperadmin, permissions: [] }) as unknown as AuthUser;
 

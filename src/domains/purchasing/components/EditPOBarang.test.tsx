@@ -35,12 +35,12 @@ describe('Edit PO Barang', () => {
     expect(within(screen.getByRole('table', { name: 'Data pemesan PO' })).getByText('SPK-1')).toBeTruthy();
     expect(within(screen.getByRole('table', { name: 'Daftar barang PO' })).getAllByRole('columnheader').map((el) => el.textContent)).toEqual(['Pilih', 'No.', 'Kode Barang', 'Nama Item / Barang', 'Satuan', 'No SPK', 'Jumlah', 'Harga / Sat (Rp)', 'Diskon (Rp)', 'Total Harga (Rp)']);
     expect(within(screen.getByRole('table', { name: 'Daftar barang PO' })).getByText('SPK-1')).toBeTruthy();
-    expect(screen.getByRole('heading', { name: 'No SPK: SPK-1' })).toBeTruthy();
     expect(screen.getByLabelText('PIC / Telp Supplier')).toHaveProperty('value', 'Andi');
     expect(screen.getByLabelText('Kode barang baris 1')).toHaveProperty('value', 'A1');
-    expect(screen.getByLabelText('Nama barang baris 1')).toHaveProperty('value', 'Triplex');
-    expect(screen.getByLabelText('Satuan baris 1')).toHaveProperty('value', 'Lembar');
-    expect(screen.getByLabelText('Jumlah baris 1')).toHaveProperty('value', '12');
+    // Nama, satuan, dan jumlah dari pemetaan hanya teks.
+    expect(screen.queryByLabelText('Nama barang baris 1')).toBeNull();
+    expect(screen.queryByLabelText('Jumlah baris 1')).toBeNull();
+    expect(within(screen.getByRole('table', { name: 'Daftar barang PO' })).getByText('Triplex')).toBeTruthy();
     expect(screen.getByLabelText('Harga satuan baris 1')).toHaveProperty('value', '1000');
     expect(screen.getByLabelText('Diskon baris 1')).toHaveProperty('value', '0');
     expect(screen.getByLabelText('PPN (%)')).toHaveProperty('value', '12');
@@ -57,9 +57,6 @@ describe('Edit PO Barang', () => {
     await pickDate('Tanggal PO', '2026-11-24');
     change('PIC / Telp Supplier', ' Budi ');
     change('Kode barang baris 1', ' B2 ');
-    change('Nama barang baris 1', ' Barang Baru ');
-    change('Satuan baris 1', ' Kg ');
-    change('Jumlah baris 1', '20');
     change('Harga satuan baris 1', '2000');
     change('Diskon baris 1', '1000');
     change('PPN (%)', '11,5');
@@ -68,7 +65,7 @@ describe('Edit PO Barang', () => {
     await screen.findByText('Perubahan PO PO-012 berhasil disimpan.');
     expect(api.calls('PUT /api/v1/purchase-orders/12')[0].body).toEqual({
       tanggalPo: '2026-11-24', picSupplier: 'Budi', persenPpn: 11.5, jasa: 300,
-      barang: [{ lineIndex: 0, kodeBarang: 'B2', namaBarang: 'Barang Baru', satuan: 'Kg', jumlah: 20, hargaSatuan: 2000, diskon: 1000 }],
+      barang: [{ lineIndex: 0, kodeBarang: 'B2', namaBarang: 'Triplex', satuan: 'Lembar', jumlah: 12, hargaSatuan: 2000, diskon: 1000 }],
     });
     expect(api.calls('POST /api/v1/purchase-orders')).toHaveLength(0);
     expect(screen.getByRole('link', { name: 'Lihat Detail PO' }).getAttribute('href')).toBe('/dashboard/purchasing/transaksi/buat-po-barang/detail-po/12');
@@ -80,9 +77,9 @@ describe('Edit PO Barang', () => {
     await screen.findByRole('form', { name: 'Edit PO-012' });
     expect(screen.getByLabelText('Pilih baris 1')).toHaveProperty('checked', true);
     expect(screen.getByLabelText('Pilih baris 2')).toHaveProperty('checked', true);
-    expect(screen.getByLabelText('Total harga setelah diskon')).toHaveProperty('value', '16.000');
+    expect(screen.getByLabelText('Total harga setelah diskon').textContent).toBe('16.000');
     fireEvent.click(screen.getByLabelText('Pilih baris 2'));
-    expect(screen.getByLabelText('Total harga setelah diskon')).toHaveProperty('value', '12.000');
+    expect(screen.getByLabelText('Total harga setelah diskon').textContent).toBe('12.000');
     fireEvent.click(screen.getByRole('button', { name: 'Simpan Perubahan' }));
     await screen.findByText('Perubahan PO PO-012 berhasil disimpan.');
     expect(api.calls('PUT /api/v1/purchase-orders/12')[0].body).toMatchObject({ barang: [{ lineIndex: 0, kodeBarang: 'A1', namaBarang: 'Triplex', satuan: 'Lembar', jumlah: 12, hargaSatuan: 1000, diskon: 0 }] });
@@ -100,10 +97,6 @@ describe('Edit PO Barang', () => {
   it('menolak jumlah nol, diskon berlebihan, dan PPN tidak valid sebelum mengirim perubahan', async () => {
     const api = setup();
     await screen.findByRole('form', { name: 'Edit PO-012' });
-    change('Jumlah baris 1', '0');
-    fireEvent.click(screen.getByRole('button', { name: 'Simpan Perubahan' }));
-    expect(screen.getByRole('alert').textContent).toContain('Periksa jumlah');
-    change('Jumlah baris 1', '12');
     change('Diskon baris 1', '999999');
     fireEvent.click(screen.getByRole('button', { name: 'Simpan Perubahan' }));
     expect(screen.getByRole('alert').textContent).toContain('Diskon tidak boleh melebihi');
@@ -117,11 +110,11 @@ describe('Edit PO Barang', () => {
   it('mempertahankan isian jika backend menolak perubahan dan mencegah submit ganda', async () => {
     const api = setup({ 'PUT /api/v1/purchase-orders/12': fail(409, 'Baris sudah masuk PO lain') });
     const form = await screen.findByRole('form', { name: 'Edit PO-012' });
-    change('Jumlah baris 1', '25');
+    change('Diskon baris 1', '25');
     fireEvent.submit(form);
     fireEvent.submit(form);
     await screen.findByText('Baris sudah masuk PO lain');
-    expect(screen.getByLabelText('Jumlah baris 1')).toHaveProperty('value', '25');
+    expect(screen.getByLabelText('Diskon baris 1')).toHaveProperty('value', '25');
     expect(api.calls('PUT /api/v1/purchase-orders/12')).toHaveLength(1);
   });
 
@@ -146,7 +139,7 @@ describe('Edit PO Barang', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Simpan Perubahan' }));
     await screen.findByText('Perubahan PO PO-012 berhasil disimpan.');
     fireEvent.click(screen.getByRole('button', { name: 'Submit PO' }));
-    await screen.findByText('ISSUED');
+    await screen.findByText('Diterbitkan');
     expect(api.calls('POST /api/v1/purchase-orders/12/submit')).toHaveLength(1);
     expect(screen.queryByRole('button', { name: 'Submit PO' })).toBeNull();
   });

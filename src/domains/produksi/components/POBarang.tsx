@@ -73,7 +73,7 @@ export default function RealisasiSPK() {
   const nav = detailNav(rows, lineId, detail.detailId);
 
   return (
-    <div className="list-card animate-in fade-in duration-500">
+    <div className="list-card">
       <PageTitle title="PO barang"
         actions={<ExportExcellButton iconOnly onClick={handleExport} disabled={rows.length === 0} />}
       />

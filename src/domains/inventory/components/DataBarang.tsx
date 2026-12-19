@@ -140,7 +140,7 @@ export default function DataBarangGudang() {
   ];
 
   return (
-    <div className="flex flex-col animate-in fade-in duration-500">
+    <div className="flex flex-col">
       <StockNotificationDetail />
       <PageTitle title="Data barang"
         actions={<ExportExcellButton iconOnly onClick={handleExportExcel} disabled={d.loading || dataBarang.length === 0} />}

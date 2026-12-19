@@ -92,7 +92,7 @@ export default function GudangDashboard() {
   const canReport = useCan("report.view");
   const base = gudangBasePath(usePathname());
   return (
-    <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
+    <div>
       <PageTitle title="Dashboard" />
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-(--section-gap) mb-(--section-gap)">
         {canItems && <TotalBarang base={base} />}

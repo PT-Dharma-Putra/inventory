@@ -26,7 +26,7 @@ export default function ProfilPerusahaan() {
   const profile = saved ?? loaded;
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-500">
+    <div className="space-y-6">
       <div>
         <PageTitle title="Profil perusahaan" notice={{ dismissKey: "profil-perusahaan-po", title: "Dipakai di PO Barang" }} />
         <Notice tone="info" title="Dipakai di PO Barang" dismissKey="profil-perusahaan-po" className="mt-2 max-w-2xl">Direktur dan PIC pemesan tercetak di PO Barang.</Notice>

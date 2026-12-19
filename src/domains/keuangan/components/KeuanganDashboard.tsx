@@ -22,7 +22,7 @@ export default function KeuanganDashboard() {
   const rows = data?.terbesar ?? [];
   if (!canView) return <p role="alert" className="text-sm text-gray-600">Anda tidak memiliki izin untuk melihat dashboard Keuangan.</p>;
   return (
-    <div className="animate-in fade-in duration-500">
+    <div>
       <PageTitle title="Dashboard" />
       <div className="mb-(--section-gap) grid grid-cols-1 gap-(--section-gap) sm:grid-cols-2 lg:grid-cols-3">
         <StatCard label="SPK terealisasi" value={data?.jumlahSpk} error={error} href={realisasiSpkPath} />

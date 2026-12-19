@@ -104,7 +104,7 @@ export default function BuatDokubahPPIC() {
   if (!canCreate) return <NoPermission action="membuat Dokubah" />;
 
   return (
-    <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 pb-10">
+    <div className="pb-10">
       <PageTitle title="Buat dokubah" back={{ href: dokubah_path, replace: true, label: 'Kembali ke daftar Dokubah' }} />
 
       <div className="bg-white">

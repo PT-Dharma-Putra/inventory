@@ -18,6 +18,10 @@ import { BugStatusBadge, ScreenshotPreview } from "./BugReportParts";
 import { formatDateTime } from "@/shared/lib/format-date";
 import { useDetailParam } from "@/shared/hooks/useDetailParam";
 import SelectField from "@/shared/components/SelectField";
+import ListToolbar from "@/shared/components/ListToolbar";
+import { useSort } from "@/shared/components/SortableTh";
+import { useDebouncedValue } from "@/shared/lib/use-debounced-value";
+import { usePage } from "@/shared/lib/use-page";
 import PageTitle from '@/shared/components/PageTitle';
 
 // "" = Semua. The backend filters by one status per request, so each choice is one request.
@@ -37,15 +41,19 @@ const NEXT_STATUS: Partial<Record<BugReportStatus, { status: BugReportStatus; la
 export default function LaporanMasalah() {
   const pageSize = usePageSize();
   const [status, setStatus] = useUrlFilter<BugReportStatus>("status", ["OPEN", "DIPROSES", "SELESAI"], "OPEN");
-  const [page, setPage] = useState(1);
+  const [searchQuery, setSearchQuery] = useState("");
+  const query = useDebouncedValue(searchQuery.trim()) || undefined;
+  const { sort, toggle, params: sortParams } = useSort();
+  const key = JSON.stringify([status, query, sortParams]);
+  const [page, setPage] = usePage(key);
   const { detailNo, show } = useDetailParam();
   // Hasil PATCH terakhir: laporan tetap tampil di panel walau filter status tidak lagi memuatnya.
   const [saved, setSaved] = useState<BugReport | null>(null);
   const [busy, setBusy] = useState(false);
   const [saveError, setSaveError] = useState("");
   const { data, loading, error, reload } = useApiData(
-    () => listBugReports({ page, pageSize, status: status || undefined }),
-    `${page}|${status}`,
+    () => listBugReports({ page, pageSize, ...sortParams, search: query, status: status || undefined }),
+    `${page}|${key}`,
     "Gagal memuat laporan masalah.",
   );
 
@@ -73,6 +81,7 @@ export default function LaporanMasalah() {
     <div className="flex flex-col">
       <PageTitle title="Laporan masalah" />
       <div className="list-card">
+        <ListToolbar searchValue={searchQuery} onSearchChange={setSearchQuery} placeholder="Cari deskripsi, pelapor, atau catatan IT" searchLabel="Cari laporan masalah" />
         <div className="flex flex-wrap items-center gap-2 border-b border-gray-100 px-4 py-2">
           <SelectField
             aria-label="Filter status"
@@ -91,10 +100,13 @@ export default function LaporanMasalah() {
         <ScrollableTable ariaLabel="Tabel laporan masalah" reserve={80}>
           <DataTable<BugReport>
             stickyHeader
+            sort={sort}
+            onSort={toggle}
             columns={[
               {
                 key: "createdAt",
                 label: "Waktu",
+                sortKey: "createdAt",
                 className: "whitespace-nowrap",
                 render: (r) => (
                   <span className="flex items-center gap-2">
@@ -106,6 +118,7 @@ export default function LaporanMasalah() {
               {
                 key: "reporter",
                 label: "Pelapor",
+                sortKey: "reporterName",
                 render: (r) => (
                   <>
                     {r.reporterName}
@@ -138,7 +151,7 @@ export default function LaporanMasalah() {
                   </div>
                 ),
               },
-              ...(status === "" ? [{ key: "status", label: "Status", render: (r: BugReport) => <BugStatusBadge status={r.status} /> }] : []),
+              ...(status === "" ? [{ key: "status", label: "Status", sortKey: "status", render: (r: BugReport) => <BugStatusBadge status={r.status} /> }] : []),
             ]}
             rows={rows}
             rowKey={(r) => r.id}

@@ -100,7 +100,7 @@ Tautan dashboard memakai query ini; daftar membacanya saat dibuka (`useUrlFilter
 |---|---|
 | Daftar permintaan pembelian (PPIC) | `?status=pending`, `revision_requested`, `approved`, `rejected`, `cancelled` |
 | Rekap pembelian | `?status=` seperti di atas |
-| PO barang (Purchasing) | `?status=DRAFT`, `ISSUED`, `PARTIALLY_RECEIVED`, `RECEIVED`, `CANCELLED` |
+| PO barang (Purchasing) | `?status=DRAFT`, `ISSUED`, `PARTIALLY_RECEIVED`, `RECEIVED`, `CANCELLED`, `CLOSED` (Ditutup) |
 | Pengajuan edit barang keluar | `?status=PENDING`, `APPROVED`, `REJECTED`, `USED` (bawaan `PENDING`; `?status=` kosong = semua) |
 | Laporan masalah | `?status=OPEN`, `DIPROSES`, `SELESAI` (bawaan `OPEN`) |
 | Data barang (semua divisi, dipakai Superadmin) | `?filter=tanpa-kode`, `tanpa-lokasi`, `tanpa-minimum`, `tanpa-foto`, `stok-kosong`, `di-bawah-minimum` |
@@ -189,16 +189,16 @@ Arti sel: ✓ ada; – tidak ada atau tidak berlaku; "BE" = belum ada karena API
 | Barang masuk | Transaksi | ✓ | ✓ | ✓ | S | ✓ | – | ✓ | ✓ | – | ✓ | ✓ |
 | Barang keluar | Transaksi | ✓ | ✓ | ✓ | S | ✓ | – | – | ✓ | ✓ | ✓ | – |
 | Stock opname | Transaksi | ✓ | ✓ | ✓ | H | ✓ | ✓ | ✓ | – | ✓ | ✓ | ✓ |
-| Pemutihan stok | Transaksi | ✓ | BE | ✓ | H | ✓ | ✓ (PPIC) | – | – | ✓ | ✓ | – |
+| Pemutihan stok | Transaksi | ✓ | ✓ | ✓ | H | ✓ | ✓ (PPIC) | – | – | ✓ | ✓ | – |
 | Daftar permintaan pembelian | Antrean persetujuan | ✓ | ✓ | ✓ | S | ✓ | ✓ | ✓ | ✓ (per baris) | – | ✓ | – |
 | Dokubah | Transaksi | ✓ | ✓ | ✓ | H | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| SPK internal | Transaksi | ✓ | BE | ✓ | H | – | ✓ | ✓ | – | – | ✓ | – |
-| Penawaran harga (PPIC) | Transaksi | ✓ | BE | ✓ | H | – | ✓ | – | – | – | ✓ | – |
-| Penawaran harga (Purchasing) | Transaksi | ✓ | BE | ✓ | H | – | ✓ | ✓ (CSV) | – | – | ✓ | – |
+| SPK internal | Transaksi | ✓ | ✓ | ✓ | H | – | ✓ | ✓ | – | – | ✓ | – |
+| Penawaran harga (PPIC) | Transaksi | ✓ | ✓ | ✓ | H | – | ✓ | – | – | – | ✓ | – |
+| Penawaran harga (Purchasing) | Transaksi | ✓ | ✓ | ✓ | H | – | ✓ | ✓ (CSV) | – | – | ✓ | – |
 | PO barang (Purchasing) | Transaksi | ✓ | ✓ | ✓ | S | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Permintaan barang (Produksi) | Transaksi | ✓ | ✓ | ✓ | S | – | – | – | ✓ | ✓ | ✓ | ✓ |
 | Checklist dokubah | Transaksi | ✓ | ✓ | ✓ | H | – | – | – | – | – | ✓ | – |
-| Pengajuan edit barang keluar | Antrean persetujuan | BE | BE | ✓ | S (setuju/tolak) | – | ✓ | – | – | – | – | – |
+| Pengajuan edit barang keluar | Antrean persetujuan | ✓ | ✓ | ✓ | S (setuju/tolak) | – | ✓ | – | – | – | – | – |
 | Daftar proyek | Master | ✓ | ✓ (klien) | ✓ (klien) | S | – | – | – | – | – | – | – |
 | Data barang (semua divisi) | Master | ✓ | ✓ | ✓ | S | – | – | ✓ | – | – | ✓ | ✓ (kecuali Produksi) |
 | Data lokasi | Master | ✓ | ✓ | ✓ | S | – | – | – | – | – | ✓ | – |
@@ -211,19 +211,19 @@ Arti sel: ✓ ada; – tidak ada atau tidak berlaku; "BE" = belum ada karena API
 | Realisasi SPK | Laporan | ✓ | ✓ | ✓ | H | ✓ | – | ✓ | ✓ | – | ✓ | ✓ (ekspor/cetak) |
 | Kartu stok | Laporan | ✓ | ✓ | ✓ | H | – (di halaman detail) | – | ✓ | ✓ | – | ✓ | ✓ (ekspor/cetak) |
 | Rekap stock opname (Gudang) | Laporan | ✓ | ✓ | ✓ | H | ✓ | – | – | – | – | ✓ | – |
-| Rekap mutasi barang (PPIC) | Laporan | ✓ | BE | ✓ | S | ✓ | ✓ (tipe) | ✓ | ✓ | – | ✓ | ✓ (ekspor/cetak) |
+| Rekap mutasi barang (PPIC) | Laporan | ✓ | ✓ | ✓ | S | ✓ | ✓ (tipe) | ✓ | ✓ | – | ✓ | ✓ (ekspor/cetak) |
 | Rekap stock opname dan mutasi stok (PPIC) | Laporan | ✓ | BE | ✓ | S | ✓ (periode) | – | ✓ | ✓ | – | ✓ | ✓ (ekspor/cetak) |
 | Rekap dokubah | Laporan | ✓ | ✓ | ✓ | H | ✓ | ✓ | ✓ | ✓ | – | ✓ | ✓ (ekspor/cetak) |
 | Rekap pembelian | Laporan | ✓ | ✓ | ✓ | H | ✓ | ✓ | ✓ | – | ✓ (PPIC) | ✓ | – |
 | PO barang (Produksi, PPIC) | Laporan | ✓ | ✓ | ✓ | S | ✓ | ✓ | ✓ | – | – | ✓ | – |
-| Riwayat edit barang keluar | Laporan | BE | BE | ✓ | M | – | – | – | – | – | – | – |
-| Log aktivitas | Laporan | BE | BE | ✓ | S | ✓ | ✓ (aksi) | – | – | – | – | – |
-| Laporan masalah | Antrean | BE | BE | ✓ | S | – | ✓ | – | – | – | – | – |
+| Riwayat edit barang keluar | Laporan | ✓ | ✓ | ✓ | M | – | – | – | – | – | – | – |
+| Log aktivitas | Laporan | ✓ | ✓ | ✓ | S | ✓ | ✓ (aksi) | – | – | – | – | – |
+| Laporan masalah | Antrean | ✓ | ✓ | ✓ | S | – | ✓ | – | – | – | – | – |
 | Notifikasi | Umpan (bukan tabel) | – | – | ✓ | – | – | ✓ (belum dibaca) | – | – | – | – | – |
 
 Catatan:
 
-- "BE": Pemutihan stok, SPK internal, Penawaran harga, Rekap mutasi, dan Rekap stock opname mutasi belum punya parameter urut di API. Pengajuan dan Riwayat edit barang keluar belum menerima cari maupun urut. Log aktivitas dan Laporan masalah belum menerima cari, dan urutnya hanya waktu (Log aktivitas) atau tidak ada (Laporan masalah). Kolom ini tidak diurut di klien karena daftarnya berpaginasi di server dan urut satu halaman menyesatkan.
+- "BE": Rekap stock opname dan mutasi stok (PPIC) belum punya parameter urut di API. Kolom ini tidak diurut di klien karena daftarnya berpaginasi di server dan urut satu halaman menyesatkan.
 - Daftar yang dimuat utuh dan dipaginasi di klien (Daftar proyek, Data barang) diurut di klien untuk seluruh daftar.
 - Daftar tanpa filter tanggal karena API-nya tidak menerimanya: SPK internal, Penawaran harga, Checklist dokubah, Permintaan barang (aktif hanya bila fitur dihidupkan).
 - Roles bukan daftar (matriks izin per peran), jadi tidak ada di tabel. Dashboard memakai `QueueCard` dengan tautan ke daftar penuh.
@@ -270,6 +270,7 @@ Kolom yang sering diubah satu per satu (misalnya Lokasi di Data barang Gudang) b
 - Ukuran teks: kecil, normal, besar, yaitu teks isi 12, 14, dan 16 px. Disimpan di `textSize:<userId>` dan diterapkan sebagai `font-size` pada `<html>`.
 - Kerapatan: Padat, Normal, Lega. Disimpan di `density:<userId>` dan diterapkan lewat `data-density` pada `<html>` (Normal tidak memasang atribut). `globals.css` mengubah `--row-h`, `--cell-x`, dan `--section-gap` untuk tiap tingkat.
 - Saat logout, `resetTextSize` dan `resetDensity` mengembalikan tampilan ke bawaan.
+- Halaman tidak memakai animasi masuk; animasi hanya untuk overlay dan umpan balik singkat; pengaturan "kurangi gerakan" di perangkat dihormati (aturan `prefers-reduced-motion` di `globals.css`).
 
 ### Pola form
 
@@ -279,6 +280,8 @@ Kolom yang sering diubah satu per satu (misalnya Lokasi di Data barang Gudang) b
 - Form baris dokumen: pilih barang, isi qty, lalu Enter menambah baris baru.
 - Dokumen dengan banyak baris (mis. permintaan pembelian) menampilkan modal pratinjau sebelum disimpan. Jika server menolak saat konfirmasi, modal tetap terbuka dan galatnya tampil di dalam modal.
 - Halaman form dengan banyak isian memanggil `useUnsavedChanges`, dan modal berisi form memakai `FormModal`, supaya isian yang belum disimpan tidak hilang tanpa konfirmasi. Setelah simpan berhasil, panggil `markSaved()` sebelum berpindah halaman.
+- Pembuatan dokumen lewat POST (barang keluar, permintaan pembelian, PO) mengirim `Idempotency-Key`: satu kunci per draf, dipakai ulang bila draf yang sama dikirim lagi setelah jaringan gagal, dan diganti saat isian berubah atau setelah berhasil. Tombol kirim nonaktif selama mengirim.
+- Detail PO (`DetailPOBarang`) menaruh aksi di `actions` `PageTitle`: Submit (DRAFT), Batalkan (DRAFT, atau ISSUED yang belum menerima barang), dan Tutup sisa PO (PARTIALLY_RECEIVED). Batalkan dan Tutup sisa meminta alasan wajib lewat `AlasanPoDialog`; galat server (mis. 409) tampil di dalam dialog.
 - Label dan chip info ditulis tanpa titik dua di belakangnya ("No. Transaksi", bukan "No. Transaksi :").
 - Menu ⋯ per baris yang hanya punya satu aksi tampil sebagai tombol ikon kecil dengan tooltip dan `aria-label` sama dengan nama aksi.
 - Blok tanda tangan hanya muncul saat cetak (`hidden print:grid`).

@@ -73,7 +73,7 @@ export function StockOpnameList({ basePath, mode }: Props) {
   const cancellable = (row: StockOpnameRow) => canOpen && row.status !== 'CANCELLED' && row.reconciliationId === null;
 
   return (
-    <div className="flex flex-col animate-in fade-in duration-500">
+    <div className="flex flex-col">
       <PageTitle title="Stock opname" actions={canOpen ? (
         <Button type="button" size="lg" onClick={() => setStarting(true)} className="flex shrink-0 items-center justify-center gap-2"><Plus className="size-4" /><span>Mulai</span></Button>
       ) : undefined} />

@@ -85,7 +85,7 @@ export function createBugReport(input: { description: string; userAgent: string;
   return apiClient.upload<BugReport>("/api/v1/bug-reports", form);
 }
 
-export function listBugReports(params?: { page?: number; pageSize?: number; status?: BugReportStatus }) {
+export function listBugReports(params?: { page?: number; pageSize?: number; status?: BugReportStatus; search?: string; sortBy?: string; sortDir?: "asc" | "desc" }) {
   return apiClient.get<PaginatedResult<BugReport>>(`/api/v1/bug-reports${toQuery(params)}`);
 }
 
@@ -95,7 +95,7 @@ export function updateBugReport(id: number, input: { status?: BugReportStatus; i
 }
 
 // The caller's own reports.
-export function listMyBugReports(params?: { page?: number; pageSize?: number }) {
+export function listMyBugReports(params?: { page?: number; pageSize?: number; search?: string; sortBy?: string; sortDir?: "asc" | "desc" }) {
   return apiClient.get<PaginatedResult<BugReport>>(`/api/v1/bug-reports/mine${toQuery(params)}`);
 }
 

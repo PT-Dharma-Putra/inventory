@@ -34,7 +34,7 @@ export default function CeklistDokubahPage() {
   const total = loaded?.total ?? 0;
 
   return (
-    <main className="flex flex-col animate-in fade-in duration-500">
+    <main className="flex flex-col">
       <PageTitle title="Checklist dokubah" />
 
       <div className="list-card">

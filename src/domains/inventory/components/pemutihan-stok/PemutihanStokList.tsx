@@ -10,6 +10,8 @@ import { usePageSize } from '@/shared/lib/use-page-size';
 import { useClampPage, usePage } from '@/shared/lib/use-page';
 import { formatDate } from '@/shared/lib/format-date';
 import DataTable from '@/shared/components/DataTable';
+import { useSort } from '@/shared/components/SortableTh';
+import { useDebouncedValue } from '@/shared/lib/use-debounced-value';
 import DateFilter from '@/shared/components/DateFilter';
 import ListToolbar from '@/shared/components/ListToolbar';
 import Pagination from '@/shared/components/Pagination';
@@ -29,10 +31,12 @@ export function PemutihanStokList({ basePath, mode }: { basePath: string; mode: 
   const [year, setYear] = useState('');
   const [status, setStatus] = useState<'' | StockReconciliationStatus>('');
   const pageSize = usePageSize();
-  const key = JSON.stringify([search, month, year, status]);
+  const query = useDebouncedValue(search.trim()) || undefined;
+  const { sort, toggle, params: sortParams } = useSort();
+  const key = JSON.stringify([query, month, year, status, sortParams]);
   const [page, setPage] = usePage(key);
   const { data, loading, error } = useApiData(
-    () => listStockReconciliations({ page, pageSize, search: search.trim() || undefined, status: status || undefined, month: month ? Number(month) : undefined, year: year ? Number(year) : undefined }),
+    () => listStockReconciliations({ page, pageSize, ...sortParams, search: query, status: status || undefined, month: month ? Number(month) : undefined, year: year ? Number(year) : undefined }),
     `${key}|${page}`,
     'Gagal memuat data pemutihan stok.',
   );
@@ -42,7 +46,7 @@ export function PemutihanStokList({ basePath, mode }: { basePath: string; mode: 
   const detail = (row: StockReconciliationRow) => `${basePath}/transaksi/pemutihan-stok/${row.id}`;
 
   return (
-    <div className="flex flex-col animate-in fade-in duration-500">
+    <div className="flex flex-col">
       <PageTitle title="Pemutihan stok" />
       <div className="list-card">
         <ListToolbar searchValue={search} onSearchChange={setSearch} placeholder="Cari catatan, kode, atau nama barang" searchLabel="Cari pemutihan">
@@ -55,15 +59,17 @@ export function PemutihanStokList({ basePath, mode }: { basePath: string; mode: 
             stickyHeader
             loading={loading}
             empty={error || 'Belum ada pemutihan.'}
+            sort={sort}
+            onSort={toggle}
             rows={rows}
             rowKey={(row) => row.id}
             onRowClick={(row) => router.push(detail(row))}
             columns={[
-              { key: 'tanggal', label: 'Tanggal', width: '130px', render: (row) => <Link href={detail(row)} className="font-semibold text-primary hover:underline">{pemutihanDate(row)}</Link> },
+              { key: 'tanggal', label: 'Tanggal', sortKey: 'postedAt', width: '130px', render: (row) => <Link href={detail(row)} className="font-semibold text-primary hover:underline">{pemutihanDate(row)}</Link> },
               { key: 'opname', label: 'Opname', render: (row) => <Link href={`${basePath}/transaksi/stock-opname/${row.opnameId}`} className="text-primary hover:underline">Opname #{row.opnameId}</Link> },
-              { key: 'status', label: 'Status', render: (row) => <StatusBadge tone={row.status === 'POSTED' ? 'green' : 'amber'}>{STATUS_LABEL[row.status]}</StatusBadge> },
+              { key: 'status', label: 'Status', sortKey: 'status', render: (row) => <StatusBadge tone={row.status === 'POSTED' ? 'green' : 'amber'}>{STATUS_LABEL[row.status]}</StatusBadge> },
               { key: 'lineCount', label: 'Jumlah barang', align: 'right', render: (row) => row.lineCount ?? '-' },
-              { key: 'oleh', label: 'Disetujui oleh', render: (row) => row.postedByName ?? '-' },
+              { key: 'oleh', label: 'Disetujui oleh', sortKey: 'postedByName', render: (row) => row.postedByName ?? '-' },
             ]}
           />
         </ScrollableTable>

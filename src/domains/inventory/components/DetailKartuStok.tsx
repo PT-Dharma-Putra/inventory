@@ -76,7 +76,7 @@ export default function KartuStokDetail() {
     };
 
     return (
-        <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 pb-10">
+        <div className="pb-10">
             <PageTitle title={`Kartu stok${data ? ` · ${data.item.name}` : ''}`} back={{ href: '/dashboard/gudang/laporan/kartu-stok', label: 'Kembali ke daftar' }} />
             {data && <DetailCard items={[['Kode', data.item.code], ['Satuan', data.item.unit], ['Stok saat ini', fmt(data.item.stock)]]} />}
 

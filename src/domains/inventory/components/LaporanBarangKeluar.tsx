@@ -198,7 +198,7 @@ export default function LaporanBarangKeluar() {
     const at = (i: number, cls = '', head = false) => ({ className: cn(cls, P(i, head).className), style: P(i, head).style });
 
     return (
-        <div className="list-card animate-in fade-in duration-500">
+        <div className="list-card">
             <PageTitle title="Laporan barang keluar"
             actions={<>
           <ExportExcellButton iconOnly onClick={handleExport} disabled={exporting || loading || rows.length === 0} />

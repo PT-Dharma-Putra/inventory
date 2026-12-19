@@ -28,7 +28,9 @@ const fieldClass = `${LINE_INPUT} min-w-24 disabled:bg-gray-50 disabled:text-gra
 
 type Props = { permintaan: PermintaanPembelian; fromPoBarang: boolean };
 type ItemLookup = { id: number; code: string | null; stock: number; price: number; suppliers: ItemSupplier[] } | null;
-type RowDraft = { supplier: Supplier | null; qty: string; harga: string | null };
+// fixed: baris pemetaan yang sudah terikat PO. Terkunci dan tidak dikirim ulang; qty-nya tetap dihitung.
+// closed: PO-nya ditutup, qty adalah yang sudah diterima, dan supplier yang sama boleh ditambah lagi untuk sisanya.
+type RowDraft = { supplier: Supplier | null; qty: string; harga: string | null; fixed?: { nomorPo: string | null; closed: boolean } };
 type SupplierNotice = { error: boolean; message: string; retry?: { supplier: Supplier; rowIndex: number } };
 
 export default function RincianPermintaanPurchasing(props: Props) {
@@ -117,17 +119,11 @@ function TabelRincian({ permintaan, fromPoBarang, poState, supplierState }: Prop
   const ordered = lineSudahDipesan(poState?.pos ?? []);
   const mappingLines = new Map((mapping?.lines ?? []).map((line) => [line.lineIndex, line]));
   // PO mengunci per baris supplier. Baris permintaan yang dipecah masih bisa lanjut untuk supplier lain.
-  const rowOrdered = (index: number, row: RowDraft) => {
-    const mapped = mappingLines.get(index);
-    if (mapped) {
-      const match = mapped.mappings.find((m) => m.supplierId === row.supplier?.id);
-      if (match) return match.purchaseOrderId != null;
-    }
-    return !mapped && ordered.has(index);
-  };
+  const rowOrdered = (index: number, row: RowDraft) => !!row.fixed || (!mappingLines.has(index) && ordered.has(index));
+  // Baris yang semua pemetaannya ber-PO aktif terkunci. PO yang ditutup masih menyisakan qty untuk dipesan lagi.
   const lineLocked = (index: number) => {
     const mapped = mappingLines.get(index);
-    if (mapped) return mapped.mappings.length > 0 && mapped.mappings.every((row) => row.purchaseOrderId != null);
+    if (mapped) return mapped.mappings.length > 0 && mapped.mappings.every((row) => row.purchaseOrderId != null && !row.poClosed);
     return ordered.has(index);
   };
   const editable = !!poState && permintaan.purchaseStatus !== 'PURCHASED';
@@ -137,7 +133,7 @@ function TabelRincian({ permintaan, fromPoBarang, poState, supplierState }: Prop
     if (drafts[index]) return drafts[index];
     const mapped = mappingLines.get(index);
     if (mapped?.mappings.length) {
-      return mapped.mappings.map((row) => ({ supplier: emptySupplier(row.supplierId, row.supplierName), qty: String(row.qty), harga: null }));
+      return mapped.mappings.map((row) => ({ supplier: emptySupplier(row.supplierId, row.supplierName), qty: String(row.qty), harga: null, ...(row.purchaseOrderId != null ? { fixed: { nomorPo: row.nomorPo, closed: !!row.poClosed } } : {}) }));
     }
     return defaultRows(index);
   };
@@ -194,10 +190,12 @@ function TabelRincian({ permintaan, fromPoBarang, poState, supplierState }: Prop
       const rows = rowsFor(index);
       const seen = new Set<number>();
       let total = 0;
-      const suppliers = rows.map((row, rowIndex) => {
+      const suppliers: { supplierId: number; qty: number }[] = [];
+      rows.forEach((row, rowIndex) => {
         const label = `baris ${index + 1} supplier ${rowIndex + 1}`;
         if (!row.supplier) throw new Error(`Pilih supplier untuk ${label}.`);
         const qty = Number(row.qty);
+        if (row.fixed?.closed) { total += qty; return; }
         if (seen.has(row.supplier.id)) throw new Error(`Supplier ${row.supplier.name} dipilih dua kali pada baris ${index + 1}.`);
         if (!rowOrdered(index, row)) {
           if (!Number.isInteger(qty) || qty <= 0 || qty > 1_000_000) throw new Error(`Qty Dibeli ${label} harus bilangan bulat antara 1 dan 1.000.000.`);
@@ -207,9 +205,10 @@ function TabelRincian({ permintaan, fromPoBarang, poState, supplierState }: Prop
         seen.add(row.supplier.id);
         total += qty;
         if (total > 1_000_000) throw new Error(`Total Qty Dibeli baris ${index + 1} melebihi 1.000.000.`);
-        return { supplierId: row.supplier.id, qty };
+        if (!row.fixed) suppliers.push({ supplierId: row.supplier.id, qty });
       });
-      lines.push({ lineIndex: index, suppliers });
+      // Baris yang ber-PO tidak dikirim ulang (backend menolaknya); hanya baris baru yang disimpan.
+      if (suppliers.length) lines.push({ lineIndex: index, suppliers });
     }
     if (!lines.length) throw new Error('Semua barang sudah masuk PO.');
     return lines;
@@ -311,7 +310,7 @@ function TabelRincian({ permintaan, fromPoBarang, poState, supplierState }: Prop
                       {notice.message}
                       {notice.retry && <Button type="button" variant="link" disabled={supplierSaving || saving} onClick={() => { if (notice.retry) void chooseSupplier(index, notice.retry.rowIndex, notice.retry.supplier); }} className="ml-1 h-auto p-0 text-xs underline">Coba lagi simpan supplier material</Button>}
                     </div>}
-                    {lockedRow && !lineLocked(index) && <p className="mt-1 text-xs text-gray-500">Sudah dipesan</p>}
+                    {lockedRow && !lineLocked(index) && <p className="mt-1 text-xs text-gray-500">{row.fixed?.closed ? `PO ${row.fixed.nomorPo ?? ''} ditutup, qty yang diterima`.replace('  ', ' ') : 'Sudah dipesan'}</p>}
                     {canEdit && rowIndex === rows.length - 1 && (
                       <div className="mt-1 flex gap-3 text-xs">
                         <Button type="button" variant="link" disabled={supplierSaving || saving} onClick={() => addRow(index)} className="h-auto p-0 text-xs" aria-label={`Tambah supplier baris ${index + 1}`}>+ Supplier</Button>

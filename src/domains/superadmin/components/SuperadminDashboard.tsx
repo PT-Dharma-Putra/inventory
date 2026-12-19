@@ -227,7 +227,7 @@ export default function SuperadminDashboard() {
   const idle: Stat<number> = { data: usage.data?.tidakAktif, error: usage.error };
 
   return (
-    <div className="animate-in fade-in duration-500">
+    <div>
       <PageTitle title="Dashboard" />
 
       <StatusCard sys={sys} alerts={alerts} settled={settled} />

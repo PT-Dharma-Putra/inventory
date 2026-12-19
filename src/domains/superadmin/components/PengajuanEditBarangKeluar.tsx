@@ -26,6 +26,10 @@ import Pagination from "@/shared/components/Pagination";
 import Notice from "@/shared/components/Notice";
 import { formatDateTime } from "@/shared/lib/format-date";
 import SelectField from '@/shared/components/SelectField';
+import ListToolbar from "@/shared/components/ListToolbar";
+import { useSort } from "@/shared/components/SortableTh";
+import { useDebouncedValue } from "@/shared/lib/use-debounced-value";
+import { usePage } from "@/shared/lib/use-page";
 import PageTitle from '@/shared/components/PageTitle';
 
 const statuses = {
@@ -46,7 +50,11 @@ export function DaftarPengajuanEdit({ riwayatHref }: { riwayatHref?: string }) {
   const pageSize = usePageSize();
   const canApprove = useCan("outbound.approve-edit");
   const [status, setStatus] = useUrlFilter<OutboundEditRequest["status"]>("status", Object.keys(statuses), "PENDING");
-  const [page, setPage] = useState(1);
+  const [searchQuery, setSearchQuery] = useState("");
+  const query = useDebouncedValue(searchQuery.trim()) || undefined;
+  const { sort, toggle, params: sortParams } = useSort();
+  const key = JSON.stringify([status, query, sortParams]);
+  const [page, setPage] = usePage(key);
   const [busy, setBusy] = useState<number | null>(null);
   const acting = useRef(false);
   const [actionError, setActionError] = useState("");
@@ -54,8 +62,8 @@ export function DaftarPengajuanEdit({ riwayatHref }: { riwayatHref?: string }) {
   // Pengajuan yang terbuka di panel kanan (diambil dari baris daftar, tanpa panggilan API baru).
   const { detailNo: detailId, show: setDetailId } = useDetailParam();
   const { data, loading, error, reload } = useApiData(
-    () => listOutboundEditRequests({ page, pageSize, status: status || undefined }),
-    `${page}|${status}`,
+    () => listOutboundEditRequests({ page, pageSize, ...sortParams, search: query, status: status || undefined }),
+    `${page}|${key}`,
     "Gagal memuat pengajuan edit barang keluar.",
   );
   useEffect(() => {
@@ -121,6 +129,7 @@ export function DaftarPengajuanEdit({ riwayatHref }: { riwayatHref?: string }) {
       <Notice tone="info" title="Aturan pengajuan edit" dismissKey="pengajuan-edit-aturan" className="mx-4 mt-2 mb-3">
         Pengajuan dibuat maksimal 24 jam setelah transaksi dicatat. Persetujuan memberi admin pengaju izin untuk satu kali penyimpanan perubahan, dengan riwayat sebelum dan sesudah edit.
       </Notice>
+      <ListToolbar searchValue={searchQuery} onSearchChange={setSearchQuery} placeholder="Cari transaksi, SPK, client, atau pengaju" searchLabel="Cari pengajuan edit" />
       <div className="flex flex-wrap items-center gap-3 border-b border-gray-100 px-4 py-3">
         <label htmlFor="pengajuan-edit-status" className="text-sm text-gray-800">
           Status
@@ -156,11 +165,14 @@ export function DaftarPengajuanEdit({ riwayatHref }: { riwayatHref?: string }) {
         <DataTable<OutboundEditRow>
           cards
           stickyHeader
+          sort={sort}
+          onSort={toggle}
           columns={[
-            { key: "noTransaksi", label: "Transaksi", className: "font-semibold", render: ({ outbound }) => outbound.noTransaksi ?? outbound.id },
+            { key: "noTransaksi", label: "Transaksi", sortKey: "noTransaksi", className: "font-semibold", render: ({ outbound }) => outbound.noTransaksi ?? outbound.id },
             {
               key: "client",
               label: "Client / SPK",
+              sortKey: "clientName",
               render: ({ outbound }) => (
                 <>
                   {outbound.clientName}
@@ -170,10 +182,10 @@ export function DaftarPengajuanEdit({ riwayatHref }: { riwayatHref?: string }) {
               ),
             },
             { key: "itemName", label: "Produk/Proyek", grow: true, render: ({ outbound }) => outbound.itemName },
-            { key: "requestedByName", label: "Pengaju" },
+            { key: "requestedByName", label: "Pengaju", sortKey: "requestedByName" },
             { key: "reason", label: "Alasan", className: "max-w-48 truncate", render: ({ request }) => <span title={request.reason ?? undefined}>{request.reason || "—"}</span> },
-            { key: "requestedAt", label: "Waktu Pengajuan", className: "whitespace-nowrap", render: ({ request }) => formatDateTime(request.requestedAt) },
-            { key: "status", label: "Status", render: ({ request }) => <StatusBadge tone={STATUS_TONE[request.status]}>{statuses[request.status]}</StatusBadge> },
+            { key: "requestedAt", label: "Waktu Pengajuan", sortKey: "requestedAt", className: "whitespace-nowrap", render: ({ request }) => formatDateTime(request.requestedAt) },
+            { key: "status", label: "Status", sortKey: "status", render: ({ request }) => <StatusBadge tone={STATUS_TONE[request.status]}>{statuses[request.status]}</StatusBadge> },
             {
               key: "aksi",
               label: <span className="sr-only">Aksi</span>,

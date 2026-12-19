@@ -54,7 +54,7 @@ export default function ProduksiDashboard() {
   const canItems = useCan("item.view");
   const canPo = useCan("purchase-order.view");
   return (
-    <div className="animate-in fade-in duration-500">
+    <div>
       <PageTitle title="Dashboard" />
       <div className="mb-(--section-gap) grid grid-cols-1 gap-(--section-gap) sm:grid-cols-2 lg:grid-cols-4">
         {canItems && <TotalBarang />}

@@ -5167,10 +5167,24 @@
           "Approval"
         ],
         "summary": "Submit an approval request",
-        "description": "The workflow step matching the requester's own domain is auto-approved immediately. For purchase-request, items[].noSpk is optional (missing or \"\" means none); when given it must be one of GET /api/v1/tracking/spk, otherwise 400 with errors keyed like items.0.noSpk. Optional header periode and per-line supplier, keterangan, tanggal and deadlineTanggal (YYYY-MM-DD) are stored as sent. items[].itemId is optional and links the line to the catalog; an unknown id is a 400 keyed items.0.itemId, and a line without itemId stays free text. items[].kategori (optional, a category name from GET /api/v1/items/categories) is only for a line without itemId: the catalog item is created from the line when its goods arrive. The satuan of such a line must be a unit from GET /api/v1/items/units (case and surrounding spaces ignored), otherwise 400 keyed items.0.satuan (\"Unknown unit\"); it is stored as the exact unit name. When the goods arrive the item is created and written back to the line (itemId set, kategori dropped), so later PO lines of the line reuse it. An unknown kategori is a 400 keyed items.0.kategori (\"Unknown category\"); kategori together with itemId is a 400 keyed items.0.kategori (\"Category is only for a new item\"). The same checks apply on resubmit.",
+        "description": "The workflow step matching the requester's own domain is auto-approved immediately. For purchase-request, items[].noSpk is optional (missing or \"\" means none); when given it must be one of GET /api/v1/tracking/spk, otherwise 400 with errors keyed like items.0.noSpk. Optional header periode and per-line supplier, keterangan, tanggal and deadlineTanggal (YYYY-MM-DD) are stored as sent. items[].itemId is optional and links the line to the catalog; an unknown id is a 400 keyed items.0.itemId, and a line without itemId stays free text. items[].kategori (optional, a category name from GET /api/v1/items/categories) is only for a line without itemId: the catalog item is created from the line when its goods arrive. The satuan of such a line must be a unit from GET /api/v1/items/units (case and surrounding spaces ignored), otherwise 400 keyed items.0.satuan (\"Unknown unit\"); it is stored as the exact unit name. When the goods arrive the item is created and written back to the line (itemId set, kategori dropped), so later PO lines of the line reuse it. An unknown kategori is a 400 keyed items.0.kategori (\"Unknown category\"); kategori together with itemId is a 400 keyed items.0.kategori (\"Category is only for a new item\"). The same checks apply on resubmit. Optional Idempotency-Key header (8 to 100 characters): with it, the same key and payload within 24 hours returns the stored answer with the same status and header Idempotency-Replayed: true and does not create a second request; the same key with a different payload is 409; a malformed key is 400. Without it the request behaves as before.",
         "security": [
           {
             "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "example": "6f1c2d3e-0b7a-4c55-9a3e-1d2f3a4b5c6d"
+            },
+            "required": false,
+            "name": "Idempotency-Key",
+            "in": "header"
+          },
+          {
+            "$ref": "#/components/parameters/XRequestId"
           }
         ],
         "requestBody": {
@@ -5572,12 +5586,7 @@
               }
             }
           }
-        },
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/XRequestId"
-          }
-        ]
+        }
       }
     },
     "/api/v1/approvals/{id}/approve": {
@@ -11864,7 +11873,7 @@
           "Purchase order"
         ],
         "summary": "List purchase orders",
-        "description": "Newest tanggalPo first. search matches nomorPo and supplier name. status filters DRAFT, ISSUED, PARTIALLY_RECEIVED, RECEIVED or CANCELLED. DRAFT and CANCELLED are stored. ISSUED, PARTIALLY_RECEIVED and RECEIVED are computed from the active inbound rows: ISSUED when nothing arrived, RECEIVED when every line is complete, PARTIALLY_RECEIVED otherwise. A draft stays DRAFT until submit; only an issued PO can receive goods. Cancelling an inbound takes its quantity back out, so a PO can go back to an earlier status. startDate and endDate are inclusive. sortBy is date (tanggalPo) or status, with sortDir asc (default) or desc; without sortBy the newest-first order is kept.",
+        "description": "Newest tanggalPo first. search matches nomorPo and supplier name. status filters DRAFT, ISSUED, PARTIALLY_RECEIVED, RECEIVED, CANCELLED or CLOSED. DRAFT, CANCELLED and CLOSED are stored. ISSUED, PARTIALLY_RECEIVED and RECEIVED are computed from the active inbound rows: ISSUED when nothing arrived, RECEIVED when every line is complete, PARTIALLY_RECEIVED otherwise. A draft stays DRAFT until submit; only an issued PO can receive goods. Cancelling an inbound takes its quantity back out, so a PO can go back to an earlier status. startDate and endDate are inclusive. sortBy is date (tanggalPo) or status, with sortDir asc (default) or desc; without sortBy the newest-first order is kept.",
         "security": [
           {
             "bearerAuth": []
@@ -11912,7 +11921,8 @@
                 "ISSUED",
                 "PARTIALLY_RECEIVED",
                 "RECEIVED",
-                "CANCELLED"
+                "CANCELLED",
+                "CLOSED"
               ]
             },
             "required": false,
@@ -12057,7 +12067,8 @@
                                   "ISSUED",
                                   "PARTIALLY_RECEIVED",
                                   "RECEIVED",
-                                  "CANCELLED"
+                                  "CANCELLED",
+                                  "CLOSED"
                                 ]
                               },
                               "submittedAt": {
@@ -12077,6 +12088,18 @@
                                 "nullable": true
                               },
                               "cancelReason": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "closedAt": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "closedBy": {
+                                "type": "number",
+                                "nullable": true
+                              },
+                              "closeReason": {
                                 "type": "string",
                                 "nullable": true
                               },
@@ -12107,6 +12130,9 @@
                               "cancelledAt",
                               "cancelledBy",
                               "cancelReason",
+                              "closedAt",
+                              "closedBy",
+                              "closeReason",
                               "createdBy",
                               "createdAt"
                             ]
@@ -12488,7 +12514,8 @@
                             "ISSUED",
                             "PARTIALLY_RECEIVED",
                             "RECEIVED",
-                            "CANCELLED"
+                            "CANCELLED",
+                            "CLOSED"
                           ]
                         },
                         "submittedAt": {
@@ -12508,6 +12535,18 @@
                           "nullable": true
                         },
                         "cancelReason": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "closedAt": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "closedBy": {
+                          "type": "number",
+                          "nullable": true
+                        },
+                        "closeReason": {
                           "type": "string",
                           "nullable": true
                         },
@@ -12643,6 +12682,9 @@
                         "cancelledAt",
                         "cancelledBy",
                         "cancelReason",
+                        "closedAt",
+                        "closedBy",
+                        "closeReason",
                         "createdBy",
                         "createdAt",
                         "barang"
@@ -12819,7 +12861,7 @@
           "Purchase order"
         ],
         "summary": "Get a purchase order with its lines and receipts",
-        "description": "Each barang line carries noSpk, qtyReceived, sisa and receipts (the active inbound rows of that line: date, qtyArrived, statusQc, referenceNo and inboundId), oldest first. status is DRAFT until submit, then follows the receipts: ISSUED, PARTIALLY_RECEIVED, RECEIVED, or CANCELLED when it was cancelled. submittedAt and submittedBy are set by the submit endpoint.",
+        "description": "Each barang line carries noSpk, qtyReceived, sisa and receipts (the active inbound rows of that line: date, qtyArrived, statusQc, referenceNo and inboundId), oldest first. status is DRAFT until submit, then follows the receipts: ISSUED, PARTIALLY_RECEIVED, RECEIVED, or CANCELLED / CLOSED when it was cancelled or closed (closedAt, closedBy and closeReason are set by close). submittedAt and submittedBy are set by the submit endpoint.",
         "security": [
           {
             "bearerAuth": []
@@ -12905,7 +12947,8 @@
                             "ISSUED",
                             "PARTIALLY_RECEIVED",
                             "RECEIVED",
-                            "CANCELLED"
+                            "CANCELLED",
+                            "CLOSED"
                           ]
                         },
                         "submittedAt": {
@@ -12925,6 +12968,18 @@
                           "nullable": true
                         },
                         "cancelReason": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "closedAt": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "closedBy": {
+                          "type": "number",
+                          "nullable": true
+                        },
+                        "closeReason": {
                           "type": "string",
                           "nullable": true
                         },
@@ -13060,6 +13115,9 @@
                         "cancelledAt",
                         "cancelledBy",
                         "cancelReason",
+                        "closedAt",
+                        "closedBy",
+                        "closeReason",
                         "createdBy",
                         "createdAt",
                         "barang"
@@ -13412,7 +13470,8 @@
                             "ISSUED",
                             "PARTIALLY_RECEIVED",
                             "RECEIVED",
-                            "CANCELLED"
+                            "CANCELLED",
+                            "CLOSED"
                           ]
                         },
                         "submittedAt": {
@@ -13432,6 +13491,18 @@
                           "nullable": true
                         },
                         "cancelReason": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "closedAt": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "closedBy": {
+                          "type": "number",
+                          "nullable": true
+                        },
+                        "closeReason": {
                           "type": "string",
                           "nullable": true
                         },
@@ -13567,6 +13638,9 @@
                         "cancelledAt",
                         "cancelledBy",
                         "cancelReason",
+                        "closedAt",
+                        "closedBy",
+                        "closeReason",
                         "createdBy",
                         "createdAt",
                         "barang"
@@ -13829,7 +13903,8 @@
                             "ISSUED",
                             "PARTIALLY_RECEIVED",
                             "RECEIVED",
-                            "CANCELLED"
+                            "CANCELLED",
+                            "CLOSED"
                           ]
                         },
                         "submittedAt": {
@@ -13849,6 +13924,18 @@
                           "nullable": true
                         },
                         "cancelReason": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "closedAt": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "closedBy": {
+                          "type": "number",
+                          "nullable": true
+                        },
+                        "closeReason": {
                           "type": "string",
                           "nullable": true
                         },
@@ -13984,6 +14071,9 @@
                         "cancelledAt",
                         "cancelledBy",
                         "cancelReason",
+                        "closedAt",
+                        "closedBy",
+                        "closeReason",
                         "createdBy",
                         "createdAt",
                         "barang"
@@ -14160,7 +14250,7 @@
           "Purchase order"
         ],
         "summary": "Cancel a purchase order",
-        "description": "Needs purchase-order.cancel. reason is required (1 to 255 characters). A DRAFT or ISSUED PO can be cancelled; 409 when already cancelled or when an active inbound received goods against its lines. Cancelling is final and releases the supplier mapping. No effect on stock. The purchase request stays approved, so a new PO can be made from it. Sets status, cancelledAt, cancelledBy and cancelReason.",
+        "description": "Needs purchase-order.cancel. reason is required (1 to 255 characters). A DRAFT or ISSUED PO can be cancelled; 409 when already cancelled, closed or when an active inbound received goods against its lines. Cancelling is final and releases the supplier mapping. No effect on stock. The purchase request stays approved, so a new PO can be made from it. Sets status, cancelledAt, cancelledBy and cancelReason.",
         "security": [
           {
             "bearerAuth": []
@@ -14265,7 +14355,8 @@
                             "ISSUED",
                             "PARTIALLY_RECEIVED",
                             "RECEIVED",
-                            "CANCELLED"
+                            "CANCELLED",
+                            "CLOSED"
                           ]
                         },
                         "submittedAt": {
@@ -14285,6 +14376,18 @@
                           "nullable": true
                         },
                         "cancelReason": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "closedAt": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "closedBy": {
+                          "type": "number",
+                          "nullable": true
+                        },
+                        "closeReason": {
                           "type": "string",
                           "nullable": true
                         },
@@ -14420,6 +14523,461 @@
                         "cancelledAt",
                         "cancelledBy",
                         "cancelReason",
+                        "closedAt",
+                        "closedBy",
+                        "closeReason",
+                        "createdBy",
+                        "createdAt",
+                        "barang"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "message",
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        false
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "description": "Value of X-Request-Id for this request, or a generated one when the caller did not send it"
+                    },
+                    "errors": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "message"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid access token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        false
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "description": "Value of X-Request-Id for this request, or a generated one when the caller did not send it"
+                    },
+                    "errors": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "message"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Authenticated, but not authorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        false
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "description": "Value of X-Request-Id for this request, or a generated one when the caller did not send it"
+                    },
+                    "errors": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "message"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        false
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "description": "Value of X-Request-Id for this request, or a generated one when the caller did not send it"
+                    },
+                    "errors": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "message"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/purchase-orders/{id}/close": {
+      "post": {
+        "tags": [
+          "Purchase order"
+        ],
+        "summary": "Close the unreceived rest of a purchase order",
+        "description": "Needs purchase-order.cancel. reason is required (1 to 255 characters). Only a PARTIALLY_RECEIVED PO can be closed, for a rest that will never arrive. 409 when it is DRAFT, ISSUED with nothing received (cancel it instead), RECEIVED, CANCELLED or already CLOSED. Sets status CLOSED, closedAt, closedBy and closeReason. A closed PO is final and accepts no more receipts (409 on single, batch and scan receipts); a receipt of it that is cancelled later leaves it CLOSED. Only the received quantity counts as ordered, so the rest can be mapped and ordered again: its mapping rows shrink to the received qty and the purchase request purchaseStatus follows. Repeating the call is a 409, never a second effect.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "example": "1"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "$ref": "#/components/parameters/XRequestId"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "reason": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 255
+                  }
+                },
+                "required": [
+                  "reason"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Closed purchase order",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "number"
+                        },
+                        "nomorPo": {
+                          "type": "string"
+                        },
+                        "approvalRequestId": {
+                          "type": "number"
+                        },
+                        "tanggalPo": {
+                          "type": "string"
+                        },
+                        "supplierId": {
+                          "type": "number"
+                        },
+                        "supplierName": {
+                          "type": "string"
+                        },
+                        "picSupplier": {
+                          "type": "string"
+                        },
+                        "dppLain": {
+                          "type": "number"
+                        },
+                        "persenPpn": {
+                          "type": "number"
+                        },
+                        "jasa": {
+                          "type": "number"
+                        },
+                        "subtotal": {
+                          "type": "number"
+                        },
+                        "nilaiPpn": {
+                          "type": "number"
+                        },
+                        "grandTotal": {
+                          "type": "number"
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "DRAFT",
+                            "ISSUED",
+                            "PARTIALLY_RECEIVED",
+                            "RECEIVED",
+                            "CANCELLED",
+                            "CLOSED"
+                          ]
+                        },
+                        "submittedAt": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "submittedBy": {
+                          "type": "number",
+                          "nullable": true
+                        },
+                        "cancelledAt": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "cancelledBy": {
+                          "type": "number",
+                          "nullable": true
+                        },
+                        "cancelReason": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "closedAt": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "closedBy": {
+                          "type": "number",
+                          "nullable": true
+                        },
+                        "closeReason": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "createdBy": {
+                          "type": "number"
+                        },
+                        "createdAt": {
+                          "type": "string"
+                        },
+                        "barang": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "number",
+                                "description": "Purchase order line id, used as purchaseOrderLineId on inbound"
+                              },
+                              "lineIndex": {
+                                "type": "number",
+                                "nullable": true
+                              },
+                              "itemId": {
+                                "type": "number",
+                                "nullable": true,
+                                "description": "Catalog item of the request line; null for old POs"
+                              },
+                              "noSpk": {
+                                "type": "string",
+                                "nullable": true,
+                                "description": "SPK copied from the request line"
+                              },
+                              "kodeBarang": {
+                                "type": "string"
+                              },
+                              "namaBarang": {
+                                "type": "string"
+                              },
+                              "satuan": {
+                                "type": "string"
+                              },
+                              "jumlah": {
+                                "type": "number"
+                              },
+                              "hargaSatuan": {
+                                "type": "number"
+                              },
+                              "diskon": {
+                                "type": "number"
+                              },
+                              "qtyReceived": {
+                                "type": "number",
+                                "description": "Sum of the active receipts of this line"
+                              },
+                              "sisa": {
+                                "type": "number",
+                                "description": "jumlah minus qtyReceived"
+                              },
+                              "receipts": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "inboundId": {
+                                      "type": "number"
+                                    },
+                                    "date": {
+                                      "type": "string",
+                                      "example": "2026-09-30"
+                                    },
+                                    "qtyArrived": {
+                                      "type": "number"
+                                    },
+                                    "statusQc": {
+                                      "type": "string",
+                                      "nullable": true
+                                    },
+                                    "referenceNo": {
+                                      "type": "string",
+                                      "nullable": true
+                                    },
+                                    "createdAt": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "inboundId",
+                                    "date",
+                                    "qtyArrived",
+                                    "statusQc",
+                                    "referenceNo",
+                                    "createdAt"
+                                  ]
+                                },
+                                "description": "Active receipts of this line, oldest first; cancelled ones are left out"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "lineIndex",
+                              "itemId",
+                              "noSpk",
+                              "kodeBarang",
+                              "namaBarang",
+                              "satuan",
+                              "jumlah",
+                              "hargaSatuan",
+                              "diskon",
+                              "qtyReceived",
+                              "sisa",
+                              "receipts"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "nomorPo",
+                        "approvalRequestId",
+                        "tanggalPo",
+                        "supplierId",
+                        "supplierName",
+                        "picSupplier",
+                        "dppLain",
+                        "persenPpn",
+                        "jasa",
+                        "subtotal",
+                        "nilaiPpn",
+                        "grandTotal",
+                        "status",
+                        "submittedAt",
+                        "submittedBy",
+                        "cancelledAt",
+                        "cancelledBy",
+                        "cancelReason",
+                        "closedAt",
+                        "closedBy",
+                        "closeReason",
                         "createdBy",
                         "createdAt",
                         "barang"
@@ -14789,7 +15347,7 @@
           "Purchase order"
         ],
         "summary": "Count approved purchase requests by ordering progress",
-        "description": "Needs purchase-order.view. notStarted: no mapping yet. partial: some mapping, but at least one line is mapped below its requested qty. completeNoPo: every line is mapped to at least its requested qty but some mapped row has no PO yet or its PO is still DRAFT. poIssued: every line is mapped to at least its requested qty and every row has an ISSUED PO.",
+        "description": "Needs purchase-order.view. notStarted: no mapping yet. partial: some mapping, but at least one line is mapped below its requested qty. completeNoPo: every line is mapped to at least its requested qty but some mapped row has no PO yet or its PO is still DRAFT. poIssued: every line is mapped to at least its requested qty and every row has an ISSUED or CLOSED PO.",
         "security": [
           {
             "bearerAuth": []
@@ -15115,6 +15673,10 @@
                                     "nomorPo": {
                                       "type": "string",
                                       "nullable": true
+                                    },
+                                    "poClosed": {
+                                      "type": "boolean",
+                                      "description": "The PO of this row was closed: qty is what it received, and the same supplier may be mapped again for the rest"
                                     }
                                   },
                                   "required": [
@@ -15122,7 +15684,8 @@
                                     "supplierName",
                                     "qty",
                                     "purchaseOrderId",
-                                    "nomorPo"
+                                    "nomorPo",
+                                    "poClosed"
                                   ]
                                 }
                               }
@@ -15475,6 +16038,10 @@
                                     "nomorPo": {
                                       "type": "string",
                                       "nullable": true
+                                    },
+                                    "poClosed": {
+                                      "type": "boolean",
+                                      "description": "The PO of this row was closed: qty is what it received, and the same supplier may be mapped again for the rest"
                                     }
                                   },
                                   "required": [
@@ -15482,7 +16049,8 @@
                                     "supplierName",
                                     "qty",
                                     "purchaseOrderId",
-                                    "nomorPo"
+                                    "nomorPo",
+                                    "poClosed"
                                   ]
                                 }
                               }
@@ -30246,7 +30814,7 @@
           "Outbound"
         ],
         "summary": "List outbound edit requests",
-        "description": "Needs outbound.approve-edit (or superadmin), 403 otherwise. Newest activity first (edit time when used, else request time). status filters the list. Each row: request (the edit request fields), outbound (the transaction header, without lines), requestedByName (the requester's username).",
+        "description": "Needs outbound.approve-edit (or superadmin), 403 otherwise. Newest activity first (edit time when used, else request time). status filters the list. search matches noTransaksi, spk, itemName, clientName, reason and the requester's name. sortBy is requestedAt, editedAt, status, noTransaksi, spk, clientName or requestedByName, with sortDir asc (default) or desc; without sortBy the newest-activity order is kept. Each row: request (the edit request fields), outbound (the transaction header, without lines), requestedByName (the requester's username).",
         "security": [
           {
             "bearerAuth": []
@@ -30288,6 +30856,46 @@
             },
             "required": false,
             "name": "status",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            },
+            "required": false,
+            "name": "search",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "requestedAt",
+                "editedAt",
+                "status",
+                "noTransaksi",
+                "spk",
+                "clientName",
+                "requestedByName"
+              ]
+            },
+            "required": false,
+            "name": "sortBy",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "default": "asc"
+            },
+            "required": false,
+            "name": "sortDir",
             "in": "query"
           },
           {
@@ -36932,7 +37540,7 @@
           "Penawaran harga"
         ],
         "summary": "List penawaran harga",
-        "description": "Newest first. search matches noOrder, namaClient and namaProyek.",
+        "description": "Newest first. search matches noOrder, namaClient and namaProyek. sortBy is noOrder, namaClient, namaProyek, status, tanggal or grandTotal, with sortDir asc (default) or desc; without sortBy the newest-first order is kept.",
         "security": [
           {
             "bearerAuth": []
@@ -36982,6 +37590,35 @@
             },
             "required": false,
             "name": "status",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "noOrder",
+                "namaClient",
+                "namaProyek",
+                "status",
+                "tanggal",
+                "grandTotal"
+              ]
+            },
+            "required": false,
+            "name": "sortBy",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "default": "asc"
+            },
+            "required": false,
+            "name": "sortDir",
             "in": "query"
           },
           {
@@ -38820,7 +39457,7 @@
           "Report"
         ],
         "summary": "Stock mutations, inbound and outbound together",
-        "description": "Inbound transactions are Masuk, each outbound line is Keluar. Newest first. tanggal is the transaction date (YYYY-MM-DD), transactions carry no time. noReferensiSpk is the SPK, or the reference number for an inbound without one. lokasi filters on the item's location code. id is a string, in-<id> or out-<lineId>.",
+        "description": "Inbound transactions are Masuk, each outbound line is Keluar. Newest first. search matches noReferensiSpk (SPK or reference number), kodeBarang and namaItem. sortBy is tanggal, noReferensiSpk, kodeBarang, namaItem, tipe, qty or lokasi, with sortDir asc (default) or desc; ties and the default keep the newest-first order. The summary follows the filters and search, not the sort. tanggal is the transaction date (YYYY-MM-DD), transactions carry no time. noReferensiSpk is the SPK, or the reference number for an inbound without one. lokasi filters on the item's location code. id is a string, in-<id> or out-<lineId>.",
         "security": [
           {
             "bearerAuth": []
@@ -38897,6 +39534,36 @@
             },
             "required": false,
             "name": "endDate",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "tanggal",
+                "noReferensiSpk",
+                "kodeBarang",
+                "namaItem",
+                "tipe",
+                "qty",
+                "lokasi"
+              ]
+            },
+            "required": false,
+            "name": "sortBy",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "default": "asc"
+            },
+            "required": false,
+            "name": "sortDir",
             "in": "query"
           },
           {
@@ -39428,7 +40095,7 @@
           "SPK Internal"
         ],
         "summary": "List SPK internal lines",
-        "description": "One row per document line, each carrying its document header. Newest tanggalTerbit first. search matches noSpk, spkKlienInduk, sku or namaBarang.",
+        "description": "One row per document line, each carrying its document header. Newest tanggalTerbit first. search matches noSpk, spkKlienInduk, tujuanProduksi, penanggungJawab, sku or namaBarang. sortBy is noSpk, tanggalTerbit, tujuanProduksi, spkKlienInduk, penanggungJawab, targetSelesai, sku, namaBarang, totalQty, alokasiSpkKlien, alokasiStokBebas or totalBisaPakai, with sortDir asc (default) or desc; without sortBy the newest tanggalTerbit order is kept. The summary totals follow search and status, not the page.",
         "security": [
           {
             "bearerAuth": []
@@ -39478,6 +40145,41 @@
             },
             "required": false,
             "name": "status",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "noSpk",
+                "tanggalTerbit",
+                "tujuanProduksi",
+                "spkKlienInduk",
+                "penanggungJawab",
+                "targetSelesai",
+                "sku",
+                "namaBarang",
+                "totalQty",
+                "alokasiSpkKlien",
+                "alokasiStokBebas",
+                "totalBisaPakai"
+              ]
+            },
+            "required": false,
+            "name": "sortBy",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "default": "asc"
+            },
+            "required": false,
+            "name": "sortDir",
             "in": "query"
           },
           {
@@ -44708,7 +45410,7 @@
           "Stock Reconciliation"
         ],
         "summary": "List stock write-offs",
-        "description": "PPIC sees drafts and posted documents. Gudang only sees POSTED, whatever status filter is sent.",
+        "description": "PPIC sees drafts and posted documents. Gudang only sees POSTED, whatever status filter is sent. Newest id first. search matches notes, the poster's name and item code or name on the lines. sortBy is createdAt, postedAt, period (year then month), status or postedByName, with sortDir asc (default) or desc; without sortBy the newest-id order is kept. lineCount is not sortable.",
         "security": [
           {
             "bearerAuth": []
@@ -44778,6 +45480,34 @@
             },
             "required": false,
             "name": "status",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "createdAt",
+                "postedAt",
+                "period",
+                "status",
+                "postedByName"
+              ]
+            },
+            "required": false,
+            "name": "sortBy",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "default": "asc"
+            },
+            "required": false,
+            "name": "sortDir",
             "in": "query"
           },
           {
@@ -52346,7 +53076,7 @@
           "Bug Report"
         ],
         "summary": "List bug reports (superadmin)",
-        "description": "Superadmin only, 403 otherwise. Newest first. status filters the list. Each row has the reporter's username and role name, and the handler's username once handled.",
+        "description": "Superadmin only, 403 otherwise. Newest first. status filters the list. search matches description, itNote, status, reporter name, reporter role and handler name. sortBy is createdAt, updatedAt, status, reporterName, reporterRole or handledByName, with sortDir asc (default) or desc; without sortBy the newest-first order is kept. Each row has the reporter's username and role name, and the handler's username once handled.",
         "security": [
           {
             "bearerAuth": []
@@ -52386,6 +53116,45 @@
             },
             "required": false,
             "name": "status",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            },
+            "required": false,
+            "name": "search",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "createdAt",
+                "updatedAt",
+                "status",
+                "reporterName",
+                "reporterRole",
+                "handledByName"
+              ]
+            },
+            "required": false,
+            "name": "sortBy",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "default": "asc"
+            },
+            "required": false,
+            "name": "sortDir",
             "in": "query"
           },
           {
@@ -52680,7 +53449,7 @@
           "Bug Report"
         ],
         "summary": "List my bug reports",
-        "description": "Any logged-in user. Only the caller's own reports, last changed first. Same row shape as the superadmin list.",
+        "description": "Any logged-in user. Only the caller's own reports, last changed first. search matches description, itNote, status and handler name. sortBy is createdAt, updatedAt, status or handledByName, with sortDir asc (default) or desc. Same row shape as the superadmin list.",
         "security": [
           {
             "bearerAuth": []
@@ -52707,6 +53476,43 @@
             },
             "required": false,
             "name": "pageSize",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            },
+            "required": false,
+            "name": "search",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "default": "asc"
+            },
+            "required": false,
+            "name": "sortDir",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "createdAt",
+                "updatedAt",
+                "status",
+                "handledByName"
+              ]
+            },
+            "required": false,
+            "name": "sortBy",
             "in": "query"
           },
           {
@@ -53309,7 +54115,7 @@
           "Audit Log"
         ],
         "summary": "List audit log entries (superadmin)",
-        "description": "Superadmin only, 403 otherwise. Newest first unless sortDir=asc. Filters: userId, tableName, recordId, action, and startDate/endDate (YYYY-MM-DD, both inclusive). An empty filter counts as not sent; an invalid value or startDate after endDate is a 400.",
+        "description": "Superadmin only, 403 otherwise. Newest first unless sortDir=asc. search matches username, tableName, action, recordId and ip. sortBy is createdAt, username, action, tableName or recordId (sortDir default desc; without sortBy the createdAt order is kept). Filters: userId, tableName, recordId, action, and startDate/endDate (YYYY-MM-DD, both inclusive). An empty filter counts as not sent; an invalid value or startDate after endDate is a 400.",
         "security": [
           {
             "bearerAuth": []
@@ -53397,6 +54203,31 @@
             },
             "required": false,
             "name": "endDate",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            },
+            "required": false,
+            "name": "search",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "createdAt",
+                "username",
+                "action",
+                "tableName",
+                "recordId"
+              ]
+            },
+            "required": false,
+            "name": "sortBy",
             "in": "query"
           },
           {

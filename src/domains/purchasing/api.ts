@@ -40,8 +40,9 @@ export function getPurchaseOrder(id: number | string) {
   return apiClient.get<PurchaseOrder>(`/api/v1/purchase-orders/${id}`);
 }
 
-export function createPurchaseOrder(input: CreatePurchaseOrderInput) {
-  return apiClient.post<PurchaseOrder>("/api/v1/purchase-orders", input);
+// Same Idempotency-Key + same body replays the first PO; same key + different body is 409.
+export function createPurchaseOrder(input: CreatePurchaseOrderInput, idempotencyKey: string) {
+  return apiClient.post<PurchaseOrder>("/api/v1/purchase-orders", input, { "Idempotency-Key": idempotencyKey });
 }
 
 
@@ -57,6 +58,11 @@ export function submitPurchaseOrder(id: number | string) {
 // Final: a cancelled PO cannot be edited or reopened. Stock and the purchase request are untouched.
 export function cancelPurchaseOrder(id: number | string, reason: string) {
   return apiClient.post<PurchaseOrder>(`/api/v1/purchase-orders/${id}/cancel`, { reason });
+}
+
+// Only a PARTIALLY_RECEIVED PO: the rest will not arrive. Final; the received qty stays valid.
+export function closePurchaseOrder(id: number | string, reason: string) {
+  return apiClient.post<PurchaseOrder>(`/api/v1/purchase-orders/${id}/close`, { reason });
 }
 
 export function exportPurchaseOrder(id: number | string) {

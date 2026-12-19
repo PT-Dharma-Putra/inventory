@@ -87,7 +87,7 @@ export default function ItemReceiptDetail() {
   const validId = /^\d+$/.test(id) && Number.isSafeInteger(itemId) && itemId > 0;
 
   return (
-    <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
+    <div>
       {!canView ? <><PageTitle title="Detail barang" /><p role="alert" className="px-6 py-4">Anda tidak memiliki izin melihat detail barang.</p></> : !validId ? <><PageTitle title="Detail barang" /><p role="alert" className="px-6 py-4">ID barang tidak valid.</p></> : <ReceiptDetail key={itemId} itemId={itemId} />}
     </div>
   );

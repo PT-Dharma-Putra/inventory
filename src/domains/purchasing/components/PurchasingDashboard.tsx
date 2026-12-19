@@ -82,7 +82,7 @@ export default function PurchasingDashboard() {
   const canSupplier = useCan("supplier.view");
 
   return (
-    <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
+    <div>
       <PageTitle title="Dashboard" />
 
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-(--section-gap) mb-(--section-gap)">

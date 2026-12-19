@@ -9,7 +9,7 @@ import type { AuthUser } from "../types";
 
 export default function AccessDenied({ user }: { user: AuthUser }) {
   return (
-    <div className="flex flex-col items-center justify-center text-center py-24 animate-in fade-in duration-500">
+    <div className="flex flex-col items-center justify-center text-center py-24">
       <div className="w-20 h-20 rounded-full bg-primary/10 flex items-center justify-center mb-6">
         <ShieldAlert className="w-10 h-10 text-primary" />
       </div>

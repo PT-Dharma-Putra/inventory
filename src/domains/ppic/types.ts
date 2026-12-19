@@ -113,6 +113,8 @@ export interface SpkInternalListParams {
   pageSize?: number;
   search?: string;
   status?: "LOCKED" | "BUFFER";
+  sortBy?: string;
+  sortDir?: "asc" | "desc";
 }
 
 export interface TrackingPic {
@@ -153,6 +155,8 @@ export interface MutationListParams {
   lokasi?: string;
   startDate?: string;
   endDate?: string;
+  sortBy?: string;
+  sortDir?: "asc" | "desc";
 }
 
 export interface MutationSummary {

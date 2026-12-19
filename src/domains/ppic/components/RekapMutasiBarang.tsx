@@ -5,6 +5,8 @@ import { monthStart, todayIso } from '@/domains/inventory/date';
 import { usePageSize } from '@/shared/lib/use-page-size';
 import { PIN_TINT, pin, rowOpen, TABLE, TD, TD_EMPTY, TH, THEAD, TR } from '@/shared/components/table-styles';
 import ListToolbar from '@/shared/components/ListToolbar';
+import SortableTh, { useSort } from '@/shared/components/SortableTh';
+import { useDebouncedValue } from '@/shared/lib/use-debounced-value';
 import ScrollableTable, { STICKY_HEAD_CLASS } from '@/shared/components/ScrollableTable';
 import SelectAllCheckbox from '@/shared/components/SelectAllCheckbox';
 import { FilterToggle } from '@/domains/inventory/components/data-barang/DataBarangToolbar';
@@ -84,13 +86,14 @@ export default function RekapMutasiBarang() {
     lokasi: filterLokasi || undefined,
     startDate: periodeAwal || undefined,
     endDate: periodeAkhir || undefined,
-    search: searchQuery.trim() || undefined,
+    search: useDebouncedValue(searchQuery.trim()) || undefined,
   };
-  const filterKey = JSON.stringify(filters);
+  const { sort, toggle, params: sortParams } = useSort();
+  const filterKey = JSON.stringify([filters, sortParams]);
   const [pageState, setPageState] = useState({ key: filterKey, page: 1 });
   const page = pageState.key === filterKey ? pageState.page : 1;
   const { data: result, loading, error } = useApiData(
-    () => listMutations({ ...filters, page, pageSize }),
+    () => listMutations({ ...filters, ...sortParams, page, pageSize }),
     `${filterKey}|${page}`,
     'Gagal memuat rekap mutasi barang.',
   );
@@ -209,7 +212,7 @@ export default function RekapMutasiBarang() {
   const nFilter = [filterTipe, filterLokasi, periodeAwal, periodeAkhir].filter(Boolean).length;
 
   return (
-    <div className="list-card animate-in fade-in duration-500">
+    <div className="list-card">
       <PageTitle
         title="Mutasi barang"
         actions={<>
@@ -280,12 +283,12 @@ export default function RekapMutasiBarang() {
                   className={checkboxClass}
                 />
               </th>
-              <th scope="col" {...at(1, TH, true)}>Tanggal &amp; Jam</th>
-              <th scope="col" {...at(2, TH, true)}>No. Referensi SPK</th>
-              <th scope="col" {...at(3, TH, true)}>Kode Barang</th>
-              <th scope="col" {...at(4, TH, true)}>Nama Item</th>
-              <th scope="col" {...at(5, TH, true)}>Tipe</th>
-              <th scope="col" {...at(6, cn(TH, 'text-right'), true)}>Qty Mutasi</th>
+              <SortableTh label="Tanggal & Jam" sortKey="tanggal" sort={sort} onSort={toggle} {...at(1, TH, true)} />
+              <SortableTh label="No. Referensi SPK" sortKey="noReferensiSpk" sort={sort} onSort={toggle} {...at(2, TH, true)} />
+              <SortableTh label="Kode Barang" sortKey="kodeBarang" sort={sort} onSort={toggle} {...at(3, TH, true)} />
+              <SortableTh label="Nama Item" sortKey="namaItem" sort={sort} onSort={toggle} {...at(4, TH, true)} />
+              <SortableTh label="Tipe" sortKey="tipe" sort={sort} onSort={toggle} {...at(5, TH, true)} />
+              <SortableTh label="Qty Mutasi" sortKey="qty" sort={sort} onSort={toggle} align="right" {...at(6, cn(TH, 'text-right'), true)} />
             </tr>
           </thead>
           <tbody className="text-gray-600">

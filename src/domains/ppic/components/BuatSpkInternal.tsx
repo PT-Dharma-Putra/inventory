@@ -147,7 +147,7 @@ export default function BuatSpkInternalPPIC() {
 
   const pesan = formError || itemError;
   return (
-    <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 pb-10">
+    <div className="pb-10">
       <PageTitle title="Buat SPK internal" back={{ href: spk_internal_path, label: 'Kembali ke SPK Internal & Mutasi Stok' }} />
 
       <form noValidate onSubmit={handlePeriksa} className="bg-white">

@@ -247,7 +247,7 @@ export default function ManajemenDashboard() {
   ].filter((d) => vis(`/dashboard/${d.key}`));
 
   return (
-    <div className="animate-in fade-in duration-500">
+    <div>
       <PageTitle title="Dashboard" />
 
       {chips.length > 0 && <Attention chips={chips} />}

@@ -16,6 +16,8 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import ListToolbar from '@/shared/components/ListToolbar';
+import { useSort } from '@/shared/components/SortableTh';
+import { useDebouncedValue } from '@/shared/lib/use-debounced-value';
 import PageTitle from '@/shared/components/PageTitle';
 
 
@@ -25,14 +27,16 @@ export default function EstimasiPenawaranHarga() {
     const [searchQuery, setSearchQuery] = useState('');
     const [status, setStatus] = useState<'' | PenawaranApiStatus>('');
     const router = useRouter();
-    const filterKey = `${searchQuery.trim()}|${status}`;
+    const query = useDebouncedValue(searchQuery.trim()) || undefined;
+    const { sort, toggle, params: sortParams } = useSort();
+    const filterKey = JSON.stringify([query, status, sortParams]);
     const [pageState, setPageState] = useState({ key: filterKey, page: 1 });
     const page = pageState.key === filterKey ? pageState.page : 1;
     const base = penawaranBasePath(usePathname());
     const setPage = (next: number) => setPageState({ key: filterKey, page: next });
 
     const { data: result, loading, error } = useApiData(
-        () => listPenawaran({ page, pageSize, search: searchQuery.trim() || undefined, status: status || undefined }),
+        () => listPenawaran({ page, pageSize, ...sortParams, search: query, status: status || undefined }),
         `${filterKey}|${page}`,
         'Gagal memuat penawaran harga.',
     );
@@ -45,7 +49,7 @@ export default function EstimasiPenawaranHarga() {
         downloadCsv(`Penawaran_Harga_halaman-${page}.csv`, rows);
     };
     return (
-        <div className="list-card animate-in fade-in duration-500">
+        <div className="list-card">
             <PageTitle
                 title="Penawaran harga / SPH"
                 actions={<>
@@ -76,6 +80,8 @@ export default function EstimasiPenawaranHarga() {
                 <div className="overflow-x-auto">
                     <DataTable
                         className="min-w-160"
+                        sort={sort}
+                        onSort={toggle}
                         pinLeft={1}
                         pinRight={1}
                         onRowClick={(item) => router.push(estimasiPenawaranPath(item.id, base))}
@@ -84,9 +90,9 @@ export default function EstimasiPenawaranHarga() {
                         loading={loading}
                         empty="Belum ada data Penawaran."
                         columns={[
-                            { key: 'noOrder', label: 'No. Order', width: '180px', className: 'font-medium text-gray-800', render: (item) => item.noOrder },
-                            { key: 'namaClient', label: 'Nama Client', className: 'font-medium text-gray-800', render: (item) => item.namaClient },
-                            { key: 'status', label: 'Status', className: 'font-medium text-gray-800', render: (item) => STATUS_UI[item.status] },
+                            { key: 'noOrder', label: 'No. Order', sortKey: 'noOrder', width: '180px', className: 'font-medium text-gray-800', render: (item) => item.noOrder },
+                            { key: 'namaClient', label: 'Nama Client', sortKey: 'namaClient', className: 'font-medium text-gray-800', render: (item) => item.namaClient },
+                            { key: 'status', label: 'Status', sortKey: 'status', className: 'font-medium text-gray-800', render: (item) => STATUS_UI[item.status] },
                             { key: 'aksi', label: 'Aksi', width: '96px', align: 'center', render: (item) => (
                                 <Link href={estimasiPenawaranPath(item.id, base)} className={buttonVariants({ size: 'xs' })}>
                                     Detail

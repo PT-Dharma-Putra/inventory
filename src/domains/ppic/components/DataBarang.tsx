@@ -148,7 +148,7 @@ export default function DataBarangPPIC() {
   ];
 
   return (
-    <div className="flex flex-col animate-in fade-in duration-500">
+    <div className="flex flex-col">
       <StockNotificationDetail />
       <PageTitle
         title="Data barang"

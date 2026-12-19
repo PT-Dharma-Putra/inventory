@@ -14,16 +14,23 @@ import Pagination from "@/shared/components/Pagination";
 import { useApiData } from "@/shared/lib/use-api-data";
 import { usePage } from "@/shared/lib/use-page";
 import { formatDateTime } from "@/shared/lib/format-date";
+import ListToolbar from "@/shared/components/ListToolbar";
+import { useSort } from "@/shared/components/SortableTh";
+import { useDebouncedValue } from "@/shared/lib/use-debounced-value";
 import PageTitle from '@/shared/components/PageTitle';
 
 
 export default function RiwayatEditBarangKeluar() {
   const pageSize = usePageSize();
-  const [page, setPage] = usePage(String(pageSize));
+  const [searchQuery, setSearchQuery] = useState("");
+  const query = useDebouncedValue(searchQuery.trim()) || undefined;
+  const { sort, toggle, params: sortParams } = useSort();
+  const key = JSON.stringify([pageSize, query, sortParams]);
+  const [page, setPage] = usePage(key);
   const [historyId, setHistoryId] = useState<number | null>(null);
   const { data, loading, error, reload } = useApiData(
-    () => listOutboundEditRequests({ page, pageSize, status: "USED" }),
-    `outbound-edit-history|${page}|${pageSize}`,
+    () => listOutboundEditRequests({ page, pageSize, ...sortParams, search: query, status: "USED" }),
+    `outbound-edit-history|${page}|${key}`,
     "Gagal memuat riwayat edit barang keluar.",
   );
 
@@ -41,6 +48,7 @@ export default function RiwayatEditBarangKeluar() {
       <PageTitle
         title="Riwayat edit"
       />
+      <ListToolbar searchValue={searchQuery} onSearchChange={setSearchQuery} placeholder="Cari transaksi, SPK, client, atau pengaju" searchLabel="Cari pengajuan edit" />
       <div className="flex flex-wrap items-center gap-3 border-b border-gray-100 px-4 py-3">
         <div className="ml-auto flex items-center gap-3">
           <Link
@@ -57,11 +65,14 @@ export default function RiwayatEditBarangKeluar() {
       <ScrollableTable ariaLabel="Tabel riwayat edit barang keluar" reserve={80}>
         <DataTable<OutboundEditRow>
           stickyHeader
+          sort={sort}
+          onSort={toggle}
           columns={[
-            { key: "noTransaksi", label: "Transaksi", className: "font-semibold", render: ({ outbound }) => outbound.noTransaksi ?? outbound.id },
+            { key: "noTransaksi", label: "Transaksi", sortKey: "noTransaksi", className: "font-semibold", render: ({ outbound }) => outbound.noTransaksi ?? outbound.id },
             {
               key: "client",
               label: "Client / SPK",
+              sortKey: "clientName",
               render: ({ outbound }) => (
                 <>
                   {outbound.clientName}
@@ -71,8 +82,8 @@ export default function RiwayatEditBarangKeluar() {
               ),
             },
             { key: "itemName", label: "Produk/Proyek", grow: true, render: ({ outbound }) => outbound.itemName },
-            { key: "requestedByName", label: "Diedit oleh" },
-            { key: "editedAt", label: "Waktu Edit", className: "whitespace-nowrap", render: ({ request }) => formatDateTime(request.editedAt) },
+            { key: "requestedByName", label: "Diedit oleh", sortKey: "requestedByName" },
+            { key: "editedAt", label: "Waktu Edit", sortKey: "editedAt", className: "whitespace-nowrap", render: ({ request }) => formatDateTime(request.editedAt) },
             {
               key: "action",
               label: "Aksi",

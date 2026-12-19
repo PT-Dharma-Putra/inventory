@@ -463,7 +463,7 @@ export default function UserManagementPage() {
   const closeThen = (action: (user: UserAccount) => void) => (user: UserAccount) => { setDetailId(null); action(user); };
 
   return (
-    <div className="list-card animate-in fade-in duration-500">
+    <div className="list-card">
       <PageTitle title="Users"
         actions={canCreate ? (
           <Button onClick={handleMulaiTambah} className="h-9 font-semibold">

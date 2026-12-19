@@ -193,7 +193,7 @@ export function DaftarPermintaanPembelian({ basePath = permintaan_pembelian_path
   ];
 
   return (
-    <div className="list-card animate-in fade-in duration-500">
+    <div className="list-card">
       <PageTitle
         title="Permintaan pembelian"
         actions={canCreate ? (

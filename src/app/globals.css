@@ -193,3 +193,13 @@ body:has([data-slot="dialog-content"], [data-slot="alert-dialog-content"]) { ove
 
 /* Baris tabel tanpa transisi warna: sel kolom beku membaca --pin-bg secara instan, jadi transisi di <tr> membuat sel beku dan sel lain berganti warna tidak bersamaan. */
 tbody tr { transition-property: none !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  /* Spinners keep turning: frozen ones look like a hang. */
+  *:not(.animate-spin), ::before, ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

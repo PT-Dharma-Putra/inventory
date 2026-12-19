@@ -36,11 +36,11 @@ function setup(status = 'approved', extra: Record<string, unknown> = {}) {
   render(<PemesananPembelian />);
   return api;
 }
-const val = (label: string) => (screen.getByLabelText(label) as HTMLInputElement).value;
+const val = (label: string) => { const el = screen.getByLabelText(label) as HTMLInputElement; return el.value ?? el.textContent; };
 const type = (label: string, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
 
 async function ready() {
-  await screen.findByText('Pemesanan Pembelian');
+  await screen.findByText('Buat PO barang');
   await waitFor(() => expect(screen.queryByText('Memuat PO sebelumnya...')).toBeNull());
 }
 async function pickSupplier() {
@@ -68,7 +68,7 @@ describe('PemesananPembelian guards', () => {
   it.each(['pending', 'rejected', 'revision_requested'])('is blocked while status is %s', async (st) => {
     setup(st);
     expect(await screen.findByText('PO baru bisa dibuat setelah permintaan pembelian disetujui PPIC.')).not.toBeNull();
-    expect(screen.queryByText('Pemesanan Pembelian')).toBeNull();
+    expect(screen.queryByText('Buat PO barang')).toBeNull();
   });
 
   it('mengisi Tanggal PO dengan tanggal hari ini', async () => {
@@ -205,7 +205,21 @@ describe('PemesananPembelian submit', () => {
     await fillValid();
     await submit();
     expect(await screen.findByText('PO untuk permintaan ini sudah ada')).not.toBeNull();
-    expect(screen.getByText('Pemesanan Pembelian')).not.toBeNull();
+    expect(screen.getByText('Buat PO barang')).not.toBeNull();
+  });
+
+  it('sends the same Idempotency-Key when the same draft is retried, and a new one when it changes', async () => {
+    let attempts = 0;
+    const api = setup('approved', { 'POST /api/v1/purchase-orders': (req: FakeRequest) => (++attempts === 1 ? fail(500, 'Jaringan putus') : { id: 9, nomorPo: 'PO-9', supplierName: 'PT Kayu', grandTotal: 1, status: 'DRAFT', ...req.body as object }) });
+    await ready();
+    await fillValid();
+    await submit();
+    await screen.findByText('Jaringan putus');
+    await submit();
+    await screen.findByText(/PO PO-9 berhasil disimpan/);
+    const [first, second] = api.calls('POST /api/v1/purchase-orders');
+    expect(first.headers.get('Idempotency-Key')).toMatch(/^[\w-]{8,100}$/);
+    expect(second.headers.get('Idempotency-Key')).toBe(first.headers.get('Idempotency-Key'));
   });
 
   it.each([
@@ -248,7 +262,7 @@ describe('PemesananPembelian submit', () => {
 
   it('shows supplier load error', async () => {
     setup('approved', { 'GET /api/v1/suppliers': fail(500, 'Supplier gagal') });
-    await screen.findByText('Pemesanan Pembelian');
+    await screen.findByText('Buat PO barang');
     expect(await screen.findByText('Supplier gagal')).not.toBeNull();
   });
 });
@@ -315,10 +329,10 @@ describe('permissions', () => {
   });
   it('with permission or superadmin shows the form', async () => {
     renderAs(user(['purchase-order.create']));
-    await screen.findByText('Pemesanan Pembelian');
+    await screen.findByText('Buat PO barang');
     cleanup();
     renderAs(user([], true));
-    await screen.findByText('Pemesanan Pembelian');
+    await screen.findByText('Buat PO barang');
   });
 });
 
@@ -373,7 +387,7 @@ describe('pemisahan otomatis per proyek', () => {
     const formA = await fillProject('Proyek A', ['Triplex', 'Lem']);
     fireEvent.change(formA.getByLabelText('Jasa'), { target: { value: '300' } });
     expect((b.getByLabelText('Jasa') as HTMLInputElement).value).toBe('');
-    expect((formA.getByLabelText('Total harga setelah diskon') as HTMLInputElement).value).toBe('13.000');
+    expect(formA.getByLabelText('Total harga setelah diskon').textContent).toBe('13.000');
     const formB = await fillProject('Proyek B', ['Paku'], 'S4 - PT Cat');
     fireEvent.change(formB.getByLabelText('PPN (persen)'), { target: { value: '11' } });
     fireEvent.click(formA.getByRole('button', { name: 'Simpan Draft' }));

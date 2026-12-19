@@ -82,7 +82,7 @@ export default function PermintaanPembelianPPIC({ backPath = rekap_pembelian_pat
 
   if (!permintaan) {
     return (
-      <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 pb-10">
+      <div className="pb-10">
         {header()}
         <div className="bg-white px-6 py-10 text-center text-gray-400 italic">
           {loading ? 'Memuat data...' : error || 'Permintaan pembelian tidak ditemukan.'}
@@ -92,7 +92,7 @@ export default function PermintaanPembelianPPIC({ backPath = rekap_pembelian_pat
   }
 
   return (
-    <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 pb-10">
+    <div className="pb-10">
       {header({ api: statusTampilanPermintaan(permintaan.statusApi, permintaan.bagian), label: permintaan.status })}
 
       <div>

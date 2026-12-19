@@ -11,6 +11,8 @@ import DatePicker from '@/shared/components/DatePicker';
 import { FIELD_GRID, FORM_ERROR, FORM_FOOTER, LABEL, LINE_INPUT, LINE_TABLE, LINE_TD, LINE_TH, LINE_THEAD, LINE_WRAP } from '@/shared/components/form-styles';
 import { cn } from '@/lib/utils';
 import StatusBadge from '@/shared/components/StatusBadge';
+import { DetailCard } from '@/shared/components/DetailFields';
+import { PO_STATUS_LABEL, STATUS_TONE } from './POBarang';
 import { useApiData } from '@/shared/lib/use-api-data';
 import { INTEGER_INPUT, decimalOnly, digitsOnly, parsePpn } from '@/shared/lib/input';
 import { getPurchaseOrder, submitPurchaseOrder, updatePurchaseOrder } from '../api';
@@ -21,10 +23,12 @@ import { PurchaseOrderParties, PurchaseOrderTotalsSection } from './PurchaseOrde
 import PageTitle from '@/shared/components/PageTitle';
 
 const cellInputClass = `${LINE_INPUT} min-w-28`;
-const dividerClass = 'border-t border-gray-400 my-6';
 type DraftLine = { lineIndex?: number; noSpk?: string | null; kodeBarang: string; namaBarang: string; satuan: string; jumlah: string; hargaSatuan: string; diskon: string };
 
-const statusTone = (status: string) => status === 'CANCELLED' ? 'red' : status === 'DRAFT' ? 'amber' : 'green';
+// Baris dari pemetaan permintaan (lineIndex terisi): nama, satuan, dan jumlah tidak diubah di sini.
+const fromMapping = (line: DraftLine) => line.lineIndex !== undefined;
+
+const statusTone = (status: PurchaseOrder['status']) => STATUS_TONE[status] ?? 'gray';
 
 export default function EditPOBarang() {
   const { id } = useParams<{ id: string }>();
@@ -126,7 +130,7 @@ function FormEditPO({ po }: { po: PurchaseOrder }) {
 
   if (saved) return <div className="rounded-2xl border border-green-100 bg-white p-6">
     <p role="status" className="font-semibold text-green-700">Perubahan PO {saved.nomorPo} berhasil disimpan.</p>
-    <p className="mt-2 flex items-center gap-2 text-sm">Status: <StatusBadge tone={statusTone(saved.status)}>{saved.status}</StatusBadge></p>
+    <p className="mt-2 flex items-center gap-2 text-sm">Status: <StatusBadge tone={statusTone(saved.status)}>{PO_STATUS_LABEL[saved.status] ?? saved.status}</StatusBadge></p>
     <p className="mt-2 text-sm">Supplier: {saved.supplierName} · Total: {formatRupiah(saved.grandTotal)}</p>
     {saved.status === 'DRAFT' && <p className="mt-3 text-sm text-amber-700">Submit PO untuk membekukan harga dan mengizinkan penerimaan barang.</p>}
     {submitError && <p role="alert" className="mt-3 text-sm text-red-600">{submitError}</p>}
@@ -137,17 +141,17 @@ function FormEditPO({ po }: { po: PurchaseOrder }) {
   </div>;
 
   return (
-    <form aria-label={`Edit ${po.nomorPo}`} onSubmit={save} noValidate className="bg-white">
-      <h2 className="text-base font-bold text-gray-900 text-center mb-6">Pemesanan Pembelian — {po.nomorPo}</h2>
-      <fieldset disabled={saving} className="min-w-0 border-0 p-0 m-0">
-        <h3 className="mb-4 text-sm font-bold text-gray-900">No SPK: {noSpk || 'Belum diisi'}</h3>
-        <div className={FIELD_GRID}>
-          <div>
-            <label htmlFor="edit-po-tanggal" className={LABEL}>Tanggal PO</label>
-            <DatePicker id="edit-po-tanggal" value={tanggal} onChange={setTanggal} className="h-10 w-full justify-start" />
+    <form aria-label={`Edit ${po.nomorPo}`} onSubmit={save} noValidate>
+      <fieldset disabled={saving} className="min-w-0 space-y-4 border-0 p-0 m-0">
+        <DetailCard items={[['Nomor PO', po.nomorPo], ['Status', <StatusBadge key="s" tone={statusTone(po.status)}>{PO_STATUS_LABEL[po.status] ?? po.status}</StatusBadge>], ['No SPK', noSpk || '-'], ['Supplier', po.supplierName]]} />
+        <div className="rounded-lg border border-gray-200 bg-white p-4">
+          <div className={FIELD_GRID}>
+            <div>
+              <label htmlFor="edit-po-tanggal" className={LABEL}>Tanggal PO</label>
+              <DatePicker id="edit-po-tanggal" value={tanggal} onChange={setTanggal} className="h-10 w-full justify-start" />
+            </div>
           </div>
         </div>
-        <hr className={dividerClass} />
         <PurchaseOrderParties
           supplier={supplier}
           supplierControl={<input type="text" readOnly aria-label="Data Supplier" value={supplier.name} className={`${cellInputClass} cursor-default`} />}
@@ -157,8 +161,8 @@ function FormEditPO({ po }: { po: PurchaseOrder }) {
           projectLabel="No SPK"
           project={noSpk || '-'}
         />
-        <hr className={dividerClass} />
-        <h3 className="text-sm font-semibold text-gray-900 mb-3">Daftar / Spesifikasi Barang yang Dipesan</h3>
+        <div>
+        <h3 className="text-sm font-semibold text-gray-900">Daftar / Spesifikasi Barang yang Dipesan</h3>
         <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_21rem] lg:items-start lg:gap-6">
         <div className="min-w-0">
         <div className={LINE_WRAP}>
@@ -167,15 +171,15 @@ function FormEditPO({ po }: { po: PurchaseOrder }) {
             <tbody className="text-gray-800">{lines.map((line, index) => <tr key={index} className={(selected[index] ?? true) ? '' : 'opacity-50'}>
               <td className={`${LINE_TD} text-center`}><input type="checkbox" aria-label={`Pilih baris ${index + 1}`} checked={selected[index] ?? true} onChange={() => setSelected((prev) => ({ ...prev, [index]: !(prev[index] ?? true) }))} /></td>
               <td className={`${LINE_TD} text-center`}>{index + 1}.</td>
-              {(['kodeBarang', 'namaBarang', 'satuan'] as const).map((key) => <td className={LINE_TD} key={key}><input type="text" aria-label={`${key === 'kodeBarang' ? 'Kode barang' : key === 'namaBarang' ? 'Nama barang' : 'Satuan'} baris ${index + 1}`} value={line[key]} maxLength={key === 'satuan' ? 50 : 191} onChange={(event) => patchLine(index, key, event.target.value)} className={cellInputClass} /></td>)}
+              {(['kodeBarang', 'namaBarang', 'satuan'] as const).map((key) => <td className={LINE_TD} key={key}>{key !== 'kodeBarang' && fromMapping(line) ? line[key] : <input type="text" aria-label={`${key === 'kodeBarang' ? 'Kode barang' : key === 'namaBarang' ? 'Nama barang' : 'Satuan'} baris ${index + 1}`} value={line[key]} maxLength={key === 'satuan' ? 50 : 191} onChange={(event) => patchLine(index, key, event.target.value)} className={cellInputClass} />}</td>)}
               <td className={`${LINE_TD} whitespace-nowrap`}>{line.noSpk || '-'}</td>
-              {(['jumlah', 'hargaSatuan', 'diskon'] as const).map((key) => <td className={LINE_TD} key={key}><input {...INTEGER_INPUT} aria-label={`${key === 'jumlah' ? 'Jumlah' : key === 'hargaSatuan' ? 'Harga satuan' : 'Diskon'} baris ${index + 1}`} value={line[key]} maxLength={key === 'jumlah' ? 7 : 10} onChange={(event) => patchLine(index, key, digitsOnly(event.target.value))} className={`${cellInputClass} text-right`} /></td>)}
+              {(['jumlah', 'hargaSatuan', 'diskon'] as const).map((key) => <td className={key === 'jumlah' && fromMapping(line) ? `${LINE_TD} text-right` : LINE_TD} key={key}>{key === 'jumlah' && fromMapping(line) ? formatAngka(Number(line.jumlah)) : <input {...INTEGER_INPUT} aria-label={`${key === 'jumlah' ? 'Jumlah' : key === 'hargaSatuan' ? 'Harga satuan' : 'Diskon'} baris ${index + 1}`} value={line[key]} maxLength={key === 'jumlah' ? 7 : 10} onChange={(event) => patchLine(index, key, digitsOnly(event.target.value))} className={`${cellInputClass} text-right`} />}</td>)}
               <td className={`${LINE_TD} text-right font-semibold`}>{formatAngka(numericLines[index].jumlah * numericLines[index].hargaSatuan - numericLines[index].diskon)}</td>
             </tr>)}</tbody>
           </table>
         </div>
         </div>
-        <div className="mt-6 lg:mt-0">
+        <div className="mt-4">
         <PurchaseOrderTotalsSection
           totals={totals}
           ppn={ppn}
@@ -187,9 +191,9 @@ function FormEditPO({ po }: { po: PurchaseOrder }) {
         />
         </div>
         </div>
-        <div className="border-t-4 border-double border-gray-400 mt-6" />
-        {error && <p role="alert" className={`${FORM_ERROR} mt-4`}>{error}</p>}
-        <div className={`${FORM_FOOTER} mt-6`}>
+        </div>
+        {error && <p role="alert" className={FORM_ERROR}>{error}</p>}
+        <div className={FORM_FOOTER}>
           <Link href={po_barang_path} aria-disabled={saving} onClick={(event) => { if (saving) event.preventDefault(); }} className={buttonVariants({ variant: 'outline' })}>Batal</Link>
           <Button type="submit" disabled={saving}>{saving ? 'Menyimpan...' : 'Simpan Perubahan'}</Button>
         </div>
