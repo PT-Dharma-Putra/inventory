@@ -38,7 +38,7 @@ describe('Detail PO Barang', () => {
     expect(within(row).getByText('Rp. 2.000', { selector: 'td[data-label="Total"]' })).toBeTruthy();
     expect(screen.getByText('Total', { selector: 'dt' }).parentElement?.textContent).toContain('Rp. 2.220');
     expect(screen.queryByRole('textbox')).toBeNull();
-    expect(screen.queryByRole('link', { name: 'Lihat permintaan' })).toBeNull();
+    expect(screen.queryByRole('link', { name: /^#\d+$/ })).toBeNull();
     expect(screen.getByRole('link', { name: 'Kembali ke PO Barang' }).getAttribute('href')).toBe('/dashboard/purchasing/transaksi/buat-po-barang');
     expect(api.calls('GET /api/v1/purchase-orders/54')).toHaveLength(1);
     expect(api.calls('GET /api/v1/approvals/54')).toHaveLength(0);
@@ -49,7 +49,7 @@ describe('Detail PO Barang', () => {
     installFakeApi({ 'GET /api/v1/purchase-orders/54': { ...po, approvalRequestId: 9 } });
     render(withUser(<DetailPOBarang />, ['purchase-order.view', ...(canReview ? ['purchase-request.approve'] : [])]));
     await screen.findByText('PO-054');
-    const link = screen.queryByRole('link', { name: 'Lihat permintaan' });
+    const link = screen.queryByRole('link', { name: /^#\d+$/ });
     expect(!!link).toBe(canReview);
     if (link) expect(link.getAttribute('href')).toBe('/dashboard/purchasing/transaksi/buat-po-barang/permintaan-pembelian/9');
   });
@@ -73,7 +73,7 @@ describe('Detail PO Barang', () => {
     render(withUser(<DetailPOBarang />, ['purchase-order.view', 'purchase-order.update']));
     await screen.findByText('Draf');
     expect(screen.getByText(/PO masih berupa draf/)).toBeTruthy();
-    expect(screen.getByRole('link', { name: 'Edit Draft PO' }).getAttribute('href')).toBe('/dashboard/purchasing/transaksi/buat-po-barang/edit-po/54');
+    expect(screen.getByRole('link', { name: 'Edit' }).getAttribute('href')).toBe('/dashboard/purchasing/transaksi/buat-po-barang/edit-po/54');
   });
 
   it('shows cancellation details for cancelled POs', async () => {
@@ -84,7 +84,7 @@ describe('Detail PO Barang', () => {
   });
 
   it.each([
-    ['DRAFT', { submittedAt: null }, ['Edit Draft PO', 'Batalkan', 'Submit']],
+    ['DRAFT', { submittedAt: null }, ['Edit', 'Batalkan', 'Submit']],
     ['ISSUED', { barang: [{ ...po.barang[0], qtyReceived: 0, sisa: 1 }] }, ['Batalkan']],
     ['ISSUED', {}, []],
     ['PARTIALLY_RECEIVED', { barang: [{ ...po.barang[0], qtyReceived: 1, sisa: 2 }] }, ['Tutup sisa PO']],
@@ -93,7 +93,7 @@ describe('Detail PO Barang', () => {
     installFakeApi({ 'GET /api/v1/purchase-orders/54': { ...po, status, ...extra } });
     render(withUser(<DetailPOBarang />, ['purchase-order.view', 'purchase-order.update', 'purchase-order.cancel']));
     await screen.findByText('PO-054');
-    const shown = ['Edit Draft PO', 'Batalkan', 'Tutup sisa PO', 'Submit'].filter((name) => screen.queryByRole('button', { name }) || screen.queryByRole('link', { name }));
+    const shown = ['Edit', 'Batalkan', 'Tutup sisa PO', 'Submit'].filter((name) => screen.queryByRole('button', { name }) || screen.queryByRole('link', { name }));
     expect(shown).toEqual(buttons);
     if (status === 'CLOSED') expect(screen.getByText(/Alasan: Supplier berhenti/)).toBeTruthy();
   });

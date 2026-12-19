@@ -7,6 +7,7 @@ import { useCan } from '@/domains/auth/user-context';
 import { formatAngka, formatRupiah } from '@/domains/ppic/data/dokubah';
 import { cancelPurchaseOrder, closePurchaseOrder, getPurchaseOrder, submitPurchaseOrder } from '@/domains/purchasing/api';
 import { editPoPath, lihatPermintaanPoPath, picPemesanText, po_barang_path, purchaseOrderSpk } from '@/domains/purchasing/data/pembelian';
+import { printPurchaseOrder } from '@/domains/purchasing/export/print-po';
 import { useCompanyProfile } from '@/domains/purchasing/use-company-profile';
 import StatusBadge from '@/shared/components/StatusBadge';
 import { PO_STATUS_LABEL, STATUS_TONE } from './POBarang';
@@ -64,12 +65,26 @@ export default function DetailPOBarang() {
     }
   };
 
-  const actions = (showSubmit || showCancel || showClose) && po ? (
+  const print = async () => {
+    if (!po || sending) return;
+    setSending(true);
+    setActionError('');
+    try {
+      await printPurchaseOrder(po);
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'Gagal mencetak PO.');
+    } finally {
+      setSending(false);
+    }
+  };
+
+  const actions = canView && po ? (
     <>
-      {showSubmit && <Link href={editPoPath(po.id)} aria-disabled={sending} className={buttonVariants({ variant: 'outline' })}>Edit Draft PO</Link>}
+      {showSubmit && <Link href={editPoPath(po.id)} aria-disabled={sending} className={buttonVariants({ variant: 'outline' })}>Edit</Link>}
       {showCancel && <Button type="button" variant="outline" disabled={sending} onClick={() => setDialog('cancel')} className="border-red-300 text-red-600 hover:bg-red-50 hover:text-red-600">Batalkan</Button>}
       {showClose && <Button type="button" variant="outline" disabled={sending} onClick={() => setDialog('close')} className="border-red-300 text-red-600 hover:bg-red-50 hover:text-red-600">Tutup sisa PO</Button>}
-      {showSubmit && <Button type="button" disabled={sending} onClick={() => void submit()}>{sending ? 'Mengirim...' : 'Submit'}</Button>}
+      <Button type="button" variant="outline" disabled={sending} onClick={() => void print()}>Cetak</Button>
+      {showSubmit && <Button type="button" disabled={sending} onClick={() => void submit()}>{sending ? 'Memproses...' : 'Submit'}</Button>}
     </>
   ) : undefined;
 
@@ -111,7 +126,7 @@ export default function DetailPOBarang() {
             ['Tanggal', formatDate(po.tanggalPo)],
             ...(spk ? [['No. SPK', spk] as const] : []),
             ...(po.submittedAt ? [['Disubmit', formatDate(po.submittedAt.slice(0, 10))] as const] : []),
-            ...(canReview && po.approvalRequestId !== null ? [['Permintaan asal', <Link key="r" href={lihatPermintaanPoPath(po.approvalRequestId)} className="text-primary hover:underline">Lihat permintaan</Link>] as const] : []),
+            ...(canReview && po.approvalRequestId !== null ? [['Permintaan asal', <Link key="r" href={lihatPermintaanPoPath(po.approvalRequestId)} className="text-primary hover:underline">#{po.approvalRequestId}</Link>] as const] : []),
           ]} />
           {po.status === 'DRAFT' && <p className="mt-4 text-sm text-amber-700">PO masih berupa draf. Submit PO untuk membekukan harga dan mengizinkan penerimaan barang.</p>}
           {actionError && <p role="alert" className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-600">{actionError}</p>}
