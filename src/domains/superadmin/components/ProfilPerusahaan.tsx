@@ -11,7 +11,6 @@ import { useApiData } from "@/shared/lib/use-api-data";
 import SearchableSelect from "@/shared/components/SearchableSelect";
 import { FIELD_ERROR, FORM_ERROR, FORM_FOOTER, INPUT, LABEL } from "@/shared/components/form-styles";
 import PageTitle from '@/shared/components/PageTitle';
-import Notice from '@/shared/components/Notice';
 
 
 export default function ProfilPerusahaan() {
@@ -27,11 +26,8 @@ export default function ProfilPerusahaan() {
 
   return (
     <div className="space-y-6">
+      <PageTitle title="Profil perusahaan" />
       <div>
-        <PageTitle title="Profil perusahaan" notice={{ dismissKey: "profil-perusahaan-po", title: "Dipakai di PO Barang" }} />
-        <Notice tone="info" title="Dipakai di PO Barang" dismissKey="profil-perusahaan-po" className="mt-2 max-w-2xl">Dipakai di PO. PO yang sudah disubmit tetap memakai data lamanya.</Notice>
-      </div>
-      <div className="bg-white max-w-2xl">
         {loadError ? (
           <p role="alert" className="text-sm text-red-600">{loadError}</p>
         ) : !profile ? (
@@ -43,6 +39,8 @@ export default function ProfilPerusahaan() {
     </div>
   );
 }
+
+const CARD = "min-w-0 space-y-4 rounded-lg border border-gray-200 bg-white p-4";
 
 function ProfilForm({ profile, users, usersError, onSaved }: {
   profile: CompanyProfile;
@@ -99,7 +97,10 @@ function ProfilForm({ profile, users, usersError, onSaved }: {
 
   return (
     <form onSubmit={handleSubmit} noValidate aria-label="Profil perusahaan">
-      <fieldset disabled={saving} className="min-w-0 border-0 p-0 m-0 space-y-5">
+      <fieldset disabled={saving} className="min-w-0 border-0 p-0 m-0">
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
+      <section aria-labelledby="profil-perusahaan" className={CARD}>
+      <h2 id="profil-perusahaan" className="text-sm font-semibold text-gray-900">Perusahaan</h2>
       {([
         ['name', 'Nama perusahaan', name, setName, 191],
         ['npwp', 'NPWP', npwp, setNpwp, 50],
@@ -112,6 +113,9 @@ function ProfilForm({ profile, users, usersError, onSaved }: {
           {fieldErrors[key]?.[0] && <p role="alert" className={FIELD_ERROR}>{fieldErrors[key][0]}</p>}
         </div>
       ))}
+      </section>
+      <section aria-labelledby="profil-penandatangan" className={CARD}>
+      <h2 id="profil-penandatangan" className="text-sm font-semibold text-gray-900">Penanggung jawab PO</h2>
       <div>
         <label htmlFor="profil-director-name" className={LABEL}>Nama direktur</label>
         <input id="profil-director-name" type="text" maxLength={150} value={directorName} aria-invalid={!!fieldErrors.directorName} onChange={(e) => setDirectorName(e.target.value)} className={INPUT} />
@@ -133,14 +137,18 @@ function ProfilForm({ profile, users, usersError, onSaved }: {
           emptyText={usersError || "Tidak ada user aktif"}
           className={INPUT}
         />
-        {profile.poPic?.inactive && <p role="status" className="mt-1 text-xs text-amber-700">PIC sudah dihapus, pilih ulang.</p>}
-        {!profile.poPic && <p role="status" className="mt-1 text-xs text-amber-700">PIC pemesan belum dipilih.</p>}
+        {!poPicUserId && <p role="status" className="mt-1 text-xs text-amber-700">{profile.poPic?.inactive ? "PIC sudah dihapus, pilih ulang." : "PIC pemesan belum dipilih."}</p>}
         {fieldErrors.poPicUserId?.[0] && <p role="alert" className={FIELD_ERROR}>{fieldErrors.poPicUserId[0]}</p>}
       </div>
+      <p className="text-xs text-gray-500">Semua data ini dipakai di PO. PO yang sudah disubmit tetap memakai data lamanya.</p>
+      </section>
+      </div>
+      <div className="mt-4 space-y-4">
       {error && <div role="alert" className={FORM_ERROR}>{error}</div>}
       {notice && <p role="status" className="text-xs text-green-700">{notice}</p>}
       <div className={FORM_FOOTER}>
         <Button type="submit">{saving ? "Menyimpan..." : "Simpan"}</Button>
+      </div>
       </div>
       </fieldset>
     </form>
