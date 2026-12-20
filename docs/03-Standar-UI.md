@@ -255,7 +255,7 @@ CSS saja, tanpa dependensi, dan tidak ada yang bergerak saat halaman dibuka. Kel
 
 ### Skala teks
 
-- Teks isi memakai `text-sm`. Judul halaman di header `text-base font-semibold`, judul bagian `text-base font-semibold`, keterangan dan pesan galat kolom `text-xs`, dan angka ringkasan (`StatCard`) `text-2xl font-bold`.
+- Teks isi memakai `text-sm`. Judul halaman di header `text-xl font-semibold`, judul bagian `text-base font-semibold`, keterangan dan pesan galat kolom `text-xs`, dan angka ringkasan (`StatCard`) `text-2xl font-bold`.
 - Header tabel semua `font-medium text-gray-500`, tanpa huruf kapital semua dan tanpa kelas tebal per kolom. Hanya kolom yang sedang diurutkan memakai `text-gray-900 font-semibold` dengan panah. Badge kategori netral (`bg-gray-100 text-gray-700`), teks apa adanya.
 - Ukuran dalam `rem`, jadi semuanya ikut pilihan ukuran teks pengguna.
 
