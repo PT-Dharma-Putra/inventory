@@ -36,7 +36,7 @@ describe.each([['PPIC', Ppic], ['Superadmin', Superadmin]] as const)('stok minim
     installFakeApi(routes);
     render(<AuthUserProvider user={user(['item.view'])}><Page /></AuthUserProvider>);
     await screen.findByText('Triplex 2 mm');
-    expect(screen.getByRole('columnheader', { name: 'Stok Minimum' })).not.toBeNull();
+    expect(screen.getByRole('columnheader', { name: 'Stok minimum' })).not.toBeNull();
     expect(screen.queryByRole('button', { name: 'Atur stok minimum Triplex 2 mm' })).toBeNull();
   });
 });
@@ -46,7 +46,7 @@ describe.each([['Gudang', Gudang], ['Gudang Barang Jadi', GudangBarangJadi], ['P
     installFakeApi(routes);
     render(<AuthUserProvider user={user(['item.view', 'item.update'])}><Page /></AuthUserProvider>);
     await screen.findByText('Triplex 2 mm');
-    expect(screen.getByRole('columnheader', { name: 'Stok Minimum' })).not.toBeNull();
+    expect(screen.getByRole('columnheader', { name: 'Stok minimum' })).not.toBeNull();
     expect(screen.queryByRole('button', { name: 'Atur stok minimum Triplex 2 mm' })).toBeNull();
   });
 });

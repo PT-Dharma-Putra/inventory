@@ -16,7 +16,7 @@ describe('purchasing DataSupplier', () => {
     expect(screen.getByRole('button', { name: 'Impor' }).querySelector('.lucide-file-down')).not.toBeNull();
     fireEvent.click(screen.getByRole('button', { name: '3' }));
     await waitFor(() => expect(lastQ(api).get('page')).toBe('3'));
-    fireEvent.click(screen.getByRole('button', { name: /Nama Supplier/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Nama supplier/ }));
     await waitFor(() => expect(lastQ(api).get('sortBy')).toBe('name'));
     expect(lastQ(api).get('sortDir')).toBe('asc');
     expect(lastQ(api).get('page')).toBe('1');
@@ -27,7 +27,7 @@ describe('purchasing DataSupplier', () => {
     render(<DataSupplier />);
     await screen.findByText('Supplier 1');
     expect([...screen.getAllByRole('columnheader')].map((h) => h.textContent)).toEqual(
-      ['Nama Supplier', 'Bank', 'NPWP', 'Pajak', 'PIC', 'Kontak', 'Alamat'],
+      ['Nama supplier', 'Bank', 'NPWP', 'Pajak', 'PIC', 'Kontak', 'Alamat'],
     );
     expect(screen.queryByLabelText('Filter pajak')).toBeNull();
     expect(screen.queryByText('Mode Edit')).toBeNull();

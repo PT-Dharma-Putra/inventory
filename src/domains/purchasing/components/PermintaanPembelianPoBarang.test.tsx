@@ -29,7 +29,7 @@ describe('detail permintaan yang dibuka dari PO Barang', () => {
     installFakeApi({ 'GET /api/v1/approvals/7': request('pending'), 'GET /api/v1/purchase-orders': paged([]) });
     render(<AuthUserProvider user={purchasing(['purchase-order.create'])}><Page /></AuthUserProvider>);
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'Permintaan pembelian' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Detail' })).toBeTruthy();
     expect(screen.getByLabelText('Kembali').getAttribute('href')).toBe('/dashboard/purchasing/transaksi/buat-po-barang');
     expect(screen.getByText('Menunggu PPIC')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Setuju' })).toBeNull();

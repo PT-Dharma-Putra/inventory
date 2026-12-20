@@ -45,7 +45,7 @@ describe.each([
     render(withUser(<Page />, [], true));
     const table = within(screen.getByRole('region', { name: 'Tabel Data Barang' })).getByRole('table');
     const headers = within(table).getAllByRole('columnheader');
-    expect(within(table).getByText('Memuat data...').closest('td')!.colSpan).toBe(headers.length);
+    expect(within(table).getByText('Memuat data...').closest('tr')!.querySelectorAll('td').length).toBe(headers.length);
     const row = (await within(table).findByText('Material uji')).closest('tr')!;
     expect(within(table).queryByRole('columnheader', { name: 'Supplier' })).toBeNull();
     expect(within(row).queryByText('PT Kayu')).toBeNull();

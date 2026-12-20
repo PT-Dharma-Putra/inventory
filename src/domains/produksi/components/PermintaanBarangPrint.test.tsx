@@ -35,7 +35,7 @@ describe('checklist dan cetak permintaan Produksi', () => {
     await screen.findByText('SPK-1');
     const headers = screen.getAllByRole('columnheader');
     expect(within(headers[0]).getByRole('checkbox')).toBeTruthy();
-    expect(headers[2].textContent).toBe('SPK');
+    expect(headers[2].textContent).toBe('No. SPK');
     fireEvent.click(check(1));
     expect(screen.getByText('1 permintaan dipilih')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Cetak' }));

@@ -1,1 +1,5 @@
-export { default } from "@/domains/ppic/components/PermintaanPembelian";
+import PermintaanPembelian from "@/domains/ppic/components/PermintaanPembelian";
+
+export default function Page() {
+  return <PermintaanPembelian />;
+}
