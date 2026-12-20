@@ -193,7 +193,7 @@ describe('Permintaan Barang Produksi', () => {
     const api = installFakeApi(formApi);
     mount(['material-request.create']);
     fireEvent.click(screen.getByRole('button', { name: 'Buat' }));
-    expect(screen.getByText('Pilih Jenis Permintaan Barang')).toBeTruthy();
+    expect(screen.getByText('Pilih jenis permintaan barang')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: `Permintaan Barang ${mode}` }));
     expect(screen.getByRole('dialog', { name: `Form Permintaan Barang ${mode}` })).toBeTruthy();
     expect(screen.getByLabelText('Nama Pengambil')).toBeTruthy();
@@ -207,7 +207,7 @@ describe('Permintaan Barang Produksi', () => {
     if (mode === 'SPK') expect(screen.getByRole('combobox', { name: 'Klien' })).toBeTruthy();
     else expect(screen.getByLabelText('ID Stok / Internal')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Kembali ke pilihan jenis permintaan barang' }));
-    expect(screen.getByText('Pilih Jenis Permintaan Barang')).toBeTruthy();
+    expect(screen.getByText('Pilih jenis permintaan barang')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Tutup' }));
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(api.calls('POST /api/v1/outbound')).toHaveLength(0);
