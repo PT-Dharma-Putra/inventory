@@ -208,32 +208,6 @@ describe('DataBarang superadmin: pilih semua barang', () => {
   });
 });
 
-// TEMP(hapus-semua): hapus test ini bersama tombolnya
-describe('DataBarang superadmin: Hapus Semua (sementara)', () => {
-  afterEach(() => vi.restoreAllMocks());
-
-  it('butuh konfirmasi ketik HAPUS, menghapus semua halaman dan melewati barang yang dipakai transaksi', async () => {
-    const item2 = { ...item, id: 2, code: 'LEM014', name: 'Barang 2' };
-    const api = setup({}, {
-      'GET /api/v1/items': (r: { query: URLSearchParams }) =>
-        r.query.get('pageSize') === '100' ? paged([item, item2]) : paged([item], { total: 2 }),
-      'DELETE /api/v1/items/1': null,
-      'DELETE /api/v1/items/2': fail(409, 'Still in use by other data'),
-    });
-    await screen.findByText('Barang 1');
-    vi.mocked(confirmAction).mockResolvedValueOnce(false);
-    fireEvent.click(screen.getByRole('button', { name: 'Hapus semua (2)' }));
-    expect(confirmAction).toHaveBeenCalledWith(expect.objectContaining({ typeToConfirm: 'HAPUS' }));
-    await new Promise((r) => setTimeout(r, 0));
-    expect(api.calls('DELETE /api/v1/items/1')).toHaveLength(0);
-
-    fireEvent.click(screen.getByRole('button', { name: 'Hapus semua (2)' }));
-    expect(await screen.findByText('1 barang dihapus. 1 barang dilewati karena sudah dipakai transaksi.')).not.toBeNull();
-    expect(api.calls('DELETE /api/v1/items/1')).toHaveLength(1);
-    expect(api.calls('DELETE /api/v1/items/2')).toHaveLength(1);
-  });
-});
-
 describe('DataBarang superadmin: Sesuaikan Stok', () => {
   it('menerima angka desimal (koma atau titik, maksimal 3 angka) dan mengirimnya sebagai angka', async () => {
     const api = setup({}, { 'PATCH /api/v1/items/1/stock': item }, { user: { id: 1, username: 'u', email: 'u@x.id', roleId: 1, roleName: 'SA', isSuperadmin: true, permissions: [] } });

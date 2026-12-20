@@ -7,7 +7,7 @@ import StockNotificationDetail from '@/domains/inventory/components/data-barang/
 import StokMinimumCell from '@/domains/inventory/components/data-barang/StokMinimumCell';
 import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
-import { useAuthUser, useCan } from '@/domains/auth/user-context';
+import { useCan } from '@/domains/auth/user-context';
 import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { Images, Trash2, Truck, X } from 'lucide-react';
 import { adjustItemStock, assignItemLocation, deleteItem, updateItem } from '@/domains/inventory/api';
@@ -19,7 +19,7 @@ import Pagination from '@/shared/components/Pagination';
 import { ImportExcelButton, addReferenceColumns } from '@/shared/components/ImportExcelButton';
 import ImportBarangMapping from './ImportBarangMapping';
 const BulkPhotoModal = dynamic(() => import('@/domains/inventory/components/BulkPhotoModal'), { ssr: false });
-import BarangFilterPanel, { countActiveFilters } from '@/domains/inventory/components/BarangFilterPanel';
+import BarangFilterPanel from '@/domains/inventory/components/BarangFilterPanel';
 import EditModeBar, { useBatchEdit } from '@/shared/components/EditModeBar';
 import { useUnsavedChanges } from '@/shared/hooks/useUnsavedChanges';
 import { kodeKategoriNotice, type CodeChange } from '@/domains/inventory/item-code-notice';
@@ -55,7 +55,6 @@ export default function DataBarangGudang() {
   const canView = useCan('item.view');
   const router = useRouter();
   // BE allows recode for a superadmin only; no user in context means the route guard already let us in, as in useCan
-  const isSuperadmin = useAuthUser()?.isSuperadmin ?? true;
   const canUpdate = useCan('item.update');
   const canSetPrice = useCan('item.set-price');
   const canSetSupplier = useCan('item.set-supplier');
@@ -67,7 +66,7 @@ export default function DataBarangGudang() {
   useUnsavedChanges(edit.dirty > 0); // edit massal bertahan antar halaman/filter; yang hilang hanya saat meninggalkan layar
   const seen = useRef(new Map<number, ItemListRow>()); // semua baris yang pernah tampil, untuk menyimpan perubahan dari halaman lain
   const d = useDataBarang();
-  const { dataBarang, total, selected, setSelected, clearSelection, toggleRow, toggleAll, allSelected, reload, loaded, locations, suppliers, categories, units, locationCode, debouncedSearch, filters } = d;
+  const { dataBarang, total, selected, setSelected, clearSelection, toggleRow, toggleAll, allSelected, reload, loaded, locations, suppliers, categories, units, locationCode } = d;
 
   const { detailNo: detailId, show: setDetailId } = useDetailParam();
   const [pendingImport, setPendingImport] = useState<MasterDataImportRow[]>([]);
@@ -159,40 +158,6 @@ export default function DataBarangGudang() {
         ? `Barang "${item.name}" tidak bisa dihapus karena sudah dipakai transaksi.`
         : err instanceof Error ? err.message : 'Gagal menghapus barang.');
     }
-  };
-
-  // TEMP(hapus-semua): sementara untuk membersihkan data produksi; hapus blok ini, tombolnya, dan test-nya setelah selesai.
-  // Menghapus semua barang sesuai pencarian/filter aktif (tanpa filter = semua barang). Barang yang sudah dipakai transaksi ditolak BE (409).
-  const [deletingAll, setDeletingAll] = useState('');
-  const handleHapusSemua = async () => {
-    const scope = debouncedSearch || countActiveFilters(filters) ? ' sesuai pencarian/filter' : '';
-    if (!(await confirmAction({ title: `Hapus semua ${total} barang${scope}?`, description: 'Tindakan ini tidak bisa dibatalkan.', confirmLabel: 'Hapus semua', destructive: true, typeToConfirm: 'HAPUS' }))) return;
-    setActionError('');
-    setImportNote('');
-    let deleted = 0;
-    let inUse = 0;
-    const errors: string[] = [];
-    try {
-      const rows = dataBarang;
-      for (const [n, r] of rows.entries()) {
-        setDeletingAll(`Menghapus ${n + 1}/${rows.length}...`);
-        try {
-          await deleteItem(r.id);
-          deleted++;
-        } catch (err) {
-          if (err instanceof ApiError && err.status === 409) inUse++;
-          else errors.push(`${r.code ?? r.name}: ${err instanceof Error ? err.message : 'gagal'}`);
-        }
-      }
-    } catch (err) {
-      errors.push(err instanceof Error ? err.message : 'Gagal memuat daftar barang.');
-    } finally {
-      setDeletingAll('');
-      setSelected(new Map());
-      reload();
-    }
-    setImportNote(`${deleted} barang dihapus.${inUse ? ` ${inUse} barang dilewati karena sudah dipakai transaksi.` : ''}`);
-    if (errors.length) setActionError(`${errors.length} barang gagal dihapus: ${errors.slice(0, 5).join('; ')}${errors.length > 5 ? '; ...' : ''}`);
   };
 
   const openStockModal = (item: ItemListRow) => {
@@ -369,13 +334,6 @@ export default function DataBarangGudang() {
             </>,
           }}
           trailing={<>
-            {isSuperadmin && canDelete && total > 0 && (
-              // TEMP(hapus-semua): sementara untuk membersihkan data produksi; hapus tombol ini dan test-nya setelah selesai.
-              <Button type="button" variant="outline" size="lg" onClick={handleHapusSemua} disabled={!!deletingAll} className="text-red-600 hover:text-red-700">
-                <Trash2 className="w-4 h-4" />
-                {`Hapus semua (${total})`}
-              </Button>
-            )}
             {(canUpdate || canAssign) && <EditModeBar editing={edit.editing} dirty={edit.dirty} saving={edit.saving} onToggle={edit.toggle} onSave={simpanSemua} onCancel={edit.cancel} />}
           </>}
         />
@@ -401,7 +359,6 @@ export default function DataBarangGudang() {
           </div>
         )}
 
-        {deletingAll && <div role="status" className="mx-4 mt-4 p-3 bg-amber-50 text-amber-700 text-sm rounded-lg">{deletingAll}</div>}
 
         {(d.error || actionError) && (
           <div className="mx-4 mt-4 p-3 bg-red-50 text-red-600 text-sm rounded-lg">{d.error || actionError}</div>
