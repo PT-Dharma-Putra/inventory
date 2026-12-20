@@ -11,6 +11,8 @@ const gitCommit = () => {
 };
 
 const nextConfig: NextConfig = {
+  // Next writes its own rules into AGENTS.md otherwise; ours is maintained by hand.
+  agentRules: false,
   // Shown in the superadmin dashboard "Informasi sistem".
   env: {
     NEXT_PUBLIC_APP_VERSION: process.env.npm_package_version ?? "",
