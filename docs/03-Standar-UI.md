@@ -283,7 +283,7 @@ Kolom yang sering diubah satu per satu (misalnya Lokasi di Data barang Gudang) b
 
 ### Preferensi pengguna
 
-- Menu profil di layout dashboard memuat dua kontrol, `TextSizeControl` dan `DensityControl`. Pilihan disimpan per pengguna di `localStorage` dan diterapkan saat dashboard dimuat.
+- Menu profil di layout dashboard memuat dua kontrol, `TextSizeControl` dan `DensityControl`. Keduanya memakai `SegmentedControl`: label di atas, segmen sama lebar memenuhi menu, pilihan aktif berlatar putih dengan teks warna utama. Pilihan disimpan per pengguna di `localStorage` dan diterapkan saat dashboard dimuat.
 - Ukuran teks: kecil, normal, besar, yaitu teks isi 12, 14, dan 16 px. Disimpan di `textSize:<userId>` dan diterapkan sebagai `font-size` pada `<html>`.
 - Kerapatan: Padat, Normal, Lega. Disimpan di `density:<userId>` dan diterapkan lewat `data-density` pada `<html>` (Normal tidak memasang atribut). `globals.css` mengubah `--row-h`, `--cell-x`, dan `--section-gap` untuk tiap tingkat.
 - Saat logout, `resetTextSize` dan `resetDensity` mengembalikan tampilan ke bawaan.

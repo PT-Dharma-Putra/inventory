@@ -211,8 +211,8 @@ export default function DashboardLayout({
                <DropdownMenuContent align="end" className="w-64">
                  <DropdownMenuGroup>
                    <DropdownMenuLabel>Tampilan</DropdownMenuLabel>
-                   <div className="px-1.5 pb-1.5"><TextSizeControl userId={user.id} /></div>
-                   <div className="px-1.5 pb-1.5"><DensityControl userId={user.id} /></div>
+                   <div className="px-1.5 pb-2"><TextSizeControl userId={user.id} /></div>
+                   <div className="px-1.5 pb-2"><DensityControl userId={user.id} /></div>
                  </DropdownMenuGroup>
                  <DropdownMenuSeparator />
                  <DropdownMenuItem variant="destructive" onClick={handleLogout}>

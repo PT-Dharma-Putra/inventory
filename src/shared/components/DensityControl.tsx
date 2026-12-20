@@ -1,7 +1,7 @@
 "use client";
 
-import { useRef, useState, type KeyboardEvent } from 'react';
-import { Button } from '@/components/ui/button';
+import { useState } from 'react';
+import SegmentedControl from './SegmentedControl';
 
 export const DENSITY_LEVELS = ['padat', 'normal', 'lega'] as const;
 
@@ -9,10 +9,10 @@ export type Density = (typeof DENSITY_LEVELS)[number];
 
 const storageKey = (userId: number) => `density:${userId}`;
 
-const OPTIONS: { level: Density; label: string }[] = [
-  { level: 'padat', label: 'Padat' },
-  { level: 'normal', label: 'Normal' },
-  { level: 'lega', label: 'Lega' },
+const OPTIONS: { value: Density; label: string }[] = [
+  { value: 'padat', label: 'Padat' },
+  { value: 'normal', label: 'Normal' },
+  { value: 'lega', label: 'Lega' },
 ];
 
 function readStored(userId: number): Density {
@@ -39,12 +39,9 @@ export function resetDensity() {
   setAttr('normal');
 }
 
-const STEP: Record<string, number> = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 };
-
 export default function DensityControl({ userId }: { userId: number }) {
   // Lazy init: this renders only after mount (dashboard layout gates on isMounted), so localStorage is available.
   const [level, setLevel] = useState<Density>(() => readStored(userId));
-  const buttons = useRef<(HTMLButtonElement | null)[]>([]);
 
   const choose = (next: Density) => {
     setLevel(next);
@@ -56,43 +53,5 @@ export default function DensityControl({ userId }: { userId: number }) {
     }
   };
 
-  // Arrow keys move and select within the group (wrapping). Stop propagation so the DropdownMenu does not take them.
-  const onKeyDown = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
-    const step = STEP[event.key];
-    if (!step) return;
-    event.preventDefault();
-    event.stopPropagation();
-    const next = (index + step + OPTIONS.length) % OPTIONS.length;
-    choose(OPTIONS[next].level);
-    buttons.current[next]?.focus();
-  };
-
-  return (
-    <div role="radiogroup" aria-label="Kerapatan" className="flex items-center justify-between gap-2">
-      <span className="text-xs text-gray-500">Kerapatan</span>
-      <div className="flex gap-1">
-        {OPTIONS.map((opt, index) => {
-          const active = level === opt.level;
-          return (
-            <Button
-              key={opt.level}
-              ref={(el) => {
-                buttons.current[index] = el;
-              }}
-              type="button"
-              role="radio"
-              size="sm"
-              variant={active ? 'default' : 'outline'}
-                            aria-checked={active}
-              tabIndex={active ? 0 : -1}
-              onClick={() => choose(opt.level)}
-              onKeyDown={(event) => onKeyDown(event, index)}
-            >
-              {opt.label}
-            </Button>
-          );
-        })}
-      </div>
-    </div>
-  );
+  return <SegmentedControl label="Kerapatan" options={OPTIONS} value={level} onChange={choose} />;
 }
