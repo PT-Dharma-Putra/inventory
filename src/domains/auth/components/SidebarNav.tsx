@@ -12,9 +12,10 @@ import SelectField from "@/shared/components/SelectField";
 import LaporMasalahButton from "./LaporMasalahButton";
 
 const row = "flex h-9 items-center gap-3 rounded-lg px-3 text-sm transition-colors";
-const itemClass = (active: boolean) =>
-  `${row} ${active ? "bg-primary-tint text-primary font-semibold" : "text-gray-700 hover:bg-primary/5 hover:text-primary"}`;
-const summaryRow = `${row} cursor-pointer list-none text-gray-700 font-medium hover:bg-primary/5 [&::-webkit-details-marker]:hidden`;
+// Ketebalan menandai tingkat: menu atas font-medium, submenu biasa, halaman aktif font-semibold.
+const itemClass = (active: boolean, top = false) =>
+  `${row} ${active ? "bg-primary-tint text-primary font-semibold" : `text-gray-700 hover:bg-gray-200/60 ${top ? "font-medium" : ""}`}`;
+const summaryRow = `${row} cursor-pointer list-none text-gray-700 font-medium hover:bg-gray-200/60 [&::-webkit-details-marker]:hidden`;
 const chevron = "ml-auto h-4 w-4 shrink-0 text-gray-600 transition-transform group-open/section:-rotate-180";
 
 const GROUP_ICON: Record<string, LucideIcon> = {
@@ -95,12 +96,12 @@ export default function SidebarNav({ user, pathname, onNavigate, rail = false }:
     .concat(adminGroups.flatMap((g) => g.items.map((i) => i.href)), (user.isSuperadmin ? (chosen?.groups ?? []) : divisions.flatMap((d) => d.groups)).flatMap((g) => g.items.map((i) => i.href)));
   const activeHref = shown.filter((h) => (h === "/dashboard/superadmin" || h === dashboardHref ? pathname === h : checkActive(pathname, h))).sort((x, y) => y.length - x.length)[0];
 
-  const link = (e: Entry) => {
+  const link = (e: Entry, top = false) => {
     const active = e.href === activeHref;
     const Icon = e.icon;
     return (
       <Link key={e.href} href={e.href} onClick={onNavigate} title={e.label} aria-label={rail ? e.label : undefined}
-        className={`${itemClass(active)} ${rail ? "justify-center px-0" : ""}`}>
+        className={`${itemClass(active, top)} ${rail ? "justify-center px-0" : ""}`}>
         <Icon className="h-5 w-5 shrink-0" />
         {!rail && <span className="truncate">{e.label}</span>}
       </Link>
@@ -136,7 +137,7 @@ export default function SidebarNav({ user, pathname, onNavigate, rail = false }:
     const railDivisions = divisions.filter((d) => d.key !== "superadmin");
     return (
       <nav className="space-y-1" aria-label="Menu">
-        {[home, ...shared, ...settings].map(link)}
+        {[home, ...shared, ...settings].map((e) => link(e))}
         {railDivisions.length > 0 && <div className="mx-2 my-2 border-t border-gray-100" />}
         {railDivisions.map((d) =>
           link({ href: d.groups[0]?.items[0]?.href ?? `/dashboard/${d.key}`, label: d.label, icon: d.icon }),
@@ -148,7 +149,7 @@ export default function SidebarNav({ user, pathname, onNavigate, rail = false }:
   const divisionLabel = <p className="px-2 pb-1 text-[11px] font-semibold uppercase tracking-wide text-gray-500">DIVISI</p>;
   return (
     <nav className="space-y-1">
-      {[home, ...shared].map(link)}
+      {[home, ...shared].map((e) => link(e, true))}
       {user.isSuperadmin && (
         <>
           {groupsOf(adminGroups)}
@@ -158,7 +159,7 @@ export default function SidebarNav({ user, pathname, onNavigate, rail = false }:
               <span className="truncate">Sistem</span>
               <ChevronDown className={chevron} />
             </summary>
-            <div className="ml-[1.375rem] space-y-0.5 border-l border-gray-200 pl-3">{settings.map(link)}</div>
+            <div className="ml-[1.375rem] space-y-0.5 border-l border-gray-200 pl-3">{settings.map((e) => link(e))}</div>
           </details>
         </>
       )}
@@ -179,7 +180,7 @@ export default function SidebarNav({ user, pathname, onNavigate, rail = false }:
               const Icon = div.icon;
               return (
                 <details key={div.key} className="group" open>
-                  <summary className={`${row} cursor-pointer list-none text-gray-700 font-medium [&::-webkit-details-marker]:hidden`}>
+                  <summary className={`${row} cursor-pointer list-none text-gray-700 font-medium hover:bg-gray-200/60 [&::-webkit-details-marker]:hidden`}>
                     <Icon className={`h-5 w-5 shrink-0 ${ICON_TONE[div.theme]}`} />
                     <span className="truncate font-medium">{div.label}</span>
                     <ChevronDown className="ml-auto h-4 w-4 shrink-0 text-gray-600 transition-transform group-open:-rotate-180" />

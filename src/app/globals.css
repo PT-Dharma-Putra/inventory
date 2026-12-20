@@ -11,8 +11,18 @@
   flex-direction: column;
   border-radius: var(--radius-lg);
   border: 1px solid var(--color-gray-200);
-  background: white;
+  background: var(--color-white);
   overflow: clip;
+}
+
+/* Putih lembut: permukaan tidak putih murni supaya tidak silau. Abu-abu muda ikut turun supaya kartu tetap terbaca di atas latar,
+   dan gray-500 sedikit lebih gelap supaya teks kecil tetap lolos kontras 4.5:1. */
+@theme {
+  --color-white: #fafafa;
+  --color-gray-50: #f1f3f5;
+  --color-slate-50: #f1f3f5;
+  --color-gray-100: #e9ecef;
+  --color-gray-500: #626a77;
 }
 
 @theme inline {
@@ -67,11 +77,11 @@
   --row-h: 2.75rem;
   --cell-x: 1rem;
   --section-gap: 1.5rem;
-  --background: oklch(1 0 0);
+  --background: var(--color-white);
   --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
+  --card: var(--color-white);
   --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
+  --popover: var(--color-white);
   --popover-foreground: oklch(0.145 0 0);
   /* Warna aksi. Default gudang; tiap divisi menimpanya lewat [data-divisi] di bawah. */
   --primary: #c2410c;
