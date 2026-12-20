@@ -65,6 +65,8 @@ Setiap `page.tsx` di bawah `src/app/dashboard` hanya berisi satu baris re-export
 
 Ringkasan aturan yang berlaku di semua halaman. Versi lengkapnya ada di [`docs/03-Standar-UI.md`](docs/03-Standar-UI.md), dan wajib dibaca sebelum membuat atau mengubah halaman.
 
+Contoh tampilannya ada di [gambar ini](docs/standar-ui.png). Untuk versi interaktif, buka `docs/standar-ui.html` di browser setelah repo di-clone. Di sana warna tiap divisi bisa dicoba.
+
 ### Warna
 
 Warna aksi mengikuti divisi dan diatur di `src/app/globals.css`. Pakai `bg-primary`, `text-primary`, dan `bg-primary-tint`, jangan menulis warna divisi secara langsung.

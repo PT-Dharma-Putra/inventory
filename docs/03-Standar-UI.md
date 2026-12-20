@@ -4,6 +4,10 @@
 
 Catatan ini menjelaskan standar tampilan frontend seperti yang sudah dibangun: komponen dasar shadcn, warna per divisi, kerangka halaman dan header, halaman daftar, kolom beku, baris yang bisa dibuka, komponen bersama, keadaan baris tabel, preferensi pengguna, pola form, dan aturan teks. Lokasi kode dan struktur domain ada di `02-Struktur-dan-Konvensi.md`.
 
+Contoh visualnya ada di `standar-ui.html`, yang dibuka langsung di browser. Gambar di bawah adalah tangkapan layarnya. Semua data di dalamnya contoh.
+
+![Contoh visual standar UI](standar-ui.png)
+
 ## Cara Kerja
 
 ### Komponen dasar
