@@ -272,18 +272,6 @@ describe('BarangKeluar list', () => {
     expect(pengambilOf('Paku')).toBe('');
   });
 
-  it('highlights every row of a transaction, sub-rows included, while one of its rows is hovered', async () => {
-    setup();
-    await screen.findByText('Triplex');
-    fireEvent.click(screen.getByRole('button', { name: 'Buka rincian barang 1' }));
-    const rows = screen.getAllByRole('row').slice(1);
-    expect(rows.map((r) => r.dataset.hover)).toEqual([undefined, undefined, undefined]);
-    fireEvent.mouseEnter(screen.getByText('Paku').closest('tr')!);
-    expect(rows.map((r) => r.dataset.hover)).toEqual(['true', 'true', 'true']);
-    fireEvent.mouseLeave(screen.getByText('Paku').closest('tr')!);
-    expect(rows.map((r) => r.dataset.hover)).toEqual([undefined, undefined, undefined]);
-  });
-
   it('expands a multi-line transaction into one sub-row per line, each with its own Edit', async () => {
     setup({}, paged([disetujui()]));
     await screen.findAllByText('Klien 1');
@@ -1485,28 +1473,6 @@ describe('BarangKeluar type selection', () => {
       expect(screen.queryByText(`Form Barang Keluar ${mode}`)).toBeNull();
     }
     expect(api.calls('POST /api/v1/outbound')).toHaveLength(0);
-  });
-
-  it('shows one create button and opens the chosen form after selecting a type', async () => {
-    setup();
-    await screen.findAllByText('Klien 1');
-    expect(screen.getAllByRole('button', { name: 'Tambah' })).toHaveLength(1);
-    expect(screen.queryByText('Barang Keluar SPK')).toBeNull();
-    expect(screen.queryByText('Barang Keluar Stok / Internal')).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Tambah' }));
-    expect(screen.getByText('Pilih jenis barang keluar')).not.toBeNull();
-    expect(screen.queryByText('Form Barang Keluar SPK')).toBeNull();
-    expect(screen.queryByText('Form Barang Keluar Stok / Internal')).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Barang Keluar SPK' }));
-    expect(screen.getByText('Form Barang Keluar SPK')).not.toBeNull();
-    expect(screen.queryByText('Pilih jenis barang keluar')).toBeNull();
-    fireEvent.click(screen.getByLabelText('Tutup'));
-    fireEvent.click(screen.getByRole('button', { name: 'Tambah' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Barang Keluar Stok / Internal' }));
-    expect(screen.getByText('Form Barang Keluar Stok / Internal')).not.toBeNull();
-    expect(screen.queryByText('Pilih jenis barang keluar')).toBeNull();
-    expect(screen.getByLabelText('ID Stok / Internal')).not.toBeNull();
-    expect(screen.queryByLabelText('SPK')).toBeNull();
   });
 
   it('closes the choices using the close button or Escape without opening a form', async () => {

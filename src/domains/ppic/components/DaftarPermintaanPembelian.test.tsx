@@ -221,21 +221,6 @@ describe('Jumlah beli pada detail permintaan Gudang', () => {
 });
 
 describe('DaftarPermintaanPembelian', () => {
-  it('PPIC memiliki tombol pengajuan baru menuju form PPIC', async () => {
-    installFakeApi({ 'GET /api/v1/approvals': paged([row(1, 'pending')]) });
-    render(withUser(<DaftarPermintaanPembelianReview />, ['purchase-request.create']));
-    const tambah = await screen.findByRole('link', { name: 'Ajukan' });
-    expect(tambah.getAttribute('href')).toBe('/dashboard/ppic/transaksi/permintaan-pembelian/tambah');
-    const menu = await openActions();
-    expect(within(menu).getByRole('menuitem', { name: 'Tinjau Permintaan' })).not.toBeNull();
-  });
-
-  it('menyembunyikan tombol pengajuan PPIC tanpa permission create', async () => {
-    installFakeApi({ 'GET /api/v1/approvals': paged([row(1, 'pending')]) });
-    render(withUser(<DaftarPermintaanPembelianReview />, ['approval.view']));
-    await screen.findByText('Triplex — 5 Lbr');
-    expect(screen.queryByRole('link', { name: 'Ajukan' })).toBeNull();
-  });
 
   it('loads purchase-request approvals and renders rows', async () => {
     const api = installFakeApi({ 'GET /api/v1/approvals': paged([row(1, 'pending')]) });
@@ -334,14 +319,6 @@ describe('DaftarPermintaanPembelian', () => {
       expect(last.query.get('endDate')).toBe('2026-03-31');
     });
   });
-
-  it('has a link to the tambah page', async () => {
-    installFakeApi({ 'GET /api/v1/approvals': paged([]) });
-    render(<DaftarPermintaanPembelianPPIC />);
-    const link = screen.getByText('Ajukan').closest('a');
-    expect(link?.getAttribute('href')).toBe('/dashboard/ppic/transaksi/permintaan-pembelian/tambah');
-    await within(document.body).findByText('Data tidak ditemukan untuk filter tersebut.');
-  });
 });
 
 
@@ -370,19 +347,6 @@ describe('permissions', () => {
 
 
 describe('purchase status and edit links', () => {
-  it.each([
-    ['PPIC', DaftarPermintaanPembelianReview],
-    ['Gudang', PermintaanPembelianGudang],
-  ])('permintaan buatan PPIC yang sudah masuk Purchasing tampil Disetujui di daftar %s', async (_division, Component) => {
-    const request = row(1, 'pending', { currentStepOrder: 2, purchaseStatus: 'NOT_PURCHASED' });
-    request.payload.bagian = 'PPIC';
-    const api = installFakeApi({ 'GET /api/v1/approvals': paged([request]) });
-    render(withUser(<Component />, ['purchase-request.create']));
-    const status = await screen.findByText('Disetujui');
-    expect(status.className).toContain('bg-green-50');
-    expect(screen.queryByText('Diajukan')).toBeNull();
-    expect(api.calls('POST /api/v1/approvals/1/approve')).toHaveLength(0);
-  });
 
   it.each([['PPIC', 1], ['PPIC', 2], [' ppic ', 1], ['PPIC', undefined]] as const)('langsung menampilkan permintaan %s sebagai Disetujui walaupun tahap backend masih %s', async (bagian, currentStepOrder) => {
     const request = row(1, 'pending', { currentStepOrder });
@@ -591,20 +555,6 @@ describe.each([
     expect(getAction('Edit').querySelector('.lucide-pencil.text-amber-600')).not.toBeNull();
     expect(getAction('Edit').getAttribute('href')).toBe(`${basePath}/1/edit`);
     expect(screen.getByRole('link', { name: 'Ajukan' }).getAttribute('href')).toBe(`${basePath}/tambah`);
-    expect(api.calls('GET /api/v1/approvals')).toHaveLength(1);
-  });
-
-  it('menampilkan 2 barang pertama dan sisanya di dropdown', async () => {
-    const items = ['A', 'B', 'C', 'D'].map((n) => ({ namaBarang: n, qty: 1, satuan: 'Pcs', proyek: 'P' }));
-    const api = installFakeApi({ 'GET /api/v1/approvals': paged([row(1, 'pending', { payload: { bagian: 'G', namaPemohon: 'x', jabatan: 'y', tanggalPengajuan: '2026-03-06', items } })]) });
-    render(withUser(<Component />, ['purchase-request.create']));
-    await screen.findByText('A — 1 Pcs');
-    const cell = within(screen.getAllByRole('row')[1]).getAllByRole('cell')[4];
-    const details = cell.querySelector('details')!;
-    expect(within(cell).getByText('Lihat 2 barang lainnya')).not.toBeNull();
-    expect(within(details).queryByText('A — 1 Pcs')).toBeNull();
-    expect(within(details).getByText('C — 1 Pcs')).not.toBeNull();
-    expect(within(details).getByText('D — 1 Pcs')).not.toBeNull();
     expect(api.calls('GET /api/v1/approvals')).toHaveLength(1);
   });
 

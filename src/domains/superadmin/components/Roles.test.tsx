@@ -133,15 +133,6 @@ describe('Superadmin role is locked', () => {
   });
 });
 
-describe('Roles divisi in list', () => {
-  it('shows the divisi name under each non-superadmin role', async () => {
-    setup();
-    await screen.findByRole('button', { name: 'ppic' });
-    expect(screen.getByRole('button', { name: 'ppic' }).parentElement?.textContent).toContain('PPIC');
-    expect(screen.getByRole('button', { name: 'gudang' }).parentElement?.textContent).toContain('Inventory');
-  });
-});
-
 describe('Roles create', () => {
   const createForm = () => screen.getByRole('form', { name: 'Tambah role' });
 

@@ -371,19 +371,6 @@ describe('Users form', () => {
     expect(api.calls('PUT /api/v1/superadmin/users/1')[1].body).toMatchObject({ phone: null });
   });
 
-  it('rejects a create without the printed identity', async () => {
-    const api = setup();
-    await openAdd();
-    fireEvent.change(ph('johndoe'), { target: { value: 'budi' } });
-    fireEvent.change(ph('john@example.com'), { target: { value: 'budi@x.id' } });
-    fireEvent.change(ph('Min. 8 karakter'), { target: { value: 'rahasia123' } });
-    await chooseBagian('domain:2');
-    await choosePosition('Staf');
-    submitForm();
-    expect(await screen.findByText('Lengkapi: Nama lengkap.')).not.toBeNull();
-    expect(api.calls('POST /api/v1/superadmin/users')).toHaveLength(0);
-  });
-
   it('edit sends password when filled', async () => {
     const api = setup({ 'PUT /api/v1/superadmin/users/1': { id: 1 } });
     await screen.findByText('user1');

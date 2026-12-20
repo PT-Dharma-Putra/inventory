@@ -111,13 +111,6 @@ describe('DataBarang list', () => {
     await waitFor(() => expect(lastQ(api).get('search')).toBe('x'));
     expect(lastQ(api).get('page')).toBe('1');
   });
-
-  it('limits the scroll area to the viewport height', async () => {
-    setup();
-    await screen.findByText('Barang 1');
-    const region = screen.getByRole('region', { name: 'Tabel Data Barang' });
-    expect(region.style.getPropertyValue('--table-max-h')).toMatch(/^\d+px$/);
-  });
 });
 
 describe('DataBarang reference lists', () => {

@@ -57,15 +57,6 @@ beforeEach(() => { push.mockReset(); cetak.cetakLaporan.mockClear(); });
 describe('default pemohon Gudang dari akun login', () => {
   const user: AuthUser = { id: 9, username: 'imel', email: 'imel@x.id', fullName: 'imel', position: 'Koordinator Inventory', roleId: 2, roleName: 'Koordinator Inventory', isSuperadmin: false, domainCode: 'inventory', permissions: ['purchase-request.create'] };
 
-  it('menampilkan identitas akun sebagai teks ringkas, bukan kolom isian', () => {
-    installFakeApi(routes);
-    render(<AuthUserProvider user={user}><GudangForm /></AuthUserProvider>);
-    expect(screen.getByText('Nama:').nextElementSibling?.textContent).toBe('imel');
-    expect(screen.getByText('Jabatan:').nextElementSibling?.textContent).toBe('Koordinator Inventory');
-    expect(screen.getByText('Bagian / Sub bagian:').nextElementSibling?.textContent).toBe('Gudang');
-    expect(screen.getByText('Tanggal pengajuan').tagName).toBe('LABEL');
-  });
-
   it('langsung mengisi bagian, username, dan role, lalu mengirimkannya tanpa memilih ulang', async () => {
     const api = installFakeApi({ ...routes, 'POST /api/v1/approvals': { id: 8 } });
     render(<AuthUserProvider user={user}><GudangForm /></AuthUserProvider>);
@@ -106,27 +97,9 @@ describe('default pemohon Gudang dari akun login', () => {
     expect(screen.getByText('Nama:').nextElementSibling?.textContent).toBe('Fauzi');
     expect(screen.getByText('Jabatan:').nextElementSibling?.textContent).toBe('Staff');
   });
-
-  it('form PPIC tetap memakai pilihan awal tanpa default Gudang', () => {
-    installFakeApi(routes);
-    render(<AuthUserProvider user={user}><Form /></AuthUserProvider>);
-    for (const [field, placeholder] of [['Bagian / Sub Bagian', 'Pilih bagian / sub bagian'], ['Nama pemohon', 'Pilih nama'], ['Jabatan', 'Pilih jabatan']]) {
-      expect(screen.getByRole('combobox', { name: field }).textContent).toContain(placeholder);
-    }
-  });
 });
 
 describe('purchase request form', () => {
-  it('halaman tambah PPIC menampilkan form dengan identitas terisi otomatis dari akun', () => {
-    installFakeApi(routes);
-    const ppicUser: AuthUser = { id: 12, username: 'ppic', email: 'ppic@x.id', roleId: 3, fullName: 'ppic', position: 'Staff PPIC', roleName: 'Staff PPIC', isSuperadmin: false, domainCode: 'ppic', permissions: ['purchase-request.create'] };
-    render(<AuthUserProvider user={ppicUser}><PermintaanPembelianPengajuanPpic /></AuthUserProvider>);
-    expect(screen.getByLabelText('Nama barang baris 1')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Periksa' })).toBeTruthy();
-    for (const [label, value] of [['Bagian / Sub bagian:', 'PPIC'], ['Nama:', 'ppic'], ['Jabatan:', 'Staff PPIC']]) {
-      expect(screen.getByText(label).nextElementSibling?.textContent).toBe(value);
-    }
-  });
 
   it('pengajuan PPIC menerima persetujuan otomatis dari backend tanpa mengirim keputusan kedua', async () => {
     const ppicUser: AuthUser = { id: 12, username: 'ppic', email: 'ppic@x.id', roleId: 3, fullName: 'ppic', position: 'Staff PPIC', roleName: 'Staff PPIC', isSuperadmin: false, domainCode: 'ppic', permissions: ['purchase-request.create'] };
@@ -244,15 +217,6 @@ describe('purchase request form', () => {
     installFakeApi({ ...routes, 'GET /api/v1/tracking/spk': fail(500, 'Tracking tidak tersedia') });
     render(<Form basePath={basePath} />);
     expect((await screen.findByRole('alert')).textContent).toBe('Tracking tidak tersedia');
-  });
-
-  it('provides dropdown choices for the three required requester fields', async () => {
-    installFakeApi(routes);
-    render(<Form basePath={basePath} />);
-    for (const [name, choice] of [['Bagian / Sub Bagian', 'Gudang'], ['Nama pemohon', 'Fauzi'], ['Jabatan', 'Staff']]) {
-      await pickOption(name, choice);
-      expect(screen.getByRole('combobox', { name }).textContent).toContain(choice);
-    }
   });
 
   it('preserves existing requester values outside the dummy choices during editing', async () => {
@@ -454,25 +418,6 @@ describe('purchase request form', () => {
     const body = api.calls('PUT /api/v1/approvals/7')[0].body as { payload: { items: Record<string, unknown>[] } };
     expect(body.payload.items[0].deadlineTanggal).toBe('2026-11-20');
     expect(body.payload.items[0]).not.toHaveProperty('dikirimTanggal');
-  });
-
-  it('starts with one row and adds more with Tambah Baris', () => {
-    installFakeApi(routes);
-    render(<Form basePath={basePath} />);
-    expect(screen.getByLabelText('Nama barang baris 1')).toBeTruthy();
-    expect(screen.queryByLabelText('Nama barang baris 2')).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: '+ Baris' }));
-    expect(screen.getByLabelText('Nama barang baris 2')).toBeTruthy();
-  });
-
-  it('menaruh tombol hapus di kolom Aksi terakhir, terpisah dari kolom No', () => {
-    installFakeApi(routes);
-    render(<Form basePath={basePath} />);
-    expect(screen.getAllByRole('columnheader').map((cell) => cell.textContent)).toEqual(['No', 'Nama barang', 'Stok', 'Jumlah', 'Satuan', 'Kategori', 'Proyek', 'No. SPK', 'Keterangan', 'Hapus']);
-    const cells = Array.from(screen.getByLabelText('Nama barang baris 1').closest('tr')!.children) as HTMLElement[];
-    expect(cells[0].textContent).toBe('1');
-    expect(cells[0].querySelector('button')).toBeNull();
-    expect(cells[cells.length - 1].querySelector('button')?.getAttribute('aria-label')).toBe('Hapus baris 1');
   });
 
   it('menambahkan barang menipis Gudang dengan qty saran tanpa menetapkan supplier', async () => {

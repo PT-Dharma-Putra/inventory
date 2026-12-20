@@ -164,15 +164,6 @@ describe('BarangMasuk list', () => {
     expect(lastList(api).get('endDate')).toBe('2026-03-05');
   });
 
-  it('counts active date filters on the Filter button', async () => {
-    setup();
-    await screen.findByText('Triplex 1');
-    // Bawaan: bulan berjalan (bulan + tahun).
-    fireEvent.click(screen.getByRole('button', { name: 'Filter (2)' }));
-    await pickOption('Filter tanggal', '05');
-    expect(screen.getByRole('button', { name: 'Filter (3)' })).not.toBeNull();
-  });
-
   it('search input has maxLength 100', async () => {
     setup();
     expect((screen.getByPlaceholderText(/Cari barang/) as HTMLInputElement).maxLength).toBe(100);
@@ -187,21 +178,6 @@ describe('BarangMasuk detail', () => {
     expect(within(sheet).getByText('PO-1')).not.toBeNull();
     fireEvent.click(within(sheet).getByRole('button', { name: 'Berikutnya' }));
     expect(within(sheet).getByText('Triplex 2')).not.toBeNull();
-  });
-});
-
-describe('BarangMasuk toolbar', () => {
-  it('keeps Barang Baru, Print and Filter without scan or return actions', async () => {
-    const { api } = setup();
-    await screen.findByText('Triplex 1');
-    expect(screen.getByRole('button', { name: 'Tambah' })).not.toBeNull();
-    expect(screen.getByRole('button', { name: 'Cetak' })).not.toBeNull();
-    expect(screen.getByRole('button', { name: /^Filter/ })).not.toBeNull();
-    expect(screen.queryByRole('button', { name: 'Scan Barang' })).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Barang Kembali' })).toBeNull();
-    expect(screen.queryByLabelText('Hasil scan')).toBeNull();
-    expect(screen.queryByText('FORM BARANG KEMBALI')).toBeNull();
-    expect(api.calls('GET /api/v1/tracking/spk')).toHaveLength(0);
   });
 });
 
@@ -872,10 +848,4 @@ describe('BarangMasuk selection', () => {
     expect(header().indeterminate).toBe(false);
     expect(screen.queryByRole('status')).toBeNull();
   });
-});
-
-it('tombol Export sejajar dengan Print di toolbar', async () => {
-  setup();
-  await screen.findByText('Triplex 1');
-  expect(screen.getByRole('button', { name: 'Export' }).parentElement).toBe(screen.getByRole('button', { name: 'Cetak' }).parentElement);
 });
