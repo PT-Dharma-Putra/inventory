@@ -138,7 +138,9 @@ function FormPemesanan({ permintaan, proyek, noSpk, showHeader, poState, initial
       return { kodeBarang: prepared?.kodeBarang ?? '', harga: prepared && prepared.harga > 0 ? String(prepared.harga) : '', diskon: '' };
     }),
   );
-  const [persenPpn, setPersenPpn] = useState('12');
+  // Supplier non-PKP tidak memungut PPN. Isian manual berlaku sampai supplier diganti.
+  const [ppnManual, setPpnManual] = useState<string | null>(null);
+  const persenPpn = ppnManual ?? (supplier?.pajak === 'NON_PKP' ? '0' : '12');
   const [jasa, setJasa] = useState('');
   const [formError, setFormError] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -315,7 +317,7 @@ function FormPemesanan({ permintaan, proyek, noSpk, showHeader, poState, initial
           {isDraft && <p className="mt-4 text-sm text-amber-700">Harga masih bisa diedit. Submit PO untuk membekukan harga dan mengizinkan penerimaan barang.</p>}
           {submitError && <p role="alert" className="mt-4 text-sm text-red-600">{submitError}</p>}
           {!preparedLines && sisaBarang.length > 0 && (
-            <Button type="button" onClick={() => { setDibuat(null); setDipilih({}); setSupplier(initialSupplier ?? null); setPicSupplier(''); setJasa(''); }} className="mt-6">Simpan Draft PO berikutnya untuk proyek ini ({sisaBarang.length} barang tersisa)</Button>
+            <Button type="button" onClick={() => { setDibuat(null); setDipilih({}); setSupplier(initialSupplier ?? null); setPpnManual(null); setPicSupplier(''); setJasa(''); }} className="mt-6">Simpan Draft PO berikutnya untuk proyek ini ({sisaBarang.length} barang tersisa)</Button>
           )}
           {printError && <p role="alert" className="mt-4 text-sm text-red-600">{printError}</p>}
           <Button type="button" onClick={() => void handlePrint(dibuat)} disabled={printing} className="mt-6">{printing ? 'Menyiapkan cetak...' : 'Cetak PO'}</Button>
@@ -349,7 +351,10 @@ function FormPemesanan({ permintaan, proyek, noSpk, showHeader, poState, initial
                         <SearchableSelect
                           disabled={!!preparedLines}
                           value={supplier ? String(supplier.id) : ''}
-                          onChange={(v) => setSupplier((prev) => suppliers.find((s) => String(s.id) === v) ?? (prev && String(prev.id) === v ? prev : null))}
+                          onChange={(v) => {
+                            if (v !== String(supplier?.id ?? '')) setPpnManual(null);
+                            setSupplier((prev) => suppliers.find((s) => String(s.id) === v) ?? (prev && String(prev.id) === v ? prev : null));
+                          }}
                           onSearch={cariSupplier}
                           pending={supplierPending}
                           options={[
@@ -470,7 +475,7 @@ function FormPemesanan({ permintaan, proyek, noSpk, showHeader, poState, initial
         <PurchaseOrderTotalsSection
           totals={{ subtotal: totalSetelahDiskon, dppLain, nilaiPpn, totalSetelahPpn, grandTotal }}
           ppn={persenPpn}
-          onPpnChange={(value) => setPersenPpn(decimalOnly(value.replace(',', '.')))}
+          onPpnChange={(value) => setPpnManual(decimalOnly(value.replace(',', '.')))}
           jasa={jasa}
           onJasaChange={(value) => setJasa(digitsOnly(value))}
         />

@@ -125,6 +125,19 @@ describe('PemesananPembelian preview totals', () => {
     expect(val('Nilai PPN')).toBe('1.462'); // round(13292*0.11)=1462.12
   });
 
+  it('sets PPN to 0 for a non-PKP supplier, keeps a manual rate, and resets it when the supplier changes', async () => {
+    setup('approved', { 'GET /api/v1/suppliers': paged([...suppliers.rows, { ...suppliers.rows[0], id: 4, code: 'S4', name: 'PT Cat', pajak: 'NON_PKP' }]) });
+    await ready();
+    fireEvent.click(screen.getByLabelText('Data Supplier'));
+    fireEvent.click(await screen.findByText('S4 - PT Cat'));
+    expect(val('PPN (persen)')).toBe('0');
+    type('PPN (persen)', '11');
+    expect(val('PPN (persen)')).toBe('11');
+    fireEvent.click(screen.getByLabelText('Data Supplier'));
+    fireEvent.click(await screen.findByText('S3 - PT Kayu'));
+    expect(val('PPN (persen)')).toBe('12');
+  });
+
   it('inputs are digits only and maxLength limited', async () => {
     setup();
     await ready();
