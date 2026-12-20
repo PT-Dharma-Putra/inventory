@@ -136,7 +136,7 @@ function Detail({ id, pathname, backPath }: { id: number; pathname: string; back
         {waiting && seesDiff && <Button type="button" variant="outline" disabled={busy} onClick={() => void reopen()}>Buka lagi</Button>}
         {waiting && canApprove && <Button type="button" disabled={busy} onClick={() => setApproving(true)}>Setujui</Button>}
         {canOpen && detail.status !== 'CANCELLED' && detail.reconciliationId === null && <Button type="button" variant="outline" disabled={busy} onClick={() => setCancelling(true)}>Batalkan</Button>}
-        {detail.reconciliationId !== null && pemutihanBase && <Link href={`${pemutihanBase}/transaksi/pemutihan-stok/${detail.reconciliationId}`} className={buttonVariants({ variant: 'outline' })}>Lihat pemutihan</Link>}
+        {detail.reconciliationId !== null && pemutihanBase && <Link href={`${pemutihanBase}/transaksi/pemutihan-stok/${detail.reconciliationId}`} className="text-sm font-semibold text-primary hover:underline">Pemutihan stok</Link>}
       </>} />
         {actionError && <p role="alert" className={FORM_ERROR}>{actionError}</p>}
         <DetailCard items={[

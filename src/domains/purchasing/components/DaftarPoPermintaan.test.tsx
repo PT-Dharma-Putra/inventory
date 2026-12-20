@@ -55,6 +55,6 @@ describe('daftar PO permintaan', () => {
         <DaftarPoPermintaan permintaan={permintaan()} />
       </AuthUserProvider>,
     );
-    expect(screen.queryByText('Purchase Order')).toBeNull();
+    expect(screen.queryByText('PO')).toBeNull();
   });
 });

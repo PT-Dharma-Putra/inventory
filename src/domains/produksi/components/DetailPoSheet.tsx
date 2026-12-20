@@ -16,11 +16,11 @@ export default function DetailPoSheet({ po, line, position, onPrev, onNext, onCl
     ["Tanggal PO", formatDate(po.tanggalPo)],
     ["Supplier", po.supplierName],
     ["Status", PO_STATUS_LABEL[po.status] ?? po.status],
-    ["Kode Barang", line.kodeBarang],
-    ["Nama Barang", line.namaBarang],
+    ["Kode barang", line.kodeBarang],
+    ["Nama barang", line.namaBarang],
     ["Satuan", line.satuan],
-    ["No SPK", line.noSpk || "-"],
-    ["Qty PO", formatAngka(line.jumlah)],
+    ["No. SPK", line.noSpk || "-"],
+    ["Jumlah PO", formatAngka(line.jumlah)],
     ["Diterima", formatAngka(line.qtyReceived ?? 0)],
     ["Sisa", formatAngka(line.sisa ?? line.jumlah)],
   ];
@@ -38,7 +38,7 @@ export default function DetailPoSheet({ po, line, position, onPrev, onNext, onCl
         <div className="overflow-x-auto">
           <table className={`${TABLE} whitespace-nowrap`}>
             <thead className={THEAD}>
-              <tr>{["Tanggal Datang", "Qty", "Status QC", "No Referensi"].map((label) => <th key={label} scope="col" className={TH}>{label}</th>)}</tr>
+              <tr>{["Tanggal masuk", "Jumlah", "Status QC", "No. referensi"].map((label) => <th key={label} scope="col" className={TH}>{label}</th>)}</tr>
             </thead>
             <tbody>
               {receipts.map((receipt) => (

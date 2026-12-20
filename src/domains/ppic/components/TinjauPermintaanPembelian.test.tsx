@@ -113,7 +113,7 @@ it('menampilkan qty realisasi dan menyegarkan detail saat jendela kembali fokus'
   });
   render(withUser(<Tinjau />, ['purchase-request.approve']));
   const baris = (await screen.findByText('Triplex')).closest('tr')!;
-  expect(screen.getByRole('columnheader', { name: 'Qty Realisasi' })).not.toBeNull();
+  expect(screen.getByRole('columnheader', { name: 'Realisasi' })).not.toBeNull();
   await waitFor(() => expect(within(baris).getByText('1')).not.toBeNull());
 
   const sebelum = api.calls('GET /api/v1/approvals/7').length;
@@ -125,7 +125,7 @@ it('PPIC create URL membuka form dengan identitas terisi dari akun', () => {
   nav.redirect.mockClear();
   installFakeApi({ 'GET /api/v1/tracking/spk': [], 'GET /api/v1/items': paged([]) });
   render(<AuthUserProvider user={{ id: 1, username: 'u', email: 'u@x.id', fullName: 'Dewi', position: 'Staff', roleId: 1, roleName: 'Role', isSuperadmin: false, permissions: ['purchase-request.create'] }}><TambahPpic /></AuthUserProvider>);
-  expect(screen.getByLabelText('Nama Barang baris 1')).toBeTruthy();
+  expect(screen.getByLabelText('Nama barang baris 1')).toBeTruthy();
   expect(screen.getByText('Bagian / Sub bagian:').nextElementSibling?.textContent).toBe('PPIC');
   expect(screen.getByText('Nama:').nextElementSibling?.textContent).toBe('Dewi');
   expect(screen.getByText('Jabatan:').nextElementSibling?.textContent).toBe('Staff');
@@ -182,7 +182,7 @@ it('users without approval permission cannot approve, reject or request a revisi
   const api = installFakeApi({ 'GET /api/v1/approvals/7': { request: row(), actions: [] } });
   render(withUser(<Tinjau />, ['approval.view']));
   await screen.findByText('Anda tidak memiliki izin menyetujui permintaan pembelian.');
-  expect(screen.queryByRole('columnheader', { name: 'Qty Realisasi' })).toBeNull();
+  expect(screen.queryByRole('columnheader', { name: 'Realisasi' })).toBeNull();
   for (const name of ['Setuju', 'Tolak', 'Revisi']) expect(screen.queryByRole('button', { name })).toBeNull();
   expect(api.calls('POST /api/v1/approvals/7/approve')).toHaveLength(0);
 });
@@ -203,7 +203,7 @@ it('Purchasing langsung menyiapkan PO tanpa tombol persetujuan terpisah', async 
   });
   render(withUser(<Purchasing />, ['purchase-request.approve', 'purchase-order.create']));
   expect(await screen.findByRole('button', { name: 'Generate PO' })).not.toBeNull();
-  expect(await screen.findByLabelText('Qty Dibeli baris 1 supplier 1')).toHaveProperty('value', '2');
+  expect(await screen.findByLabelText('Jumlah dibeli baris 1 supplier 1')).toHaveProperty('value', '2');
   for (const name of ['Setuju', 'Tolak', 'Revisi']) expect(screen.queryByRole('button', { name })).toBeNull();
   expect(api.calls('POST /api/v1/approvals/7/approve')).toHaveLength(0);
 });

@@ -21,7 +21,7 @@ export default function PanelScan({
   manualOnly?: boolean;
 }) {
   const {
-    scanOpen, scanValue, setScanValue, scanError, setScanError, pendingScans, cameraOn, setCameraOn,
+    scanOpen, scanValue, setScanValue, scanError, scanErrorN, setScanError, pendingScans, cameraOn, setCameraOn,
     lockedName, scanRef, bukaScan, tambahKode, onScanKey,
   } = scan;
 
@@ -106,8 +106,9 @@ export default function PanelScan({
   )}
   {!manualOnly && scanError && (
     <p
+      key={scanErrorN}
       role="alert"
-      className="fixed bottom-6 right-6 z-[70] max-w-sm p-3 bg-red-600 text-white text-sm rounded-lg shadow-lg"
+      className="flash-ring fixed bottom-6 right-6 z-[70] max-w-sm p-3 bg-red-600 text-white text-sm rounded-lg shadow-lg"
     >
       {scanError}
     </p>

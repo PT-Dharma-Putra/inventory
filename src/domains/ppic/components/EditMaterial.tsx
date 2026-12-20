@@ -123,7 +123,7 @@ function EditMaterialForm({ dokubah, message }: { dokubah?: DokubahItem; message
     // Cek duplikasi kode barang
     const kodeList = activeRows.map((b) => b.kodeBarang.trim().toLowerCase());
     if (new Set(kodeList).size !== kodeList.length) {
-      setSaveError('Kode Barang tidak boleh ada yang sama di dalam satu Dokubah.');
+      setSaveError('Kode barang tidak boleh ada yang sama di dalam satu Dokubah.');
       return;
     }
 
@@ -158,7 +158,7 @@ function EditMaterialForm({ dokubah, message }: { dokubah?: DokubahItem; message
           {/* Info SPK */}
           <dl className="flex flex-wrap gap-x-8 gap-y-1 text-sm">
             <div><dt className="inline text-gray-500">Nomor SPK: </dt><dd className="inline font-medium text-gray-900">{dokubah.noSpk}</dd></div>
-            <div><dt className="inline text-gray-500">Nama Client: </dt><dd className="inline font-medium text-gray-900">{dokubah.client}</dd></div>
+            <div><dt className="inline text-gray-500">Klien: </dt><dd className="inline font-medium text-gray-900">{dokubah.client}</dd></div>
           </dl>
 
           {/* Tabel material */}
@@ -167,12 +167,12 @@ function EditMaterialForm({ dokubah, message }: { dokubah?: DokubahItem; message
               <thead className={LINE_THEAD}>
                 <tr>
                   <th scope="col" className={`${LINE_TH} w-10`}>No</th>
-                  <th scope="col" className={`${LINE_TH} min-w-36`}>Kode Barang</th>
-                  <th scope="col" className={`${LINE_TH} min-w-64`}>Nama &amp; Spesifikasi Bahan</th>
-                  <th scope="col" className={`${LINE_TH} w-28 text-right`}>Kuota Alokasi</th>
+                  <th scope="col" className={`${LINE_TH} min-w-36`}>Kode barang</th>
+                  <th scope="col" className={`${LINE_TH} min-w-64`}>Nama &amp; spesifikasi barang</th>
+                  <th scope="col" className={`${LINE_TH} w-28 text-right`}>Kuota</th>
                   <th scope="col" className={`${LINE_TH} w-24`}>Satuan</th>
                   <th scope="col" className={`${LINE_TH} w-32 text-right`}>Realisasi</th>
-                  <th scope="col" className={`${LINE_TH} w-32 text-right`}>Sisa Kuota</th>
+                  <th scope="col" className={`${LINE_TH} w-32 text-right`}>Sisa kuota</th>
                   <th scope="col" className={`${LINE_TH} w-10`}><span className="sr-only">Aksi</span></th>
                 </tr>
               </thead>
@@ -197,7 +197,7 @@ function EditMaterialForm({ dokubah, message }: { dokubah?: DokubahItem; message
                           value={row.kuota}
                           onChange={(e) => handleRowChange(row.id, 'kuota', digitsOnly(e.target.value))}
                           placeholder="0"
-                          aria-label={`Kuota alokasi baris ${nomor}`}
+                          aria-label={`Kuota baris ${nomor}`}
                           aria-invalid={showError && !kosong && !isAngkaValid(row.kuota)}
                           className={`${LINE_INPUT} text-right aria-invalid:border-red-400 aria-invalid:bg-red-50`}
                         />

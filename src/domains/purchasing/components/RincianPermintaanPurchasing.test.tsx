@@ -49,7 +49,7 @@ function setup(extra: Record<string, unknown> = {}, perms = permissions) {
   return { api, view };
 }
 async function ready() {
-  await screen.findByLabelText('Qty Dibeli baris 1 supplier 1');
+  await screen.findByLabelText('Jumlah dibeli baris 1 supplier 1');
   await waitFor(() => expect(screen.getByRole('button', { name: 'Generate PO' }).hasAttribute('disabled')).toBe(false));
 }
 async function readyGenerate() {
@@ -232,24 +232,23 @@ describe('rincian permintaan Purchasing', () => {
   it('menampilkan kolom baru, stok, harga terakhir, harga saat ini, dan qty awal', async () => {
     setup();
     await ready();
-    const headers = screen.getAllByRole('columnheader').slice(0, 13).map((el) => el.textContent);
-    expect(headers).toEqual(['No', 'Nama Barang', 'Satuan', 'Kategori', 'No SPK', 'Stok Saat Ini', 'Supplier', 'Harga Terakhir', 'Harga Saat Ini', 'Qty Permintaan', 'Qty Dibeli', 'Keterangan', 'Tanggal Datang']);
-    expect(within(screen.getByText('Triplex').closest('tr')!).getByText('SPK-1')).toBeTruthy();
-    expect(within(screen.getByText('Triplex').closest('tr')!).getByText('Kayu')).toBeTruthy();
-    expect(await screen.findByLabelText('Qty Dibeli baris 1 supplier 1')).toHaveProperty('value', '10');
-    expect(await screen.findByLabelText('Harga Saat Ini baris 1 supplier 1')).toHaveProperty('value', '1000');
-    expect((await screen.findByText('20')).textContent).toBe('20');
+    const headers = screen.getAllByRole('columnheader').slice(0, 9).map((el) => el.textContent);
+    expect(headers).toEqual(['No', 'Nama barang', 'Stok', 'Diminta', 'Supplier', 'Dibeli', 'Harga terakhir', 'Harga', 'Keterangan']);
+    expect(within(screen.getByText('Triplex').closest('tr')!).getByText('Kayu · SPK-1')).toBeTruthy();
+    expect(await screen.findByLabelText('Jumlah dibeli baris 1 supplier 1')).toHaveProperty('value', '10');
+    expect(await screen.findByLabelText('Harga baris 1 supplier 1')).toHaveProperty('value', '1000');
+    expect((await screen.findByText('20 lbr')).textContent).toBe('20 lbr');
     expect(screen.getByText('Segera')).toBeTruthy();
     expect(screen.getByLabelText('Kembali').getAttribute('href')).toBe('/dashboard/purchasing/laporan/rekap-pembelian');
-    expect(screen.queryByText('Riwayat Persetujuan')).toBeNull();
+    expect(screen.queryByText('Riwayat persetujuan')).toBeNull();
   });
 
   it('mempertahankan riwayat persetujuan dan tabel asli pada detail PPIC', async () => {
     installFakeApi({ 'GET /api/v1/approvals/7': request });
     render(withUser(<DetailPpic />, ['purchase-request.create']));
-    expect(await screen.findByText('Riwayat Persetujuan')).toBeTruthy();
-    expect(screen.getByRole('heading', { name: 'Detail Barang' })).toBeTruthy();
-    expect(screen.queryByLabelText('Qty Dibeli baris 1 supplier 1')).toBeNull();
+    expect(await screen.findByText('Riwayat persetujuan')).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Barang' })).toBeTruthy();
+    expect(screen.queryByLabelText('Jumlah dibeli baris 1 supplier 1')).toBeNull();
   });
 
   it('hanya menggunakan kecocokan master yang unik untuk permintaan lama tanpa itemId', async () => {
@@ -263,7 +262,7 @@ describe('rincian permintaan Purchasing', () => {
       'PUT /api/v1/items/10/suppliers': { id: 10 },
     }, assignPermissions);
     await ready();
-    expect(screen.getByText('123')).toBeTruthy();
+    expect(screen.getByText(/^123 /)).toBeTruthy();
     expect(within(screen.getByText('Paku').closest('tr')!).getByText('Tidak tersedia')).toBeTruthy();
     expect(api.calls('GET /api/v1/items')).toHaveLength(2);
     fireEvent.click(screen.getByLabelText('Supplier baris 1 supplier 1'));
@@ -283,13 +282,13 @@ describe('rincian permintaan Purchasing', () => {
     await pick(1);
     fireEvent.click(screen.getByLabelText('Tambah supplier baris 1'));
     await pick(1, 2, 'S2 - PT Besi');
-    fireEvent.change(screen.getByLabelText('Qty Dibeli baris 1 supplier 2'), { target: { value: '4' } });
+    fireEvent.change(screen.getByLabelText('Jumlah dibeli baris 1 supplier 2'), { target: { value: '4' } });
     const nama = screen.getByText('Triplex').closest('td')!;
     expect(nama.getAttribute('rowspan')).toBe('2');
-    expect(screen.getByText('Lebih: 4')).toBeTruthy();
-    fireEvent.change(screen.getByLabelText('Qty Dibeli baris 1 supplier 2'), { target: { value: '' } });
+    expect(screen.getByText('Dibeli 14 dari 10')).toBeTruthy();
+    fireEvent.change(screen.getByLabelText('Jumlah dibeli baris 1 supplier 2'), { target: { value: '' } });
     expect(within(nama.closest('tr')!).getByText('Pas')).toBeTruthy();
-    fireEvent.change(screen.getByLabelText('Qty Dibeli baris 1 supplier 2'), { target: { value: '4' } });
+    fireEvent.change(screen.getByLabelText('Jumlah dibeli baris 1 supplier 2'), { target: { value: '4' } });
     await pick(2, 1, 'S2 - PT Besi'); await pick(3); await pick(4);
     fireEvent.click(screen.getByRole('button', { name: 'Generate PO' }));
     await waitFor(() => expect(nav.push).toHaveBeenCalledTimes(1));
@@ -302,7 +301,7 @@ describe('rincian permintaan Purchasing', () => {
     const { api, view } = setup();
     await ready();
     await completeSuppliers();
-    fireEvent.change(screen.getByLabelText('Harga Saat Ini baris 1 supplier 1'), { target: { value: '1500' } });
+    fireEvent.change(screen.getByLabelText('Harga baris 1 supplier 1'), { target: { value: '1500' } });
     fireEvent.click(screen.getByRole('button', { name: 'Generate PO' }));
     await waitFor(() => expect(nav.push).toHaveBeenCalledTimes(1));
     const target = new URL(nav.push.mock.calls[0][0], 'http://localhost');
@@ -333,7 +332,7 @@ describe('rincian permintaan Purchasing', () => {
     }, [...permissions, 'purchase-request.approve']);
     await ready();
     await completeSuppliers();
-    fireEvent.change(screen.getByLabelText('Qty Dibeli baris 1 supplier 1'), { target: { value: '7' } });
+    fireEvent.change(screen.getByLabelText('Jumlah dibeli baris 1 supplier 1'), { target: { value: '7' } });
     fireEvent.click(screen.getByRole('button', { name: 'Generate PO' }));
     await waitFor(() => expect(nav.push).toHaveBeenCalledTimes(1));
     nav.query = new URL(nav.push.mock.calls[0][0], 'http://localhost').search;
@@ -356,8 +355,8 @@ describe('rincian permintaan Purchasing', () => {
 
   it('belum membuka input Purchasing selama permintaan masih menunggu PPIC', async () => {
     setup({ 'GET /api/v1/approvals/7': { ...request, request: { ...request.request, status: 'pending', currentStepOrder: 1 } } });
-    await screen.findByText('Rincian Daftar Barang');
-    expect(screen.queryByLabelText('Qty Dibeli baris 1 supplier 1')).toBeNull();
+    await screen.findByRole('heading', { name: 'Barang' });
+    expect(screen.queryByLabelText('Jumlah dibeli baris 1 supplier 1')).toBeNull();
     expect(screen.queryByLabelText('Supplier baris 1 supplier 1')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Generate PO' })).toBeNull();
   });
@@ -369,11 +368,11 @@ describe('rincian permintaan Purchasing', () => {
     expect(screen.getByText('Pilih supplier untuk baris 1 supplier 1.')).toBeTruthy();
     await completeSuppliers();
     for (const qty of ['', '0', '1000001']) {
-      fireEvent.change(screen.getByLabelText('Qty Dibeli baris 1 supplier 1'), { target: { value: qty } });
+      fireEvent.change(screen.getByLabelText('Jumlah dibeli baris 1 supplier 1'), { target: { value: qty } });
       fireEvent.click(screen.getByRole('button', { name: 'Generate PO' }));
-      expect(screen.getByText('Qty Dibeli baris 1 supplier 1 harus bilangan bulat antara 1 dan 1.000.000.')).toBeTruthy();
+      expect(screen.getByText('Jumlah dibeli baris 1 supplier 1 harus bilangan bulat antara 1 dan 1.000.000.')).toBeTruthy();
     }
-    fireEvent.change(screen.getByLabelText('Qty Dibeli baris 1 supplier 1'), { target: { value: '10' } });
+    fireEvent.change(screen.getByLabelText('Jumlah dibeli baris 1 supplier 1'), { target: { value: '10' } });
     fireEvent.click(screen.getByRole('button', { name: 'Generate PO' }));
     await waitFor(() => expect(nav.push).toHaveBeenCalledTimes(1));
   });
@@ -400,8 +399,8 @@ describe('rincian permintaan Purchasing', () => {
 
   it('tidak menampilkan input atau tombol Generate PO tanpa permission create', async () => {
     setup({}, ['purchase-order.view']);
-    await screen.findByText('Rincian Daftar Barang');
-    expect(screen.queryByLabelText('Qty Dibeli baris 1 supplier 1')).toBeNull();
+    await screen.findByRole('heading', { name: 'Barang' });
+    expect(screen.queryByLabelText('Jumlah dibeli baris 1 supplier 1')).toBeNull();
     expect(screen.queryByLabelText('Supplier baris 1 supplier 1')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Generate PO' })).toBeNull();
   });
@@ -417,14 +416,14 @@ describe('rincian permintaan Purchasing', () => {
     setup({ 'GET /api/v1/purchase-orders': fail(500, 'Daftar PO gagal') });
     await screen.findAllByText('Daftar PO gagal');
     expect(screen.getByRole('button', { name: 'Generate PO' }).hasAttribute('disabled')).toBe(true);
-    expect(screen.queryByLabelText('Qty Dibeli baris 1 supplier 1')).toBeNull();
+    expect(screen.queryByLabelText('Jumlah dibeli baris 1 supplier 1')).toBeNull();
   });
 
   it('tidak mengirim ulang baris yang sudah masuk PO aktif', async () => {
     const po = { id: 11, nomorPo: 'PO/11', status: 'ISSUED', tanggalPo: '2026-11-23', supplierName: 'PT Kayu', grandTotal: 1000, barang: [{ lineIndex: 0 }] };
     setup({ 'GET /api/v1/purchase-orders': paged([po]), 'GET /api/v1/purchase-orders/11': po });
-    await screen.findByLabelText('Qty Dibeli baris 2 supplier 1');
-    expect(screen.queryByLabelText('Qty Dibeli baris 1 supplier 1')).toBeNull();
+    await screen.findByLabelText('Jumlah dibeli baris 2 supplier 1');
+    expect(screen.queryByLabelText('Jumlah dibeli baris 1 supplier 1')).toBeNull();
     expect(screen.getByText('Sudah dipesan')).toBeTruthy();
     await pick(2); await pick(3); await pick(4);
     fireEvent.click(screen.getByRole('button', { name: 'Generate PO' }));
@@ -434,11 +433,31 @@ describe('rincian permintaan Purchasing', () => {
     expect(saved.lines.map((line: { lineIndex: number }) => line.lineIndex)).toEqual([1, 2, 3]);
   });
 
+  it('mengirim baris dengan supplier kosong saat satu-satunya baris tersimpan yang belum ber-PO dihapus', async () => {
+    const { api } = setup({
+      'GET /api/v1/approvals/7/mapping': {
+        approvalRequestId: 7, status: 'PARTIAL', lines: [{
+          lineIndex: 0, namaBarang: 'Triplex', qty: 10, satuan: 'lbr', proyek: 'Proyek A', noSpk: '', mappedQty: 14, remainingQty: 0,
+          mappings: [
+            { supplierId: 1, supplierName: 'PT Kayu', qty: 10, purchaseOrderId: 11, nomorPo: 'PO/11' },
+            { supplierId: 2, supplierName: 'PT Besi', qty: 4, purchaseOrderId: null, nomorPo: null },
+          ],
+        }],
+      },
+    });
+    await readyGenerate();
+    fireEvent.click(screen.getByLabelText('Hapus supplier baris 1 supplier 2'));
+    await pick(2); await pick(3); await pick(4);
+    fireEvent.click(screen.getByRole('button', { name: 'Generate PO' }));
+    await waitFor(() => expect(nav.push).toHaveBeenCalledTimes(1));
+    expect((api.calls('PUT /api/v1/approvals/7/mapping')[0].body as { lines: { lineIndex: number; suppliers: unknown[] }[] }).lines[0]).toEqual({ lineIndex: 0, suppliers: [] });
+  });
+
   it('memuat ulang mapping supplier sebagai nilai awal', async () => {
     setup({ 'GET /api/v1/approvals/7/mapping': { approvalRequestId: 7, status: 'PARTIAL', lines: [{ lineIndex: 0, namaBarang: 'Triplex', qty: 10, satuan: 'lbr', proyek: 'Proyek A', noSpk: '', mappedQty: 6, remainingQty: 4, mappings: [{ supplierId: 2, supplierName: 'PT Besi', qty: 6, purchaseOrderId: null, nomorPo: null }] }] } });
     await ready();
     expect((screen.getByLabelText('Supplier baris 1 supplier 1') as HTMLInputElement).value).toContain('S2 - PT Besi');
-    expect(screen.getByLabelText('Qty Dibeli baris 1 supplier 1')).toHaveProperty('value', '6');
+    expect(screen.getByLabelText('Jumlah dibeli baris 1 supplier 1')).toHaveProperty('value', '6');
   });
 
   it('hanya mengunci baris supplier yang sudah punya PO pada baris permintaan yang dipecah', async () => {
@@ -454,8 +473,8 @@ describe('rincian permintaan Purchasing', () => {
       },
     });
     await readyGenerate();
-    expect(screen.queryByLabelText('Qty Dibeli baris 1 supplier 1')).toBeNull();
-    expect(screen.getByLabelText('Qty Dibeli baris 1 supplier 2')).toHaveProperty('value', '4');
+    expect(screen.queryByLabelText('Jumlah dibeli baris 1 supplier 1')).toBeNull();
+    expect(screen.getByLabelText('Jumlah dibeli baris 1 supplier 2')).toHaveProperty('value', '4');
     await pick(2); await pick(3); await pick(4);
     fireEvent.click(screen.getByRole('button', { name: 'Generate PO' }));
     await waitFor(() => expect(nav.push).toHaveBeenCalledTimes(1));
@@ -478,11 +497,11 @@ describe('rincian permintaan Purchasing', () => {
       },
     });
     await readyGenerate();
-    expect(screen.queryByLabelText('Qty Dibeli baris 1 supplier 1')).toBeNull();
+    expect(screen.queryByLabelText('Jumlah dibeli baris 1 supplier 1')).toBeNull();
     expect(screen.getByText(/PO PO\/11 ditutup/)).toBeTruthy();
     fireEvent.click(screen.getByLabelText('Tambah supplier baris 1'));
     await pick(1, 2);
-    fireEvent.change(screen.getByLabelText('Qty Dibeli baris 1 supplier 2'), { target: { value: '4' } });
+    fireEvent.change(screen.getByLabelText('Jumlah dibeli baris 1 supplier 2'), { target: { value: '4' } });
     await pick(2); await pick(3); await pick(4);
     fireEvent.click(screen.getByRole('button', { name: 'Generate PO' }));
     await waitFor(() => expect(nav.push).toHaveBeenCalledTimes(1));

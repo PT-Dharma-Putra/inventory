@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from 'react';
-import Modal from '@/shared/components/Modal';
+import FormModal from '@/shared/components/FormModal';
 import { importLocationData, listLocations } from '../api';
 import { fetchAllPages } from '@/shared/lib/fetch-all';
 import type { LocationDataImportRow } from './DataLokasi';
@@ -104,7 +104,7 @@ export default function BatchLokasiModal({ onClose, onSaved }: { onClose: () => 
   );
 
   return (
-    <Modal title="Tambah lokasi batch" onClose={() => { if (!saving) onClose(); }}>
+    <FormModal title="Tambah lokasi batch" dirtyValue={[raks, kolomRaw, barisRaw, keterangan]} onClose={() => { if (!saving) onClose(); }}>
       <form onSubmit={(e) => { e.preventDefault(); void simpan(); }} noValidate>
       <fieldset disabled={saving} className="min-w-0 border-0 p-0 m-0">
         <div className="mb-4">
@@ -148,6 +148,6 @@ export default function BatchLokasiModal({ onClose, onSaved }: { onClose: () => 
         </div>
       </fieldset>
       </form>
-    </Modal>
+    </FormModal>
   );
 }

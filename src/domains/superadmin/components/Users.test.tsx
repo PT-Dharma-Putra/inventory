@@ -287,7 +287,11 @@ describe('Users form', () => {
     fireEvent.change(ph('johndoe'), { target: { value: 'budi' } });
     fireEvent.change(ph('john@example.com'), { target: { value: 'budi@x.id' } });
     submitForm();
-    expect(await screen.findByText('Lengkapi semua data.')).not.toBeNull();
+    expect(await screen.findByText('Lengkapi: Nama lengkap, Bagian, Jabatan, Password.')).not.toBeNull();
+    const nama = ph('Budi Santoso');
+    expect(nama.getAttribute('aria-invalid')).toBe('true');
+    expect(screen.getByText('Nama lengkap wajib diisi.')).not.toBeNull();
+    expect(document.activeElement).toBe(nama);
     expect(api.calls('POST /api/v1/superadmin/users')).toHaveLength(0);
   });
 
@@ -376,7 +380,7 @@ describe('Users form', () => {
     await chooseBagian('domain:2');
     await choosePosition('Staf');
     submitForm();
-    expect(await screen.findByText('Lengkapi semua data.')).not.toBeNull();
+    expect(await screen.findByText('Lengkapi: Nama lengkap.')).not.toBeNull();
     expect(api.calls('POST /api/v1/superadmin/users')).toHaveLength(0);
   });
 

@@ -33,6 +33,20 @@ describe('purchasing DataSupplier', () => {
     expect(screen.queryByText('Mode Edit')).toBeNull();
   });
 
+  it('menyebut kolom wajib yang kosong, menandainya dan memfokuskan yang pertama', async () => {
+    installFakeApi({ 'GET /api/v1/suppliers': paged([supplier(1)]) });
+    render(<DataSupplier />);
+    await screen.findByText('Supplier 1');
+    fireEvent.click(screen.getByRole('button', { name: /^Tambah/ }));
+    fireEvent.change(await screen.findByLabelText(/^kode supplier/i), { target: { value: 'S9' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Simpan' }));
+    expect(await screen.findByText('Lengkapi: Nama supplier, Jenis bank, NPWP, Nomor kontak, Alamat.')).not.toBeNull();
+    const nama = screen.getByLabelText(/^nama supplier/i);
+    expect(nama.getAttribute('aria-invalid')).toBe('true');
+    expect(screen.getByLabelText(/^kode supplier/i).getAttribute('aria-invalid')).toBe('false');
+    expect(document.activeElement).toBe(nama);
+  });
+
   it('shows the PIC column and a dash when the supplier has no PIC', async () => {
     installFakeApi({
       'GET /api/v1/suppliers': paged([{ ...supplier(1), pic: 'Budi' }, supplier(2)]),

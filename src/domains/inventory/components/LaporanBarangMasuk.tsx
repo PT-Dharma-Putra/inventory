@@ -1,5 +1,6 @@
 'use client';
 
+import StatCard from '@/shared/components/StatCard';
 import SelectField from '@/shared/components/SelectField';
 import DatePicker from '@/shared/components/DatePicker';
 import { escapeHtml } from '@/shared/lib/escape-html';
@@ -239,10 +240,12 @@ export default function LaporanBarangMasuk() {
         </>}
       />
 
+      <div className="mb-(--section-gap) grid grid-cols-1 gap-(--section-gap) sm:grid-cols-2 lg:grid-cols-3">
+        <StatCard label="Transaksi" value={report ? totalSummary.total.toLocaleString('id-ID') : undefined} error={error || undefined} />
+        <StatCard label="Jumlah" value={report ? totalSummary.qtyTotal.toLocaleString('id-ID') : undefined} error={error || undefined} />
+      </div>
+
       <div className="list-card">
-        <p className="border-b border-gray-100 px-4 py-3 text-sm text-gray-500">
-          Total periode ini: <span className="font-semibold text-gray-900 tabular-nums">{totalSummary.total.toLocaleString('id-ID')} transaksi · {totalSummary.qtyTotal.toLocaleString('id-ID')} qty</span>
-        </p>
         <ListToolbar tableId="inventory.laporan-barang-masuk"
   searchValue={searchQuery}
   onSearchChange={setSearchQuery}
@@ -287,8 +290,8 @@ export default function LaporanBarangMasuk() {
             <tr>
               <SortableTh label="No. Referensi" sortKey="referenceNo" sort={sort} onSort={toggle} {...at(0, TH, true)} />
               <SortableTh label="Tanggal" sortKey="date" sort={sort} onSort={toggle} {...at(1, TH, true)} />
-              <SortableTh label={produksiVisible ? "Sumber / Pemasok" : "Pemasok"} sortKey="supplierName" sort={sort} onSort={toggle} {...at(2, TH, true)} />
-              <th scope="col" {...at(3, cn(TH, 'text-right'), true)}>Qty</th>
+              <SortableTh label={produksiVisible ? "Sumber" : "Supplier"} sortKey="supplierName" sort={sort} onSort={toggle} {...at(2, TH, true)} />
+              <th scope="col" {...at(3, cn(TH, 'text-right'), true)}>Jumlah</th>
               <th scope="col" {...at(4, cn(TH, 'text-center'), true)}>Status QC</th>
               <th scope="col" {...at(5, cn(TH, 'text-center'), true)}>Lokasi</th>
             </tr>
@@ -415,7 +418,7 @@ export default function LaporanBarangMasuk() {
                 <span className="font-mono font-medium text-gray-800">{selectedDetail.supplierDeliveryNo}</span>
               </DetailRow>
             )}
-            <DetailRow label="Tgl & Jam">
+            <DetailRow label="Tanggal">
               <span className="font-medium text-gray-800">{displayDateTime(selectedDetail.date, selectedDetail.createdAt)}</span>
             </DetailRow>
             <DetailRow label="Barang">
@@ -424,7 +427,7 @@ export default function LaporanBarangMasuk() {
                 {selectedDetail.itemName}
               </span>
             </DetailRow>
-            <DetailRow label={produksiVisible ? "Sumber / Pemasok" : "Pemasok"}>
+            <DetailRow label={produksiVisible ? "Sumber" : "Supplier"}>
               <span className="font-medium text-gray-800">{sumberName(selectedDetail)}</span>
             </DetailRow>
             {selectedDetail.spk && (
@@ -432,11 +435,11 @@ export default function LaporanBarangMasuk() {
                 <span className="font-medium text-gray-800">{selectedDetail.spk}</span>
               </DetailRow>
             )}
-            <DetailRow label="Jumlah Kedatangan">
+            <DetailRow label="Jumlah kedatangan">
               <span className="font-bold text-gray-900 tabular-nums">{selectedDetail.qtyArrived.toLocaleString('id-ID')}</span>
             </DetailRow>
             {selectedDetail.qtyPurchased !== null && (
-              <DetailRow label="Jumlah Rekap Pembelian">
+              <DetailRow label="Jumlah rekap pembelian">
                 <span className="font-bold text-gray-900 tabular-nums">{selectedDetail.qtyPurchased.toLocaleString('id-ID')}</span>
               </DetailRow>
             )}

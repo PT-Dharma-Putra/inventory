@@ -129,14 +129,13 @@ function FormEditPO({ po }: { po: PurchaseOrder }) {
   };
 
   if (saved) return <div className="rounded-2xl border border-green-100 bg-white p-6">
-    <p role="status" className="font-semibold text-green-700">Perubahan PO {saved.nomorPo} berhasil disimpan.</p>
+    <p role="status" className="font-semibold text-green-700">Perubahan PO <Link href={detailPoPath(saved.id)} className="text-primary hover:underline">{saved.nomorPo}</Link> berhasil disimpan.</p>
     <p className="mt-2 flex items-center gap-2 text-sm">Status: <StatusBadge tone={statusTone(saved.status)}>{PO_STATUS_LABEL[saved.status] ?? saved.status}</StatusBadge></p>
     <p className="mt-2 text-sm">Supplier: {saved.supplierName} · Total: {formatRupiah(saved.grandTotal)}</p>
     {saved.status === 'DRAFT' && <p className="mt-3 text-sm text-amber-700">Submit PO untuk membekukan harga dan mengizinkan penerimaan barang.</p>}
     {submitError && <p role="alert" className="mt-3 text-sm text-red-600">{submitError}</p>}
     <div className="mt-4 flex flex-wrap gap-3">
-      <Link href={detailPoPath(saved.id)} className={buttonVariants()}>Lihat Detail PO</Link>
-      {saved.status === 'DRAFT' && <Button type="button" variant="outline" onClick={() => void submitPo()} disabled={submittingPo} className="border-primary text-primary">{submittingPo ? 'Mengirim...' : 'Submit PO'}</Button>}
+      {saved.status === 'DRAFT' && <Button type="button" onClick={() => void submitPo()} disabled={submittingPo}>{submittingPo ? 'Mengirim...' : 'Submit PO'}</Button>}
     </div>
   </div>;
 

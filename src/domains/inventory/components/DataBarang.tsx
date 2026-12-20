@@ -111,11 +111,11 @@ export default function DataBarangGudang() {
   };
 
   const columns: BarangColumn[] = [
-    { label: 'Informasi Barang', sortKey: 'name', width: 260, tdClassName: 'font-medium text-gray-800 whitespace-normal break-words', cell: (item) => item.name },
-    { label: 'Kode Barang', tdClassName: 'font-mono text-xs text-gray-500', cell: (item) => item.code ?? '-' },
+    { label: 'Nama barang', sortKey: 'name', width: 260, tdClassName: 'font-medium text-gray-800 whitespace-normal break-words', cell: (item) => item.name },
+    { label: 'Kode barang', tdClassName: 'font-mono text-xs text-gray-500', cell: (item) => item.code ?? '-' },
     { label: 'Stok', sortKey: 'stock', align: 'right', cell: (item) => <StokCell stock={item.stock} /> },
     // Stok minimum hanya diatur PPIC dan Superadmin.
-    { label: 'Stok Minimum', align: 'right', cell: (item) => <StokMinimumCell item={item} onSaved={reload} readOnly /> },
+    { label: 'Stok minimum', align: 'right', cell: (item) => <StokMinimumCell item={item} onSaved={reload} readOnly /> },
     { label: 'Satuan', tdClassName: 'text-gray-600', cell: (item) => item.unit },
     { label: 'Kategori', sortKey: 'category', cell: (item) => <KategoriBadge category={item.category} /> },
     { label: 'Lokasi', sortKey: 'locationCode', grow: true, cell: (item) => {

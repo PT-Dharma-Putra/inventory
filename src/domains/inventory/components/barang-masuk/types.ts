@@ -15,7 +15,6 @@ export type BarisBarangMasuk = {
   qtyPurchased: string;
   sisa: number;
   qtyArrived: string;
-  qtyLolos: string;
   qtyGagal: string;
   alasan: string;
 };

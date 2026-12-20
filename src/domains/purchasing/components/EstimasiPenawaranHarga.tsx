@@ -5,7 +5,6 @@ import { usePageSize } from '@/shared/lib/use-page-size';
 import { listPenawaran } from "@/domains/ppic/api";
 import { estimasiPenawaranPath, penawaranBasePath, STATUS_UI } from "@/domains/ppic/data/penawaran-harga";
 import DataTable from "@/shared/components/DataTable";
-import { buttonVariants } from "@/components/ui/button";
 import SelectField from "@/shared/components/SelectField";
 import type { PenawaranApiStatus } from "@/domains/ppic/types";
 import Pagination from "@/shared/components/Pagination";
@@ -90,14 +89,9 @@ export default function EstimasiPenawaranHarga() {
                         loading={loading}
                         empty="Belum ada data Penawaran."
                         columns={[
-                            { key: 'noOrder', label: 'No. Order', sortKey: 'noOrder', width: '180px', className: 'font-medium text-gray-800', render: (item) => item.noOrder },
-                            { key: 'namaClient', label: 'Nama Client', sortKey: 'namaClient', className: 'font-medium text-gray-800', render: (item) => item.namaClient },
+                            { key: 'noOrder', label: 'No. order', sortKey: 'noOrder', width: '180px', className: 'font-medium', render: (item) => <Link href={estimasiPenawaranPath(item.id, base)} className="text-primary hover:underline">{item.noOrder}</Link> },
+                            { key: 'namaClient', label: 'Klien', sortKey: 'namaClient', className: 'font-medium text-gray-800', render: (item) => item.namaClient },
                             { key: 'status', label: 'Status', sortKey: 'status', className: 'font-medium text-gray-800', render: (item) => STATUS_UI[item.status] },
-                            { key: 'aksi', label: 'Aksi', width: '96px', align: 'center', render: (item) => (
-                                <Link href={estimasiPenawaranPath(item.id, base)} className={buttonVariants({ size: 'xs' })}>
-                                    Detail
-                                </Link>
-                            ) },
                         ]}
                     />
                 </div>

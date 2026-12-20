@@ -17,11 +17,13 @@ interface Props {
   tone?: string;
   // Bila ada, kartu menjadi tautan ke daftar terkait (boleh dengan query filter).
   href?: string;
+  // Nilai negatif atau mengkhawatirkan (overbudget, rugi): angka tampil merah.
+  negative?: boolean;
 }
 
 // One summary number on a dashboard. Shows "..." while loading and "-" when the request failed,
 // never an invented value.
-export default function StatCard({ label, value, hint, title, error, href }: Props) {
+export default function StatCard({ label, value, hint, title, error, href, negative }: Props) {
   const body = (
     <div className={`h-full rounded-lg border border-gray-200 bg-white px-4 py-3 transition-colors ${href ? "group-hover/stat:border-primary group-focus-visible/stat:border-primary" : ""}`}>
       <div className="flex items-center justify-between gap-2">
@@ -32,7 +34,7 @@ export default function StatCard({ label, value, hint, title, error, href }: Pro
           </span>
         )}
       </div>
-      <p title={title} className="mt-1 whitespace-nowrap text-2xl font-semibold text-gray-900" aria-live="polite">{error ? "-" : value ?? "..."}</p>
+      <p title={title} className={`mt-1 whitespace-nowrap text-2xl font-semibold ${negative && !error ? "text-red-600" : "text-gray-900"}`} aria-live="polite">{error ? "-" : value ?? "..."}</p>
       {error ? <p role="alert" className="text-xs text-red-600">{error}</p> : hint && <p className="text-xs text-gray-500">{hint}</p>}
     </div>
   );

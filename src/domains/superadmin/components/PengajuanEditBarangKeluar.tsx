@@ -147,8 +147,8 @@ export function DaftarPengajuanEdit({ riwayatHref }: { riwayatHref?: string }) {
         />
         <div className="ml-auto flex items-center gap-3">
           {riwayatHref && (
-            <Link href={riwayatHref} className="text-sm font-semibold text-primary">
-              Lihat Riwayat Edit Gudang
+            <Link href={riwayatHref} className="text-sm font-semibold text-primary hover:underline">
+              Riwayat edit gudang
             </Link>
           )}
           <Button type="button" variant="ghost" size="icon" onClick={reload} disabled={loading} aria-label="Muat ulang" title="Muat ulang" className="size-9">
@@ -171,7 +171,7 @@ export function DaftarPengajuanEdit({ riwayatHref }: { riwayatHref?: string }) {
             { key: "noTransaksi", label: "Transaksi", sortKey: "noTransaksi", className: "font-semibold", render: ({ outbound }) => outbound.noTransaksi ?? outbound.id },
             {
               key: "client",
-              label: "Client / SPK",
+              label: "Klien / SPK",
               sortKey: "clientName",
               render: ({ outbound }) => (
                 <>
@@ -181,11 +181,11 @@ export function DaftarPengajuanEdit({ riwayatHref }: { riwayatHref?: string }) {
                 </>
               ),
             },
-            { key: "itemName", label: "Produk/Proyek", grow: true, render: ({ outbound }) => outbound.itemName },
+            { key: "itemName", label: "Proyek", grow: true, render: ({ outbound }) => outbound.itemName },
+            { key: "requestedAt", label: "Waktu pengajuan", sortKey: "requestedAt", className: "whitespace-nowrap", render: ({ request }) => formatDateTime(request.requestedAt) },
+            { key: "status", label: "Status", sortKey: "status", render: ({ request }) => <StatusBadge tone={STATUS_TONE[request.status]}>{statuses[request.status]}</StatusBadge> },
             { key: "requestedByName", label: "Pengaju", sortKey: "requestedByName" },
             { key: "reason", label: "Alasan", className: "max-w-48 truncate", render: ({ request }) => <span title={request.reason ?? undefined}>{request.reason || "—"}</span> },
-            { key: "requestedAt", label: "Waktu Pengajuan", sortKey: "requestedAt", className: "whitespace-nowrap", render: ({ request }) => formatDateTime(request.requestedAt) },
-            { key: "status", label: "Status", sortKey: "status", render: ({ request }) => <StatusBadge tone={STATUS_TONE[request.status]}>{statuses[request.status]}</StatusBadge> },
             {
               key: "aksi",
               label: <span className="sr-only">Aksi</span>,
@@ -272,9 +272,9 @@ export function DaftarPengajuanEdit({ riwayatHref }: { riwayatHref?: string }) {
             {([
               ["Transaksi", detail.outbound.noTransaksi ?? detail.outbound.id],
               ["Status", statuses[detail.request.status]],
-              ["Client", detail.outbound.clientName],
+              ["Klien", detail.outbound.clientName],
               ["SPK", detail.outbound.spk],
-              ["Produk/Proyek", detail.outbound.itemName],
+              ["Proyek", detail.outbound.itemName],
               ["Pengaju", detail.requestedByName],
               ["Waktu pengajuan", formatDateTime(detail.request.requestedAt)],
               ["Alasan", detail.request.reason || "—"],

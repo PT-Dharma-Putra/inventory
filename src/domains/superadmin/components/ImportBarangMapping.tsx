@@ -3,6 +3,7 @@
 import { TABLE, THEAD, TH, TD_COMPACT, TD_EMPTY } from "@/shared/components/table-styles";
 import { Button } from "@/components/ui/button";
 import { useState } from 'react';
+import { useDirty, useGuardedClose } from '@/shared/hooks/useUnsavedChanges';
 import Modal from '@/shared/components/Modal';
 import SelectField from '@/shared/components/SelectField';
 import { importItems } from '@/domains/inventory/api';
@@ -35,6 +36,8 @@ export default function ImportBarangMapping({ rows, options, canSetSupplier = tr
     locationCode: match(r.locationCode, options.locations),
     supplier: canSetSupplier ? match(r.supplier, options.suppliers) : '',
   })));
+  const { dirty } = useDirty(maps);
+  const guardedClose = useGuardedClose(dirty, onClose);
   const [selected, setSelected] = useState<Set<number>>(new Set());
   const [bulk, setBulk] = useState<Mapping>({ category: '', unit: '', locationCode: '', supplier: '' });
   const [search, setSearch] = useState('');
@@ -81,10 +84,10 @@ export default function ImportBarangMapping({ rows, options, canSetSupplier = tr
     <Modal
       title={`Mapping Barang (${rows.length})`}
       size="xl"
-      onClose={onClose}
+      onClose={() => { if (!saving) void guardedClose(); }}
       footer={
         <>
-          <Button variant="outline" type="button" onClick={onClose} className="font-medium">Batal</Button>
+          <Button variant="outline" type="button" onClick={() => void guardedClose()} disabled={saving} className="font-medium">Batal</Button>
           <Button type="button" onClick={save} disabled={incomplete > 0 || saving} className="font-semibold">{saving ? 'Menyimpan...' : 'Simpan'}</Button>
         </>
       }
@@ -112,7 +115,7 @@ export default function ImportBarangMapping({ rows, options, canSetSupplier = tr
             <thead className={`${THEAD} sticky top-0`}>
               <tr>
                 <th className={TH}><input type="checkbox" aria-label="Pilih semua yang tampil" checked={allVisibleSelected} onChange={toggleVisible} /></th>
-                <th className={TH}>Nama Barang</th><th className={TH}>Kode Bawaan</th><th className={TH}>Stok</th>
+                <th className={TH}>Nama barang</th><th className={TH}>Kode bawaan</th><th className={TH}>Stok</th>
                 {fields.map(([k, label]) => <th key={k} className={TH}>{k === 'supplier' ? 'Supplier (opsional)' : label}</th>)}
               </tr>
             </thead>

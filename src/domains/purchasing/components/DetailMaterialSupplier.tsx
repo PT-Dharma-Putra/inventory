@@ -31,8 +31,8 @@ function MaterialSuppliers({ itemId }: { itemId: number }) {
             <tr>
               <th scope="col" className={`${TH} w-16`}>No</th>
               <th scope="col" className={TH}>Supplier</th>
-              <th scope="col" className={`${TH} text-right`}>Sisa Stok ({item.unit})</th>
-              <th scope="col" className={`${TH} text-right`}>Harga Material (Rp)</th>
+              <th scope="col" className={`${TH} text-right`}>Sisa stok ({item.unit})</th>
+              <th scope="col" className={`${TH} text-right`}>Harga (Rp)</th>
             </tr>
           </thead>
           <tbody>

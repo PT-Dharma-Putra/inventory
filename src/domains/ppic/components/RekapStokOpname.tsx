@@ -17,6 +17,7 @@ import { cetakHtml } from '@/shared/lib/print-html';
 import { formatDate, formatDateTime } from '@/shared/lib/format-date';
 import SelectField from '@/shared/components/SelectField';
 import PageTitle from '@/shared/components/PageTitle';
+import StatCard from '@/shared/components/StatCard';
 import ListToolbar from '@/shared/components/ListToolbar';
 import DetailSheet from '@/shared/components/DetailSheet';
 import DetailFields from '@/shared/components/DetailFields';
@@ -176,11 +177,6 @@ export default function RekapStokOpnameMutasiStok() {
 
   const adjustment = ringkasan.totalAdjustmentNilai;
 
-  const SUMMARY: [string, string][] = [
-    ['Total Audit Stok Opname', `${formatAngka(ringkasan.totalAudit)} kali selesai`],
-    ['Total Item Selisih', `${formatAngka(ringkasan.totalItemSelisih)} item`],
-    ['Total Adjusment Nilai (Rp)', `${adjustment < 0 ? '−' : '+'} ${formatAngka(Math.abs(adjustment))} (${adjustment < 0 ? 'Kerugian' : 'Keuntungan'})`],
-  ];
   const WIDTHS = [44, 170, 200, 130, 260, 90, 120];
   const at = (n: number, cls = '', head = false) => {
     const p = pin(WIDTHS, n, 2, 0, head);
@@ -189,18 +185,16 @@ export default function RekapStokOpnameMutasiStok() {
   const reveal = checkedRows.length === 0 && 'opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100';
 
   return (
-    <div className="list-card">
+    <div className="flex flex-col">
       <PageTitle title="Stock opname &amp; mutasi stok" />
 
-      {summaryError && <p role="alert" className="mx-4 mt-4 p-3 bg-red-50 text-red-600 text-sm rounded-lg">{summaryError}</p>}
-      <dl className="grid grid-cols-1 md:grid-cols-3 gap-px bg-gray-100 border-b border-gray-100">
-        {SUMMARY.map(([label, value]) => (
-          <div key={label} className="bg-white px-4 py-3">
-            <dt className="text-sm text-gray-500">{label}</dt>
-            <dd className="text-base font-bold text-gray-900">{value}</dd>
-          </div>
-        ))}
-      </dl>
+      <div className="mb-(--section-gap) grid grid-cols-1 gap-(--section-gap) sm:grid-cols-2 lg:grid-cols-3">
+        <StatCard label="Opname selesai" value={summary ? formatAngka(ringkasan.totalAudit) : undefined} error={summaryError ?? undefined} />
+        <StatCard label="Barang selisih" value={summary ? formatAngka(ringkasan.totalItemSelisih) : undefined} error={summaryError ?? undefined} />
+        <StatCard label="Nilai penyesuaian" value={summary ? `${adjustment < 0 ? '−' : '+'} ${formatAngka(Math.abs(adjustment))}` : undefined} hint="Rupiah" negative={adjustment < 0} error={summaryError ?? undefined} />
+      </div>
+
+      <div className="list-card">
 
       <ListToolbar
         searchValue={searchQuery}
@@ -235,12 +229,12 @@ export default function RekapStokOpnameMutasiStok() {
                   className={checkboxClass}
                 />
               </th>
-              <th scope="col" {...at(1, TH, true)}>Tanggal &amp; Jam</th>
-              <th scope="col" {...at(2, TH, true)}>No. Referensi SPK</th>
-              <th scope="col" {...at(3, TH, true)}>Kode Barang</th>
-              <th scope="col" {...at(4, TH, true)}>Nama Item</th>
+              <th scope="col" {...at(1, TH, true)}>Tanggal</th>
+              <th scope="col" {...at(2, TH, true)}>No. referensi SPK</th>
+              <th scope="col" {...at(3, TH, true)}>Kode barang</th>
+              <th scope="col" {...at(4, TH, true)}>Nama barang</th>
               <th scope="col" {...at(5, TH, true)}>Tipe</th>
-              <th scope="col" {...at(6, cn(TH, 'text-right'), true)}>Qty Mutasi</th>
+              <th scope="col" {...at(6, cn(TH, 'text-right'), true)}>Jumlah mutasi</th>
             </tr>
           </thead>
           <tbody className="text-gray-600">
@@ -292,15 +286,16 @@ export default function RekapStokOpnameMutasiStok() {
           onNext={next ? () => detail.setDetail(next.id) : undefined}
         >
           <DetailFields items={[
-            ['Tanggal & jam', formatTanggalJam(detailRow.tanggal)],
+            ['Tanggal', formatTanggalJam(detailRow.tanggal)],
             ['Tipe', detailRow.tipe],
             ['No. referensi SPK', detailRow.noReferensiSpk],
             ['Kode barang', detailRow.kodeBarang],
-            ['Nama item', detailRow.namaItem],
-            ['Qty mutasi', `${detailRow.tipe === 'Masuk' ? '+' : '−'} ${formatAngka(detailRow.qty)}`],
+            ['Nama barang', detailRow.namaItem],
+            ['Jumlah mutasi', `${detailRow.tipe === 'Masuk' ? '+' : '−'} ${formatAngka(detailRow.qty)}`],
           ]} />
         </DetailSheet>
       )}
+      </div>
     </div>
   );
 }

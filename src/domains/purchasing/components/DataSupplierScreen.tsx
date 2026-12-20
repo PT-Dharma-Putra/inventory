@@ -1,5 +1,6 @@
 "use client";
 
+import { useSavedRow } from '@/shared/hooks/useSavedRow';
 import React, { useState } from 'react';
 import { usePageSize } from '@/shared/lib/use-page-size';
 import { Plus, FileDown } from 'lucide-react';
@@ -16,7 +17,7 @@ import { Button, buttonVariants } from '@/components/ui/button';
 import Link from 'next/link';
 import DetailSheet from '@/shared/components/DetailSheet';
 import { useDetailParam } from "@/shared/hooks/useDetailParam";
-import { FORM_ERROR, FORM_FOOTER, INPUT, LABEL, TEXTAREA } from '@/shared/components/form-styles';
+import { FIELD_ERROR, FORM_ERROR, FORM_FOOTER, INPUT, LABEL, TEXTAREA } from '@/shared/components/form-styles';
 import FormModal from '@/shared/components/FormModal';
 import { confirmAction } from '@/shared/components/ConfirmHost';
 import type { SupplierImportRow } from '@/domains/purchasing/modal/supplier';
@@ -33,6 +34,8 @@ export type DataSupplierProps = {
 const emptyForm: { code: string; name: string; bank: string; npwp: string; pic: string; phone: string; address: string; pajak: Pajak } = {
   code: '', name: '', bank: '', npwp: '', pic: '', phone: '', address: '', pajak: 'NON_PKP',
 };
+// Kolom wajib: kunci form (juga akhiran id input) dan label di pesan.
+const WAJIB = [['code', 'Kode supplier'], ['name', 'Nama supplier'], ['bank', 'Jenis bank'], ['npwp', 'NPWP'], ['phone', 'Nomor kontak'], ['address', 'Alamat']] as const;
 
 export default function DataSupplierScreen({ detailHref }: DataSupplierProps) {
   const pageSize = usePageSize();
@@ -44,6 +47,8 @@ export default function DataSupplierScreen({ detailHref }: DataSupplierProps) {
   const [editingId, setEditingId] = useState<number | null>(null);
   const [saving, setSaving] = useState(false);
   const [modalError, setModalError] = useState("");
+  const [missing, setMissing] = useState<string[]>([]);
+  const bad = (key: keyof typeof formData) => missing.includes(key) && !formData[key];
   const { sort, toggle, params: sortParams } = useSort();
   const [importOpen, setImportOpen] = useState(false);
   const [pendingSupplier, setPendingSupplier] = useState<SupplierImportRow[] | null>(null);
@@ -55,6 +60,7 @@ export default function DataSupplierScreen({ detailHref }: DataSupplierProps) {
   const { detailNo: detailId, show: setDetailId } = useDetailParam();
 
   const [page, setPage] = usePage(`${searchTerm}|${JSON.stringify(sortParams)}`);
+  const saved = useSavedRow();
   const { data: loaded, loading, error: loadError, reload } = useApiData(
     () => listSuppliers({ search: searchTerm || undefined, page, pageSize, ...sortParams }),
     `${searchTerm}|${JSON.stringify(sortParams)}|${page}`,
@@ -67,6 +73,7 @@ export default function DataSupplierScreen({ detailHref }: DataSupplierProps) {
   const detail = detailIndex >= 0 ? dataSupplier[detailIndex] : null;
 
   const handleMulaiTambah = () => {
+    setMissing([]);
     setEditingId(null);
     setFormData(emptyForm);
     setModalError("");
@@ -74,6 +81,7 @@ export default function DataSupplierScreen({ detailHref }: DataSupplierProps) {
   };
 
   const handleEdit = (item: Supplier) => {
+    setMissing([]);
     setEditingId(item.id);
     setFormData({ code: item.code, name: item.name, bank: item.bank, npwp: item.npwp, pic: item.pic ?? '', phone: item.phone, address: item.address, pajak: item.pajak });
     setModalError("");
@@ -92,19 +100,21 @@ export default function DataSupplierScreen({ detailHref }: DataSupplierProps) {
   };
 
   const handleSimpan = async () => {
-    if (!formData.code || !formData.name || !formData.bank || !formData.npwp || !formData.phone || !formData.address) {
-      setModalError("Data belum lengkap!");
+    const kosong = WAJIB.filter(([key]) => !formData[key]);
+    setMissing(kosong.map(([key]) => key));
+    if (kosong.length > 0) {
+      setModalError(`Lengkapi: ${kosong.map(([, label]) => label).join(', ')}.`);
+      document.getElementById(`supplier-${kosong[0][0]}`)?.focus();
       return;
     }
     setSaving(true);
     setModalError("");
     try {
-      if (editingId) {
-        await updateSupplier(editingId, formData);
-      } else {
-        await createSupplier(formData);
-      }
+      let savedId = editingId;
+      if (editingId) await updateSupplier(editingId, formData);
+      else savedId = (await createSupplier(formData)).id;
       reload();
+      if (savedId) saved.flash(savedId);
       setIsModalOpen(false);
       setEditingId(null);
       setFormData(emptyForm);
@@ -179,9 +189,9 @@ export default function DataSupplierScreen({ detailHref }: DataSupplierProps) {
             sort={sort}
             onSort={toggle}
             onRowClick={(item) => setDetailId(item.id)}
-            rowClassName={(item) => item.id === detailId ? 'bg-primary-tint [--pin-bg:var(--primary-tint)] shadow-[inset_3px_0_0_var(--primary)]' : undefined}
+            rowClassName={(item) => saved.rowClass(item.id) ?? (item.id === detailId ? 'bg-primary-tint [--pin-bg:var(--primary-tint)] shadow-[inset_3px_0_0_var(--primary)]' : undefined)}
             columns={[
-              { key: 'name', label: 'Nama Supplier', width: '240px', sortKey: 'name', className: 'font-medium text-gray-800 whitespace-normal wrap-break-word', render: (item) => item.name },
+              { key: 'name', label: 'Nama supplier', width: '240px', sortKey: 'name', className: 'font-medium text-gray-800 whitespace-normal wrap-break-word', render: (item) => item.name },
               { key: 'bank', label: 'Bank', sortKey: 'bank', align: 'center', render: (item) => item.bank },
               { key: 'npwp', label: 'NPWP', sortKey: 'npwp', align: 'center', className: 'font-mono text-xs', render: (item) => item.npwp },
               { key: 'pajak', label: 'Pajak', sortKey: 'pajak', align: 'center', className: 'text-xs', render: (item) => (item.pajak === 'PKP' ? 'PKP' : 'Non PKP') },
@@ -248,6 +258,7 @@ export default function DataSupplierScreen({ detailHref }: DataSupplierProps) {
                 <label htmlFor="supplier-code" className={LABEL}>Kode Supplier</label>
                 <input
                   id="supplier-code"
+                  aria-invalid={bad('code')}
                   type="text"
                   value={formData.code}
                   onChange={(e) => setFormData({ ...formData, code: e.target.value })}
@@ -255,12 +266,14 @@ export default function DataSupplierScreen({ detailHref }: DataSupplierProps) {
                   placeholder="Masukan kode supplier"
                   className={INPUT}
                 />
+                {bad('code') && <p role="alert" className={FIELD_ERROR}>Wajib diisi.</p>}
               </div>
 
               <div>
                 <label htmlFor="supplier-name" className={LABEL}>Nama Supplier</label>
                 <input
                   id="supplier-name"
+                  aria-invalid={bad('name')}
                   type="text"
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
@@ -268,12 +281,14 @@ export default function DataSupplierScreen({ detailHref }: DataSupplierProps) {
                   placeholder="Masukan nama supplier"
                   className={INPUT}
                 />
+                {bad('name') && <p role="alert" className={FIELD_ERROR}>Wajib diisi.</p>}
               </div>
 
               <div>
                 <label htmlFor="supplier-bank" className={LABEL}>Jenis Bank</label>
                 <input
                   id="supplier-bank"
+                  aria-invalid={bad('bank')}
                   type="text"
                   value={formData.bank}
                   onChange={(e) => setFormData({ ...formData, bank: e.target.value })}
@@ -281,12 +296,14 @@ export default function DataSupplierScreen({ detailHref }: DataSupplierProps) {
                   placeholder="Masukan nama Bank"
                   className={INPUT}
                 />
+                {bad('bank') && <p role="alert" className={FIELD_ERROR}>Wajib diisi.</p>}
               </div>
 
               <div>
                 <label htmlFor="supplier-npwp" className={LABEL}>Npwp</label>
                 <input
                   id="supplier-npwp"
+                  aria-invalid={bad('npwp')}
                   type="text"
                   value={formData.npwp}
                   onChange={(e) => setFormData({ ...formData, npwp: e.target.value.replace(/[^\d.\-]/g, "") })}
@@ -295,6 +312,7 @@ export default function DataSupplierScreen({ detailHref }: DataSupplierProps) {
                   placeholder="Masukan Npwp"
                   className={INPUT}
                 />
+                {bad('npwp') && <p role="alert" className={FIELD_ERROR}>Wajib diisi.</p>}
               </div>
 
               <div>
@@ -334,6 +352,7 @@ export default function DataSupplierScreen({ detailHref }: DataSupplierProps) {
                 <label htmlFor="supplier-phone" className={LABEL}>Nomor Kontak</label>
                 <input
                   id="supplier-phone"
+                  aria-invalid={bad('phone')}
                   type="text"
                   value={formData.phone}
                   onChange={(e) => setFormData({ ...formData, phone: e.target.value.replace(/[^\d\s+\-()]/g, "") })}
@@ -342,6 +361,7 @@ export default function DataSupplierScreen({ detailHref }: DataSupplierProps) {
                   placeholder="Masukan nomor kontak"
                   className={INPUT}
                 />
+                {bad('phone') && <p role="alert" className={FIELD_ERROR}>Wajib diisi.</p>}
               </div>
             </div>
 
@@ -349,6 +369,7 @@ export default function DataSupplierScreen({ detailHref }: DataSupplierProps) {
               <label htmlFor="supplier-address" className={LABEL}>Alamat</label>
               <textarea
                 id="supplier-address"
+                aria-invalid={bad('address')}
                 rows={3}
                 value={formData.address}
                 onChange={(e) => setFormData({ ...formData, address: e.target.value })}
@@ -356,6 +377,7 @@ export default function DataSupplierScreen({ detailHref }: DataSupplierProps) {
                 placeholder="Masukan alamat"
                 className={`${TEXTAREA} resize-y`}
               />
+              {bad('address') && <p role="alert" className={FIELD_ERROR}>Wajib diisi.</p>}
             </div>
 
             {modalError && (

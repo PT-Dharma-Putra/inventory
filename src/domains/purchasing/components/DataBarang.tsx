@@ -67,14 +67,14 @@ export default function DataBarangPurchasing() {
   };
 
   const columns: BarangColumn[] = [
-    { label: 'Informasi Barang', sortKey: 'name', width: 260, tdClassName: 'px-6 py-3 font-medium text-gray-800 whitespace-normal break-words', cell: (item) => item.name },
-    { label: 'Kode Barang', tdClassName: 'px-6 py-4 font-mono text-xs text-gray-500', cell: (item) => item.code ?? '-' },
+    { label: 'Nama barang', sortKey: 'name', width: 260, tdClassName: 'px-6 py-3 font-medium text-gray-800 whitespace-normal break-words', cell: (item) => item.name },
+    { label: 'Kode barang', tdClassName: 'px-6 py-4 font-mono text-xs text-gray-500', cell: (item) => item.code ?? '-' },
     { label: 'Stok', sortKey: 'stock', cell: (item) => <StokCell stock={item.stock} /> },
     // Stok minimum diatur PPIC; Purchasing hanya melihat nilainya.
-    { label: 'Stok Minimum', cell: (item) => <StokMinimumCell item={item} onSaved={reload} readOnly /> },
+    { label: 'Stok minimum', cell: (item) => <StokMinimumCell item={item} onSaved={reload} readOnly /> },
     { label: 'Satuan', tdClassName: 'px-6 py-4 text-gray-600', cell: (item) => item.unit },
     { label: 'Kategori', sortKey: 'category', cell: (item) => <KategoriBadge category={item.category} /> },
-    { label: 'Harga Rata-rata', sortKey: 'averagePrice', align: 'right', tdClassName: 'px-6 py-4 text-gray-700 text-right', cell: (item) => formatSupplierAmount(supplierPriceSummary(materialSuppliers(item)).average) },
+    { label: 'Harga rata-rata', sortKey: 'averagePrice', align: 'right', tdClassName: 'px-6 py-4 text-gray-700 text-right', cell: (item) => formatSupplierAmount(supplierPriceSummary(materialSuppliers(item)).average) },
     { label: 'Lokasi', sortKey: 'locationCode', cell: (item) => (
       <span className="inline-flex items-center gap-1 text-gray-600 font-medium">
         <div className="w-1.5 h-1.5 rounded-full bg-primary"></div>

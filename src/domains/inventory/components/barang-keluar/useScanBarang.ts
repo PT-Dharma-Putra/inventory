@@ -20,7 +20,10 @@ type Props = {
 export function useScanBarang({ pengambil, baris, setBaris, submittingRef }: Props) {
   const [scanOpen, setScanOpen] = useState(false);
   const [scanValue, setScanValue] = useState("");
-  const [scanError, setScanError] = useState("");
+  const [scanError, setScanErrorRaw] = useState("");
+  // Naik tiap galat baru: scan gagal berulang dengan pesan sama tetap memunculkan kilatan merah lagi.
+  const [scanErrorN, setScanErrorN] = useState(0);
+  const setScanError = (message: string) => { setScanErrorRaw(message); if (message) setScanErrorN((n) => n + 1); };
   const [pendingScans, setPendingScans] = useState(0);
   // Baris yang baru discan berkedip hijau sebentar; n berubah tiap scan supaya scan ulang kode yang sama tetap memicu efek
   const [flash, setFlash] = useState<{ itemId: number; n: number } | null>(null);
@@ -54,16 +57,9 @@ export function useScanBarang({ pengambil, baris, setBaris, submittingRef }: Pro
   useEffect(() => {
     if (!flash) return;
     document.getElementById(`bk-baris-${flash.itemId}`)?.scrollIntoView?.({ block: "nearest" });
-    const timer = setTimeout(() => setFlash(null), 700);
+    const timer = setTimeout(() => setFlash(null), 1200);
     return () => clearTimeout(timer);
   }, [flash]);
-  // Toast gagal scan hilang sendiri
-  useEffect(() => {
-    if (!scanError) return;
-    const timer = setTimeout(() => setScanError(""), 4000);
-    return () => clearTimeout(timer);
-  }, [scanError]);
-
   // Form dibuka: sesi baru, semua sisa scan lama diabaikan.
   const mulai = () => {
     scanSessionRef.current += 1;
@@ -176,7 +172,7 @@ export function useScanBarang({ pengambil, baris, setBaris, submittingRef }: Pro
   };
 
   return {
-    scanOpen, scanValue, setScanValue, scanError, setScanError, pendingScans, flash,
+    scanOpen, scanValue, setScanValue, scanError, scanErrorN, setScanError, pendingScans, flash,
     cameraOn, setCameraOn, lockedName, scanRef,
     mulai, akhiri, lanjut, bukaScan, tambahKode, onScanKey,
   };

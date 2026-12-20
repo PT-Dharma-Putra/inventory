@@ -34,7 +34,7 @@ describe("outbound edit changes", () => {
     };
     expect(outboundEditChanges(before, after)).toEqual([
       { field: "SPK", before: "SPK-1", after: "SPK-2" },
-      { field: "Nama Item/Projek", before: "Meja", after: "Lemari" },
+      { field: "Proyek", before: "Meja", after: "Lemari" },
       { field: "Jumlah — Triplex (BRG-1)", before: "4", after: "7" },
     ]);
   });
@@ -96,7 +96,7 @@ describe("outbound edit changes", () => {
     );
     expect(changes).toEqual([
       { field: "Tanggal", before: "09/11/2026", after: "10/11/2026" },
-      { field: "Client", before: "PT Jaya", after: "CV Maju" },
+      { field: "Klien", before: "PT Jaya", after: "CV Maju" },
       { field: "Tujuan / Penerima", before: "Produksi", after: "Klien" },
       { field: "Catatan", before: "Catatan lama", after: "-" },
     ]);

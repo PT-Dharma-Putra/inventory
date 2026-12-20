@@ -162,7 +162,7 @@ export function ImportExcelButton<T>({
                 type="button"
                 onClick={handleSave}
                 disabled={!canSave}
-                className="px-5 py-2 text-sm font-semibold text-white bg-[#FF8A00] rounded-lg hover:bg-orange-600 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="px-5 py-2 text-sm font-semibold text-white bg-primary rounded-lg hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {saving ? 'Menyimpan...' : saveLabel}
               </button>
@@ -190,7 +190,7 @@ export function ImportExcelButton<T>({
                   type="file"
                   accept=".xlsx,.xls"
                   onChange={(e) => handleFile(e.target.files?.[0] ?? null)}
-                  className="block w-full text-sm text-gray-600 file:mr-3 file:px-3 file:py-2 file:rounded-lg file:border-0 file:bg-orange-50 file:text-[#FF8A00] file:font-medium hover:file:bg-orange-100"
+                  className="block w-full text-sm text-gray-600 file:mr-3 file:px-3 file:py-2 file:rounded-lg file:border-0 file:bg-primary-tint file:text-primary file:font-medium hover:file:bg-primary-tint"
                 />
                 {file && rows.length > 0 && errors.length === 0 && (
                   <p className="mt-2 flex items-center gap-1.5 text-xs text-green-700">

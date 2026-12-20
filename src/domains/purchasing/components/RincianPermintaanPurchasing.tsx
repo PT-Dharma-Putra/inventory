@@ -22,6 +22,7 @@ import { useSupplierSearch } from '../use-supplier-search';
 import { addMaterialSupplier, materialSuppliers } from '../material-suppliers';
 import { LINE_CELL, LINE_INPUT, LINE_TABLE, LINE_TH, LINE_THEAD } from '@/shared/components/form-styles';
 import { formatDate } from '@/shared/lib/format-date';
+import { SECTION_TITLE } from '@/domains/ppic/components/PermintaanPembelian';
 
 const cellClass = `${LINE_CELL} px-2 py-1.5 align-top text-gray-700`;
 const fieldClass = `${LINE_INPUT} min-w-24 disabled:bg-gray-50 disabled:text-gray-500`;
@@ -198,17 +199,19 @@ function TabelRincian({ permintaan, fromPoBarang, poState, supplierState }: Prop
         if (row.fixed?.closed) { total += qty; return; }
         if (seen.has(row.supplier.id)) throw new Error(`Supplier ${row.supplier.name} dipilih dua kali pada baris ${index + 1}.`);
         if (!rowOrdered(index, row)) {
-          if (!Number.isInteger(qty) || qty <= 0 || qty > 1_000_000) throw new Error(`Qty Dibeli ${label} harus bilangan bulat antara 1 dan 1.000.000.`);
+          if (!Number.isInteger(qty) || qty <= 0 || qty > 1_000_000) throw new Error(`Jumlah dibeli ${label} harus bilangan bulat antara 1 dan 1.000.000.`);
           const harga = Number(hargaValue(index, row) || 0);
-          if (!Number.isInteger(harga) || harga < 0) throw new Error(`Harga Saat Ini ${label} harus bilangan bulat dan tidak minus.`);
+          if (!Number.isInteger(harga) || harga < 0) throw new Error(`Harga ${label} harus bilangan bulat dan tidak minus.`);
         }
         seen.add(row.supplier.id);
         total += qty;
-        if (total > 1_000_000) throw new Error(`Total Qty Dibeli baris ${index + 1} melebihi 1.000.000.`);
+        if (total > 1_000_000) throw new Error(`Total jumlah dibeli baris ${index + 1} melebihi 1.000.000.`);
         if (!row.fixed) suppliers.push({ supplierId: row.supplier.id, qty });
       });
       // Baris yang ber-PO tidak dikirim ulang (backend menolaknya); hanya baris baru yang disimpan.
-      if (suppliers.length) lines.push({ lineIndex: index, suppliers });
+      // Baris yang tadinya punya supplier tersimpan (belum ber-PO) tetap dikirim walau kini kosong, supaya backend menghapusnya.
+      const hadOpenRows = (mappingLines.get(index)?.mappings ?? []).some((row) => row.purchaseOrderId == null);
+      if (suppliers.length || hadOpenRows) lines.push({ lineIndex: index, suppliers });
     }
     if (!lines.length) throw new Error('Semua barang sudah masuk PO.');
     return lines;
@@ -277,32 +280,40 @@ function TabelRincian({ permintaan, fromPoBarang, poState, supplierState }: Prop
 
   const totals = (index: number) => rowsFor(index).reduce((sum, row) => sum + (Number(row.qty) || 0), 0);
 
+  const allLocked = permintaan.barang.length > 0 && permintaan.barang.every((_, index) => lineLocked(index));
+  const headers: [string, boolean][] = [['No', false], ['Nama barang', false], ['Stok', true], ['Diminta', true], ['Supplier', false], ['Dibeli', true], ['Harga terakhir', true], ['Harga', true], ['Keterangan', false]];
+
   return (
     <>
-      <h2 className="text-base font-bold text-gray-900 mb-4">Rincian Daftar Barang</h2>
-      <div className="overflow-x-auto border-t border-l border-gray-300 rounded-lg">
+      <h2 className={SECTION_TITLE}>Barang</h2>
+      <div className="overflow-x-auto border-t border-l border-gray-300 rounded-sm bg-white">
         <table className={LINE_TABLE}>
           <thead className={LINE_THEAD}><tr>
-            {['No', 'Nama Barang', 'Satuan', 'Kategori', 'No SPK', 'Stok Saat Ini', 'Supplier', 'Harga Terakhir', 'Harga Saat Ini', 'Qty Permintaan', 'Qty Dibeli', 'Keterangan', 'Tanggal Datang'].map((label) => <th key={label} scope="col" className={LINE_TH}>{label}</th>)}
+            {headers.map(([label, right]) => <th key={label} scope="col" className={`${LINE_TH}${right ? ' text-right' : ''}`}>{label}</th>)}
           </tr></thead>
           <tbody>
             {permintaan.barang.map((line, index) => {
               const rows = rowsFor(index);
               const canEdit = editable && !lineLocked(index) && !poState?.loading && !poState?.error && !mappingLoading;
               const total = totals(index);
-              const firstName = line.namaBarang;
               const notice = supplierNotices[index];
+              const detail = [line.kategori, line.noSpk].filter((v) => v && v.trim()).join(' · ');
               return rows.map((row, rowIndex) => {
                 const lockedRow = rowOrdered(index, row);
                 return (
                 <tr key={`${index}-${rowIndex}`}>
                   {rowIndex === 0 && <>
-                    <td rowSpan={rows.length} className={cellClass}>{index + 1}</td>
-                    <td rowSpan={rows.length} className={`${cellClass} min-w-48 font-medium text-gray-800`}>{firstName}{lineLocked(index) && <p className="text-xs font-normal text-gray-500">Sudah dipesan</p>}</td>
-                    <td rowSpan={rows.length} className={`${cellClass} text-center`}>{line.satuan}</td>
-                    <td rowSpan={rows.length} className={`${cellClass} text-center`}>{line.kategori || '-'}</td>
-                    <td rowSpan={rows.length} className={`${cellClass} text-center whitespace-nowrap`}>{line.noSpk || '-'}</td>
-                    <td rowSpan={rows.length} className={`${cellClass} text-center`}>{!canViewItem ? 'Tidak memiliki izin melihat stok' : loading ? 'Memuat...' : master?.[index] ? formatAngka(master[index].stock) : <span title="Stok tidak tersedia atau barang belum terhubung ke satu master barang yang unik">Tidak tersedia</span>}</td>
+                    <td rowSpan={rows.length} className={`${cellClass} tabular-nums`}>{index + 1}</td>
+                    <td rowSpan={rows.length} className={`${cellClass} min-w-48 font-medium text-gray-800`}>
+                      {line.namaBarang}
+                      {detail && <p className="text-xs font-normal text-gray-500">{detail}</p>}
+                      {!allLocked && lineLocked(index) && <p className="text-xs font-normal text-gray-500">Sudah dipesan</p>}
+                    </td>
+                    <td rowSpan={rows.length} className={`${cellClass} text-right tabular-nums whitespace-nowrap`}>{!canViewItem ? 'Tidak memiliki izin melihat stok' : loading ? 'Memuat...' : master?.[index] ? `${formatAngka(master[index].stock)} ${line.satuan}` : <span title="Stok tidak tersedia atau barang belum terhubung ke satu master barang yang unik">Tidak tersedia</span>}</td>
+                    <td rowSpan={rows.length} className={`${cellClass} text-right tabular-nums whitespace-nowrap`}>
+                      {formatAngka(line.qty)} {line.satuan}
+                      {lineLocked(index) ? null : total > line.qty ? <p className="text-xs text-amber-600">Dibeli {formatAngka(total)} dari {formatAngka(line.qty)}</p> : total < line.qty ? <p className="text-xs text-red-600">Sisa: {formatAngka(line.qty - total)}</p> : <p className="text-xs text-green-600">Pas</p>}
+                    </td>
                   </>}
                   <td className={cellClass}>
                     {canEdit && !lockedRow && supplierState ? <SupplierBaris search={supplierState} assignedSuppliers={assignedFor(index)} disabled={supplierSaving || saving} value={row.supplier} onChange={(supplier) => void chooseSupplier(index, rowIndex, supplier)} label={`Supplier baris ${index + 1} supplier ${rowIndex + 1}`} /> : (row.supplier?.name || line.supplier || '-')}
@@ -310,7 +321,7 @@ function TabelRincian({ permintaan, fromPoBarang, poState, supplierState }: Prop
                       {notice.message}
                       {notice.retry && <Button type="button" variant="link" disabled={supplierSaving || saving} onClick={() => { if (notice.retry) void chooseSupplier(index, notice.retry.rowIndex, notice.retry.supplier); }} className="ml-1 h-auto p-0 text-xs underline">Coba lagi simpan supplier material</Button>}
                     </div>}
-                    {lockedRow && !lineLocked(index) && <p className="mt-1 text-xs text-gray-500">{row.fixed?.closed ? `PO ${row.fixed.nomorPo ?? ''} ditutup, qty yang diterima`.replace('  ', ' ') : 'Sudah dipesan'}</p>}
+                    {lockedRow && !lineLocked(index) && <p className="mt-1 text-xs text-gray-500">{row.fixed?.closed ? `PO ${row.fixed.nomorPo ?? ''} ditutup, jumlah yang diterima`.replace('  ', ' ') : 'Sudah dipesan'}</p>}
                     {canEdit && rowIndex === rows.length - 1 && (
                       <div className="mt-1 flex gap-3 text-xs">
                         <Button type="button" variant="link" disabled={supplierSaving || saving} onClick={() => addRow(index)} className="h-auto p-0 text-xs" aria-label={`Tambah supplier baris ${index + 1}`}>+ Supplier</Button>
@@ -318,20 +329,18 @@ function TabelRincian({ permintaan, fromPoBarang, poState, supplierState }: Prop
                       </div>
                     )}
                   </td>
-                  {rowIndex === 0 && <td rowSpan={rows.length} className={`${cellClass} whitespace-nowrap text-right`}>{!canViewItem ? '-' : loading ? 'Memuat...' : master?.[index] ? formatAngka(master[index].price) : '-'}</td>}
-                  <td className={cellClass}>{canEdit && !lockedRow ? <input {...INTEGER_INPUT} maxLength={9} aria-label={`Harga Saat Ini baris ${index + 1} supplier ${rowIndex + 1}`} value={hargaValue(index, row)} onChange={(e) => update(index, rowIndex, { harga: digitsOnly(e.target.value) })} className={`${fieldClass} text-right`} /> : row.harga ?? (master?.[index] ? formatAngka(master[index].price) : '-')}</td>
-                  {rowIndex === 0 && <td rowSpan={rows.length} className={`${cellClass} text-center whitespace-nowrap`}>
-                    {formatAngka(line.qty)}
-                    {lineLocked(index) ? null : total > line.qty ? <p className="text-xs text-amber-600">Lebih: {formatAngka(total - line.qty)}</p> : total < line.qty ? <p className="text-xs text-red-600">Sisa: {formatAngka(line.qty - total)}</p> : <p className="text-xs text-green-600">Pas</p>}
+                  <td className={`${cellClass} text-right tabular-nums whitespace-nowrap`}>{canEdit && !lockedRow ? <div className="flex items-center justify-end gap-1"><input {...INTEGER_INPUT} maxLength={7} aria-label={`Jumlah dibeli baris ${index + 1} supplier ${rowIndex + 1}`} value={row.qty} onChange={(e) => update(index, rowIndex, { qty: digitsOnly(e.target.value) })} className={`${fieldClass} text-right`} /><span className="text-xs text-gray-500">{line.satuan}</span></div> : `${formatAngka(Number(row.qty) || 0)} ${line.satuan}`}</td>
+                  {rowIndex === 0 && <td rowSpan={rows.length} className={`${cellClass} whitespace-nowrap text-right tabular-nums`}>{!canViewItem ? '-' : loading ? 'Memuat...' : master?.[index] ? formatAngka(master[index].price) : '-'}</td>}
+                  <td className={`${cellClass} text-right tabular-nums`}>{canEdit && !lockedRow ? <input {...INTEGER_INPUT} maxLength={9} aria-label={`Harga baris ${index + 1} supplier ${rowIndex + 1}`} value={hargaValue(index, row)} onChange={(e) => update(index, rowIndex, { harga: digitsOnly(e.target.value) })} className={`${fieldClass} text-right`} /> : row.harga ?? (master?.[index] ? formatAngka(master[index].price) : '-')}</td>
+                  {rowIndex === 0 && <td rowSpan={rows.length} className={`${cellClass} min-w-40`}>
+                    {line.keterangan || '-'}
+                    {line.deadlineTanggal && <p className="text-xs text-gray-500">Datang {formatDate(line.deadlineTanggal)}</p>}
                   </td>}
-                  <td className={cellClass}>{canEdit && !lockedRow ? <input {...INTEGER_INPUT} maxLength={7} aria-label={`Qty Dibeli baris ${index + 1} supplier ${rowIndex + 1}`} value={row.qty} onChange={(e) => update(index, rowIndex, { qty: digitsOnly(e.target.value) })} className={`${fieldClass} text-right`} /> : formatAngka(Number(row.qty) || 0)}</td>
-                  {rowIndex === 0 && <td rowSpan={rows.length} className={`${cellClass} min-w-40`}>{line.keterangan || '-'}</td>}
-                  {rowIndex === 0 && <td rowSpan={rows.length} className={`${cellClass} whitespace-nowrap`}>{line.deadlineTanggal ? formatDate(line.deadlineTanggal) : '-'}</td>}
                 </tr>
                 );
               });
             })}
-            {!permintaan.barang.length && <tr><td colSpan={13} className={`${cellClass} text-center text-gray-400`}>Belum ada barang pada permintaan ini.</td></tr>}
+            {!permintaan.barang.length && <tr><td colSpan={9} className={`${cellClass} text-center text-gray-400`}>Belum ada barang pada permintaan ini.</td></tr>}
           </tbody>
         </table>
       </div>

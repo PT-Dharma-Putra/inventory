@@ -60,7 +60,7 @@ function Panel({ existingItemIds, onAdd }: {
               <table className={`${TABLE} min-w-[640px]`}>
                 <thead className={THEAD}>
                   <tr>
-                    {['Barang', 'Stok', 'Minimum', 'Satuan', 'Supplier', 'Saran QTY', ''].map((label, i) => (
+                    {['Barang', 'Stok', 'Minimum', 'Satuan', 'Supplier', 'Saran jumlah', ''].map((label, i) => (
                       <th key={`${label}-${i}`} className={TH}>{label}</th>
                     ))}
                   </tr>

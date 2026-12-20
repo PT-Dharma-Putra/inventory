@@ -45,8 +45,8 @@ it('menampilkan rata-rata biasa dari harga supplier, tanpa pembobotan stok atau 
   });
   render(<DataBarang />);
   const row = (await screen.findByText('Barang 1')).closest('tr');
-  expect(screen.getByRole('columnheader', { name: 'Harga Rata-rata' })).toBeTruthy();
-  expect(screen.queryByRole('columnheader', { name: 'Harga Terbaru' })).toBeNull();
+  expect(screen.getByRole('columnheader', { name: 'Harga rata-rata' })).toBeTruthy();
+  expect(screen.queryByRole('columnheader', { name: 'Harga terbaru' })).toBeNull();
   expect(within(row!).getByText('15.000')).toBeTruthy();
   expect(within(row!).queryByText('1.000')).toBeNull();
   expect(within(row!).queryByText(/^per /)).toBeNull();
@@ -63,7 +63,7 @@ it('tidak memakai harga dan tanggal master saat harga supplier belum tersedia', 
   expect(within(row!).queryByText('per 23/11/2026 10:00 WIB')).toBeNull();
   expect(within(row!).queryByText('1.000')).toBeNull();
   const headers = screen.getAllByRole('columnheader').map((header) => header.textContent);
-  expect(row!.children[headers.indexOf('Harga Rata-rata')].textContent).toBe('-');
+  expect(row!.children[headers.indexOf('Harga rata-rata')].textContent).toBe('-');
   expect(screen.queryByRole('button', { name: 'Lengkapi' })).toBeNull();
 });
 
@@ -191,9 +191,9 @@ it('mengurutkan seluruh material menurut rata-rata tanpa mengirim sort key yang 
   render(<DataBarang />);
   await screen.findByText('Barang 1');
   const links = () => screen.getAllByRole('row').slice(1).map((row) => row.textContent?.match(/Barang \d/)?.[0]);
-  fireEvent.click(screen.getByRole('button', { name: 'Harga Rata-rata' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Harga rata-rata' }));
   expect(links()).toEqual(['Barang 2', 'Barang 1', 'Barang 3']);
-  fireEvent.click(screen.getByRole('button', { name: 'Harga Rata-rata' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Harga rata-rata' }));
   expect(links()).toEqual(['Barang 1', 'Barang 2', 'Barang 3']);
   expect(api.calls('GET /api/v1/items').every((call) => !call.query.has('sortBy'))).toBe(true);
 });

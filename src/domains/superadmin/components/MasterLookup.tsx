@@ -13,7 +13,7 @@ import { Plus, Trash2 } from "lucide-react";
 import type { ItemLookup } from "@/domains/inventory/api";
 import type { ListParams, PaginatedResult, SortParams } from "@/domains/inventory/types";
 import { useClampPage } from '@/shared/lib/use-page';
-import Modal from "@/shared/components/Modal";
+import FormModal from "@/shared/components/FormModal";
 import { confirmAction } from "@/shared/components/ConfirmHost";
 import Pagination from "@/shared/components/Pagination";
 import { useCan } from "@/domains/auth/user-context";
@@ -21,6 +21,7 @@ import { ApiError } from "@/shared/lib/api-client";
 import { useApiData } from "@/shared/lib/use-api-data";
 import { useSort } from "@/shared/components/SortableTh";
 import EditModeBar, { useBatchEdit } from "@/shared/components/EditModeBar";
+import { useUnsavedChanges } from "@/shared/hooks/useUnsavedChanges";
 import PageTitle from '@/shared/components/PageTitle';
 
 export type LookupConfig = {
@@ -45,6 +46,7 @@ export default function MasterLookup({ config }: { config: LookupConfig }) {
   const canUpdate = useCan("item.update");
   const canDelete = useCan("item.delete");
   const edit = useBatchEdit();
+  useUnsavedChanges(edit.dirty > 0);
   const { sort, toggle, params: sortParams } = useSort();
   const [page, setPage] = useState(1);
   const pageSize = usePageSize();
@@ -158,7 +160,7 @@ export default function MasterLookup({ config }: { config: LookupConfig }) {
         <span className="font-mono text-sm text-gray-700">{r.prefix ?? "-"}</span>
       ),
     }] : []),
-    { key: "itemCount", label: "Jumlah Barang", sortKey: "itemCount", align: "right", className: "font-medium", render: (r) => r.itemCount ?? "-" },
+    { key: "itemCount", label: "Jumlah barang", sortKey: "itemCount", align: "right", className: "font-medium", render: (r) => r.itemCount ?? "-" },
   ];
 
   return (
@@ -239,17 +241,18 @@ export default function MasterLookup({ config }: { config: LookupConfig }) {
       )}
 
       {open && (
-        <Modal
+        <FormModal
           title={`Tambah ${singular.toLowerCase()}`}
+          dirtyValue={[name, prefix]}
           onClose={close}
-          footer={
+          footer={(requestClose) => (
             <>
-              <Button variant="outline" type="button" onClick={close}>Batal</Button>
+              <Button variant="outline" type="button" onClick={requestClose}>Batal</Button>
               <Button type="submit" form="lookup-form" disabled={saving}>
                 {saving ? "Menyimpan..." : "Simpan"}
               </Button>
             </>
-          }
+          )}
         >
           <form id="lookup-form" noValidate onSubmit={(e) => { e.preventDefault(); save(); }}>
            <fieldset disabled={saving} className="min-w-0 border-0 p-0 m-0 space-y-4">
@@ -285,7 +288,7 @@ export default function MasterLookup({ config }: { config: LookupConfig }) {
             {formError && <div role="alert" className={FORM_ERROR}>{formError}</div>}
            </fieldset>
           </form>
-        </Modal>
+        </FormModal>
       )}
     </div>
   );

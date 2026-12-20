@@ -21,7 +21,7 @@ async function renderForm(extra: Record<string, unknown> = {}) {
 }
 
 const fillHeader = async (mulai = '2026-05-01', selesai = '2026-05-31') => {
-  fireEvent.click(screen.getByLabelText('Pilih SPK / Proyek'));
+  fireEvent.click(screen.getByLabelText('Pilih No. SPK / proyek'));
   fireEvent.click(await screen.findByRole('option', { name: 'SPK-001' }));
   await pickDate('Tanggal Mulai', mulai);
   await pickDate('Tanggal Selesai', selesai);
@@ -39,8 +39,8 @@ describe('BuatDokubah', () => {
   it('fills the client from the chosen SPK and lists SPKs', async () => {
     await renderForm();
     await fillHeader();
-    expect(screen.getByText('Nama Client:').nextElementSibling?.textContent).toBe('PT Maju');
-    fireEvent.click(screen.getByLabelText('Pilih SPK / Proyek'));
+    expect(screen.getByText('Klien:').nextElementSibling?.textContent).toBe('PT Maju');
+    fireEvent.click(screen.getByLabelText('Pilih No. SPK / proyek'));
     expect(await screen.findByRole('option', { name: 'SPK-002' })).toBeTruthy();
   });
 
@@ -100,7 +100,7 @@ describe('BuatDokubah', () => {
 
   it('rejects selesai before mulai', async () => {
     const api = await renderForm();
-    fireEvent.click(screen.getByLabelText('Pilih SPK / Proyek'));
+    fireEvent.click(screen.getByLabelText('Pilih No. SPK / proyek'));
     fireEvent.click(await screen.findByRole('option', { name: 'SPK-001' }));
     // The picker blocks an earlier end date, so set the end first and then move the start past it.
     await pickDate('Tanggal Selesai', '2026-05-01');
@@ -132,7 +132,7 @@ describe('BuatDokubah', () => {
     fillRow(1, 'BRG-1', 'A', '1');
     fillRow(2, 'brg-1', 'B', '2');
     fireEvent.click(screen.getByText('Simpan Draft'));
-    expect(await screen.findByText('Kode Barang tidak boleh sama dalam satu Dokubah.')).toBeTruthy();
+    expect(await screen.findByText('Kode barang tidak boleh sama dalam satu Dokubah.')).toBeTruthy();
     expect(api.calls('POST /api/v1/dokubah')).toHaveLength(0);
   });
 

@@ -113,11 +113,11 @@ function FormEstimasi({ detail }: { detail: PenawaranDetail }) {
   // Validates and saves; returns the saved detail, or null when something is wrong.
   const simpan = async () => {
     if (form.namaClient.trim() === '' || form.namaProyek.trim() === '') {
-      setFormError('Nama client dan nama projek wajib diisi.');
+      setFormError('Klien dan proyek wajib diisi.');
       return null;
     }
     if (form.tglMulaiProduksi && form.tglSelesaiProduksi && form.tglSelesaiProduksi < form.tglMulaiProduksi) {
-      setFormError('Tgl Selesai Produksi tidak boleh lebih awal dari Tgl Mulai Produksi.');
+      setFormError('Tanggal selesai produksi tidak boleh lebih awal dari tanggal mulai produksi.');
       return null;
     }
     if (form.bahan.some((rows) => rows.some((b) => Object.values(b).some((v) => v.trim() !== '') && b.namaBahan.trim() === ''))) {
@@ -180,15 +180,15 @@ function FormEstimasi({ detail }: { detail: PenawaranDetail }) {
       <form onSubmit={handleSimpan} noValidate className="bg-white">
         <fieldset disabled={locked || busy} className="min-w-0 border-0 p-0 m-0">
         <p className="mb-4 text-sm text-gray-600">
-          No Order {saved.noOrder} · <span className="font-semibold">{STATUS_UI[saved.status]}</span>
+          No. order {saved.noOrder} · <span className="font-semibold">{STATUS_UI[saved.status]}</span>
           {published && ' · sudah dipublish, tidak bisa diubah'}
           {!published && !canUpdate && ' · Anda tidak punya izin untuk mengubah penawaran ini'}
         </p>
 
         {/* Info pekerjaan */}
         <div className={FIELD_GRID}>
-          {teks('estimasi-client', 'Nama Client', 'namaClient', 'Isi nama client')}
-          {teks('estimasi-proyek', 'Nama Projek', 'namaProyek', 'Isi nama projek')}
+          {teks('estimasi-client', 'Klien', 'namaClient', 'Isi nama klien')}
+          {teks('estimasi-proyek', 'Proyek', 'namaProyek', 'Isi nama proyek')}
           {tanggal('estimasi-tanggal', 'Tanggal', 'tanggal')}
           {teks('estimasi-pekerjaan', 'Pekerjaan', 'pekerjaan', 'Isi pekerjaan')}
           {teks('estimasi-ruangan', 'Ruangan/Lantai', 'ruangan', 'Isi ruangan / lantai')}
@@ -197,8 +197,8 @@ function FormEstimasi({ detail }: { detail: PenawaranDetail }) {
             <label htmlFor="estimasi-jumlah" className={LABEL}>Jumlah</label>
             <input id="estimasi-jumlah" {...INTEGER_INPUT} maxLength={9} value={form.jumlah} onChange={(e) => setForm((prev) => ({ ...prev, jumlah: digitsOnly(e.target.value) }))} placeholder="Isi jumlah" className={INPUT} />
           </div>
-          {tanggal('estimasi-mulai', 'Tgl Mulai Produksi', 'tglMulaiProduksi')}
-          {tanggal('estimasi-selesai', 'Tgl Selesai Produksi', 'tglSelesaiProduksi', form.tglMulaiProduksi || undefined)}
+          {tanggal('estimasi-mulai', 'Tanggal mulai produksi', 'tglMulaiProduksi')}
+          {tanggal('estimasi-selesai', 'Tanggal selesai produksi', 'tglSelesaiProduksi', form.tglMulaiProduksi || undefined)}
         </div>
 
         {/* Tabel bahan per kategori */}
@@ -207,7 +207,7 @@ function FormEstimasi({ detail }: { detail: PenawaranDetail }) {
             <thead className={LINE_THEAD}>
               <tr>
                 <th scope="col" rowSpan={2} className={`${LINE_TH} w-10`}>No</th>
-                <th scope="col" rowSpan={2} className={`${LINE_TH} min-w-48`}>Nama Bahan</th>
+                <th scope="col" rowSpan={2} className={`${LINE_TH} min-w-48`}>Nama barang</th>
                 <th scope="col" rowSpan={2} className={`${LINE_TH} min-w-24`}>Satuan</th>
                 <th scope="colgroup" colSpan={3} className={`${LINE_TH} text-center`}>Dimension</th>
                 <th scope="col" rowSpan={2} className={`${LINE_TH} min-w-24`}>Jumlah<br />Satuan</th>

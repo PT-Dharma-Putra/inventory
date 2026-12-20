@@ -158,7 +158,7 @@ export default function TambahPermintaanPembelianPPIC({ permintaan, basePath = p
     }
     const filled = tableData.filter(barisTerisi);
     if (filled.length === 0 || filled.some((row) => kolomWajib(row, isGudang).some((v) => !v) || Number(row.qty) < 1)) {
-      setError("Lengkapi semua kolom di setiap baris barang yang dipakai (QTY minimal 1).");
+      setError("Lengkapi semua kolom di setiap baris barang yang dipakai (Jumlah minimal 1).");
       return;
     }
     setError("");
@@ -254,7 +254,7 @@ export default function TambahPermintaanPembelianPPIC({ permintaan, basePath = p
               {!readOnlyPemohon && pilihHeader('jabatan', 'Jabatan', 'Jabatan', 'Pilih jabatan')}
               {!readOnlyPemohon && pilihHeader('bagian', 'Bagian / Sub bagian', 'Bagian / Sub Bagian', 'Pilih bagian / sub bagian')}
               <div>
-                <label htmlFor="pp-tanggal" className={LABEL}>Tanggal Pengajuan</label>
+                <label htmlFor="pp-tanggal" className={LABEL}>Tanggal pengajuan</label>
                 <DatePicker id="pp-tanggal" aria-label="Tanggal Pengajuan" value={header.tanggalPengajuan} onChange={(v) => setHeader({ ...header, tanggalPengajuan: v })} className="h-10 w-full" />
               </div>
             </div>

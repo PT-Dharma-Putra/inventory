@@ -24,17 +24,14 @@ const STATUS_TONE: Record<ApprovalStatus, BadgeTone> = {
   cancelled: 'gray',
 };
 
-const dividerClass = 'border-t border-gray-200 my-6';
+// Judul seksi di halaman detail permintaan: satu ukuran untuk Barang, PO, Lampiran, dan Riwayat.
+export const SECTION_TITLE = 'mt-6 mb-2 text-sm font-semibold text-gray-900';
 
-function Lampiran({ label, file }: { label: string; file?: string }) {
+function Lampiran({ label, file }: { label: string; file: string }) {
   return (
     <div className="flex items-center gap-6">
       <span className="w-32 shrink-0 text-sm text-gray-500">{label}</span>
-      {file ? (
-        <span className="px-4 py-1 rounded-full bg-slate-200 text-sm text-gray-800">{file}</span>
-      ) : (
-        <span className="text-sm text-gray-400 italic">Tidak ada lampiran</span>
-      )}
+      <span className="px-4 py-1 rounded-full bg-slate-200 text-sm text-gray-800">{file}</span>
     </div>
   );
 }
@@ -97,25 +94,25 @@ export default function PermintaanPembelianPPIC({ backPath = rekap_pembelian_pat
 
       <div>
         <DetailCard items={[
-          ['Bagian/Sub bagian', permintaan.bagian],
+          ['Bagian / sub bagian', permintaan.bagian],
           ['Nama', permintaan.nama],
           ['Jabatan', permintaan.jabatan],
-          ['Tanggal Pengajuan', formatDate(permintaan.tanggal)],
+          ['Tanggal', formatDate(permintaan.tanggal)],
         ]} />
 
         {detailBarang ? detailBarang(permintaan) : (<>
         {/* Detail barang */}
-        <h2 className="mb-2 text-sm font-semibold text-gray-900">Detail Barang</h2>
+        <h2 className={SECTION_TITLE}>Barang</h2>
         <div className="overflow-x-auto rounded-lg border border-gray-200 bg-white">
           <DataTable
             columns={[
               { key: 'no', label: 'No.', width: '56px', render: (b) => `${permintaan.barang.indexOf(b) + 1}.` },
-              { key: 'namaBarang', label: 'Nama Barang', grow: true, render: (b) => <span className="font-medium text-gray-800">{b.namaBarang}</span> },
-              { key: 'qty', label: 'QTY', align: 'right', render: (b) => formatAngka(b.qty) },
-              ...(canSeeRealisasi ? [{ key: 'realisasi', label: 'Qty Realisasi', align: 'right' as const, render: (b: (typeof permintaan.barang)[number]) => mapping ? formatAngka(mapping.lines.find((line) => line.lineIndex === permintaan.barang.indexOf(b))?.mappedQty ?? 0) : '-' }] : []),
+              { key: 'namaBarang', label: 'Nama barang', grow: true, render: (b) => <span className="font-medium text-gray-800">{b.namaBarang}</span> },
+              { key: 'qty', label: 'Jumlah', align: 'right', render: (b) => formatAngka(b.qty) },
+              ...(canSeeRealisasi ? [{ key: 'realisasi', label: 'Realisasi', align: 'right' as const, render: (b: (typeof permintaan.barang)[number]) => mapping ? formatAngka(mapping.lines.find((line) => line.lineIndex === permintaan.barang.indexOf(b))?.mappedQty ?? 0) : '-' }] : []),
               { key: 'satuan', label: 'Satuan' },
               { key: 'proyek', label: 'Proyek' },
-              { key: 'noSpk', label: 'No SPK', render: (b) => b.noSpk || '-' },
+              { key: 'noSpk', label: 'No. SPK', render: (b) => b.noSpk || '-' },
             ]}
             rows={permintaan.barang}
             rowKey={(b) => `${b.namaBarang}-${permintaan.barang.indexOf(b)}`}
@@ -127,19 +124,18 @@ export default function PermintaanPembelianPPIC({ backPath = rekap_pembelian_pat
 
         {sections?.(permintaan)}
 
-        <hr className={dividerClass} />
-
-        {/* Lampiran */}
-        <h2 className="mb-2 text-sm font-semibold text-gray-900">Lampiran</h2>
-        <div className="flex flex-col gap-2">
-          <Lampiran label="Rekap Dokubah" file={permintaan.lampiranRekapDokubah} />
-          <Lampiran label="Kartu Stok" file={permintaan.lampiranKartuStok} />
-        </div>
+        {/* Lampiran: hanya yang ada; bila kosong satu keterangan */}
+        <h2 className={SECTION_TITLE}>Lampiran</h2>
+        {permintaan.lampiranRekapDokubah || permintaan.lampiranKartuStok ? (
+          <div className="flex flex-col gap-2">
+            {permintaan.lampiranRekapDokubah && <Lampiran label="Rekap dokubah" file={permintaan.lampiranRekapDokubah} />}
+            {permintaan.lampiranKartuStok && <Lampiran label="Kartu stok" file={permintaan.lampiranKartuStok} />}
+          </div>
+        ) : <p className="text-sm text-gray-400 italic">Tidak ada lampiran</p>}
 
         {showApprovalHistory && (permintaan.riwayat?.length ?? 0) > 0 && (
           <>
-            <hr className={dividerClass} />
-            <h2 className="mb-2 text-sm font-semibold text-gray-900">Riwayat Persetujuan</h2>
+            <h2 className={SECTION_TITLE}>Riwayat persetujuan</h2>
             <div className="overflow-x-auto rounded-lg border border-gray-200 bg-white">
               <DataTable
                 columns={[

@@ -253,8 +253,8 @@ export default function LaporanBarangKeluar() {
                 <table className={cn(TABLE, 'whitespace-nowrap')}>
                     <thead className={`${STICKY_HEAD_CLASS} ${THEAD}`}>
                         <tr>
-                            <SortableTh label="SPK" sortKey="spk" sort={sort} onSort={toggle} align="left" {...at(0, TH, true)} />
-                            <th scope="col" {...at(1, cn(TH, 'text-left'), true)}>Informasi Barang</th>
+                            <SortableTh label="No. SPK" sortKey="spk" sort={sort} onSort={toggle} align="left" {...at(0, TH, true)} />
+                            <th scope="col" {...at(1, cn(TH, 'text-left'), true)}>Informasi barang</th>
                             <SortableTh label="Tujuan / Penerima" sortKey="clientName" sort={sort} onSort={toggle} align="left" {...at(2, TH, true)} />
                             <SortableTh label="Tanggal" sortKey="date" sort={sort} onSort={toggle} align="left" {...at(3, TH, true)} />
                             <th scope="col" {...at(4, cn(TH, 'text-right'), true)}>Jumlah</th>
@@ -353,13 +353,13 @@ export default function LaporanBarangKeluar() {
                 >
                     <InfoPembatalan row={selectedDetail} />
                     <div className="text-sm">
-                        <DetailRow label="SPK">
+                        <DetailRow label="No. SPK">
                             <span className="font-mono font-bold text-blue-600">{selectedDetail.spk}</span>
                         </DetailRow>
                         <DetailRow label="Tanggal">
                             <span className="font-medium text-gray-800">{formatDate(selectedDetail.date)}</span>
                         </DetailRow>
-                        <DetailRow label="Client / Item">
+                        <DetailRow label="Klien / proyek">
                             <span className="font-medium text-gray-800">{selectedDetail.clientName} / {selectedDetail.itemName}</span>
                         </DetailRow>
                         <DetailRow label="Tujuan / Penerima">

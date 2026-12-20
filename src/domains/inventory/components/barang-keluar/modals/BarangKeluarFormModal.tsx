@@ -84,7 +84,7 @@ function Kerangka({
         <fieldset disabled={saving} className="min-w-0 border-0 p-0 m-0">
           <div>{atas}</div>
           <div className="pb-4">{tengah}</div>
-          <div className="border-t border-gray-200 pt-4">{bawah}</div>
+          <div className="border-t border-gray-200 pt-4 max-md:sticky max-md:bottom-0 max-md:z-10 max-md:bg-white max-md:pb-1">{bawah}</div>
         </fieldset>
       </form>
     </Modal>
@@ -117,7 +117,7 @@ function PilihNamaItemSpk({
         options={options}
         placeholder="Pilih Item"
         emptyText={emptyText}
-        aria-label="Nama Item"
+        aria-label="Proyek"
         className={className}
       />
       {produk && (
@@ -196,14 +196,14 @@ function TambahBody({ f, itemSearch, onBack, requestMode = false }: TambahProps)
               </div>
             ) : (
               <div className="min-w-0">
-                <span className={labelClass}>Client</span>
+                <span className={labelClass}>Klien</span>
                 <SearchableSelect
                   value={form.client}
                   onChange={f.pilihClient}
                   onSearch={f.clientSearch.onSearch}
                   options={f.clientPilihan}
                   placeholder="Pilih client"
-                  aria-label="Client"
+                  aria-label="Klien"
                   className={selectClass}
                 />
               </div>
@@ -234,7 +234,7 @@ function TambahBody({ f, itemSearch, onBack, requestMode = false }: TambahProps)
                 htmlFor={modeKeluar === "stok" ? "form-bk-nama-item" : undefined}
                 className={labelClass}
               >
-                Nama Item
+                Proyek
               </label>
               <div className="min-w-0">
                 {modeKeluar === "stok" ? (
@@ -283,6 +283,7 @@ function TambahBody({ f, itemSearch, onBack, requestMode = false }: TambahProps)
         <BarisBarangKeluarTable
           baris={form.baris}
           flashItemId={scan.flash?.itemId}
+          flashN={scan.flash?.n}
           itemSearch={itemSearch}
           pilihanMaterial={f.pilihanMaterial}
           onPilihMaterial={f.pilihMaterial}
@@ -303,12 +304,12 @@ function TambahBody({ f, itemSearch, onBack, requestMode = false }: TambahProps)
           )}
 
           <div className="flex flex-wrap items-center justify-between gap-4">
-            <WaktuSekarang />
-            <div className="ml-auto flex flex-wrap items-center gap-3">
-              <button type="submit" name="aksi" value="simpan" disabled={saving || scan.pendingScans > 0} className={buttonVariants({ variant: 'outline' })}>
+            <div className="max-md:hidden"><WaktuSekarang /></div>
+            <div className="ml-auto flex flex-wrap items-center gap-3 max-md:w-full max-md:*:flex-auto">
+              <button type="submit" name="aksi" value="simpan" disabled={saving || scan.pendingScans > 0} className={buttonVariants({ variant: 'outline' }) + ' max-md:h-11'}>
                 {saving ? "Menyimpan..." : "Simpan"}
               </button>
-              <button type="submit" name="aksi" value="cetak" disabled={saving || scan.pendingScans > 0} className={buttonVariants({ variant: 'default' })}>
+              <button type="submit" name="aksi" value="cetak" disabled={saving || scan.pendingScans > 0} className={buttonVariants({ variant: 'default' }) + ' max-md:h-11'}>
                 <Printer className="w-4 h-4" />
                 Simpan + Cetak
               </button>
@@ -364,7 +365,7 @@ function EditBody({ edit, itemSearch }: EditProps) {
             </div>
             <div>
               <label htmlFor="edit-bk-client" className={labelClass}>
-                Nama Client
+                Klien
               </label>
               <input
                 id="edit-bk-client"
@@ -409,7 +410,7 @@ function EditBody({ edit, itemSearch }: EditProps) {
             <div className="col-span-full">
               {edit.pakaiPilihanProduk ? (
                 <>
-                  <span className={labelClass}>Nama Item</span>
+                  <span className={labelClass}>Proyek</span>
                   <PilihNamaItemSpk
                     value={editForm.trackingItemId !== undefined ? String(editForm.trackingItemId) : ""}
                     onChange={edit.pilihProduk}
@@ -426,7 +427,7 @@ function EditBody({ edit, itemSearch }: EditProps) {
               ) : (
                 <>
                   <label htmlFor="edit-bk-item" className={labelClass}>
-                    Nama Item/Projek
+                    Proyek
                   </label>
                   <input
                     id="edit-bk-item"
@@ -437,7 +438,7 @@ function EditBody({ edit, itemSearch }: EditProps) {
                     className={fieldClass}
                   />
                   {edit.detailGagal && (
-                    <p className="mt-1 text-xs text-red-600">Gagal memuat produk dari tracking. Nama Item diisi manual.</p>
+                    <p className="mt-1 text-xs text-red-600">Gagal memuat produk dari tracking. Proyek diisi manual.</p>
                   )}
                 </>
               )}
@@ -461,7 +462,7 @@ function EditBody({ edit, itemSearch }: EditProps) {
                   </Button>
                 )}
                 <div>
-                  <span className={labelClass}>Nama Barang {index + 1}</span>
+                  <span className={labelClass}>Nama barang {index + 1}</span>
                   <SearchableSelect
                     value={line.itemId}
                     onChange={(itemId) => {
@@ -480,14 +481,14 @@ function EditBody({ edit, itemSearch }: EditProps) {
                       ...items.map((item) => ({ value: String(item.id), label: item.name })),
                     ]}
                     placeholder="Pilih barang"
-                    aria-label={utama ? "Nama Barang" : `Nama Barang ${index + 1}`}
+                    aria-label={utama ? "Nama barang" : `Nama barang ${index + 1}`}
                     className={`${fieldClass} cursor-pointer`}
                   />
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div>
                     <label htmlFor={`edit-bk-kode-${index}`} className={labelClass}>
-                      Kode Barang
+                      Kode barang
                     </label>
                     <input
                       id={`edit-bk-kode-${index}`}
@@ -522,7 +523,7 @@ function EditBody({ edit, itemSearch }: EditProps) {
                 strokeWidth={2.2}
               />
               <span className="text-sm">
-                Tanggal, SPK, nama client, dan nama item/projek berlaku
+                Tanggal, SPK, klien, dan proyek berlaku
                 untuk semua barang di transaksi {editTarget.trx.id}. Barang yang dihapus dikembalikan ke stok saat disimpan.
               </span>
             </div>
@@ -542,11 +543,11 @@ function EditBody({ edit, itemSearch }: EditProps) {
               Batal
             </Button>
 
-            <button type="submit" name="aksi" value="simpan" disabled={editSaving} className={buttonVariants({ variant: 'outline' }) + ' flex items-center justify-center min-w-[100px]'}>
+            <button type="submit" name="aksi" value="simpan" disabled={editSaving} className={buttonVariants({ variant: 'outline' }) + ' flex items-center justify-center min-w-[100px] max-md:h-11'}>
               {editSaving ? "Menyimpan..." : "Simpan"}
             </button>
 
-            <button type="submit" name="aksi" value="cetak" disabled={editSaving} className={buttonVariants({ variant: 'default' }) + ' flex items-center justify-center min-w-[140px]'}>
+            <button type="submit" name="aksi" value="cetak" disabled={editSaving} className={buttonVariants({ variant: 'default' }) + ' flex items-center justify-center min-w-[140px] max-md:h-11'}>
               Simpan + Cetak
             </button>
           </div>

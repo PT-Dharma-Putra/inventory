@@ -23,12 +23,12 @@ const pilihPo = (label: RegExp) => {
 describe('No SPK pada form Barang Masuk', () => {
   it('muncul setelah PO dipilih, tanpa duplikat, dan ikut berganti dengan PO', () => {
     render(<FormBarangMasukModal onClose={() => {}} onSave={async () => {}} />);
-    expect(screen.queryByText('No SPK')).toBeNull();
+    expect(screen.queryByText('No. SPK')).toBeNull();
 
     pilihPo(/PO-1/);
-    expect(screen.getByText('No SPK').nextElementSibling?.textContent).toBe('SPK-1, SPK-2');
+    expect(screen.getByText('No. SPK').nextElementSibling?.textContent).toBe('SPK-1, SPK-2');
 
     pilihPo(/PO-2/);
-    expect(screen.getByText('No SPK').nextElementSibling?.textContent).toBe('-');
+    expect(screen.getByText('No. SPK').nextElementSibling?.textContent).toBe('-');
   });
 });

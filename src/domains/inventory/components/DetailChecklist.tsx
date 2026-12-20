@@ -185,7 +185,7 @@ function ChecklistForm({ detail }: { detail: ChecklistDokubahDetail }) {
     e.preventDefault();
     if (saving) return;
     if (form.tglMulai && form.tglSelesai && form.tglSelesai < form.tglMulai) {
-      setFormError("Tgl Selesai Produksi tidak boleh lebih awal dari Tgl Mulai Produksi.");
+      setFormError("Tanggal selesai produksi tidak boleh lebih awal dari tanggal mulai produksi.");
       return;
     }
     setFormError("");
@@ -222,22 +222,22 @@ function ChecklistForm({ detail }: { detail: ChecklistDokubahDetail }) {
 
         {/* Info pekerjaan */}
         <div className={FIELD_GRID}>
-            <Field id="cl-kepala" label="Kepala Group Tukang">
+            <Field id="cl-kepala" label="Kepala group tukang">
               <input id="cl-kepala" type="text" value={form.kepalaGroup} onChange={(e) => setField("kepalaGroup")(e.target.value)} className={fieldClass} />
             </Field>
-            <Field id="cl-item" label="Item/Proyek">
+            <Field id="cl-item" label="Proyek">
               <input id="cl-item" type="text" value={form.item} onChange={(e) => setField("item")(e.target.value)} className={fieldClass} />
             </Field>
-            <Field id="cl-client" label="Nama Client">
+            <Field id="cl-client" label="Klien">
               <input id="cl-client" type="text" value={form.client} onChange={(e) => setField("client")(e.target.value)} className={fieldClass} />
             </Field>
             <Field id="cl-spk" label="No. SPK">
               <input id="cl-spk" type="text" value={form.noSpk} onChange={(e) => setField("noSpk")(e.target.value)} className={fieldClass} />
             </Field>
-            <Field id="cl-mulai" label="Tgl Mulai Produksi">
+            <Field id="cl-mulai" label="Tanggal mulai produksi">
               <DateInput id="cl-mulai" value={form.tglMulai} onChange={setField("tglMulai")} placeholder="Isi tanggal" />
             </Field>
-            <Field id="cl-selesai" label="Tgl Selesai Produksi">
+            <Field id="cl-selesai" label="Tanggal selesai produksi">
               <DateInput id="cl-selesai" value={form.tglSelesai} onChange={setField("tglSelesai")} placeholder="Isi tanggal" min={form.tglMulai || undefined} />
             </Field>
         </div>
@@ -249,7 +249,7 @@ function ChecklistForm({ detail }: { detail: ChecklistDokubahDetail }) {
               <thead className={LINE_THEAD}>
                 <tr>
                   <th scope="col" className={`${headCellClass} w-12`}>No</th>
-                  <th scope="col" className={`${headCellClass} min-w-48`}>Material</th>
+                  <th scope="col" className={`${headCellClass} min-w-48`}>Nama barang</th>
                   <th scope="col" className={`${headCellClass} min-w-28`}>Dokubah</th>
                   <th scope="colgroup" colSpan={form.kolom.length} className={`${headCellClass} min-w-[400px]`}>
                     <div className="flex items-center justify-center gap-2">

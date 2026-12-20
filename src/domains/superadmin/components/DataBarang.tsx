@@ -1,5 +1,6 @@
 "use client";
 
+import { useSavedRow } from '@/shared/hooks/useSavedRow';
 import { ItemPhotoPanel } from '@/domains/inventory/components/ItemPhoto';
 import StockNotificationDetail from '@/domains/inventory/components/data-barang/StockNotificationDetail';
 
@@ -20,6 +21,7 @@ import ImportBarangMapping from './ImportBarangMapping';
 const BulkPhotoModal = dynamic(() => import('@/domains/inventory/components/BulkPhotoModal'), { ssr: false });
 import BarangFilterPanel, { countActiveFilters } from '@/domains/inventory/components/BarangFilterPanel';
 import EditModeBar, { useBatchEdit } from '@/shared/components/EditModeBar';
+import { useUnsavedChanges } from '@/shared/hooks/useUnsavedChanges';
 import { kodeKategoriNotice, type CodeChange } from '@/domains/inventory/item-code-notice';
 import { ITEM_PRESETS, useDataBarang, useItemDetail } from '@/domains/inventory/components/data-barang/useDataBarang';
 import DataBarangTable, { type BarangColumn, HargaCell, KategoriBadge, StokCell } from '@/domains/inventory/components/data-barang/DataBarangTable';
@@ -62,6 +64,7 @@ export default function DataBarangGudang() {
   // Pilihan baris dipakai Edit Supplier dan Pasang Foto Massal.
   const canSelect = canUploadPhoto || canAssignSupplier;
   const edit = useBatchEdit();
+  useUnsavedChanges(edit.dirty > 0); // edit massal bertahan antar halaman/filter; yang hilang hanya saat meninggalkan layar
   const seen = useRef(new Map<number, ItemListRow>()); // semua baris yang pernah tampil, untuk menyimpan perubahan dari halaman lain
   const d = useDataBarang();
   const { dataBarang, total, selected, setSelected, clearSelection, toggleRow, toggleAll, allSelected, reload, loaded, locations, suppliers, categories, units, locationCode, debouncedSearch, filters } = d;
@@ -100,6 +103,7 @@ export default function DataBarangGudang() {
   const [stockSaving, setStockSaving] = useState(false);
   const [stockError, setStockError] = useState("");
 
+  const saved = useSavedRow();
   const [bulkOpen, setBulkOpen] = useState(false);
   const [bulkUploaded, setBulkUploaded] = useState(false); // centangan dikosongkan hanya bila sudah ada upload
   useEffect(() => {
@@ -110,6 +114,7 @@ export default function DataBarangGudang() {
   // Kode dari BE dibandingkan dengan kode sebelum simpan untuk notifikasi perubahan kategori.
   const simpanSemua = () => {
     const codeChanges: CodeChange[] = [];
+    const savedIds: number[] = [];
     edit.save(async (id, patch) => {
       const before = seen.current.get(id);
       if (!before) return;
@@ -129,8 +134,10 @@ export default function DataBarangGudang() {
       if ('locationId' in patch && patch.locationId) {
         await assignItemLocation(id, { locationId: Number(patch.locationId) });
       }
+      savedIds.push(id);
     }, () => {
       reload();
+      if (savedIds.length) saved.flash(savedIds);
       const note = kodeKategoriNotice(codeChanges);
       if (note) setImportNote(note);
     });
@@ -250,7 +257,7 @@ export default function DataBarangGudang() {
   const setF = (item: ItemListRow, key: string, original: string) => (e: ChangeEvent<HTMLInputElement>) => edit.set(item.id, key, e.target.value, original);
 
   const columns: BarangColumn[] = [
-    { label: 'Nama Barang', sortKey: 'name', width: 260, cell: (item) => (
+    { label: 'Nama barang', sortKey: 'name', width: 260, cell: (item) => (
       <div className="flex flex-col">
         {edit.editing && canUpdate ? (
           <input aria-label={`Nama ${item.name}`} className={cellInput} maxLength={191} value={edit.value(item.id, 'name', item.name)} onChange={setF(item, 'name', item.name)} />
@@ -260,9 +267,9 @@ export default function DataBarangGudang() {
         {edit.errors[item.id] && <span className="text-xs text-red-600 mt-0.5 whitespace-normal">{edit.errors[item.id]}</span>}
       </div>
     ) },
-    { label: 'Kode Barang', tdClassName: 'px-6 py-4 font-mono text-xs text-gray-500', cell: (item) => item.code ?? '-' },
+    { label: 'Kode barang', tdClassName: 'px-6 py-4 font-mono text-xs text-gray-500', cell: (item) => item.code ?? '-' },
     { label: 'Stok', sortKey: 'stock', cell: (item) => <StokCell stock={item.stock} /> },
-    { label: 'Stok Minimum', cell: (item) => <StokMinimumCell item={item} onSaved={reload} /> },
+    { label: 'Stok minimum', cell: (item) => <StokMinimumCell item={item} onSaved={reload} /> },
     { label: 'Satuan', tdClassName: 'px-6 py-4 text-gray-600', cell: (item) => item.unit },
     { label: 'Kategori', sortKey: 'category', cell: (item) => (
       edit.editing && canUpdate ? (
@@ -272,12 +279,12 @@ export default function DataBarangGudang() {
         <KategoriBadge category={item.category} />
       )
     ) },
-    { label: 'Harga Terbaru', sortKey: 'price', align: 'right', tdClassName: 'px-6 py-4 text-right text-gray-700', cell: (item) => (
+    { label: 'Harga terbaru', sortKey: 'price', align: 'right', tdClassName: 'px-6 py-4 text-right text-gray-700', cell: (item) => (
       edit.editing && canSetPrice ? (
         <input aria-label={`Harga ${item.name}`} inputMode="numeric" className={`${cellInput} min-w-24 text-right`} maxLength={9} value={edit.value(item.id, 'price', String(item.price))} onChange={(e) => edit.set(item.id, 'price', e.target.value.replace(/\D/g, ''), String(item.price))} />
       ) : <HargaCell price={item.price} updatedAt={item.priceUpdatedAt} currency />
     ) },
-    { label: 'Nilai Stok', align: 'right', tdClassName: 'px-6 py-4 text-right text-gray-700', cell: (item) => <span>{item.stockValue == null ? '-' : rupiah.format(item.stockValue)}</span> },
+    { label: 'Nilai stok', align: 'right', tdClassName: 'px-6 py-4 text-right text-gray-700', cell: (item) => <span>{item.stockValue == null ? '-' : rupiah.format(item.stockValue)}</span> },
     // Lokasi: dipilih langsung di barisnya
     { label: 'Lokasi', sortKey: 'locationCode', cell: (item) => (
       edit.editing && canAssign ? (
@@ -418,7 +425,7 @@ export default function DataBarangGudang() {
           } : undefined}
           // Mode edit memakai kolom isian; klik baris membuka panel hanya di luar mode edit.
           onRowClick={edit.editing ? undefined : (item) => setDetailId(item.id)}
-          rowClassName={(item) => `${edit.isDirty(item.id) ? 'bg-amber-50 [--pin-bg:#fffbeb]' : item.id === detailId ? PIN_TINT : PIN_HOVER} transition-colors group${edit.editing ? '' : ' cursor-pointer'}`}
+          rowClassName={(item) => `${saved.rowClass(item.id) ?? ''} ${edit.isDirty(item.id) ? 'bg-amber-50 [--pin-bg:#fffbeb]' : item.id === detailId ? PIN_TINT : PIN_HOVER} transition-colors group${edit.editing ? '' : ' cursor-pointer'}`}
           pinLeft={(canSelect ? 1 : 0) + 2}
           bottomReserve={40}
           tbodyClassName="divide-y divide-gray-50"
@@ -450,7 +457,7 @@ export default function DataBarangGudang() {
               )}
               {canView && (
                 <Button type="button" size="sm" onClick={() => router.push(`/dashboard/superadmin/master/data-barang/${detailItem.id}`)}>
-                  Lihat detail lengkap
+                  Buka halaman detail
                 </Button>
               )}
             </div>

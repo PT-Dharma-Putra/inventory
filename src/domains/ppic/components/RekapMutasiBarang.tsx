@@ -4,6 +4,7 @@ import DatePicker from '@/shared/components/DatePicker';
 import { monthStart, todayIso } from '@/domains/inventory/date';
 import { usePageSize } from '@/shared/lib/use-page-size';
 import { PIN_TINT, pin, rowOpen, TABLE, TD, TD_EMPTY, TH, THEAD, TR } from '@/shared/components/table-styles';
+import StatCard from '@/shared/components/StatCard';
 import ListToolbar from '@/shared/components/ListToolbar';
 import SortableTh, { useSort } from '@/shared/components/SortableTh';
 import { useDebouncedValue } from '@/shared/lib/use-debounced-value';
@@ -198,11 +199,6 @@ export default function RekapMutasiBarang() {
     }
   };
 
-  const SUMMARY: [string, string][] = [
-    ['Total Transaksi Mutasi', `${formatAngka(totalTransaksi)} Transaksi`],
-    ['Total Barang Masuk', `+ ${formatAngka(totalMasuk)} Unit`],
-    ['Total Barang Keluar', `− ${formatAngka(totalKeluar)} Unit`],
-  ];
   const WIDTHS = [44, 170, 200, 130, 260, 90, 120];
   const at = (n: number, cls = '', head = false) => {
     const p = pin(WIDTHS, n, 2, 0, head);
@@ -212,7 +208,7 @@ export default function RekapMutasiBarang() {
   const nFilter = [filterTipe, filterLokasi, periodeAwal, periodeAkhir].filter(Boolean).length;
 
   return (
-    <div className="list-card">
+    <div className="flex flex-col">
       <PageTitle
         title="Mutasi barang"
         actions={<>
@@ -221,14 +217,13 @@ export default function RekapMutasiBarang() {
         </>}
       />
 
-      <dl className="grid grid-cols-1 md:grid-cols-3 gap-px bg-gray-100 border-b border-gray-100">
-        {SUMMARY.map(([label, value]) => (
-          <div key={label} className="bg-white px-4 py-3">
-            <dt className="text-sm text-gray-500">{label}</dt>
-            <dd className="text-base font-bold text-gray-900">{value}</dd>
-          </div>
-        ))}
-      </dl>
+      <div className="mb-(--section-gap) grid grid-cols-1 gap-(--section-gap) sm:grid-cols-2 lg:grid-cols-3">
+        <StatCard label="Mutasi" value={result ? formatAngka(totalTransaksi) : undefined} hint="Transaksi" error={error ?? undefined} />
+        <StatCard label="Masuk" value={result ? `+ ${formatAngka(totalMasuk)}` : undefined} hint="Unit" error={error ?? undefined} />
+        <StatCard label="Keluar" value={result ? `− ${formatAngka(totalKeluar)}` : undefined} hint="Unit" error={error ?? undefined} />
+      </div>
+
+      <div className="list-card">
 
       <ListToolbar
         searchValue={searchQuery}
@@ -242,9 +237,9 @@ export default function RekapMutasiBarang() {
 
       {showFilter && (
         <div className="flex flex-wrap items-end gap-4 px-4 py-3 border-b border-gray-100">
-          <FilterRow id="mutasi-tipe" label="Tipe Mutasi">
+          <FilterRow id="mutasi-tipe" label="Tipe mutasi">
             <SelectField
-              aria-label="Tipe Mutasi"
+              aria-label="Tipe mutasi"
               className="w-full"
               value={filterTipe}
               onValueChange={(v) => setFilterTipe(v as TipeMutasi | '')}
@@ -257,13 +252,13 @@ export default function RekapMutasiBarang() {
               className="w-full"
               value={filterLokasi}
               onValueChange={setFilterLokasi}
-              options={[{ value: '', label: 'Semua Lokasi' }, ...lokasiOptions.map((l) => ({ value: l, label: l }))]}
+              options={[{ value: '', label: 'Semua lokasi' }, ...lokasiOptions.map((l) => ({ value: l, label: l }))]}
             />
           </FilterRow>
-          <FilterRow id="mutasi-awal" label="Periode Awal">
+          <FilterRow id="mutasi-awal" label="Periode awal">
             <DateInput id="mutasi-awal" value={periodeAwal} onChange={setPeriodeAwal} max={periodeAkhir || undefined} />
           </FilterRow>
-          <FilterRow id="mutasi-akhir" label="Periode Akhir">
+          <FilterRow id="mutasi-akhir" label="Periode akhir">
             <DateInput id="mutasi-akhir" value={periodeAkhir} onChange={setPeriodeAkhir} min={periodeAwal || undefined} />
           </FilterRow>
         </div>
@@ -283,12 +278,12 @@ export default function RekapMutasiBarang() {
                   className={checkboxClass}
                 />
               </th>
-              <SortableTh label="Tanggal & Jam" sortKey="tanggal" sort={sort} onSort={toggle} {...at(1, TH, true)} />
-              <SortableTh label="No. Referensi SPK" sortKey="noReferensiSpk" sort={sort} onSort={toggle} {...at(2, TH, true)} />
-              <SortableTh label="Kode Barang" sortKey="kodeBarang" sort={sort} onSort={toggle} {...at(3, TH, true)} />
-              <SortableTh label="Nama Item" sortKey="namaItem" sort={sort} onSort={toggle} {...at(4, TH, true)} />
+              <SortableTh label="Tanggal" sortKey="tanggal" sort={sort} onSort={toggle} {...at(1, TH, true)} />
+              <SortableTh label="No. referensi SPK" sortKey="noReferensiSpk" sort={sort} onSort={toggle} {...at(2, TH, true)} />
+              <SortableTh label="Kode barang" sortKey="kodeBarang" sort={sort} onSort={toggle} {...at(3, TH, true)} />
+              <SortableTh label="Nama barang" sortKey="namaItem" sort={sort} onSort={toggle} {...at(4, TH, true)} />
               <SortableTh label="Tipe" sortKey="tipe" sort={sort} onSort={toggle} {...at(5, TH, true)} />
-              <SortableTh label="Qty Mutasi" sortKey="qty" sort={sort} onSort={toggle} align="right" {...at(6, cn(TH, 'text-right'), true)} />
+              <SortableTh label="Jumlah mutasi" sortKey="qty" sort={sort} onSort={toggle} align="right" {...at(6, cn(TH, 'text-right'), true)} />
             </tr>
           </thead>
           <tbody className="text-gray-600">
@@ -340,16 +335,17 @@ export default function RekapMutasiBarang() {
           onNext={next ? () => detail.setDetail(next.id) : undefined}
         >
           <DetailFields items={[
-            ['Tanggal & jam', formatTanggalJam(detailRow.tanggal)],
+            ['Tanggal', formatTanggalJam(detailRow.tanggal)],
             ['Tipe', detailRow.tipe],
             ['No. referensi SPK', detailRow.noReferensiSpk],
             ['Kode barang', detailRow.kodeBarang],
-            ['Nama item', detailRow.namaItem],
+            ['Nama barang', detailRow.namaItem],
             ['Lokasi', detailRow.lokasi],
-            ['Qty mutasi', `${detailRow.tipe === 'Masuk' ? '+' : '−'} ${formatAngka(detailRow.qty)}`],
+            ['Jumlah mutasi', `${detailRow.tipe === 'Masuk' ? '+' : '−'} ${formatAngka(detailRow.qty)}`],
           ]} />
         </DetailSheet>
       )}
+      </div>
     </div>
   );
 }

@@ -12,7 +12,6 @@ import { useSort } from '@/shared/components/SortableTh';
 import { ExportExcellButton } from '@/shared/components/Tombol';
 import { exportToExcel } from '@/shared/lib/export-excel';
 import DataTable from '@/shared/components/DataTable';
-import { buttonVariants } from '@/components/ui/button';
 import { FilterToggle } from '@/domains/inventory/components/data-barang/DataBarangToolbar';
 import DateFilter from '@/shared/components/DateFilter';
 import { toDateRange } from '@/domains/inventory/date';
@@ -206,7 +205,7 @@ export function RekapPembelianReport({
             loading={loading}
             empty={error ? <span className="text-red-500">{error}</span> : 'Data tidak ditemukan.'}
             columns={[
-              { key: 'tanggal', label: 'Tanggal', sortKey: 'date', width: '130px', className: 'font-medium text-gray-800', render: (item) => formatDate(item.tanggal) },
+              { key: 'tanggal', label: 'Tanggal', sortKey: 'date', width: '130px', className: 'font-medium', render: (item) => <Link href={lihatPath(item.id)} className="text-primary hover:underline">{formatDate(item.tanggal)}</Link> },
               ...(splitRequestColumns ? [{ key: 'bagian', label: 'Divisi Pengajuan', width: '12%', className: 'whitespace-normal break-words', render: (item: PermintaanRow) => item.bagian.trim() || '-' }] : []),
               { key: 'detail', label: splitRequestColumns ? 'Detail Barang' : 'Permintaan', width: splitRequestColumns ? '24%' : '26%', className: 'whitespace-normal break-words', render: (item) => splitRequestColumns ? <>
                 <p className="mb-1 text-xs text-gray-500">{item.barang.length} barang</p>
@@ -218,9 +217,6 @@ export function RekapPembelianReport({
                 const status = kedatangan(kedatanganMap?.get(item.id));
                 return <StatusBadge tone={status.tone}>{status.label}</StatusBadge>;
               } }] : []),
-              { key: 'aksi', label: 'Aksi', width: '170px', align: 'center', render: (item) => (
-                <Link href={lihatPath(item.id)} className={buttonVariants({ size: 'xs' })}>Lihat Permintaan</Link>
-              ) },
             ]}
           />
         </div>

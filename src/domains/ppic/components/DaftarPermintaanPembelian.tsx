@@ -63,7 +63,7 @@ const projectNames = (req: ApprovalRequest) => [...new Set((req.payload?.items ?
 const renderBarang = (req: ApprovalRequest, barang: NonNullable<NonNullable<ApprovalRequest['payload']>['items']>[number]) => (
   <>
     {`${barang.namaBarang || '-'} — ${barang.qty ?? '-'} ${barang.satuan || '-'}`}
-    {projectNames(req).length > 1 && <p className="text-xs text-gray-500">Proyek / Client: {barang.proyek?.trim() || '-'}</p>}
+    {projectNames(req).length > 1 && <p className="text-xs text-gray-500">Proyek / klien: {barang.proyek?.trim() || '-'}</p>}
     {barang.noSpk && <p className="text-xs text-gray-500">No. SPK: {barang.noSpk}</p>}
     {barang.keterangan && <p className="text-xs text-gray-500">{barang.keterangan}</p>}
   </>
@@ -186,10 +186,10 @@ export function DaftarPermintaanPembelian({ basePath = permintaan_pembelian_path
     ['Bagian', d.payload?.bagian ?? d.requester?.department ?? '-'],
     ['Nama', d.payload?.namaPemohon ?? d.requester?.name ?? '-'],
     ['Jabatan', d.payload?.jabatan ?? d.requester?.position ?? '-'],
-    ['Tanggal Pengajuan', formatDate(d.payload?.tanggalPengajuan ?? d.createdAt)],
+    ['Tanggal pengajuan', formatDate(d.payload?.tanggalPengajuan ?? d.createdAt)],
     ['Status', STATUS_LABEL[d.status === 'pending' && d.currentStepOrder === PURCHASING_STEP ? 'approved' : statusTampilanPermintaan(d.status, d.payload?.bagian ?? d.requester?.department ?? undefined)].label],
     ['Periode', d.payload?.periode || '-'],
-    ['Status Pembelian', purchaseLabel(d)],
+    ['Status pembelian', purchaseLabel(d)],
   ];
 
   return (
@@ -241,16 +241,16 @@ export function DaftarPermintaanPembelian({ basePath = permintaan_pembelian_path
           rowClassName={(item) => item.id === detailId ? 'bg-primary-tint [--pin-bg:var(--primary-tint)] shadow-[inset_3px_0_0_var(--primary)]' : undefined}
           columns={[
             { key: 'tanggal', label: 'Tanggal', sortKey: 'date', width: '120px', className: 'whitespace-nowrap font-medium text-gray-800', render: (item) => formatDate(item.payload?.tanggalPengajuan ?? item.createdAt) },
-            { key: 'bagian', label: 'Bagian / Sub Bagian', width: '160px', className: 'whitespace-normal wrap-break-word', render: (item) => item.payload?.bagian?.trim() || '-' },
+            { key: 'bagian', label: 'Bagian / sub bagian', width: '160px', className: 'whitespace-normal wrap-break-word', render: (item) => item.payload?.bagian?.trim() || '-' },
             { key: 'pemohon', label: 'Nama Pengaju', width: '150px', className: 'whitespace-normal wrap-break-word', render: (item) => item.payload?.namaPemohon?.trim() || '-' },
-            { key: 'proyek', label: 'Proyek / Client', width: '180px', className: 'whitespace-normal wrap-break-word', render: (item) => projectNames(item).length ? <ul className="space-y-1">{projectNames(item).map((name) => <li key={name}>{name}</li>)}</ul> : '-' },
-            { key: 'rincian', label: 'Rincian Permintaan', width: '300px', className: 'whitespace-normal wrap-break-word', render: (item) => (
+            { key: 'proyek', label: 'Proyek / klien', width: '180px', className: 'whitespace-normal wrap-break-word', render: (item) => projectNames(item).length ? <ul className="space-y-1">{projectNames(item).map((name) => <li key={name}>{name}</li>)}</ul> : '-' },
+            { key: 'rincian', label: 'Rincian permintaan', width: '300px', className: 'whitespace-normal wrap-break-word', render: (item) => (
               <div data-row-click-ignore>
                 <p className="mb-2 text-xs text-gray-500">{item.payload?.items?.length ?? 0} barang</p>
                 <ListRingkas items={(item.payload?.items ?? []).map((barang) => renderBarang(item, barang))} />
               </div>
             ) },
-            { key: 'status', label: 'Status Permintaan', sortKey: 'status', width: '150px', render: (item) => <StatusBadge tone={statusPermintaan(item).tone}>{statusPermintaan(item).label}</StatusBadge> },
+            { key: 'status', label: 'Status permintaan', sortKey: 'status', width: '150px', render: (item) => <StatusBadge tone={statusPermintaan(item).tone}>{statusPermintaan(item).label}</StatusBadge> },
             { key: 'aksi', label: 'Aksi', width: '72px', align: 'center', render: (item) => (
               <div className="flex justify-center">
                 <BatalkanPermintaan id={item.id} onDone={reload} renderTrigger={(openCancel) => (
@@ -299,21 +299,21 @@ export function DaftarPermintaanPembelian({ basePath = permintaan_pembelian_path
               </div>
             )}
           </dl>
-          {isGudang && poError && <p role="alert" className="mb-3 text-sm text-red-600">{poError} <button type="button" onClick={reloadPo} className="font-semibold underline">Coba lagi muat Qty Beli</button></p>}
-          {isGudang && !canViewPo && <p className="mb-3 text-sm text-gray-500">Qty Beli tidak tersedia karena akun tidak memiliki izin melihat PO.</p>}
+          {isGudang && poError && <p role="alert" className="mb-3 text-sm text-red-600">{poError} <button type="button" onClick={reloadPo} className="font-semibold underline">Coba lagi muat Jumlah beli</button></p>}
+          {isGudang && !canViewPo && <p className="mb-3 text-sm text-gray-500">Jumlah beli tidak tersedia karena akun tidak memiliki izin melihat PO.</p>}
           <div className="overflow-x-auto border border-gray-200 rounded-lg">
             <DataTable
               columns={[
+                { key: 'namaBarang', label: 'Nama barang', grow: true, className: 'font-medium text-gray-800' },
                 { key: 'tanggal', label: 'Tanggal', render: (it) => it.tanggal ? formatDate(it.tanggal) : '-' },
                 { key: 'supplier', label: 'Supplier', render: (it) => it.supplier || '-' },
-                { key: 'namaBarang', label: 'Nama Barang', grow: true, className: 'font-medium text-gray-800' },
-                { key: 'qty', label: 'QTY', align: 'center' },
-                ...(isGudang ? [{ key: 'qtyBeli', label: 'Qty Beli', align: 'center' as const, render: (it: PurchaseRequestItem) => !canViewPo || poError ? 'Tidak tersedia' : poLoading ? 'Memuat...' : qtyBeli.get((detail.payload?.items ?? []).indexOf(it)) ?? '-' }] : []),
-                { key: 'satuan', label: 'Satuan', align: 'center' },
                 { key: 'proyek', label: 'Proyek' },
-                { key: 'noSpk', label: 'No SPK', render: (it) => it.noSpk || '-' },
+                { key: 'noSpk', label: 'No. SPK', render: (it) => it.noSpk || '-' },
+                { key: 'qty', label: 'Jumlah', align: 'center' },
+                ...(isGudang ? [{ key: 'qtyBeli', label: 'Jumlah beli', align: 'center' as const, render: (it: PurchaseRequestItem) => !canViewPo || poError ? 'Tidak tersedia' : poLoading ? 'Memuat...' : qtyBeli.get((detail.payload?.items ?? []).indexOf(it)) ?? '-' }] : []),
+                { key: 'satuan', label: 'Satuan', align: 'center' },
+                { key: 'deadline', label: 'Tanggal kirim', render: (it) => it.deadlineTanggal ? formatDate(it.deadlineTanggal) : '-' },
                 { key: 'keterangan', label: 'Keterangan', render: (it) => it.keterangan || '-' },
-                { key: 'deadline', label: 'Tanggal Kirim', render: (it) => it.deadlineTanggal ? formatDate(it.deadlineTanggal) : '-' },
               ]}
               rows={detail.payload.items ?? []}
               rowKey={(it) => (detail.payload?.items ?? []).indexOf(it)}

@@ -320,7 +320,7 @@ function FormPemesanan({ permintaan, proyek, noSpk, showHeader, poState, initial
           {printError && <p role="alert" className="mt-4 text-sm text-red-600">{printError}</p>}
           <Button type="button" onClick={() => void handlePrint(dibuat)} disabled={printing} className="mt-6">{printing ? 'Menyiapkan cetak...' : 'Cetak PO'}</Button>
           {isDraft && canUpdate && <Button type="button" onClick={() => void handleSubmit(dibuat)} disabled={submitting} className="mt-6 ml-3">{submitting ? 'Mengirim...' : 'Submit PO'}</Button>}
-          <Link href={backPath} className={cn(buttonVariants(), 'mt-6 ml-3')}>Kembali ke {from === 'po-barang' ? 'PO Barang' : 'Detail Permintaan'}</Link>
+          <Link href={backPath} className={cn(buttonVariants({ variant: 'outline' }), 'mt-6 ml-3')}>Kembali ke {from === 'po-barang' ? 'PO Barang' : 'Detail Permintaan'}</Link>
         </div>
       </div>
     );

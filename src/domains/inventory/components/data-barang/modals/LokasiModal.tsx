@@ -59,10 +59,10 @@ export function LokasiBulkModal({ count, withLocation, ...common }: Common & { c
   return (
     <Modal title={`Atur lokasi · ${count} barang`} onClose={() => { if (!common.saving) common.onClose(); }}>
       <LokasiForm {...common} submitLabel={`Simpan ${count} barang`}>
-        <p className="mt-2 text-xs text-gray-500">Kode tiap barang dibuat otomatis dari lokasi ini.</p>
+        <p className="mt-2 text-xs text-gray-500">Kode dan label QR barang tidak berubah.</p>
         {withLocation > 0 && (
           <div className="mt-4 p-3 bg-amber-50 text-amber-700 text-sm rounded-lg">
-            {withLocation} barang sudah punya lokasi. Kodenya akan diganti, label QR lama perlu dicetak ulang.
+            {withLocation} barang sudah punya lokasi. Lokasi lamanya akan diganti.
           </div>
         )}
       </LokasiForm>

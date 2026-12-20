@@ -55,10 +55,10 @@ export default function PreviewBarangKeluarModal({
         <p className="text-sm text-gray-500 mb-3">{requestMode ? "Periksa permintaan sebelum disimpan. Pengajuan tidak mengurangi stok gudang." : "Periksa data di bawah sebelum disimpan. Stok berkurang setelah dikonfirmasi."}</p>
             <PreviewFields columns={1} items={[
               { label: "Tanggal", value: formatDate(form.tanggal) || "-" },
-              { label: "Nama Pengambil", value: form.namaPengambil || "-" },
-              { label: "Client", value: (stok ? "Internal" : form.client) || "-" },
+              { label: "Nama pengambil", value: form.namaPengambil || "-" },
+              { label: "Klien", value: (stok ? "Internal" : form.client) || "-" },
               { label: stok ? "ID Stok / Internal" : "No. SPK", value: (stok ? form.stockId : form.spk) || "-" },
-              { label: "Nama Item/Projek", value: form.namaItem || "-" },
+              { label: "Proyek", value: form.namaItem || "-" },
               { label: "Tujuan", value: stok ? "Stok / Internal" : "Tukang / Produksi" },
               ...(!requestMode && !stok && detailItem ? [{ label: "Detail Item", value: detailItem, full: true }] : []),
             ]} />
@@ -73,13 +73,13 @@ export default function PreviewBarangKeluarModal({
             <thead className={cn(THEAD, 'sticky top-0 z-10 bg-gray-50')}>
               <tr>
                 <th className={TH}>No</th>
-                <th className={TH}>Nama Material</th>
+                <th className={TH}>Nama barang</th>
                 <th className={TH}>Kode</th>
                 <th className={TH}>Satuan</th>
                 <th className={TH}>Dokubah</th>
                 <th className={cn(TH, 'text-right')}>Jumlah</th>
-                <th className={cn(TH, 'text-right')}>Stok Sekarang</th>
-                {!requestMode && <th className={cn(TH, 'text-right')}>Sisa Setelah Keluar</th>}
+                <th className={cn(TH, 'text-right')}>Stok sekarang</th>
+                {!requestMode && <th className={cn(TH, 'text-right')}>Sisa setelah keluar</th>}
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">

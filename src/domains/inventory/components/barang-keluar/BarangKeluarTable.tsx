@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import SkeletonRows from "@/shared/components/SkeletonRows";
 import { ChevronRight, ChevronsDownUp, ChevronsUpDown } from "lucide-react";
 import type { OutboundRow } from "@/domains/inventory/types";
 import { roundQty } from "@/shared/lib/input";
@@ -9,7 +10,7 @@ import { BadgeDibatalkan } from "../BatalkanTransaksi";
 import { AksiPengajuan, TombolEdit } from "./AksiEdit";
 import { formatDate } from "@/shared/lib/format-date";
 import { cn } from '@/lib/utils';
-import { CARD, PIN_ACTIVE, PIN_TINT, PIN_ZEBRA, pin, ROW_FOCUS, ROW_IGNORE, TABLE, TD, TD_EMPTY, TH, THEAD } from '@/shared/components/table-styles';
+import { CARD, PIN_ACTIVE, PIN_TINT, PIN_ZEBRA, pin, ROW_FOCUS, ROW_IGNORE, TABLE, TD, TH, THEAD } from '@/shared/components/table-styles';
 
 // Lebar kolom (px). Kolom yang dibekukan (centang, chevron, No, Transaksi di kiri; Aksi di kanan) wajib tetap.
 const WIDTHS = [44, 32, 48, 176, 0, 0, 0, 0, 0, 150];
@@ -35,6 +36,8 @@ type Props = {
   requesting: number | null;
   // Transaksi yang rinciannya sedang terbuka di panel kanan.
   openedId?: number;
+  /** Kelas baris yang baru disimpan (useSavedRow). */
+  savedClass?: (id: number) => string | undefined;
   onRincian: (trx: OutboundRow) => void;
   onEdit: (trx: OutboundRow, lineIndex: number) => void;
   onAjukan: (trx: OutboundRow) => void;
@@ -43,7 +46,7 @@ type Props = {
 
 export default function BarangKeluarTable({
   rows, noOffset, loading, error, sort, onSort, isSelected, allChecked, selectedCount, onToggle, onToggleAll,
-  canUpdate, userId, requesting, openedId, onRincian, onEdit, onAjukan, onRiwayat,
+  canUpdate, userId, requesting, openedId, savedClass, onRincian, onEdit, onAjukan, onRiwayat,
 }: Props) {
   // Transaksi yang sedang disorot kursor; semua barisnya ikut disorot
   const [hoverTrx, setHoverTrx] = useState<number | null>(null);
@@ -102,8 +105,8 @@ export default function BarangKeluarTable({
               No
             </th>
             <SortableTh label="Transaksi" sortKey="tanggal" sort={sort} onSort={onSort} {...at(3, cn('px-(--cell-x) h-10 whitespace-nowrap', CARD.thSort), true)} />
-            <SortableTh label="Client / SPK" sortKey="clientName" sort={sort} onSort={onSort} className={cn('px-(--cell-x) h-10 whitespace-nowrap', CARD.thSort)} />
-            <SortableTh label="Nama Item/Projek" sortKey="itemName" sort={sort} onSort={onSort} className={cn('px-(--cell-x) h-10 w-full min-w-48', CARD.thSort)} />
+            <SortableTh label="Klien / SPK" sortKey="clientName" sort={sort} onSort={onSort} className={cn('px-(--cell-x) h-10 whitespace-nowrap', CARD.thSort)} />
+            <SortableTh label="Proyek" sortKey="itemName" sort={sort} onSort={onSort} className={cn('px-(--cell-x) h-10 w-full min-w-48', CARD.thSort)} />
             <th scope="col" className={cn(TH, CARD.th)}>
               Pengambil
             </th>
@@ -120,14 +123,7 @@ export default function BarangKeluarTable({
         </thead>
         <tbody className={CARD.tbody}>
           {loading && (
-            <tr className={CARD.full}>
-              <td
-                colSpan={10}
-                className={cn(TD_EMPTY, CARD.full)}
-              >
-                Memuat data...
-              </td>
-            </tr>
+            <SkeletonRows cols={10} label="Memuat data..." cards />
           )}
           {!loading && error && (
             <tr className={CARD.full}>
@@ -197,7 +193,7 @@ export default function BarangKeluarTable({
                   <tr
                     {...hoverProps}
                     {...rowProps}
-                    className={cn("transition-colors group border-t border-gray-200", warna, rowClass, CARD.tr, "max-sm:pr-16")}
+                    className={cn("transition-colors group border-t border-gray-200", warna, rowClass, savedClass?.(trx.id), CARD.tr, "max-sm:pr-16")}
                   >
                     <td {...at(0, cn(TD, 'text-center', aksen, CARD.expand, 'max-sm:right-9'))}>
                       <input type="checkbox" aria-label={`Centang transaksi ${trx.noTransaksi ?? trx.id}`} checked={isSelected(trx.id)} onChange={() => onToggle(trx)} className={cn("w-4 h-4 accent-primary cursor-pointer", selectedCount === 0 && "opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100")} />
@@ -239,7 +235,7 @@ export default function BarangKeluarTable({
                       </div>
                     </td>
 
-                    <td data-label="Client / SPK" className={cn(TD, CARD.td)}>
+                    <td data-label="Klien / SPK" className={cn(TD, CARD.td)}>
                       <div className="flex flex-col">
                         <span className="font-medium text-gray-800">
                           {trx.clientName}
@@ -250,7 +246,7 @@ export default function BarangKeluarTable({
                       </div>
                     </td>
 
-                    <td data-label="Nama Item/Projek" className={cn(TD, 'w-full min-w-48 whitespace-normal break-words text-gray-600', CARD.td)} title={trx.itemName}>
+                    <td data-label="Proyek" className={cn(TD, 'w-full min-w-48 whitespace-normal break-words text-gray-600', CARD.td)} title={trx.itemName}>
                       <span className="line-clamp-2">{trx.itemName}</span>
                     </td>
 

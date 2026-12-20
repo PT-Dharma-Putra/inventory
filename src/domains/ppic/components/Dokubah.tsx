@@ -197,7 +197,7 @@ export default function DokubahPPIC() {
         searchValue={searchQuery}
         onSearchChange={(v) => setSearchQuery(v)}
         placeholder="Cari SPK, proyek, atau client"
-        searchLabel="Cari No. SPK / Proyek atau nama client..."
+        searchLabel="Cari No. SPK / proyek atau klien..."
         actions={<>
           {checkedRows.length > 0 && (
             <p className="text-xs text-gray-500 mr-2">
@@ -224,7 +224,7 @@ export default function DokubahPPIC() {
           </div>
 
           <div>
-            <label className={LABEL}>Tanggal Mulai</label>
+            <label className={LABEL}>Tanggal mulai</label>
             <div className="flex items-center gap-2">
               <DatePicker value={filterDari} onChange={setFilterDari} aria-label="Tanggal mulai dari" />
               <span className="text-xs text-gray-500">s/d</span>
@@ -255,10 +255,10 @@ export default function DokubahPPIC() {
                 />
               </th>
               <th scope="col" {...at(1, cn(TH, 'px-1'), true)} />
-              <SortableTh label="No. SPK / Proyek" sortKey="noSpk" sort={sort} onSort={toggle} {...at(2, TH, true)} />
-              <SortableTh label="Nama Client" sortKey="client" sort={sort} onSort={toggle} {...at(3, TH, true)} />
-              <th scope="col" {...at(4, TH, true)}>Tanggal Mulai</th>
-              <th scope="col" {...at(5, TH, true)}>Tanggal Selesai</th>
+              <SortableTh label="No. SPK / proyek" sortKey="noSpk" sort={sort} onSort={toggle} {...at(2, TH, true)} />
+              <SortableTh label="Klien" sortKey="client" sort={sort} onSort={toggle} {...at(3, TH, true)} />
+              <th scope="col" {...at(4, TH, true)}>Tanggal mulai</th>
+              <th scope="col" {...at(5, TH, true)}>Tanggal selesai</th>
               <SortableTh label="Status" sortKey="status" sort={sort} onSort={toggle} {...at(6, TH, true)} />
               <th scope="col" {...at(7, cn(TH, 'text-center'), true)}>Aksi</th>
             </tr>
@@ -327,7 +327,7 @@ export default function DokubahPPIC() {
                           { label: 'Bahan', render: (b) => b.namaBahan },
                           { label: 'Kuota', align: 'right', render: (b) => `${formatAngka(b.kuota)} ${b.satuan}` },
                           { label: 'Realisasi', align: 'right', render: (b) => formatAngka(b.realisasi) },
-                          { label: 'Harga/Sat', align: 'right', render: (b) => formatRupiah(b.hargaSatuan) },
+                          { label: 'Harga', align: 'right', render: (b) => formatRupiah(b.hargaSatuan) },
                         ]}
                       />
                     </div>

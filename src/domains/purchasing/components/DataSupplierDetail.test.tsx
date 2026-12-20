@@ -23,7 +23,7 @@ for (const [division, Page] of [['purchasing', PurchasingPage], ['superadmin', S
       const api = installFakeApi({ 'GET /api/v1/suppliers/7/prices': data });
       render(withUser(<Page />, ['supplier.view', ...(canUpdate ? ['supplier.update'] : [])]));
       await screen.findByText('Triplex');
-      expect(screen.getAllByRole('columnheader').map((el) => el.textContent)).toEqual(['No', 'Kode Barang', 'Nama Barang', 'Pajak Vendor', 'Satuan', 'Kategori']);
+      expect(screen.getAllByRole('columnheader').map((el) => el.textContent)).toEqual(['No', 'Kode barang', 'Nama barang', 'Pajak', 'Satuan', 'Kategori']);
       expect(screen.queryByText(/Rata-rata/)).toBeNull();
       expect(screen.queryByText('Harga (Belum Termasuk PPN)')).toBeNull();
       expect(screen.queryByText('Januari')).toBeNull();

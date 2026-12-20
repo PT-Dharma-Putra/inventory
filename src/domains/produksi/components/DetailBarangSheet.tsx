@@ -18,13 +18,13 @@ export default function DetailBarangSheet({ item, position, onPrev, onNext, onCl
   const { data, loading, error } = useApiData(() => getStockCard(item.id), `produksi-kartu|${item.id}`, "Gagal memuat riwayat mutasi.");
   const rows = data && !loading && !error ? buildKartu(data).rows : [];
   const info: [string, string][] = [
-    ["Kode Barang", item.code ?? "-"],
-    ["Nama Barang", item.name],
+    ["Kode barang", item.code ?? "-"],
+    ["Nama barang", item.name],
     ["Keterangan", item.detail || "-"],
     ["Kategori", item.category],
     ["Satuan", item.unit],
     ["Stok Saat Ini", formatAngka(item.stock)],
-    ["Stok Minimum", item.minimumStock == null ? "-" : formatAngka(item.minimumStock)],
+    ["Stok minimum", item.minimumStock == null ? "-" : formatAngka(item.minimumStock)],
     ["Lokasi", item.locationCode ?? "-"],
   ];
 

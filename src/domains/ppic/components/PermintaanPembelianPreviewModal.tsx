@@ -53,7 +53,7 @@ export default function PermintaanPembelianPreviewModal({ header, rows, isGudang
               <table className={LINE_TABLE}>
                 <thead className={LINE_THEAD}>
                   <tr>
-                    {['No', 'Nama Barang', 'QTY', 'Satuan', ...(isGudang ? ['Kategori'] : []), 'Proyek', 'No. SPK', 'Keterangan'].map((h) => <th key={h} scope="col" className={LINE_TH}>{h}</th>)}
+                    {['No', 'Nama barang', 'Jumlah', 'Satuan', ...(isGudang ? ['Kategori'] : []), 'Proyek', 'No. SPK', 'Keterangan'].map((h) => <th key={h} scope="col" className={LINE_TH}>{h}</th>)}
                   </tr>
                 </thead>
                 <tbody>

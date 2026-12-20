@@ -99,22 +99,13 @@ const scan = (code: string) => {
 };
 const confirm = () => fireEvent.click(screen.getByRole('button', { name: 'Konfirmasi Simpan' }));
 const line1 = (qtyArrived: number) => ({ itemId: 1, purchaseOrderId: 101, purchaseOrderLineId: 11, qtyArrived });
-// Isi Hasil QC (semua lolos) untuk setiap baris, lalu tekan tombol simpan.
-const simpan = (button = 'Simpan') => {
-  for (const input of screen.queryAllByLabelText(/^Barang lolos QC /) as HTMLInputElement[]) {
-    const name = input.getAttribute('aria-label')!.replace('Barang lolos QC ', '');
-    const datang = screen.queryByLabelText(`Jumlah Sesuai Kedatangan ${name}`) as HTMLInputElement | null;
-    if (!datang || input.disabled) continue;
-    fireEvent.change(input, { target: { value: datang.value } });
-    fireEvent.change(screen.getByLabelText(`Barang tidak lolos QC ${name}`), { target: { value: '0' } });
-  }
-  fireEvent.click(screen.getByText(button));
-};
+// QC lolos otomatis: cukup tekan tombol simpan.
+const simpan = (button = 'Simpan') => { fireEvent.click(screen.getByText(button)); };
 
 describe('BarangMasuk list', () => {
   it('shows rows incl. return rows and loads one server page defaulting to the current month', async () => {
     const { api } = setup();
-    expect(screen.getByText('Memuat data...').closest('td')?.colSpan).toBe(8);
+    expect(screen.getByText('Memuat data...').closest('tr')?.querySelectorAll('td').length).toBe(8);
     expect(await screen.findByText('Triplex 1')).not.toBeNull();
     expect(screen.getAllByText('05/03/2026').length).toBe(2);
     const q = lastList(api);
@@ -140,7 +131,7 @@ describe('BarangMasuk list', () => {
     const first = (await screen.findByText('Triplex 1')).closest('tr')!;
     const second = screen.getByText('Triplex 2').closest('tr')!;
     expect(screen.getAllByRole('columnheader').slice(1).map((cell) => cell.textContent))
-      .toEqual(['Informasi Barang', 'Tanggal', 'Nomor PO', 'No. SPK', 'Supplier', 'Jumlah Kedatangan', 'Jumlah Rekap']);
+      .toEqual(['Informasi barang', 'Tanggal', 'Nomor PO', 'No. SPK', 'Supplier', 'Jumlah kedatangan', 'Jumlah rekap']);
     expect(within(first).getAllByRole('cell').slice(5).map((cell) => cell.textContent)).toEqual(['PT Kayu', '10', '12']);
     expect(within(first).getAllByRole('cell')[3].textContent).toBe('PO-1');
     expect(within(second).getAllByRole('cell')[5].textContent).toBe('-');
@@ -226,8 +217,8 @@ describe('BarangMasuk create inbound', () => {
     expect(within(dialog).getByText('Pilih PO dulu')).not.toBeNull();
     expect(within(dialog).queryByText('Status QC')).toBeNull();
     expect(within(dialog).getByText(/Hanya barang lolos QC yang menambah stok/)).not.toBeNull();
-    expect(within(dialog).getAllByRole('columnheader').map((cell) => cell.textContent)).toEqual(['No', 'Nama Material', 'Satuan/Vol', 'Kode', 'Rekap Pembelian', 'Kedatangan', 'Kekurangan']);
-    expect(within(dialog).getByText(/Belum ada barang/).closest('td')?.colSpan).toBe(7);
+    expect(within(dialog).getAllByRole('columnheader').map((cell) => cell.textContent)).toEqual(['No', 'Nama barang', 'Satuan/Vol', 'Kode', 'Rekap pembelian', 'Kedatangan', 'Tidak lolos', 'Lolos', 'Sisa PO']);
+    expect(within(dialog).getByText(/Belum ada barang/).closest('td')?.colSpan).toBe(9);
     expect(within(dialog).getByText(/Waktu Sekarang/)).not.toBeNull();
   });
 
@@ -317,7 +308,8 @@ describe('BarangMasuk create inbound', () => {
     await fillBaru();
     fireEvent.change(arrived(), { target: { value: '0,125' } });
     simpan();
-    expect(within(tableRow('BRG-1')).getByText('0,125')).not.toBeNull();
+    // Kedatangan dan Lolos (QC lolos otomatis) sama-sama 0,125.
+    expect(within(tableRow('BRG-1')).getAllByText('0,125')).toHaveLength(2);
     expect(within(tableRow('BRG-1')).getByText('20')).not.toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Kembali Edit' }));
     expect(arrived().value).toBe('0,125');
@@ -346,20 +338,17 @@ describe('BarangMasuk create inbound', () => {
     expect((screen.getByRole('button', { name: 'Tambah Triplex 1' }) as HTMLButtonElement).disabled).toBe(true);
   });
 
-  it('mewajibkan total QC sama dengan kedatangan dan mengirim barang tidak lolos sebagai retur', async () => {
+  it('meloloskan QC otomatis, mengirim barang tidak lolos sebagai retur dan menyisakannya di sisa PO', async () => {
     const { api } = setup({ [BATCH]: { passCount: 1, returCount: 1, items: [inbound(1)], returnRequests: [] } });
     await openBaru();
     await fillBaru();
-    const lolos = screen.getByLabelText('Barang lolos QC Triplex 1');
-    const gagal = screen.getByLabelText('Barang tidak lolos QC Triplex 1');
+    const gagal = screen.getByLabelText('Tidak lolos Triplex 1');
     const klik = () => fireEvent.click(screen.getByText('Simpan'));
+    fireEvent.change(gagal, { target: { value: '16' } });
     klik();
-    expect(screen.getByText('Baris 1 (Triplex 1): isi barang lolos QC dan tidak lolos QC (boleh 0).')).not.toBeNull();
-    fireEvent.change(lolos, { target: { value: '13' } });
-    fireEvent.change(gagal, { target: { value: '3' } });
-    klik();
-    expect(screen.getByText('Baris 1 (Triplex 1): total QC (16) harus sama dengan jumlah kedatangan (15).')).not.toBeNull();
+    expect(screen.getByText('Baris 1 (Triplex 1): jumlah tidak lolos (16) melebihi kedatangan (15).')).not.toBeNull();
     fireEvent.change(gagal, { target: { value: '2' } });
+    expect(screen.queryByLabelText('Alasan tidak lolos Triplex 1')).not.toBeNull();
     klik();
     expect(screen.getByText('Baris 1 (Triplex 1): isi alasan barang tidak lolos QC.')).not.toBeNull();
     fireEvent.change(screen.getByLabelText('Alasan tidak lolos Triplex 1'), { target: { value: 'Retak' } });
@@ -370,12 +359,24 @@ describe('BarangMasuk create inbound', () => {
     expect((await screen.findByRole('status')).textContent).toContain('1 barang tidak lolos QC dicatat sebagai retur');
   });
 
-  it('menonaktifkan isian QC sebelum jumlah kedatangan valid', async () => {
+  it('Muat sisa PO mengisi semua baris PO yang belum ada dan mengabaikan baris manual kosong', async () => {
+    setup();
+    await openBaru();
+    fireEvent.click(screen.getByRole('button', { name: 'Muat sisa PO' }));
+    expect(within(formDialog()).getAllByRole('row')).toHaveLength(3);
+    expect(arrived('Triplex 1').value).toBe('20');
+    expect(arrived('Paku').value).toBe('12');
+    fireEvent.click(screen.getByRole('button', { name: 'Muat sisa PO' }));
+    expect(screen.getByText('Semua baris PO sudah ada di form.')).not.toBeNull();
+    expect(within(formDialog()).getAllByRole('row')).toHaveLength(3);
+  });
+
+  it('menonaktifkan isian tidak lolos sebelum jumlah kedatangan valid', async () => {
     setup();
     await openBaru();
     await fillBaru();
     fireEvent.change(arrived(), { target: { value: '' } });
-    expect((screen.getByLabelText('Barang lolos QC Triplex 1') as HTMLInputElement).disabled).toBe(true);
+    expect((screen.getByLabelText('Tidak lolos Triplex 1') as HTMLInputElement).disabled).toBe(true);
   });
 
   it('previews every field before posting one scan batch and closes on confirmation', async () => {
@@ -387,7 +388,8 @@ describe('BarangMasuk create inbound', () => {
     const preview = previewDialog();
     expect(within(preview).getByText(/PT Kayu/)).not.toBeNull();
     expect(within(preview).getByText('01/04/2026')).not.toBeNull();
-    for (const value of ['Triplex 1', 'BRG-1', 'lbr', '15', '20']) expect(within(tableRow('BRG-1')).getByText(value)).not.toBeNull();
+    for (const value of ['Triplex 1', 'BRG-1', 'lbr', '20']) expect(within(tableRow('BRG-1')).getByText(value)).not.toBeNull();
+    expect(within(tableRow('BRG-1')).getAllByText('15')).toHaveLength(2);
     expect(api.calls(BATCH)).toHaveLength(0);
     confirm();
     await waitFor(() => expect(api.calls(BATCH)).toHaveLength(1));
@@ -451,7 +453,8 @@ describe('BarangMasuk preview', () => {
     await pickDate('Tanggal', '2026-11-13');
     simpan();
     expect(within(previewDialog()).getByText('13/11/2026')).not.toBeNull();
-    for (const value of ['BRG-3', 'Paku', '7', '12']) expect(within(tableRow('BRG-3')).getByText(value)).not.toBeNull();
+    for (const value of ['BRG-3', 'Paku', '12']) expect(within(tableRow('BRG-3')).getByText(value)).not.toBeNull();
+    expect(within(tableRow('BRG-3')).getAllByText('7')).toHaveLength(2);
     confirm();
     await waitFor(() => expect(api.calls(BATCH)).toHaveLength(1));
     expect(api.calls(BATCH)[0].body).toEqual({ date: '2026-11-13', pass: [
@@ -693,7 +696,7 @@ describe('BarangMasuk multiple PO lines in one batch', () => {
     expect(api.calls('GET /api/v1/items/by-code/BRG-1')).toHaveLength(0);
     expect(within(formDialog()).getAllByRole('row')).toHaveLength(3);
     simpan();
-    expect(within(tableRow('BRG-1')).getByText('16')).not.toBeNull();
+    expect(within(tableRow('BRG-1')).getAllByText('16')).toHaveLength(2);
     expect(within(tableRow('BRG-3')).getAllByRole('cell')[5].textContent).toBe('2');
     expect(api.calls(BATCH)).toHaveLength(0);
     confirm();
@@ -729,7 +732,7 @@ describe('BarangMasuk multiple PO lines in one batch', () => {
     await fillBaru();
     fireEvent.click(screen.getByRole('button', { name: 'Input Manual' }));
     await pickItem('Triplex 1 (BRG-1) · SPK-1', 1);
-    expect(within(formDialog()).getAllByRole('columnheader').map((cell) => cell.textContent)).toEqual(['No', 'Nama Material', 'Satuan/Vol', 'Kode', 'Rekap Pembelian', 'Kedatangan', 'Kekurangan', 'Hapus']);
+    expect(within(formDialog()).getAllByRole('columnheader').map((cell) => cell.textContent)).toEqual(['No', 'Nama barang', 'Satuan/Vol', 'Kode', 'Rekap pembelian', 'Kedatangan', 'Tidak lolos', 'Lolos', 'Sisa PO', 'Hapus']);
     expect(screen.getByText('Barang "Triplex 1" sudah ada di baris 1. Ubah jumlah di baris tersebut.').getAttribute('role')).toBe('alert');
     fireEvent.click(within(within(formDialog()).getAllByRole('row')[2]).getByRole('button', { name: /^Hapus/ }));
     fireEvent.change(arrived(), { target: { value: '1' } });

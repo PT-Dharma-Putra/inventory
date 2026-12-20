@@ -50,8 +50,8 @@ export default function DetailRekapDokubahPPIC() {
         {/* Info SPK */}
         <DetailCard items={[
           ['No. SPK', dokubah.noSpk],
-          ['Nama Proyek', dokubah.client],
-          ['Penanggung Jawab', dokubah.penanggungJawab],
+          ['Proyek', dokubah.client],
+          ['Penanggung jawab', dokubah.penanggungJawab],
         ]} />
 
         {/* Tabel realisasi material */}
@@ -59,11 +59,11 @@ export default function DetailRekapDokubahPPIC() {
           <DataTable
             columns={[
               { key: 'no', label: 'No.', width: '56px', render: (b) => dokubah.bahan.indexOf(b) + 1 },
-              { key: 'kodeBarang', label: 'Kode Material', className: 'font-medium text-gray-800' },
-              { key: 'namaBahan', label: 'Nama Item / Bahan', grow: true },
-              { key: 'kuota', label: 'Kuota Dokubah Awal', render: (b) => `${formatAngka(b.kuota)} ${b.satuan}` },
-              { key: 'realisasi', label: 'Realisasi Pengambilan', render: (b) => `${formatAngka(b.realisasi)} ${b.satuan}` },
-              { key: 'sisa', label: 'Sisa Anggaran', render: (b) => {
+              { key: 'kodeBarang', label: 'Kode barang', className: 'font-medium text-gray-800' },
+              { key: 'namaBahan', label: 'Nama barang', grow: true },
+              { key: 'kuota', label: 'Kuota awal', render: (b) => `${formatAngka(b.kuota)} ${b.satuan}` },
+              { key: 'realisasi', label: 'Realisasi', render: (b) => `${formatAngka(b.realisasi)} ${b.satuan}` },
+              { key: 'sisa', label: 'Sisa anggaran', render: (b) => {
                 const sisaKuota = b.kuota - b.realisasi;
                 return <span className={sisaKuota < 0 ? 'text-red-600 font-semibold' : undefined}>{formatRupiah(sisaKuota * b.hargaSatuan)}</span>;
               } },
@@ -79,7 +79,7 @@ export default function DetailRekapDokubahPPIC() {
         </div>
 
         <div className="flex justify-end mt-10">
-          <Link href={rekap_dokubah_path} className={buttonVariants()}>Kembali</Link>
+          <Link href={rekap_dokubah_path} className={buttonVariants({ variant: 'outline' })}>Kembali</Link>
         </div>
       </div>
     </div>

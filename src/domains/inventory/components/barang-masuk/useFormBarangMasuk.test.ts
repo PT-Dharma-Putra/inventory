@@ -1,17 +1,36 @@
 import { describe, expect, it } from 'vitest';
-import { peringatanJumlahMasuk, sisaSetelahKedatangan } from './useFormBarangMasuk';
+import { peringatanHasilQc, peringatanJumlahMasuk, qtyLolos, sisaPoSetelah } from './useFormBarangMasuk';
 
-describe('sisaSetelahKedatangan', () => {
+describe('sisaPoSetelah', () => {
+  const row = (over: object) => ({ purchaseOrderLineId: 11, sisa: 10, qtyArrived: '10', qtyGagal: '', ...over });
+
   it('mengembalikan null jika baris PO belum dipilih', () => {
-    expect(sisaSetelahKedatangan({ purchaseOrderLineId: 0, sisa: 0, qtyArrived: '1' })).toBeNull();
+    expect(sisaPoSetelah(row({ purchaseOrderLineId: 0 }))).toBeNull();
   });
 
-  it('menghitung sisa kurang untuk kedatangan bertahap dan desimal', () => {
-    expect(sisaSetelahKedatangan({ purchaseOrderLineId: 11, sisa: 20, qtyArrived: '10' })).toBe(10);
-    expect(sisaSetelahKedatangan({ purchaseOrderLineId: 11, sisa: 10, qtyArrived: '10' })).toBe(0);
-    expect(sisaSetelahKedatangan({ purchaseOrderLineId: 11, sisa: 10, qtyArrived: '2.375' })).toBe(7.625);
-    expect(sisaSetelahKedatangan({ purchaseOrderLineId: 11, sisa: 10, qtyArrived: '' })).toBe(10);
-    expect(sisaSetelahKedatangan({ purchaseOrderLineId: 11, sisa: 10, qtyArrived: '15' })).toBe(0);
+  it('mengurangi sisa dengan barang lolos, bukan kedatangan', () => {
+    expect(sisaPoSetelah(row({ sisa: 20 }))).toBe(10);
+    expect(sisaPoSetelah(row({}))).toBe(0);
+    expect(sisaPoSetelah(row({ qtyArrived: '2.375' }))).toBe(7.625);
+    expect(sisaPoSetelah(row({ qtyArrived: '' }))).toBe(10);
+    // PO 100, datang 100, 5 gagal: supplier masih berutang 5.
+    expect(sisaPoSetelah(row({ sisa: 100, qtyArrived: '100', qtyGagal: '5' }))).toBe(5);
+  });
+});
+
+describe('qtyLolos', () => {
+  it('kedatangan dikurangi tidak lolos dalam seperseribu', () => {
+    expect(qtyLolos({ qtyArrived: '10', qtyGagal: '' })).toBe(10);
+    expect(qtyLolos({ qtyArrived: '0.3', qtyGagal: '0.1' })).toBe(0.2);
+    expect(qtyLolos({ qtyArrived: '5', qtyGagal: '6' })).toBe(0);
+  });
+});
+
+describe('peringatanHasilQc', () => {
+  it('alasan wajib hanya saat ada yang tidak lolos, dan tidak boleh melebihi kedatangan', () => {
+    expect(peringatanHasilQc({ qtyArrived: '10', qtyGagal: '', alasan: '' })).toBe('');
+    expect(peringatanHasilQc({ qtyArrived: '10', qtyGagal: '1', alasan: '' })).toMatch(/alasan/);
+    expect(peringatanHasilQc({ qtyArrived: '10', qtyGagal: '11', alasan: 'x' })).toMatch(/melebihi/);
   });
 });
 

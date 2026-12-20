@@ -23,8 +23,8 @@ describe('DetailChecklist', () => {
     const api = installFakeApi({ 'GET /api/v1/checklist-dokubah/4': detail, 'PUT /api/v1/checklist-dokubah/4': detail });
     render(<DetailChecklist />);
     expect(((await screen.findByLabelText('No. SPK')) as HTMLInputElement).value).toBe('SPK-9');
-    expect((screen.getByLabelText('Kepala Group Tukang') as HTMLInputElement).value).toBe('Budi');
-    fireEvent.change(screen.getByLabelText('Kepala Group Tukang'), { target: { value: '' } });
+    expect((screen.getByLabelText('Kepala group tukang') as HTMLInputElement).value).toBe('Budi');
+    fireEvent.change(screen.getByLabelText('Kepala group tukang'), { target: { value: '' } });
     fireEvent.click(screen.getByText('Simpan'));
     await waitFor(() => expect(api.calls('PUT /api/v1/checklist-dokubah/4')).toHaveLength(1));
     const body = api.calls('PUT /api/v1/checklist-dokubah/4')[0].body as { kolomRealisasi: number; lines: { realisasi: unknown[] }[] };

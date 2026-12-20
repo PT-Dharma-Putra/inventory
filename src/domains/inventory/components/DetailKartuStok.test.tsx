@@ -73,7 +73,7 @@ describe('Kartu Stok detail filters', () => {
     expect(screen.getByRole('button', { name: 'Filter' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Filter Tanggal' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Filter' }));
-    expect(screen.getByLabelText('Nama Proyek/Item')).toBeTruthy();
+    expect(screen.getByLabelText('Proyek / barang')).toBeTruthy();
     expect(screen.getByLabelText('Penggunaan')).toBeTruthy();
     expect(screen.queryByLabelText('Dari tanggal')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Filter Tanggal' }));
@@ -86,7 +86,7 @@ describe('Kartu Stok detail filters', () => {
   it('filters project/item and the visible Penggunaan column together, ignoring case and outer spaces', async () => {
     const api = setup();
     await openFilters();
-    await change('Nama Proyek/Item', ' KURSI ');
+    await change('Proyek / barang', ' KURSI ');
     expect(screen.queryByText('OUT-2')).toBeNull();
     expect(screen.getByText('OUT-1')).toBeTruthy();
     expect(screen.getByText('OUT-3')).toBeTruthy();
@@ -105,7 +105,7 @@ describe('Kartu Stok detail filters', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Filter Tanggal' }));
     await change('Dari tanggal', monthStart);
     await change('Sampai tanggal', today);
-    await change('Nama Proyek/Item', 'Kursi');
+    await change('Proyek / barang', 'Kursi');
     await change('Penggunaan', 'Tiga');
     expect(within(rowFor('Saldo awal')).getAllByRole('cell')[3].textContent).toBe('110');
     expect(within(rowFor('OUT-1')).getAllByRole('cell')[6].textContent).toBe('125');
@@ -135,7 +135,7 @@ describe('Kartu Stok detail filters', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Filter Tanggal' }));
     await change('Dari tanggal', today);
     await change('Sampai tanggal', today);
-    await change('Nama Proyek/Item', 'Kursi');
+    await change('Proyek / barang', 'Kursi');
     await change('Penggunaan', 'Tiga');
     fireEvent.click(screen.getByRole('button', { name: 'Filter (2)' }));
     expect(screen.queryByLabelText('Penggunaan')).toBeNull();
@@ -150,19 +150,19 @@ describe('Kartu Stok detail filters', () => {
     expect((screen.getByLabelText('Dari tanggal') as HTMLInputElement).value).toBe(today);
 
     fireEvent.click(screen.getByRole('button', { name: 'Reset filter' }));
-    expect((screen.getByLabelText('Nama Proyek/Item') as HTMLInputElement).value).toBe('');
+    expect((screen.getByLabelText('Proyek / barang') as HTMLInputElement).value).toBe('');
     expect((screen.getByLabelText('Penggunaan') as HTMLInputElement).value).toBe('');
     expect((screen.getByLabelText('Dari tanggal') as HTMLInputElement).value).toBe(today);
     expect((screen.getByLabelText('Sampai tanggal') as HTMLInputElement).value).toBe(today);
     expect(screen.queryByText('PRIOR')).toBeNull();
     expect(screen.getByText('OUT-2')).toBeTruthy();
 
-    await change('Nama Proyek/Item', 'Kursi');
+    await change('Proyek / barang', 'Kursi');
     await change('Penggunaan', 'Tiga');
     fireEvent.click(screen.getByRole('button', { name: 'Reset tanggal' }));
     expect((screen.getByLabelText('Dari tanggal') as HTMLInputElement).value).toBe('');
     expect((screen.getByLabelText('Sampai tanggal') as HTMLInputElement).value).toBe('');
-    expect((screen.getByLabelText('Nama Proyek/Item') as HTMLInputElement).value).toBe('Kursi');
+    expect((screen.getByLabelText('Proyek / barang') as HTMLInputElement).value).toBe('Kursi');
     expect((screen.getByLabelText('Penggunaan') as HTMLInputElement).value).toBe('Tiga');
     expect(screen.queryByText('OUT-2')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Reset filter' }));
@@ -177,7 +177,7 @@ describe('Kartu Stok detail filters', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Filter Tanggal' }));
     await change('Dari tanggal', monthStart);
     await change('Sampai tanggal', today);
-    await change('Nama Proyek/Item', 'Kursi');
+    await change('Proyek / barang', 'Kursi');
     await change('Penggunaan', 'Tiga');
     fireEvent.click(screen.getByRole('button', { name: 'Ekspor Excel' }));
     fireEvent.click(screen.getByRole('button', { name: 'Cetak PDF' }));
@@ -195,7 +195,7 @@ describe('Kartu Stok detail filters', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Filter Tanggal' }));
     await change('Sampai tanggal', today);
     await change('Dari tanggal', `${Number(today.slice(0, 4)) + 1}-01-01`);
-    await change('Nama Proyek/Item', 'Lemari');
+    await change('Proyek / barang', 'Lemari');
     expect(screen.getByRole('alert').textContent).toContain('Filter tanggal diabaikan');
     expect(screen.getByText('OUT-2')).toBeTruthy();
     expect(screen.queryByText('OUT-1')).toBeNull();

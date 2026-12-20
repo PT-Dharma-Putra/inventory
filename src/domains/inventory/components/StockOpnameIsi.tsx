@@ -5,7 +5,7 @@ import type { KeyboardEvent } from 'react';
 import Link from 'next/link';
 import { useParams, usePathname, useRouter } from 'next/navigation';
 import { toast } from 'sonner';
-import { ArrowLeft, Camera, ImageOff, MessageSquare } from 'lucide-react';
+import { ArrowLeft, Camera, Check, ImageOff, MessageSquare } from 'lucide-react';
 import { getItemByCode, getStockOpnameHeader, listStockOpnameLines, submitStockOpname } from '@/domains/inventory/api';
 import type { StockOpnameLine, StockOpnameLineState } from '@/domains/inventory/types';
 import { gudangBasePath } from '../base-path';
@@ -61,7 +61,8 @@ function useLast<T>(value: T | undefined) {
 
 type Saver = ReturnType<typeof useCountSaver>;
 // camera: kamera terbuka (angka berganti agar kamera dimulai ulang); line: lembar hitung satu barang.
-type ScanState = { camera?: number; error?: string; line?: StockOpnameLine; outside?: boolean };
+// n berubah tiap hasil scan: kilatan hijau/merah mulai lagi walau barang atau pesannya sama.
+type ScanState = { camera?: number; error?: string; line?: StockOpnameLine; outside?: boolean; n?: number };
 
 export default function StockOpnameIsi() {
   const { id } = useParams<{ id: string }>();
@@ -203,7 +204,7 @@ function Isi({ opnameId, base }: { opnameId: number; base: string }) {
   const status = (row: StockOpnameLine) => {
     const e = saver.get(row.itemId);
     if (e?.state === 'saving') return <span className="text-gray-500">Menyimpan...</span>;
-    if (e?.state === 'saved') return <span className="font-medium text-green-700">Tersimpan</span>;
+    if (e?.state === 'saved') return <span className="inline-flex items-center gap-1 font-medium text-green-700"><Check aria-hidden className="check-pop size-3.5" />Tersimpan</span>;
     if (e?.state === 'failed') return <button type="button" onClick={() => saver.commit(row.itemId)} title={e.error} className="font-medium text-red-600 underline underline-offset-2 pointer-coarse:min-h-11">Gagal, coba lagi</button>;
     if (e?.state === 'conflict') return <span className="font-medium text-amber-700">Perlu keputusan</span>;
     if (row.recountRequested) return <span className="text-amber-700">Hitung ulang</span>;
@@ -244,11 +245,11 @@ function Isi({ opnameId, base }: { opnameId: number; base: string }) {
       const line = found.rows[0] ?? { itemId: item.id, itemCode: item.code ?? null, itemName: item.name, category: item.category, unit: item.unit, physicalQty: null, note: null, countedByName: null, countedAt: null, recountRequested: false, locationCode: null, rackName: null, photo: item.photo ?? null };
       beepOk();
       setSearchText('');
-      setScan({ line, outside: found.rows.length === 0 });
+      setScan({ line, outside: found.rows.length === 0, n: Date.now() });
     } catch (err) {
       if (quiet) return; // dari kolom cari: kode tidak dikenal berarti pencarian biasa
       beepFail();
-      setScan({ error: err instanceof ApiError && err.status === 404 ? `Kode "${code}" tidak dikenal.` : err instanceof ApiError ? err.message : 'Gagal membaca kode.' });
+      setScan({ n: Date.now(), error: err instanceof ApiError && err.status === 404 ? `Kode "${code}" tidak dikenal.` : err instanceof ApiError ? err.message : 'Gagal membaca kode.' });
     }
   };
 
@@ -447,7 +448,7 @@ function ScanModal({ scan, setScan, saver, onCode }: { scan: ScanState; setScan:
       {!line && (
         <>
           {scan.camera !== undefined && <QrCameraScanner key={scan.camera} onScan={onCode} onFail={(message) => setScan({ error: message })} />}
-          {scan.error && <p role="alert" className="text-sm text-red-600">{scan.error}</p>}
+          {scan.error && <p key={scan.n} role="alert" className="flash-fail rounded-lg border border-red-200 px-3 py-2 text-sm font-medium text-red-700">{scan.error}</p>}
           {scan.camera === undefined && <Button type="button" onClick={() => setScan({ camera: Date.now() })}>Pindai lagi</Button>}
         </>
       )}
@@ -460,10 +461,10 @@ function ScanModal({ scan, setScan, saver, onCode }: { scan: ScanState; setScan:
       )}
       {line && !ask && (
         <div className="flex flex-col gap-3">
-          <div className="flex gap-3">
+          <div key={scan.n} className="flash-ok flex gap-3 rounded-lg border border-green-200 p-2">
             <Thumb photo={line.photo ? { thumb: line.photo.display, display: line.photo.display } : null} className="size-20" />
             <div className="min-w-0">
-              <p className="font-semibold text-gray-900">{line.itemName}</p>
+              <p className="flex items-center gap-1 font-semibold text-gray-900"><Check aria-hidden className="size-4 text-green-700" />{line.itemName}</p>
               <p className="text-xs text-gray-500"><span className="font-mono">{line.itemCode ?? '-'}</span> · {line.locationCode ?? 'Tanpa lokasi'} · {line.unit}</p>
             </div>
           </div>

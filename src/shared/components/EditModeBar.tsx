@@ -83,7 +83,7 @@ export default function EditModeBar({ editing, dirty, saving, onToggle, onSave, 
     <div className="flex items-center gap-2">
       {editing && dirty > 0 && (
         <>
-          <button type="button" onClick={onSave} disabled={saving} className="px-4 py-2 bg-[#FF8A00] text-white rounded-lg text-sm font-semibold hover:bg-orange-600 disabled:opacity-60">
+          <button type="button" onClick={onSave} disabled={saving} className="px-4 py-2 bg-primary text-white rounded-lg text-sm font-semibold hover:opacity-90 disabled:opacity-60">
             {saving ? "Menyimpan..." : `Simpan (${dirty})`}
           </button>
           <button type="button" onClick={onCancel} disabled={saving} className="px-3 py-2 text-sm text-gray-600 border border-gray-200 rounded-lg hover:bg-gray-50">Batal</button>

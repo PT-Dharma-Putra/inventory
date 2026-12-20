@@ -3,6 +3,7 @@
 import { TABLE, THEAD, TH, TR, TD_COMPACT } from '@/shared/components/table-styles';
 import { Button } from '@/components/ui/button';
 import { useMemo, useState } from 'react';
+import { useDirty, useGuardedClose } from '@/shared/hooks/useUnsavedChanges';
 import Modal from '@/shared/components/Modal';
 import SelectField from '@/shared/components/SelectField';
 import { ApiError } from '@/shared/lib/api-client';
@@ -22,6 +23,8 @@ export default function ImportSupplierMapping({ rows, onClose, onDone }: {
     onDone: (note: string) => void;
 }) {
     const [mapped, setMapped] = useState<Map_[]>(() => rows.map(() => ({ bank: '', pajak: 'NON_PKP', phone: '', code: '' })));
+    const { dirty } = useDirty(mapped);
+    const guardedClose = useGuardedClose(dirty, onClose);
     const [checked, setChecked] = useState<Set<number>>(new Set());
     const [search, setSearch] = useState('');
     const [onlyIncomplete, setOnlyIncomplete] = useState(false);
@@ -61,11 +64,11 @@ export default function ImportSupplierMapping({ rows, onClose, onDone }: {
         setBulk({});
     };
 
-    // Ctrl+D: salin nilai sel dari baris di atas
-    const copyFromAbove = (i: number, key: keyof Map_) => (e: React.KeyboardEvent) => {
-        if (!(e.ctrlKey && e.key.toLowerCase() === 'd') || i === 0) return;
+    // Ctrl+D: salin nilai sel dari baris di atasnya pada daftar yang tampil (pos = urutan tampil)
+    const copyFromAbove = (pos: number, key: keyof Map_) => (e: React.KeyboardEvent) => {
+        if (!(e.ctrlKey && e.key.toLowerCase() === 'd') || pos === 0) return;
         e.preventDefault();
-        patch(i, { [key]: mapped[i - 1][key] } as Partial<Map_>);
+        patch(visible[pos].i, { [key]: mapped[visible[pos - 1].i][key] } as Partial<Map_>);
     };
 
     const handleSimpan = async () => {
@@ -88,11 +91,11 @@ export default function ImportSupplierMapping({ rows, onClose, onDone }: {
     return (
         <Modal
             title={`Mapping Supplier (${rows.length})`}
-            onClose={onClose}
+            onClose={() => { if (!saving) void guardedClose(); }}
             size="xl"
             footer={
                 <>
-                    <Button type="button" variant="outline" onClick={onClose} disabled={saving}>
+                    <Button type="button" variant="outline" onClick={() => void guardedClose()} disabled={saving}>
                         Kembali
                     </Button>
                     <Button type="button" onClick={handleSimpan} disabled={saving}>
@@ -140,7 +143,7 @@ export default function ImportSupplierMapping({ rows, onClose, onDone }: {
                         </tr>
                     </thead>
                     <tbody>
-                        {visible.map(({ r, i }) => (
+                        {visible.map(({ r, i }, pos) => (
                             <tr key={i} className={TR}>
                                 <td className={TD_COMPACT}><input type="checkbox" checked={checked.has(i)} onChange={() => toggle(i)} aria-label={`Pilih ${r.name}`} /></td>
                                 <td className={`${TD_COMPACT} font-medium text-gray-800`}>{r.name}</td>
@@ -148,20 +151,20 @@ export default function ImportSupplierMapping({ rows, onClose, onDone }: {
                                 <td className={`${TD_COMPACT} font-mono`}>{r.nik || '-'}</td>
                                 <td className={TD_COMPACT}>
                                     <input className={inp} maxLength={20} value={mapped[i].code} placeholder="Kode"
-                                        onChange={(e) => patch(i, { code: e.target.value })} onKeyDown={copyFromAbove(i, 'code')} />
+                                        onChange={(e) => patch(i, { code: e.target.value })} onKeyDown={copyFromAbove(pos, 'code')} />
                                 </td>
                                 <td className={TD_COMPACT}>
                                     <input className={inp} maxLength={30} inputMode="tel" value={mapped[i].phone} placeholder="-"
-                                        onChange={(e) => patch(i, { phone: e.target.value.replace(/[^\d\s+\-()]/g, '') })} onKeyDown={copyFromAbove(i, 'phone')} />
+                                        onChange={(e) => patch(i, { phone: e.target.value.replace(/[^\d\s+\-()]/g, '') })} onKeyDown={copyFromAbove(pos, 'phone')} />
                                 </td>
                                 <td className={TD_COMPACT}>
-                                    <div className="flex items-center" onKeyDown={copyFromAbove(i, 'bank')}>
+                                    <div className="flex items-center" onKeyDown={copyFromAbove(pos, 'bank')}>
                                         <SelectField className="min-w-36" aria-label={`Bank ${r.name}`} value={mapped[i].bank} onValueChange={(v) => patch(i, { bank: v })}
                                             options={[{ value: '', label: '-' }, ...BANK_OPTIONS.map((b) => ({ value: b, label: b }))]} />
                                     </div>
                                 </td>
                                 <td className={TD_COMPACT}>
-                                    <div className="flex items-center" onKeyDown={copyFromAbove(i, 'pajak')}>
+                                    <div className="flex items-center" onKeyDown={copyFromAbove(pos, 'pajak')}>
                                         <SelectField className="min-w-36" aria-label={`Pajak ${r.name}`} value={mapped[i].pajak} onValueChange={(v) => patch(i, { pajak: v as Pajak })}
                                             options={[{ value: 'NON_PKP', label: 'Non PKP' }, { value: 'PKP', label: 'PKP' }]} />
                                     </div>

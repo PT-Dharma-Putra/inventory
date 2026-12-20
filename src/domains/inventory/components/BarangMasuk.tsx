@@ -1,5 +1,7 @@
 "use client";
 
+import { useSavedRow } from "@/shared/hooks/useSavedRow";
+import SkeletonRows from '@/shared/components/SkeletonRows';
 import { useCan } from '@/domains/auth/user-context';
 import { useDisableGlobalScan } from "@/domains/auth/global-scan";
 import { useState } from 'react';
@@ -28,7 +30,7 @@ import { escapeHtml } from '@/shared/lib/escape-html';
 import { formatDate } from '@/shared/lib/format-date';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { CARD, pin, ROW_IGNORE, TABLE, TD, TD_EMPTY, TH, THEAD, TR } from '@/shared/components/table-styles';
+import { CARD, pin, ROW_IGNORE, TABLE, TD, TH, THEAD, TR } from '@/shared/components/table-styles';
 import DetailSheet from '@/shared/components/DetailSheet';
 import { useDetailParam } from "@/shared/hooks/useDetailParam";
 import { ExportExcellButton } from '@/shared/components/Tombol';
@@ -132,6 +134,7 @@ export default function BarangMasukGudang() {
   // Satu halaman dari server; cetak, ekspor, dan "pilih semua" mengambil semua baris terfilter saat diklik.
   const pageSize = usePageSize();
   const [page, setPage] = usePage(filterKey);
+  const savedRows = useSavedRow();
   const { data: result, loading, error, reload } = useApiData(
     () => listInbound({ page, pageSize, search: debouncedSearch || undefined, ...dateRange, ...sortParams }),
     `${filterKey}|${page}`,
@@ -197,6 +200,7 @@ export default function BarangMasukGudang() {
     setIsModalOpen(false);
     setNotice(`Tersimpan: ${saved.passCount} barang lolos QC masuk stok, ${saved.returCount} barang tidak lolos QC dicatat sebagai retur.`);
     reload();
+    savedRows.flash(saved.items.map((row) => row.id));
     if (cetakSetelah && saved.items.length > 0) {
       try {
         await cetakBarangMasuk(saved.items);
@@ -281,18 +285,18 @@ export default function BarangMasukGudang() {
                     className="w-4 h-4 accent-primary"
                   />
                 </th>
-                <SortableTh label="Informasi Barang" sortKey="itemName" sort={sort} onSort={toggle} {...at(1, cn(TH, CARD.thSort), true)} />
+                <SortableTh label="Informasi barang" sortKey="itemName" sort={sort} onSort={toggle} {...at(1, cn(TH, CARD.thSort), true)} />
                 <SortableTh label="Tanggal" sortKey="date" sort={sort} onSort={toggle} {...at(2, cn(TH, CARD.thSort), true)} />
                 <SortableTh label="Nomor PO" sortKey="referenceNo" sort={sort} onSort={toggle} {...at(3, cn(TH, CARD.thSort), true)} />
                 <th scope="col" {...at(4, cn(TH, CARD.th), true)}>No. SPK</th>
                 <th scope="col" {...at(5, cn(TH, CARD.th), true)}>Supplier</th>
-                <th scope="col" {...at(6, cn(TH, 'text-center', CARD.th), true)}>Jumlah Kedatangan</th>
-                <th scope="col" {...at(7, cn(TH, 'text-center', CARD.th), true)}>Jumlah Rekap</th>
+                <th scope="col" {...at(6, cn(TH, 'text-center', CARD.th), true)}>Jumlah kedatangan</th>
+                <th scope="col" {...at(7, cn(TH, 'text-center', CARD.th), true)}>Jumlah rekap</th>
               </tr>
             </thead>
             <tbody className={CARD.tbody}>
               {loading && (
-                <tr className={CARD.full}><td colSpan={8} className={cn(TD_EMPTY, CARD.full)}>Memuat data...</td></tr>
+                <SkeletonRows cols={8} label="Memuat data..." cards />
               )}
               {!loading && error && (
                 <tr className={CARD.full}><td colSpan={8} className={cn("px-4 py-10 text-center text-red-500", CARD.full)}>{error}</td></tr>
@@ -300,7 +304,7 @@ export default function BarangMasukGudang() {
               {!loading && !error && rows.map((item) => (
                 <tr
                   key={item.id}
-                  className={cn(TR, CARD.tr, CARD.trExpand, 'group cursor-pointer', item.id === detailId && 'bg-primary-tint [--pin-bg:var(--primary-tint)] shadow-[inset_3px_0_0_var(--primary)]')}
+                  className={cn(TR, CARD.tr, CARD.trExpand, 'group cursor-pointer', savedRows.rowClass(item.id), item.id === detailId && 'bg-primary-tint [--pin-bg:var(--primary-tint)] shadow-[inset_3px_0_0_var(--primary)]')}
                   tabIndex={0}
                   onClick={baris(item)}
                   onKeyDown={(event) => {
@@ -312,7 +316,7 @@ export default function BarangMasukGudang() {
                   <td {...at(0, cn(TD, CARD.expand))}>
                     <input type="checkbox" aria-label={`Centang ${item.itemName}`} checked={selection.isSelected(item.id)} onChange={() => selection.toggle(item)} className={cn('w-4 h-4 accent-primary', selection.size === 0 && REVEAL)} />
                   </td>
-                  <td data-label="Informasi Barang" {...at(1, cn(TD, CARD.td, CARD.title))}>
+                  <td data-label="Informasi barang" {...at(1, cn(TD, CARD.td, CARD.title))}>
                     <div className="flex flex-col">
                       <span className="font-medium text-gray-800 truncate">{item.itemName}</span>
                       <span className="text-xs font-mono text-gray-500 mt-0.5">{item.itemCode ?? '-'}</span>
@@ -323,8 +327,8 @@ export default function BarangMasukGudang() {
                   <td data-label="Nomor PO" {...at(3, cn(TD, 'text-gray-500', CARD.td))}>{item.referenceNo ?? '-'}</td>
                   <td data-label="No. SPK" {...at(4, cn(TD, 'text-gray-500', CARD.td))}>{item.spk || '-'}</td>
                   <td data-label="Supplier" {...at(5, cn(TD, 'text-gray-600', CARD.td))}>{item.supplierName ?? '-'}</td>
-                  <td data-label="Jumlah Kedatangan" {...at(6, cn(TD, 'text-center text-gray-800', CARD.td))}>{item.qtyArrived}</td>
-                  <td data-label="Jumlah Rekap" {...at(7, cn(TD, 'text-center font-bold text-primary', CARD.td))}>{item.qtyPurchased ?? '-'}</td>
+                  <td data-label="Jumlah kedatangan" {...at(6, cn(TD, 'text-center text-gray-800', CARD.td))}>{item.qtyArrived}</td>
+                  <td data-label="Jumlah rekap" {...at(7, cn(TD, 'text-center font-bold text-primary', CARD.td))}>{item.qtyPurchased ?? '-'}</td>
                 </tr>
               ))}
               {!loading && !error && rows.length === 0 && (

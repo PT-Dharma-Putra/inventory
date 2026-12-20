@@ -10,13 +10,11 @@ import RincianPermintaanPurchasing from './RincianPermintaanPurchasing';
 function AksiPurchasing({ permintaan }: { permintaan: PermintaanPembelian }) {
   if (permintaan.statusApi === 'approved') {
     // Semua baris sudah masuk PO aktif: tidak perlu PO baru.
-    if (permintaan.purchaseStatus === 'PURCHASED') {
-      return <p className="text-sm text-gray-600">Semua barang sudah dipesan lewat PO.</p>;
-    }
+    // Status "sudah dipesan" cukup tampil sebagai badge di samping judul PO.
     return null;
   }
   if (permintaan.statusApi === 'pending') {
-    return <p className="text-sm text-gray-600">{permintaan.currentStepOrder === PURCHASING_STEP ? 'Lengkapi supplier, harga, dan Qty Dibeli, lalu Generate PO.' : 'Menunggu persetujuan PPIC.'}</p>;
+    return <p className="text-sm text-gray-600">{permintaan.currentStepOrder === PURCHASING_STEP ? 'Lengkapi supplier, harga, dan Jumlah dibeli, lalu Generate PO.' : 'Menunggu persetujuan PPIC.'}</p>;
   }
   return <p className="text-sm text-gray-600">Status permintaan: {permintaan.status}</p>;
 }
@@ -26,6 +24,7 @@ export function PermintaanPembelianDetail({ backPath = rekap_pembelian_path, fro
   return (
     <PermintaanPembelianPPIC
       backPath={backPath}
+      title="Detail"
       showApprovalHistory={false}
       detailBarang={(permintaan) => <RincianPermintaanPurchasing key={permintaan.id} permintaan={permintaan} fromPoBarang={fromPoBarang} />}
       actions={(permintaan) => <AksiPurchasing permintaan={permintaan} />}

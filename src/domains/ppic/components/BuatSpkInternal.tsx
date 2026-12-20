@@ -114,11 +114,11 @@ export default function BuatSpkInternalPPIC() {
       }
       const [total, klien, bebas] = [row.totalQty, row.alokasiSpkKlien, row.alokasiStokBebas].map(Number);
       if (![total, klien, bebas].every((n) => Number.isInteger(n) && n >= 0) || total <= 0) {
-        setFormError(`Total Qty, Alokasi SPK Klien, dan Alokasi Stok Bebas untuk ${row.kodeSku} wajib angka bulat (Total Qty lebih dari 0).`);
+        setFormError(`Total jumlah, Alokasi SPK klien, dan Alokasi stok bebas untuk ${row.kodeSku} wajib angka bulat (Total jumlah lebih dari 0).`);
         return;
       }
       if (klien + bebas !== total) {
-        setFormError(`Alokasi SPK Klien + Alokasi Stok Bebas harus sama dengan Total Qty (${row.kodeSku}).`);
+        setFormError(`Alokasi SPK klien + Alokasi stok bebas harus sama dengan Total jumlah (${row.kodeSku}).`);
         return;
       }
       hasil.push({ itemId: row.itemId, totalQty: total, alokasiSpkKlien: klien, alokasiStokBebas: bebas });
@@ -155,23 +155,23 @@ export default function BuatSpkInternalPPIC() {
           <p className="mb-4 text-sm text-gray-500">No. SPK Internal dibuat otomatis saat disimpan.</p>
           <div className={FIELD_GRID}>
             <div>
-              <p className={LABEL}>Penanggung Jawab</p>
+              <p className={LABEL}>Penanggung jawab</p>
               <SelectField aria-label="Penanggung Jawab" value={form.penanggungJawab} onValueChange={(v) => setField('penanggungJawab', v)} placeholder="Pilih Penanggung Jawab" options={opsi((picList ?? []).map((p) => p.nama))} className="w-full" />
             </div>
             <div>
-              <label htmlFor="spk-internal-terbit" className={LABEL}>Tanggal Terbit</label>
+              <label htmlFor="spk-internal-terbit" className={LABEL}>Tanggal terbit</label>
               <DatePicker id="spk-internal-terbit" aria-label="Tanggal Terbit" value={form.tanggalTerbit} onChange={(v) => setField('tanggalTerbit', v)} className="h-10 w-full" />
             </div>
             <div>
-              <label htmlFor="spk-internal-target" className={LABEL}>Target Selesai</label>
+              <label htmlFor="spk-internal-target" className={LABEL}>Target selesai</label>
               <DatePicker id="spk-internal-target" aria-label="Target Selesai" value={form.targetSelesai} min={form.tanggalTerbit || undefined} onChange={(v) => setField('targetSelesai', v)} className="h-10 w-full" />
             </div>
             <div>
-              <p className={LABEL}>Tujuan Produksi</p>
+              <p className={LABEL}>Tujuan produksi</p>
               <SelectField aria-label="Tujuan Produksi" value={form.tujuanProduksi} onValueChange={(v) => setField('tujuanProduksi', v)} placeholder="Pilih Tujuan Produksi" options={opsi(TUJUAN_PRODUKSI)} className="w-full" />
             </div>
             <div>
-              <p className={LABEL}>SPK Klien Induk</p>
+              <p className={LABEL}>SPK klien induk</p>
               <SearchableSelect
                 value={form.spkKlienInduk}
                 onChange={(v) => setField('spkKlienInduk', v)}
@@ -191,10 +191,10 @@ export default function BuatSpkInternalPPIC() {
                 <tr>
                   <th scope="col" className={`${LINE_TH} w-10`}>No</th>
                   <th scope="col" className={`${LINE_TH} min-w-48`}>Kode SKU</th>
-                  <th scope="col" className={`${LINE_TH} min-w-64`}>Nama Barang &amp; Spesifikasi</th>
-                  <th scope="col" className={`${LINE_TH} w-32 text-right`}>Total Qty</th>
-                  <th scope="col" className={`${LINE_TH} w-32 text-right`}>Alokasi SPK Klien</th>
-                  <th scope="col" className={`${LINE_TH} w-32 text-right`}>Alokasi Stok Bebas</th>
+                  <th scope="col" className={`${LINE_TH} min-w-64`}>Nama barang &amp; spesifikasi</th>
+                  <th scope="col" className={`${LINE_TH} w-32 text-right`}>Total jumlah</th>
+                  <th scope="col" className={`${LINE_TH} w-32 text-right`}>Alokasi SPK klien</th>
+                  <th scope="col" className={`${LINE_TH} w-32 text-right`}>Alokasi stok bebas</th>
                   <th scope="col" className={`${LINE_TH} w-10`}><span className="sr-only">Hapus</span></th>
                 </tr>
               </thead>
@@ -304,7 +304,7 @@ export default function BuatSpkInternalPPIC() {
                 <div className="max-h-[50vh] overflow-auto rounded-lg border border-gray-200 lg:max-h-[calc(60vh-2.5rem)]">
                   <table className={LINE_TABLE}>
                     <thead className={LINE_THEAD}>
-                      <tr>{['No', 'Kode SKU', 'Nama Barang', 'Total Qty', 'Alokasi SPK Klien', 'Alokasi Stok Bebas'].map((h) => <th key={h} scope="col" className={LINE_TH}>{h}</th>)}</tr>
+                      <tr>{['No', 'Kode SKU', 'Nama barang', 'Total jumlah', 'Alokasi SPK klien', 'Alokasi stok bebas'].map((h) => <th key={h} scope="col" className={LINE_TH}>{h}</th>)}</tr>
                     </thead>
                     <tbody>
                       {lines.map((l, i) => {

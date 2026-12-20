@@ -1,5 +1,6 @@
 "use client";
 
+import { useSavedRow } from "@/shared/hooks/useSavedRow";
 import { useUrlFilter } from '@/shared/hooks/useUrlFilter';
 import { Button } from "@/components/ui/button";
 import { usePageSize } from '@/shared/lib/use-page-size';
@@ -18,7 +19,7 @@ import { ApiError } from "@/shared/lib/api-client";
 import FormModal from "@/shared/components/FormModal";
 import Modal from "@/shared/components/Modal";
 import SelectField from "@/shared/components/SelectField";
-import { FORM_ERROR, FORM_FOOTER, INPUT, LABEL } from "@/shared/components/form-styles";
+import { FIELD_ERROR, FORM_ERROR, FORM_FOOTER, INPUT, LABEL } from "@/shared/components/form-styles";
 import { confirmAction } from "@/shared/components/ConfirmHost";
 import { useApiData } from "@/shared/lib/use-api-data";
 import { useCan } from "@/domains/auth/user-context";
@@ -101,6 +102,7 @@ export default function UserManagementPage() {
   const [page, setPage] = useState(1);
   const { sort, toggle, params: sortParams } = useSort();
   const handleSort = (by: string) => { toggle(by); setPage(1); };
+  const saved = useSavedRow();
   const { data: loaded, loading, error: fetchError, reload } = useApiData(
     () => listUsers({
       search: searchTerm || undefined,
@@ -187,7 +189,12 @@ export default function UserManagementPage() {
     else bagianOptions.push({ key, label: bagianLabelForRole(role), roleIds: [role.id] });
   }
 
+  // Kolom wajib yang kosong saat Simpan ditekan: ditandai sampai terisi.
+  const [missing, setMissing] = useState<string[]>([]);
+  const bad = (key: string, empty: boolean) => missing.includes(key) && empty;
+
   const handleMulaiTambah = () => {
+    setMissing([]);
     setEditingId(null);
     setFormData(emptyForm);
     setError("");
@@ -201,6 +208,7 @@ export default function UserManagementPage() {
   };
 
   const handleEdit = (user: UserAccount) => {
+    setMissing([]);
     const role = roles.find((r) => r.id === user.roleId);
     const bagian = bagianOptions.find((option) => option.roleIds.includes(user.roleId));
     setEditingId(user.id);
@@ -370,16 +378,18 @@ export default function UserManagementPage() {
     const department = selectedBagian?.label ?? formData.department.trim();
     const position = shortPositionName(formData.position.trim(), selectedBagian);
 
-    if (
-      !formData.username ||
-      !formData.email ||
-      !formData.roleId ||
-      !formData.fullName.trim() ||
-      !formData.position.trim() ||
-      !department ||
-      (!editingId && !formData.password)
-    ) {
-      setError("Lengkapi semua data.");
+    const kosong = ([
+      ['username', 'Username', '#user-username', !formData.username],
+      ['email', 'Email', '#user-email', !formData.email],
+      ['fullName', 'Nama lengkap', '#user-fullname', !formData.fullName.trim()],
+      ['bagian', 'Bagian', '[aria-label="Bagian"]', !formData.roleId || !department],
+      ['position', 'Jabatan', '[aria-label="Jabatan"]', !formData.position.trim()],
+      ['password', 'Password', '#user-password', !editingId && !formData.password],
+    ] as const).filter((field) => field[3]);
+    setMissing(kosong.map(([key]) => key));
+    if (kosong.length > 0) {
+      setError(`Lengkapi: ${kosong.map(([, label]) => label).join(', ')}.`);
+      e.currentTarget.querySelector<HTMLElement>(kosong[0][2])?.focus();
       return;
     }
 
@@ -390,6 +400,7 @@ export default function UserManagementPage() {
 
     setSaving(true);
     try {
+      let savedId: number | null = editingId;
       if (editingId) {
         await updateUser(editingId, {
           username: formData.username,
@@ -402,7 +413,7 @@ export default function UserManagementPage() {
           ...(formData.password ? { password: formData.password } : {}),
         });
       } else {
-        await createUser({
+        savedId = (await createUser({
           username: formData.username,
           email: formData.email,
           password: formData.password,
@@ -411,9 +422,10 @@ export default function UserManagementPage() {
           position,
           department,
           ...(formData.phone.trim() ? { phone: formData.phone.trim() } : {}),
-        });
+        })).id;
       }
       reload();
+      if (savedId) saved.flash(savedId);
       setShowModal(false);
       setEditingId(null);
       setFormData(emptyForm);
@@ -560,7 +572,7 @@ export default function UserManagementPage() {
           rows={users}
           rowKey={(user) => user.id}
           onRowClick={(user) => setDetailId(user.id)}
-          rowClassName={(user) => (user.id === detailId ? "bg-primary-tint [--pin-bg:var(--primary-tint)] shadow-[inset_3px_0_0_var(--primary)]" : undefined)}
+          rowClassName={(user) => (saved.rowClass(user.id) ?? (user.id === detailId ? "bg-primary-tint [--pin-bg:var(--primary-tint)] shadow-[inset_3px_0_0_var(--primary)]" : undefined))}
           sort={sort}
           onSort={handleSort}
           loading={loading}
@@ -691,9 +703,11 @@ export default function UserManagementPage() {
                   maxLength={50}
                   placeholder="johndoe"
                   className={INPUT}
+                  aria-invalid={bad('username', !formData.username)}
                   value={formData.username}
                   onChange={(e) => setFormData({ ...formData, username: e.target.value.toLowerCase().replace(/\s/g, '') })}
                 />
+                {bad('username', !formData.username) && <p role="alert" className={FIELD_ERROR}>Username wajib diisi.</p>}
               </div>
 
               <div>
@@ -705,9 +719,11 @@ export default function UserManagementPage() {
                   maxLength={191}
                   placeholder="john@example.com"
                   className={INPUT}
+                  aria-invalid={bad('email', !formData.email)}
                   value={formData.email}
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                 />
+                {bad('email', !formData.email) && <p role="alert" className={FIELD_ERROR}>Email wajib diisi.</p>}
               </div>
 
               <div>
@@ -719,9 +735,11 @@ export default function UserManagementPage() {
                   maxLength={150}
                   placeholder="Budi Santoso"
                   className={INPUT}
+                  aria-invalid={bad('fullName', !formData.fullName.trim())}
                   value={formData.fullName}
                   onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
                 />
+                {bad('fullName', !formData.fullName.trim()) && <p role="alert" className={FIELD_ERROR}>Nama lengkap wajib diisi.</p>}
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-4">
@@ -729,12 +747,14 @@ export default function UserManagementPage() {
                   <span className={LABEL}>Bagian</span>
                   <SelectField
                     aria-label="Bagian"
+                    aria-invalid={bad('bagian', !selectedBagian)}
                     className="w-full h-10"
                     placeholder="Pilih bagian"
                     value={selectedBagian?.key ?? ""}
                     onValueChange={handleBagianChange}
                     options={bagianOptions.map((b) => ({ value: b.key, label: b.label }))}
                   />
+                  {bad('bagian', !selectedBagian) && <p role="alert" className={FIELD_ERROR}>Bagian wajib dipilih.</p>}
                   {roles.length === 0 && (
                     <p className="mt-1 text-xs text-gray-400">Memuat daftar bagian...</p>
                   )}
@@ -797,6 +817,7 @@ export default function UserManagementPage() {
                   <span className={LABEL}>Jabatan</span>
                   <SelectField
                     aria-label="Jabatan"
+                    aria-invalid={bad('position', !formData.position.trim())}
                     className="w-full h-10"
                     placeholder="Pilih jabatan"
                     value={formData.position}
@@ -806,6 +827,7 @@ export default function UserManagementPage() {
                       ...(hasLegacyPosition ? [{ value: formData.position, label: `${formData.position} (jabatan lama)` }] : []),
                     ]}
                   />
+                  {bad('position', !formData.position.trim()) && <p role="alert" className={FIELD_ERROR}>Jabatan wajib dipilih.</p>}
                   {!selectedBagian && (
                     <p className="mt-1 text-xs text-gray-400">Pilih bagian dulu untuk melihat pilihan jabatan.</p>
                   )}
@@ -895,9 +917,11 @@ export default function UserManagementPage() {
                   maxLength={100}
                   placeholder="Min. 8 karakter"
                   className={INPUT}
+                  aria-invalid={bad('password', !formData.password)}
                   value={formData.password}
                   onChange={(e) => setFormData({ ...formData, password: e.target.value })}
                 />
+                {bad('password', !formData.password) && <p role="alert" className={FIELD_ERROR}>Password wajib diisi.</p>}
               </div>
 
               {(quickError || error) && (

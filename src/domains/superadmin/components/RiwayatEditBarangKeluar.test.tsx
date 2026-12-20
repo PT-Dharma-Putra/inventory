@@ -55,7 +55,7 @@ describe("Superadmin warehouse edit history", () => {
     expect(query.get("pageSize")).toBe("20");
     expect(screen.queryByRole("button", { name: /Setujui|Tolak/ })).toBeNull();
     expect(
-      screen.getByRole("link", { name: "Lihat Pengajuan Edit" }).getAttribute("href"),
+      screen.getByRole("link", { name: "Pengajuan edit" }).getAttribute("href"),
     ).toContain("pengajuan-edit-barang-keluar");
   });
 

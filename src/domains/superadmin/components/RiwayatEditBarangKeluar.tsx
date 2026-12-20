@@ -53,9 +53,9 @@ export default function RiwayatEditBarangKeluar() {
         <div className="ml-auto flex items-center gap-3">
           <Link
             href="/dashboard/superadmin/transaksi/pengajuan-edit-barang-keluar"
-            className="text-sm font-semibold text-primary"
+            className="text-sm font-semibold text-primary hover:underline"
           >
-            Lihat Pengajuan Edit
+            Pengajuan edit
           </Link>
           <Button type="button" variant="ghost" size="icon" onClick={reload} disabled={loading} aria-label="Muat ulang" title="Muat ulang" className="size-9">
             <RotateCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
@@ -68,10 +68,12 @@ export default function RiwayatEditBarangKeluar() {
           sort={sort}
           onSort={toggle}
           columns={[
-            { key: "noTransaksi", label: "Transaksi", sortKey: "noTransaksi", className: "font-semibold", render: ({ outbound }) => outbound.noTransaksi ?? outbound.id },
+            { key: "noTransaksi", label: "Transaksi", sortKey: "noTransaksi", render: ({ outbound }) => (
+              <button type="button" onClick={(e) => { e.stopPropagation(); setHistoryId(outbound.id); }} aria-label={`Lihat perubahan barang keluar ${outbound.id}`} className="text-left font-semibold text-primary hover:underline">{outbound.noTransaksi ?? outbound.id}</button>
+            ) },
             {
               key: "client",
-              label: "Client / SPK",
+              label: "Klien / SPK",
               sortKey: "clientName",
               render: ({ outbound }) => (
                 <>
@@ -81,24 +83,9 @@ export default function RiwayatEditBarangKeluar() {
                 </>
               ),
             },
-            { key: "itemName", label: "Produk/Proyek", grow: true, render: ({ outbound }) => outbound.itemName },
+            { key: "itemName", label: "Proyek", grow: true, render: ({ outbound }) => outbound.itemName },
+            { key: "editedAt", label: "Waktu edit", sortKey: "editedAt", className: "whitespace-nowrap", render: ({ request }) => formatDateTime(request.editedAt) },
             { key: "requestedByName", label: "Diedit oleh", sortKey: "requestedByName" },
-            { key: "editedAt", label: "Waktu Edit", sortKey: "editedAt", className: "whitespace-nowrap", render: ({ request }) => formatDateTime(request.editedAt) },
-            {
-              key: "action",
-              label: "Aksi",
-              render: ({ outbound }) => (
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setHistoryId(outbound.id)}
-                  aria-label={`Lihat perubahan barang keluar ${outbound.id}`}
-                >
-                  Lihat Perubahan
-                </Button>
-              ),
-            },
           ]}
           rows={error ? [] : (data?.rows ?? [])}
           rowKey={({ request }) => request.id}

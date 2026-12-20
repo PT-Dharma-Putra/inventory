@@ -1,5 +1,6 @@
 "use client";
 
+import SkeletonRows from '@/shared/components/SkeletonRows';
 import { Button } from "@/components/ui/button";
 import { usePageSize } from '@/shared/lib/use-page-size';
 import React, { useRef, useState } from 'react';
@@ -146,10 +147,10 @@ function PermintaanBarangScreen() {
               <thead className={`${STICKY_HEAD_CLASS} ${THEAD}`}><tr>
                 {canPrint && <th scope="col" {...at(0, TH, true)}><input type="checkbox" aria-label="Centang semua permintaan di halaman ini" checked={selection.allSelected(rows)} disabled={printing || loading || searchPending || !!error || rows.length === 0} onChange={() => { selection.toggleMany(rows); setPrintNotice(null); }} className="w-4 h-4 accent-primary" /></th>}
                 <th scope="col" {...at(o, cn(TH, 'px-1'), true)} />
-                {([['SPK', 'spk'], ['Tanggal', 'requestDate'], ['Klien', 'clientName'], ['Item Produksi', 'productionItem'], ['Group Tukang', 'toolGroup'], ['Status', 'status']] as const).map(([label, key], k) => <SortableTh key={label} label={label} sortKey={key} sort={sort} onSort={toggle} {...at(o + 1 + k, TH, true)} />)}
+                {([['No. SPK', 'spk'], ['Tanggal', 'requestDate'], ['Klien', 'clientName'], ['Item produksi', 'productionItem'], ['Group tukang', 'toolGroup'], ['Status', 'status']] as const).map(([label, key], k) => <SortableTh key={label} label={label} sortKey={key} sort={sort} onSort={toggle} {...at(o + 1 + k, TH, true)} />)}
               </tr></thead>
               <tbody>
-                {loading ? <tr><td colSpan={canPrint ? 8 : 7} className={TD_EMPTY}>Memuat permintaan barang...</td></tr> : error ? null : !data?.rows.length ? <tr><td colSpan={canPrint ? 8 : 7} className={TD_EMPTY}>Belum ada permintaan barang.</td></tr> : data.rows.map((request, index) => {
+                {loading ? <SkeletonRows cols={canPrint ? 8 : 7} label="Memuat permintaan barang..." /> : error ? null : !data?.rows.length ? <tr><td colSpan={canPrint ? 8 : 7} className={TD_EMPTY}>Belum ada permintaan barang.</td></tr> : data.rows.map((request, index) => {
                   const terbuka = expanded.has(request.id);
                   const warna = request.id === detailId || terbuka || selection.isSelected(request.id) ? PIN_TINT : index % 2 === 1 ? PIN_ZEBRA : undefined;
                   return (
@@ -228,7 +229,7 @@ function PermintaanBarangScreen() {
                 ].map(([label, value]) => <div key={label}><dt className="text-gray-500">{label}</dt><dd className="font-medium">{value}</dd></div>)}
               </dl>
               <div className="overflow-x-auto">
-                <table className="w-full text-left"><thead className={THEAD}><tr>{['Kode Barang', 'Nama Barang', 'Lokasi', 'Jumlah', 'Satuan'].map((label) => <th key={label} scope="col" className="p-3">{label}</th>)}</tr></thead>
+                <table className="w-full text-left"><thead className={THEAD}><tr>{['Kode barang', 'Nama barang', 'Lokasi', 'Jumlah', 'Satuan'].map((label) => <th key={label} scope="col" className="p-3">{label}</th>)}</tr></thead>
                   <tbody>{detail.data.lines.map((line, index) => <tr key={`${line.itemId}-${index}`} className="border-b border-gray-100"><td className="p-3">{line.itemCode ?? '-'}</td><td className="p-3">{line.itemName}</td><td className="p-3">{line.locationCode ?? '-'}</td><td className="p-3">{line.qty}</td><td className="p-3">{line.unit}</td></tr>)}</tbody>
                 </table>
               </div>

@@ -81,7 +81,7 @@ export default function RekapStokOpname() {
                     <table className={cn(TABLE, 'whitespace-nowrap')}>
                         <thead className={`${STICKY_HEAD_CLASS} ${THEAD}`}>
                             <tr>
-                                <SortableTh label="Stock Opname" sortKey="period" sort={sort} onSort={toggle} align="left" {...at(0, TH, true)} />
+                                <SortableTh label="Stock opname" sortKey="period" sort={sort} onSort={toggle} align="left" {...at(0, TH, true)} />
                                 <th scope="col" {...at(1, TH, true)}>Cakupan</th>
                                 <SortableTh label="Tanggal" sortKey="createdAt" sort={sort} onSort={toggle} align="left" {...at(2, TH, true)} />
                                 <SortableTh label="Auditor" sortKey="createdBy" sort={sort} onSort={toggle} align="left" {...at(3, TH, true)} />

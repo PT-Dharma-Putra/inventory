@@ -98,7 +98,7 @@ const awalan = (nama: string) => new RegExp(`^${nama.replace(/[.*+?^${}()|[\]\\]
 
 // Menunggu daftar item SPK dari tracking selesai dimuat: dropdown dibuka sampai pilihan muncul, lalu ditutup.
 async function tungguItemSpk(nama: string) {
-  fireEvent.click(screen.getByRole('combobox', { name: 'Nama Item' }));
+  fireEvent.click(screen.getByRole('combobox', { name: 'Proyek' }));
   await screen.findByRole('option', { name: awalan(nama) });
   fireEvent.mouseDown(document.body);
 }
@@ -109,7 +109,7 @@ const typePengambil = () => fireEvent.change(label('Nama Pengambil'), { target: 
 const clientOfSpk: Record<string, string> = { 'SPK-9': 'PT Maju', 'SPK-7': 'PT Jaya', 'SPK-8': 'PT Gagal' };
 // Client first, then one of its SPKs
 async function pickSpk(spk: string) {
-  await choose(label('Client'), clientOfSpk[spk]);
+  await choose(label('Klien'), clientOfSpk[spk]);
   await choose(label('SPK'), spk);
 }
 
@@ -117,7 +117,7 @@ async function fillHeader(v: { spk: string; item: string } = { spk: 'SPK-9', ite
   await pickSpk(v.spk);
   typePengambil();
   // the produk/proyek choices load after the SPK is picked; findByRole waits for them
-  await choose(label('Nama Item'), v.item);
+  await choose(label('Proyek'), v.item);
 }
 
 // The USB scanner types the code and presses Enter
@@ -264,7 +264,7 @@ describe('BarangKeluar list', () => {
     setup({}, paged([{ ...trx(1), lines: [{ itemId: 1, itemCode: 'BRG-1', itemName: 'Triplex', qty: 4, pic: 'Andi' }, { itemId: 2, itemCode: 'BRG-2', itemName: 'Paku', qty: 9, pic: 'Budi' }] }]));
     await screen.findByText('Triplex');
     expect(screen.getAllByRole('columnheader').slice(0, 10).map((th) => th.textContent))
-      .toEqual(['', '', 'No', 'Transaksi', 'Client / SPK', 'Nama Item/Projek', 'Pengambil', 'Barang', 'Jumlah', 'Aksi']);
+      .toEqual(['', '', 'No', 'Transaksi', 'Klien / SPK', 'Proyek', 'Pengambil', 'Barang', 'Jumlah', 'Aksi']);
     // Pengambil (7th td) is the first line's pic on the collapsed row; the sub-row of Paku leaves it empty
     const pengambilOf = (name: string) => screen.getByText(name).closest('tr')!.querySelectorAll('td')[6].textContent;
     expect(pengambilOf('Triplex')).toBe('Andi');
@@ -453,14 +453,14 @@ describe('BarangKeluar create', () => {
     await pickSpk('SPK-7');
     expect(api.calls('GET /api/v1/tracking/spk').some((c) => c.query.get('client') === 'PT Jaya')).toBe(true);
     expect(label('SPK').value).toContain('SPK-7');
-    await choose(label('Client'), 'PT Maju');
+    await choose(label('Klien'), 'PT Maju');
     expect(label('SPK').value).not.toContain('SPK-7');
   });
 
   it('searches SPK on the server with the typed text, not only the loaded list', async () => {
     const api = setup();
     await openForm(api);
-    await choose(label('Client'), 'PT Maju');
+    await choose(label('Klien'), 'PT Maju');
     fireEvent.click(label('SPK'));
     fireEvent.change(await screen.findByLabelText('SPK'), { target: { value: ' maju ' } });
     await waitFor(() => expect(api.calls('GET /api/v1/tracking/spk').some((c) => c.query.get('search') === 'maju')).toBe(true));
@@ -472,7 +472,7 @@ describe('BarangKeluar create', () => {
     const api = setup();
     await openForm(api);
     await pickSpk('SPK-9');
-    fireEvent.click(label('Nama Item'));
+    fireEvent.click(label('Proyek'));
     await screen.findByRole('option', { name: awalan('Lemari') });
     expect(within(screen.getByRole('listbox')).getAllByRole('option').map((o) => o.textContent)).toEqual(['LemariRuang tamu · 1,8 × 0,02 × 0,58 m', 'Meja']);
     expect(api.calls('GET /api/v1/tracking/spk/SPK-9')).toHaveLength(1);
@@ -482,7 +482,7 @@ describe('BarangKeluar create', () => {
     const api = setup({ 'GET /api/v1/tracking/spk/SPK-9': trackingDetail('SPK-9', 'PT Maju', [produk(11, 'Lemari', { ruang: 'Ruang tamu' }), produk(13, 'Lemari', { ruang: 'Kamar' }), produk(12, 'Meja')]), 'POST /api/v1/outbound': { id: 5 } });
     await openForm(api);
     await pickSpk('SPK-9');
-    fireEvent.click(label('Nama Item'));
+    fireEvent.click(label('Proyek'));
     expect(within(await screen.findByRole('listbox')).getAllByRole('option').map((o) => o.textContent)).toEqual(['LemariRuang tamu', 'LemariKamar', 'Meja']);
     fireEvent.click(await screen.findByRole('option', { name: /^LemariKamar/ }));
     typePengambil();
@@ -498,10 +498,10 @@ describe('BarangKeluar create', () => {
     const api = setup();
     await openForm(api);
     await pickSpk('SPK-9');
-    await choose(label('Nama Item'), 'Lemari');
+    await choose(label('Proyek'), 'Lemari');
     expect(screen.getByText('Finishing HPL putih · 1,8 × 0,02 × 0,58 m')).toBeTruthy();
     expect(screen.queryByRole('textbox', { name: 'Detail Item' })).toBeNull();
-    await choose(label('Nama Item'), 'Meja');
+    await choose(label('Proyek'), 'Meja');
     expect(screen.queryByText('Finishing HPL putih · 1,8 × 0,02 × 0,58 m')).toBeNull();
     expect(screen.getByText('-')).toBeTruthy();
   });
@@ -510,7 +510,7 @@ describe('BarangKeluar create', () => {
     const api = setup({ 'POST /api/v1/outbound': { id: 5 } });
     await openForm(api);
     await pickSpk('SPK-9');
-    await choose(label('Nama Item'), 'Meja');
+    await choose(label('Proyek'), 'Meja');
     typePengambil();
     scan('BRG-1');
     await screen.findByText('Triplex', { selector: 'td' });
@@ -524,7 +524,7 @@ describe('BarangKeluar create', () => {
     await openForm(api);
     await pickSpk('SPK-7');
     await waitFor(() => expect(api.calls('GET /api/v1/tracking/spk/SPK-7')).toHaveLength(1));
-    fireEvent.click(label('Nama Item'));
+    fireEvent.click(label('Proyek'));
     expect(await screen.findByText('Tidak ada item pada SPK ini')).not.toBeNull();
     expect(within(screen.getByRole('listbox')).queryAllByRole('option')).toHaveLength(0);
   });
@@ -545,7 +545,7 @@ describe('BarangKeluar create', () => {
     fireEvent.click(screen.getByText('Scan Barang'));
     expect(document.activeElement).toBe(label('Hasil scan'));
     expect(screen.getAllByRole('columnheader').map((th) => th.textContent).slice(-5))
-      .toEqual(['No', 'Nama Material', 'Satuan/Vol', 'Kode', 'Pengambilan']);
+      .toEqual(['No', 'Nama barang', 'Satuan/Vol', 'Kode', 'Pengambilan']);
   });
 
   it('fills a row per scanned item, adds 1 on a repeat scan and reports unknown codes', async () => {
@@ -688,7 +688,7 @@ describe('BarangKeluar create', () => {
     fireEvent.change(label('Nama Pengambil'), { target: { value: 'budi santoso' } });
     expect(label('Nama Pengambil').value).toBe('Budi Santoso');
     fireEvent.click(screen.getByRole('button', { name: 'Hapus barang 2' }));
-    expect(screen.queryByLabelText('Nama Barang 2')).toBeNull();
+    expect(screen.queryByLabelText('Nama barang 2')).toBeNull();
     expect(screen.queryByRole('button', { name: /Hapus barang/ })).toBeNull();
     fireEvent.click(screen.getByText('Simpan'));
     await waitFor(() => expect(api.calls('PUT /api/v1/outbound/1')).toHaveLength(1));
@@ -719,7 +719,7 @@ describe('BarangKeluar create', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Tambah' }));
       fireEvent.click(screen.getByText('Barang Keluar Stok / Internal'));
       fireEvent.change(label('ID Stok / Internal'), { target: { value: 'OPS-1' } });
-      fireEvent.change(label('Nama Item'), { target: { value: 'Rak bengkel' } });
+      fireEvent.change(label('Proyek'), { target: { value: 'Rak bengkel' } });
     }
     const input = label('Nama Pengambil');
     for (const value of ['pak mul', 'PAK MUL', 'pAk mUL']) {
@@ -775,7 +775,7 @@ describe('BarangKeluar create', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Tambah' }));
     fireEvent.click(screen.getByText('Barang Keluar Stok / Internal'));
     fireEvent.change(label('ID Stok / Internal'), { target: { value: 'OPS-1' } });
-    fireEvent.change(label('Nama Item'), { target: { value: 'Rak bengkel' } });
+    fireEvent.change(label('Proyek'), { target: { value: 'Rak bengkel' } });
     typePengambil();
     expect(screen.queryByRole('textbox', { name: 'Detail Item' })).toBeNull();
     scan('BRG-1');
@@ -858,7 +858,7 @@ describe('BarangKeluar create', () => {
     await screen.findByText('Form Barang Keluar Stok / Internal');
     expect(screen.queryByLabelText('SPK')).toBeNull();
     const id = screen.getByRole('textbox', { name: 'ID Stok / Internal' }) as HTMLInputElement;
-    const name = screen.getByRole('textbox', { name: 'Nama Item' }) as HTMLInputElement;
+    const name = screen.getByRole('textbox', { name: 'Proyek' }) as HTMLInputElement;
     expect(id.value).toBe('');
     expect(name.disabled).toBe(false);
     expect(id.maxLength).toBe(100);
@@ -888,7 +888,7 @@ describe('BarangKeluar create', () => {
     fireEvent.click(screen.getByText('Simpan'));
     expect(screen.getByText('Lengkapi tanggal, ID stok/internal, nama pengambil, dan nama item.')).toBeTruthy();
     fireEvent.change(label('ID Stok / Internal'), { target: { value: '  ' } });
-    fireEvent.change(label('Nama Item'), { target: { value: 'Meja internal' } });
+    fireEvent.change(label('Proyek'), { target: { value: 'Meja internal' } });
     typePengambil();
     fireEvent.click(screen.getByText('Simpan'));
     expect(screen.queryByRole('dialog', { name: 'Preview Barang Keluar' })).toBeNull();
@@ -918,7 +918,7 @@ describe('BarangKeluar edit', () => {
     fireEvent.click(screen.getByLabelText('Edit barang keluar 1 Triplex'));
     expect(screen.queryByLabelText('SPK')).toBeNull();
     fireEvent.change(label('ID Stok / Internal'), { target: { value: 'OPS-2' } });
-    fireEvent.change(label('Nama Item/Projek'), { target: { value: 'Rak internal baru' } });
+    fireEvent.change(label('Proyek'), { target: { value: 'Rak internal baru' } });
     fireEvent.click(screen.getByText('Simpan'));
     await waitFor(() => expect(api.calls('PUT /api/v1/outbound/1')).toHaveLength(1));
     expect(api.calls('PUT /api/v1/outbound/1')[0].body).toMatchObject({ spk: 'OPS-2', itemName: 'Rak internal baru', recipientType: 'INTERNAL' });
@@ -939,15 +939,15 @@ describe('BarangKeluar edit', () => {
     await screen.findAllByText('Klien 1');
     fireEvent.click(screen.getByLabelText('Edit barang keluar 1 Triplex'));
     expect(await screen.findByText('Finishing HPL putih · 1,8 × 0,02 × 0,58 m')).toBeTruthy();
-    expect((screen.getByRole('combobox', { name: 'Nama Item' }) as HTMLInputElement).value).toBe('Lemari');
-    expect(screen.queryByLabelText('Nama Item/Projek')).toBeNull();
+    expect((screen.getByRole('combobox', { name: 'Proyek' }) as HTMLInputElement).value).toBe('Lemari');
+    expect(screen.queryByRole('textbox', { name: 'Proyek' })).toBeNull();
   });
 
   it('sends the newly picked product as trackingItemId and its name as itemName', async () => {
     const api = setup({ 'PUT /api/v1/outbound/1': { id: 1 } }, paged([{ ...disetujui(), spk: 'SPK-9', itemName: 'Lemari', trackingItemId: 11 }]));
     await screen.findAllByText('Klien 1');
     fireEvent.click(screen.getByLabelText('Edit barang keluar 1 Triplex'));
-    await choose(label('Nama Item'), 'Meja');
+    await choose(label('Proyek'), 'Meja');
     fireEvent.click(screen.getByText('Simpan'));
     await waitFor(() => expect(api.calls('PUT /api/v1/outbound/1')).toHaveLength(1));
     expect(api.calls('PUT /api/v1/outbound/1')[0].body).toMatchObject({ spk: 'SPK-9', trackingItemId: 12, itemName: 'Meja' });
@@ -962,11 +962,11 @@ describe('BarangKeluar edit', () => {
     fireEvent.click(screen.getByLabelText('Edit barang keluar 1 Triplex'));
     await choose(label('SPK'), 'SPK-9');
     await tungguItemSpk('Lemari');
-    expect((screen.getByRole('combobox', { name: 'Nama Item' }) as HTMLInputElement).value).toBe('');
+    expect((screen.getByRole('combobox', { name: 'Proyek' }) as HTMLInputElement).value).toBe('');
     fireEvent.click(screen.getByText('Simpan'));
     expect(screen.getByText('Pilih item dari SPK ini.')).toBeTruthy();
     expect(api.calls('PUT /api/v1/outbound/1')).toHaveLength(0);
-    await choose(label('Nama Item'), 'Meja');
+    await choose(label('Proyek'), 'Meja');
     fireEvent.click(screen.getByText('Simpan'));
     await waitFor(() => expect(api.calls('PUT /api/v1/outbound/1')).toHaveLength(1));
     expect(api.calls('PUT /api/v1/outbound/1')[0].body).toMatchObject({ spk: 'SPK-9', trackingItemId: 12, itemName: 'Meja' });
@@ -977,7 +977,7 @@ describe('BarangKeluar edit', () => {
     await screen.findAllByText('Klien 1');
     fireEvent.click(screen.getByLabelText('Edit barang keluar 1 Triplex'));
     await tungguItemSpk('Lemari');
-    expect((screen.getByRole('combobox', { name: 'Nama Item' }) as HTMLInputElement).value).toBe('');
+    expect((screen.getByRole('combobox', { name: 'Proyek' }) as HTMLInputElement).value).toBe('');
     expect(screen.getByText('Nama lama: Proyek lama')).toBeTruthy();
     fireEvent.click(screen.getByText('Simpan'));
     expect(screen.getByText('Pilih item dari SPK ini.')).toBeTruthy();
@@ -988,9 +988,9 @@ describe('BarangKeluar edit', () => {
     const api = setup({ 'PUT /api/v1/outbound/1': { id: 1 } }, paged([{ ...disetujui(), spk: 'SPK-8', itemName: 'Proyek 1' }]));
     await screen.findAllByText('Klien 1');
     fireEvent.click(screen.getByLabelText('Edit barang keluar 1 Triplex'));
-    expect(await screen.findByText('Gagal memuat produk dari tracking. Nama Item diisi manual.')).toBeTruthy();
-    expect(screen.queryByRole('combobox', { name: 'Nama Item' })).toBeNull();
-    fireEvent.change(label('Nama Item/Projek'), { target: { value: 'Rak bebas' } });
+    expect(await screen.findByText('Gagal memuat produk dari tracking. Proyek diisi manual.')).toBeTruthy();
+    expect(screen.queryByRole('combobox', { name: 'Proyek' })).toBeNull();
+    fireEvent.change(label('Proyek'), { target: { value: 'Rak bebas' } });
     fireEvent.click(screen.getByText('Simpan'));
     await waitFor(() => expect(api.calls('PUT /api/v1/outbound/1')).toHaveLength(1));
     expect(api.calls('PUT /api/v1/outbound/1')[0].body).toMatchObject({ spk: 'SPK-8', itemName: 'Rak bebas' });
@@ -1003,11 +1003,11 @@ describe('BarangKeluar edit', () => {
     await waitFor(() => expect(api.calls('GET /api/v1/items').length).toBeGreaterThan(0));
     fireEvent.click(screen.getByRole('button', { name: 'Buka rincian barang 1' }));
     fireEvent.click(screen.getByLabelText('Edit barang keluar 1 Paku'));
-    expect(label('Nama Client').value).toBe('Klien 1');
+    expect(label('Klien').value).toBe('Klien 1');
     expect(label('Jumlah').value).toBe('9');
     await choose(label('SPK'), 'SPK-9');
-    expect(label('Nama Client').value).toBe('PT Maju');
-    await choose(label('Nama Item'), 'Lemari');
+    expect(label('Klien').value).toBe('PT Maju');
+    await choose(label('Proyek'), 'Lemari');
     fireEvent.change(label('Jumlah'), { target: { value: '12' } });
     fireEvent.change(label('Jumlah Barang 1'), { target: { value: '6' } });
     fireEvent.click(screen.getByText('Simpan'));
@@ -1032,7 +1032,7 @@ describe('BarangKeluar edit', () => {
     await screen.findAllByText('Klien 1');
     fireEvent.click(screen.getByRole('button', { name: 'Buka rincian barang 1' }));
     fireEvent.click(screen.getByLabelText('Edit barang keluar 1 Paku'));
-    await waitFor(() => expect(label('Nama Client').value).toBe('PT Maju'));
+    await waitFor(() => expect(label('Klien').value).toBe('PT Maju'));
     expect((screen.getByLabelText('SPK') as HTMLInputElement).value).toContain('SPK-9');
     expect(api.calls('GET /api/v1/tracking/spk/SPK-9').length).toBeGreaterThan(0);
   });
@@ -1464,7 +1464,7 @@ describe('BarangKeluar safety paths', () => {
     await waitFor(() => expect(api.calls('GET /api/v1/items').length).toBeGreaterThan(0));
     fireEvent.click(screen.getByRole('button', { name: 'Buka rincian barang 1' }));
     fireEvent.click(screen.getByLabelText('Edit barang keluar 1 Paku'));
-    await choose(label('Nama Barang'), 'Triplex');
+    await choose(label('Nama barang'), 'Triplex');
     fireEvent.click(screen.getByText('Simpan'));
     expect(screen.getByText('Barang ini sudah ada pada baris lain di transaksi yang sama.')).toBeTruthy();
     expect(api.calls('PUT /api/v1/outbound/1')).toHaveLength(0);
@@ -1575,7 +1575,7 @@ describe('cancel transaction', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Batalkan Transaksi' }));
     await screen.findByRole('status');
     expect(api.calls('POST /api/v1/outbound/1/cancel')[0].body).toEqual({ reason: 'Salah input' });
-    expect(within(dialog).getByText(/Alasan: Salah input/)).toBeTruthy();
+    expect(await within(dialog).findByText(/Alasan: Salah input/)).toBeTruthy();
     expect(within(dialog).queryByRole('button', { name: 'Batalkan' })).toBeNull();
   });
 

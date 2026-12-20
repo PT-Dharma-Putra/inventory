@@ -37,6 +37,8 @@ type Props<T> = {
   sort?: Sort;
   onSort?: (sortKey: string) => void;
   loading?: boolean;
+  /** Teks untuk pembaca layar selama baris placeholder tampil. */
+  loadingLabel?: string;
   /** Pesan saat data kosong. */
   empty?: React.ReactNode;
   /** Header menempel saat di-scroll (dipakai di dalam ScrollableTable). */
@@ -69,7 +71,7 @@ const JUSTIFY = { left: 'justify-start', right: 'justify-end', center: 'justify-
 // Tabel daftar standar: sortir di server (asc, desc, bawaan), klik baris dengan keyboard,
 // skeleton saat memuat, pesan kosong. Pagination dan pencarian tetap di halaman pemanggil.
 export default function DataTable<T>({
-  columns: baseColumns, rows, rowKey, onRowClick, sort = null, onSort, loading = false,
+  columns: baseColumns, rows, rowKey, onRowClick, sort = null, onSort, loading = false, loadingLabel = 'Memuat data...',
   empty = 'Belum ada data.', stickyHeader = false, rowClassName, pinLeft: basePinLeft = 0, pinRight = 0, className, expand, tableId, cards = false,
 }: Props<T>) {
   const [open, setOpen] = React.useState<Set<React.Key>>(() => new Set());
@@ -146,9 +148,12 @@ export default function DataTable<T>({
       <TableBody className={cn(cards && CARD.tbody)} {...role('rowgroup')}>
         {loading ? (
           Array.from({ length: 5 }, (_, i) => (
-            <TableRow key={`sk-${i}`} className={cn(TR, cards && CARD.tr)} aria-hidden {...role('row')}>
+            <TableRow key={`sk-${i}`} className={cn(TR, cards && CARD.tr)} {...role('row')}>
               {columns.map((col, ci) => (
-                <TableCell key={col.key} className={cn(TD, cards && (ci < 3 && col.key !== '__expand' ? CARD.td : CARD.hide))} {...role('cell')}><Skeleton className="h-4 w-3/4" /></TableCell>
+                <TableCell key={col.key} className={cn(TD, cards && (ci < 3 && col.key !== '__expand' ? CARD.td : CARD.hide))} {...role('cell')}>
+                  {i === 0 && ci === 0 && <span role="status" className="sr-only">{loadingLabel}</span>}
+                  <Skeleton aria-hidden className="h-4 w-3/4" />
+                </TableCell>
               ))}
             </TableRow>
           ))

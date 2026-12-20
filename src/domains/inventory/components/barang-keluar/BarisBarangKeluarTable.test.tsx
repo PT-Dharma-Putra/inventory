@@ -18,7 +18,7 @@ describe('tabel barang keluar kosong', () => {
   it('tidak menampilkan kolom hapus saat belum ada baris', () => {
     render(<BarisBarangKeluarTable baris={[]} {...props} />);
     expect(screen.getAllByRole('columnheader').map((th) => th.textContent)).toEqual([
-      'No', 'Nama Material', 'Satuan/Vol', 'Kode', 'Pengambilan',
+      'No', 'Nama barang', 'Satuan/Vol', 'Kode', 'Pengambilan',
     ]);
     expect(screen.queryByRole('button', { name: /Hapus/ })).toBeNull();
   });
@@ -28,5 +28,15 @@ describe('tabel barang keluar kosong', () => {
     render(<BarisBarangKeluarTable baris={baris} {...props} />);
     expect(screen.getAllByRole('columnheader')).toHaveLength(6);
     expect(screen.getByRole('button', { name: 'Hapus Triplex' })).toBeTruthy();
+  });
+
+  it('scan ulang barang yang sama bergantian dua animasi supaya kilatan hijau mulai lagi', () => {
+    const baris: BarisForm[] = [{ key: 'k1', itemId: 1, name: 'Triplex', unit: 'lembar', code: 'BRG-1', stock: 10, qty: '1', dokubah: '', manual: false }];
+    const { rerender } = render(<BarisBarangKeluarTable baris={baris} {...props} flashItemId={1} flashN={1} />);
+    const row = () => document.getElementById('bk-baris-1')!;
+    expect(row().className).toContain('flash-ok ');
+    rerender(<BarisBarangKeluarTable baris={baris} {...props} flashItemId={1} flashN={2} />);
+    expect(row().className).toContain('flash-ok-b');
+    expect(row().className).not.toContain('flash-ok ');
   });
 });

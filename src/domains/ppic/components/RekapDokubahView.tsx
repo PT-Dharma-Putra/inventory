@@ -3,6 +3,7 @@
 import DatePicker from '@/shared/components/DatePicker';
 import { usePageSize } from '@/shared/lib/use-page-size';
 import { PIN_TINT, pin, ROW_IGNORE, TABLE, TD, TD_EMPTY, TH, THEAD, TR } from '@/shared/components/table-styles';
+import StatCard from '@/shared/components/StatCard';
 import ListToolbar from '@/shared/components/ListToolbar';
 import ScrollableTable, { STICKY_HEAD_CLASS } from '@/shared/components/ScrollableTable';
 import SelectAllCheckbox from '@/shared/components/SelectAllCheckbox';
@@ -151,11 +152,6 @@ export default function RekapDokubahView({ detailPath, showAnggaran = false, sor
     }
   };
 
-  const SUMMARY: [string, string, boolean?][] = [
-    ['Total SPK Aktif', `${totalSpkAktif} Proyek`],
-    ['Penggunaan Material Total', `${persenMaterial} % dari total material`],
-    ['Peringatan SPK Overbudget', `${totalSpkOverbudget} Proyek`, totalSpkOverbudget > 0],
-  ];
   // Kolom: centang, No, No. SPK (beku di kiri), Klien, [Anggaran, Realisasi, Sisa], Status.
   const WIDTHS = [44, 230, 260, ...(showAnggaran ? [150, 150, 150] : []), 140];
   const PIN_LEFT = 2;
@@ -170,7 +166,7 @@ export default function RekapDokubahView({ detailPath, showAnggaran = false, sor
     : <th scope="col" {...at(n, TH, true)}>{label}</th>;
 
   return (
-    <div className="list-card">
+    <div className="flex flex-col">
       <PageTitle
         title="Dokubah"
         actions={<>
@@ -179,14 +175,13 @@ export default function RekapDokubahView({ detailPath, showAnggaran = false, sor
         </>}
       />
 
-      <dl className="grid grid-cols-1 md:grid-cols-3 gap-px bg-gray-100 border-b border-gray-100">
-        {SUMMARY.map(([label, value, warn]) => (
-          <div key={label} className="bg-white px-4 py-3">
-            <dt className="text-sm text-gray-500">{label}</dt>
-            <dd className={`text-base font-bold ${warn ? 'text-red-600' : 'text-gray-900'}`}>{value}</dd>
-          </div>
-        ))}
-      </dl>
+      <div className="mb-(--section-gap) grid grid-cols-1 gap-(--section-gap) sm:grid-cols-2 lg:grid-cols-3">
+        <StatCard label="SPK aktif" value={result ? totalSpkAktif : undefined} error={error ?? undefined} />
+        <StatCard label="Pemakaian material" value={result ? `${persenMaterial}%` : undefined} hint="Dari total material" error={error ?? undefined} />
+        <StatCard label="SPK overbudget" value={result ? totalSpkOverbudget : undefined} negative={totalSpkOverbudget > 0} error={error ?? undefined} />
+      </div>
+
+      <div className="list-card">
 
       <ListToolbar
         searchValue={searchQuery}
@@ -243,7 +238,7 @@ export default function RekapDokubahView({ detailPath, showAnggaran = false, sor
                 <>
                   <th scope="col" {...at(3, TH, true)}>Anggaran</th>
                   <th scope="col" {...at(4, TH, true)}>Realisasi</th>
-                  <th scope="col" {...at(5, TH, true)}>Sisa Anggaran</th>
+                  <th scope="col" {...at(5, TH, true)}>Sisa anggaran</th>
                 </>
               )}
               {sortHead(WIDTHS.length - 1, 'Status', 'status')}
@@ -294,6 +289,7 @@ export default function RekapDokubahView({ detailPath, showAnggaran = false, sor
         </table>
       </ScrollableTable>
       <Pagination page={page} pageSize={pageSize} total={total} onPageChange={setPage} />
+      </div>
     </div>
   );
 }

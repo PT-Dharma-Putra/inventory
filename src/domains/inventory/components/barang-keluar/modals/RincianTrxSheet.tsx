@@ -82,9 +82,9 @@ export default function RincianTrxSheet({
             [
               ["No. Transaksi", trx.noTransaksi ?? trx.id],
               ["Tanggal", formatDate(trx.date)],
-              ["Client", trx.clientName],
+              ["Klien", trx.clientName],
               [trx.recipientType === "INTERNAL" ? "ID Stok / Internal" : "SPK", trx.spk],
-              ["Nama Item/Projek", trx.itemName],
+              ["Proyek", trx.itemName],
               ["Pengambil", trx.lines[0]?.pic ?? "-"],
               ["Dicatat", formatDateTime(trx.createdAt)],
             ] as const
@@ -106,7 +106,7 @@ export default function RincianTrxSheet({
             <thead className={THEAD}>
               <tr>
                 <th scope="col" className={TH}>No</th>
-                <th scope="col" className={TH}>Nama Barang</th>
+                <th scope="col" className={TH}>Nama barang</th>
                 <th scope="col" className={TH}>Kode</th>
                 <th scope="col" className={cn(TH, 'text-right')}>Jumlah</th>
                 <th scope="col" className={cn(TH, 'text-center')}>Aksi</th>

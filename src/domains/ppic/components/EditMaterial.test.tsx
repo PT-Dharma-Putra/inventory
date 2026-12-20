@@ -22,7 +22,7 @@ describe('EditMaterial kuota validation', () => {
   it('marks an empty allotment red only after Simpan is pressed', async () => {
     installFakeApi({ 'GET /api/v1/dokubah/7': base, 'GET /api/v1/dokubah': paged([base]) });
     render(<EditMaterialPPIC />);
-    const kuota = await screen.findByLabelText('Kuota alokasi baris 1') as HTMLInputElement;
+    const kuota = await screen.findByLabelText('Kuota baris 1') as HTMLInputElement;
     fireEvent.change(kuota, { target: { value: '' } });
     expect(kuota.getAttribute('aria-invalid')).toBe('false');
 

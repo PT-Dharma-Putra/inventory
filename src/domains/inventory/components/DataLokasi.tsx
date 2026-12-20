@@ -1,8 +1,10 @@
 "use client";
 
+import SkeletonRows from '@/shared/components/SkeletonRows';
+import { useSavedRow } from '@/shared/hooks/useSavedRow';
 import { useAuthUser, useCan } from '@/domains/auth/user-context';
 import { usePageSize } from '@/shared/lib/use-page-size';
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Plus } from 'lucide-react';
 import { createLocation, deleteLocation, importLocationData, listLocations, updateLocation } from '../api';
 import { useClampPage } from '@/shared/lib/use-page';
@@ -16,6 +18,7 @@ import Modal from '@/shared/components/Modal';
 import { confirmAction } from '@/shared/components/ConfirmHost';
 import SortableTh, { useSort } from '@/shared/components/SortableTh';
 import { useBatchEdit } from '@/shared/components/EditModeBar';
+import { useUnsavedChanges } from '@/shared/hooks/useUnsavedChanges';
 import { ApiError } from '@/shared/lib/api-client';
 import { useApiData } from '@/shared/lib/use-api-data';
 import { ImportExcelButton } from '@/shared/components/ImportExcelButton';
@@ -86,6 +89,7 @@ export function DataLokasi() {
   const isSuperadmin = useAuthUser()?.isSuperadmin === true;
   const { sort, toggle, params: sortParams } = useSort();
   const edit = useBatchEdit();
+  useUnsavedChanges(edit.dirty > 0);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [pendingLeave, setPendingLeave] = useState<(() => void) | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
@@ -103,17 +107,7 @@ export function DataLokasi() {
 
   const kodePreview = parseKodeLokasi(modalData.kode);
 
-  // Timer otomatis untuk menghilangkan alert setelah 4 detik
-  React.useEffect(() => {
-    if (formError || actionError) {
-      const timer = setTimeout(() => {
-        setFormError("");
-        setActionError("");
-      }, 4000);
-      return () => clearTimeout(timer);
-    }
-  }, [formError, actionError]);
-
+  const saved = useSavedRow();
   const { data: loaded, loading, error: loadError, reload } = useApiData(
     () => listLocations({ search: searchQuery || undefined, page, pageSize, ...sortParams }),
     `${searchQuery}|${JSON.stringify(sortParams)}|${page}`,
@@ -154,7 +148,7 @@ export function DataLokasi() {
     setFormError("");
     try {
       const { rackName, rackNumber, code } = kodePreview;
-      await createLocation({
+      const created = await createLocation({
         code,
         rackName,
         rackNumber,
@@ -162,6 +156,7 @@ export function DataLokasi() {
       });
       closeModal();
       reload();
+      saved.flash(created.id);
     } catch (err) {
       setFormError(err instanceof ApiError ? err.message : "Gagal menyimpan lokasi.");
     } finally {
@@ -196,12 +191,14 @@ export function DataLokasi() {
       if (succeeded) {
         setEditingId(null);
         reload();
+        saved.flash(editingId);
       }
     });
   };
 
   const handleHapus = async (id: number) => {
     if (!(await confirmAction({ title: 'Hapus lokasi', description: 'Apakah Anda yakin ingin menghapus data ini?', confirmLabel: 'Hapus', destructive: true }))) return;
+    setActionError("");
     try {
       await deleteLocation(id);
       reload();
@@ -250,7 +247,7 @@ export function DataLokasi() {
                 <Plus className="w-4 h-4" strokeWidth={2.5} />
                 Batch
               </Button>
-              <Button size="lg" onClick={() => { setModalData(emptyModal); setFormError(""); setIsModalOpen(true); }} className="ml-1 flex items-center gap-2">
+              <Button size="lg" onClick={() => { setModalData(emptyModal); setFormError(""); setActionError(""); setIsModalOpen(true); }} className="ml-1 flex items-center gap-2">
                 <Plus className="w-4 h-4" strokeWidth={2.5} />
                 Data
               </Button>
@@ -284,17 +281,17 @@ export function DataLokasi() {
             </colgroup>
             <thead className={`${STICKY_HEAD_CLASS} ${THEAD}`}>
               <tr>
-                <SortableTh label="Kode Lokasi" sortKey="code" sort={sort} onSort={sortBy} {...at(0, cn(TH, 'whitespace-nowrap'), true)} />
-                <SortableTh label="Nama Rak" sortKey="rackName" sort={sort} onSort={sortBy} {...at(1, cn(TH, 'whitespace-nowrap'), true)} />
-                <SortableTh label="Nomer Rak" sortKey="rackNumber" sort={sort} onSort={sortBy} {...at(2, cn(TH, 'whitespace-nowrap'), true)} />
+                <SortableTh label="Kode lokasi" sortKey="code" sort={sort} onSort={sortBy} {...at(0, cn(TH, 'whitespace-nowrap'), true)} />
+                <SortableTh label="Nama rak" sortKey="rackName" sort={sort} onSort={sortBy} {...at(1, cn(TH, 'whitespace-nowrap'), true)} />
+                <SortableTh label="Nomor rak" sortKey="rackNumber" sort={sort} onSort={sortBy} {...at(2, cn(TH, 'whitespace-nowrap'), true)} />
                 <SortableTh label="Keterangan" sortKey="description" sort={sort} onSort={sortBy} {...at(3, cn(TH, 'whitespace-nowrap'), true)} />
-                <th scope="col" {...at(4, cn(TH, 'text-left whitespace-nowrap'), true)}>Informasi Barang</th>
+                <th scope="col" {...at(4, cn(TH, 'text-left whitespace-nowrap'), true)}>Nama barang</th>
                 {showAksi && <th scope="col" {...at(5, cn(TH, 'text-center whitespace-nowrap'), true)}>Aksi</th>}
               </tr>
             </thead>
             <tbody>
               {loading && (
-                <tr><td colSpan={widths.length} className={TD_EMPTY}>Memuat data...</td></tr>
+                <SkeletonRows cols={widths.length} label="Memuat data..." />
               )}
               {!loading && dataLokasi.length === 0 && (
                 <tr><td colSpan={widths.length} className={TD_EMPTY}>Belum ada data lokasi.</td></tr>
@@ -306,7 +303,7 @@ export function DataLokasi() {
                 return (
                   <tr
                     key={item.id}
-                    className={cn(TR, 'transition-colors', editingId === null && 'cursor-pointer', edit.isDirty(item.id) && 'bg-amber-50 [--pin-bg:#fffbeb]', item.id === detailId && `${PIN_TINT} shadow-[inset_3px_0_0_var(--primary)]`)}
+                    className={cn(TR, 'transition-colors', saved.rowClass(item.id), editingId === null && 'cursor-pointer', edit.isDirty(item.id) && 'bg-amber-50 [--pin-bg:#fffbeb]', item.id === detailId && `${PIN_TINT} shadow-[inset_3px_0_0_var(--primary)]`)}
                     tabIndex={editingId === null ? 0 : undefined}
                     onClick={(event) => {
                       if (editingId !== null || !event.currentTarget.contains(event.target as Node) || (event.target as Element).closest(ROW_IGNORE)) return;

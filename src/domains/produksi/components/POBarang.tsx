@@ -109,15 +109,15 @@ export default function RealisasiSPK() {
           pinRight={1}
           columns={[
             { key: "nomorPo", label: "Nomor PO", width: "210px", className: "font-medium text-gray-800", render: ({ po }) => po.nomorPo },
+            { key: "namaBarang", label: "Nama barang", grow: true, render: ({ line }) => line.namaBarang },
+            { key: "kodeBarang", label: "Kode barang", render: ({ line }) => line.kodeBarang },
             { key: "tanggal", label: "Tanggal", sortKey: "date", render: ({ po }) => formatDate(po.tanggalPo) },
-            { key: "noSpk", label: "No SPK", render: ({ line }) => line.noSpk || "-" },
-            { key: "kodeBarang", label: "Kode Barang", render: ({ line }) => line.kodeBarang },
-            { key: "namaBarang", label: "Nama Barang", grow: true, render: ({ line }) => line.namaBarang },
+            { key: "noSpk", label: "No. SPK", render: ({ line }) => line.noSpk || "-" },
+            { key: "supplier", label: "Supplier", render: ({ po }) => po.supplierName },
             { key: "satuan", label: "Satuan", render: ({ line }) => line.satuan },
-            { key: "jumlah", label: "Qty PO", align: "right", render: ({ line }) => formatAngka(line.jumlah) },
+            { key: "jumlah", label: "Jumlah PO", align: "right", render: ({ line }) => formatAngka(line.jumlah) },
             { key: "diterima", label: "Diterima", align: "right", render: ({ line }) => formatAngka(line.qtyReceived ?? 0) },
             { key: "sisa", label: "Sisa", align: "right", render: ({ line }) => formatAngka(line.sisa ?? line.jumlah) },
-            { key: "supplier", label: "Supplier", render: ({ po }) => po.supplierName },
             { key: "status", label: "Status", width: "150px", sortKey: "status", render: ({ po }) => <StatusBadge tone={STATUS_TONE[po.status] ?? "gray"}>{PO_STATUS_LABEL[po.status] ?? po.status}</StatusBadge> },
           ]}
           rows={rows}

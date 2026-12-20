@@ -10,6 +10,7 @@ import DataTable from '@/shared/components/DataTable';
 import StatusBadge from '@/shared/components/StatusBadge';
 import { PO_STATUS_LABEL, STATUS_TONE } from './POBarang';
 import { formatDate } from '@/shared/lib/format-date';
+import { SECTION_TITLE } from '@/domains/ppic/components/PermintaanPembelian';
 
 const PROGRES_LABEL: Record<string, string> = {
   NOT_PURCHASED: 'Belum dipesan',
@@ -31,9 +32,8 @@ function Isi({ permintaan }: { permintaan: PermintaanPembelian }) {
 
   return (
     <>
-      <hr className="border-t border-gray-400 my-6" />
-      <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-        <h2 className="text-base font-bold text-gray-900">Purchase Order</h2>
+      <div className="flex flex-wrap items-center gap-2">
+        <h2 className={SECTION_TITLE}>PO</h2>
         {progres && (
           <StatusBadge tone={progres === 'PURCHASED' ? 'green' : progres === 'PARTIALLY_PURCHASED' ? 'amber' : 'gray'}>
             {PROGRES_LABEL[progres]}
@@ -48,7 +48,7 @@ function Isi({ permintaan }: { permintaan: PermintaanPembelian }) {
       ) : pos.length === 0 ? (
         <p className="text-sm text-gray-400 italic">Belum ada PO untuk permintaan ini.</p>
       ) : (
-        <div className="overflow-x-auto border-t border-l border-gray-300 rounded-sm max-w-4xl">
+        <div className="w-full overflow-x-auto rounded-lg border border-gray-200 bg-white">
           <DataTable
             rows={pos}
             rowKey={(po) => po.id}

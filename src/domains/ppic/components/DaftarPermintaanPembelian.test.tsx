@@ -107,7 +107,7 @@ describe('Daftar permintaan Gudang tanpa cetak', () => {
     await openActions();
     expect(actionItem('Cetak')).toBeNull();
     fireEvent.click(getAction('Detail'));
-    expect(screen.getByText('Tanggal Pengajuan')).not.toBeNull();
+    expect(screen.getByText('Tanggal pengajuan')).not.toBeNull();
     expect(screen.queryByRole('button', { name: 'Cetak' })).toBeNull();
     expect(cetak.cetakLaporan).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: 'Tutup' }));
@@ -116,14 +116,14 @@ describe('Daftar permintaan Gudang tanpa cetak', () => {
   });
 });
 
-describe('Qty Beli pada detail permintaan Gudang', () => {
+describe('Jumlah beli pada detail permintaan Gudang', () => {
   const permissions = ['approval.view', 'purchase-order.view'];
   const po = (id: number, status: string, barang: { lineIndex?: number; jumlah: number }[]) => ({ id, approvalRequestId: 1, status, barang });
   const openDetail = async (id = 1) => {
     await openActions(id);
     const single = screen.queryAllByRole('button', { name: 'Detail' });
     fireEvent.click(single.length > 0 ? single[id - 1] ?? single[0] : getAction('Detail'));
-    return screen.getByRole('columnheader', { name: 'Qty Beli' }).closest('table')!;
+    return screen.getByRole('columnheader', { name: 'Jumlah beli' }).closest('table')!;
   };
 
   it('menjumlahkan Qty Beli per indeks barang dari seluruh halaman PO tersimpan tanpa menghitung PO batal atau baris tanpa indeks', async () => {
@@ -141,10 +141,10 @@ describe('Qty Beli pada detail permintaan Gudang', () => {
     await screen.findByText('2 barang');
     expect(api.calls('GET /api/v1/purchase-orders')).toHaveLength(0);
     const table = await openDetail();
-    expect(within(table).getAllByRole('columnheader').map((cell) => cell.textContent)).toEqual(['Tanggal', 'Supplier', 'Nama Barang', 'QTY', 'Qty Beli', 'Satuan', 'Proyek', 'No SPK', 'Keterangan', 'Tanggal Kirim']);
+    expect(within(table).getAllByRole('columnheader').map((cell) => cell.textContent)).toEqual(['Nama barang', 'Tanggal', 'Supplier', 'Proyek', 'No. SPK', 'Jumlah', 'Jumlah beli', 'Satuan', 'Tanggal kirim', 'Keterangan']);
     await within(table).findByText('12');
     const rows = within(table).getAllByRole('row').slice(1);
-    expect(rows.map((row) => within(row).getAllByRole('cell').slice(3, 5).map((cell) => cell.textContent))).toEqual([['5', '12'], ['5', '3']]);
+    expect(rows.map((row) => within(row).getAllByRole('cell').slice(5, 7).map((cell) => cell.textContent))).toEqual([['5', '12'], ['5', '3']]);
     expect(api.calls('GET /api/v1/purchase-orders')).toHaveLength(2);
     for (const call of api.calls('GET /api/v1/purchase-orders')) expect(call.query.get('approvalRequestId')).toBe('1');
     for (const id of [11, 12, 13, 14]) expect(api.calls(`GET /api/v1/purchase-orders/${id}`)).toHaveLength(1);
@@ -155,7 +155,7 @@ describe('Qty Beli pada detail permintaan Gudang', () => {
     render(withUser(<PermintaanPembelianGudang />, permissions));
     const table = await openDetail();
     await waitFor(() => expect(within(table).queryByText('Memuat...')).toBeNull());
-    expect(within(within(table).getAllByRole('row')[1]).getAllByRole('cell').slice(3, 5).map((cell) => cell.textContent)).toEqual(['5', '-']);
+    expect(within(within(table).getAllByRole('row')[1]).getAllByRole('cell').slice(5, 7).map((cell) => cell.textContent)).toEqual(['5', '-']);
   });
 
   it.each(['purchase-request.create', 'approval.view'])('tidak meminta data PO tanpa purchase-order.view untuk akun %s', async (permission) => {
@@ -163,7 +163,7 @@ describe('Qty Beli pada detail permintaan Gudang', () => {
     render(withUser(<PermintaanPembelianGudang />, [permission]));
     const table = await openDetail();
     expect(within(table).getByText('Tidak tersedia')).not.toBeNull();
-    expect(screen.getByText('Qty Beli tidak tersedia karena akun tidak memiliki izin melihat PO.')).not.toBeNull();
+    expect(screen.getByText('Jumlah beli tidak tersedia karena akun tidak memiliki izin melihat PO.')).not.toBeNull();
     expect(api.calls('GET /api/v1/purchase-orders')).toHaveLength(0);
   });
 
@@ -181,7 +181,7 @@ describe('Qty Beli pada detail permintaan Gudang', () => {
     expect(within(table).getByText('Tidak tersedia')).not.toBeNull();
     expect(within(table).queryByText('8')).toBeNull();
     failed = false;
-    fireEvent.click(screen.getByRole('button', { name: 'Coba lagi muat Qty Beli' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Coba lagi muat Jumlah beli' }));
     await within(table).findByText('12');
     expect(screen.queryByRole('alert')).toBeNull();
   });
@@ -205,7 +205,7 @@ describe('Qty Beli pada detail permintaan Gudang', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Tutup' }));
     const second = await openDetail(2);
     await waitFor(() => expect(within(second).queryByText('Memuat...')).toBeNull());
-    expect(within(within(second).getAllByRole('row')[1]).getAllByRole('cell')[4].textContent).toBe('-');
+    expect(within(within(second).getAllByRole('row')[1]).getAllByRole('cell')[6].textContent).toBe('-');
     expect(api.calls('GET /api/v1/purchase-orders').at(-1)!.query.get('approvalRequestId')).toBe('2');
   });
 
@@ -214,8 +214,8 @@ describe('Qty Beli pada detail permintaan Gudang', () => {
     render(withUser(<DaftarPermintaanPembelianPPIC />, permissions));
     await openActions();
     fireEvent.click(getAction('Detail'));
-    expect(screen.getByText('Tanggal Pengajuan')).not.toBeNull();
-    expect(screen.queryByRole('columnheader', { name: 'Qty Beli' })).toBeNull();
+    expect(screen.getByText('Tanggal pengajuan')).not.toBeNull();
+    expect(screen.queryByRole('columnheader', { name: 'Jumlah beli' })).toBeNull();
     expect(api.calls('GET /api/v1/purchase-orders')).toHaveLength(0);
   });
 });
@@ -263,7 +263,7 @@ describe('DaftarPermintaanPembelian', () => {
     expect(screen.getByText('Segera')).toBeTruthy();
     expect(screen.getByText('SPK-1')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Tutup' }));
-    expect(screen.queryByText('Tanggal Pengajuan')).toBeNull();
+    expect(screen.queryByText('Tanggal pengajuan')).toBeNull();
   });
 
   it('does not crash when a payload misses items and the other fields', async () => {
@@ -274,7 +274,7 @@ describe('DaftarPermintaanPembelian', () => {
     await openActions(2);
     fireEvent.click(screen.getByText('Detail'));
     // Without tanggalPengajuan the date falls back to createdAt, like the list row
-    expect(screen.getByText('Tanggal Pengajuan').parentElement!.textContent).toContain('01/03/2026');
+    expect(screen.getByText('Tanggal pengajuan').parentElement!.textContent).toContain('01/03/2026');
     expect(screen.getByText('Nama').parentElement!.textContent).toContain('-');
   });
 
@@ -524,7 +524,7 @@ describe.each([
     render(withUser(<Component />, ['approval.view']));
     await screen.findByText('Triplex — 5 Lbr');
     const headers = screen.getAllByRole('columnheader');
-    const statusIndex = headers.findIndex((header) => header.textContent === 'Status Permintaan');
+    const statusIndex = headers.findIndex((header) => header.textContent === 'Status permintaan');
     const cells = within(screen.getAllByRole('row')[1]).getAllByRole('cell');
     expect(cells).toHaveLength(headers.length);
     expect(cells[statusIndex].textContent).toBe(label);
@@ -545,7 +545,7 @@ describe.each([
     render(withUser(<Component />, ['purchase-request.create']));
     await screen.findByText('Triplex 2mm — 10 Lbr');
     expect(screen.getAllByRole('columnheader').map((header) => header.textContent)).toEqual([
-      'Tanggal', 'Bagian / Sub Bagian', 'Nama Pengaju', 'Proyek / Client', 'Rincian Permintaan', 'Status Permintaan', 'Aksi',
+      'Tanggal', 'Bagian / sub bagian', 'Nama Pengaju', 'Proyek / klien', 'Rincian permintaan', 'Status permintaan', 'Aksi',
     ]);
     const cells = within(screen.getAllByRole('row')[1]).getAllByRole('cell');
     expect(cells[1].textContent).toBe('Gudang Bahan Baku');
@@ -571,11 +571,11 @@ describe.each([
     expect(screen.getByText('Paku — 2 Kg')).not.toBeNull();
     expect(within(dropdown).getByText('Lem — 3 Kaleng')).not.toBeNull();
     expect(within(dropdown).getAllByRole('listitem')).toHaveLength(1);
-    expect(within(dropdown).getByText('Proyek / Client: PT MAJU JAYA')).not.toBeNull();
+    expect(within(dropdown).getByText('Proyek / klien: PT MAJU JAYA')).not.toBeNull();
     expect(within(dropdown).getByText('No. SPK: SPK-3')).not.toBeNull();
     expect(within(dropdown).getByText('Untuk perakitan lemari')).not.toBeNull();
     expect(screen.getByText('Untuk lemari ruang rapat')).not.toBeNull();
-    expect(screen.getByText('Proyek / Client: CV SINAR ABADI')).not.toBeNull();
+    expect(screen.getByText('Proyek / klien: CV SINAR ABADI')).not.toBeNull();
 
     // Klik lagi untuk menutup rincian
     fireEvent.click(toggle);

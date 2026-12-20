@@ -35,8 +35,8 @@ function DataBarangList() {
   };
 
   const columns: BarangColumn[] = [
-    { label: "Informasi Barang", sortKey: "name", width: 260, tdClassName: "px-6 py-3 font-medium text-gray-800 whitespace-normal break-words", cell: (item) => item.name },
-    { label: "Kode Barang", tdClassName: "px-6 py-4 font-mono text-xs text-gray-500", cell: (item) => item.code ?? "-" },
+    { label: "Nama barang", sortKey: "name", width: 260, tdClassName: "px-6 py-3 font-medium text-gray-800 whitespace-normal break-words", cell: (item) => item.name },
+    { label: "Kode barang", tdClassName: "px-6 py-4 font-mono text-xs text-gray-500", cell: (item) => item.code ?? "-" },
     { label: "Stok", sortKey: "stock", cell: (item) => <StokCell stock={item.stock} /> },
     { label: "Satuan", tdClassName: "px-6 py-4 text-gray-600", cell: (item) => item.unit },
     { label: "Kategori", sortKey: "category", cell: (item) => <KategoriBadge category={item.category} /> },

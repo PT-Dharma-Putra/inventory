@@ -38,22 +38,22 @@ type Props = {
 };
 
 // Tabel barang permintaan. Alur papan ketik seperti barang keluar: ketik nama, panah + Enter memilih,
-// fokus pindah ke QTY; Enter di QTY pindah ke Nama Barang baris berikutnya (baris baru bila sudah terakhir).
+// fokus pindah ke Jumlah; Enter di Jumlah pindah ke Nama barang baris berikutnya (baris baru bila sudah terakhir).
 export default function PermintaanPembelianBarisTable({ rows, isGudang, itemSearch, patchRow, changeRow, pickItem, tambahBaris, hapusBaris, dicoba, namaKategori, namaSatuan, pilihanProyek, pilihanSpk, detailSpk, proyekLoading, proyekError }: Props) {
   const tbodyRef = useRef<HTMLTableSectionElement>(null);
   const fokusSetelahTambah = useRef(false);
-  const fokus = (i: number, label: 'Nama Barang' | 'QTY') =>
+  const fokus = (i: number, label: 'Nama barang' | 'Jumlah') =>
     tbodyRef.current?.querySelectorAll('tr')[i]?.querySelector<HTMLInputElement>(`input[aria-label^='${label}']`)?.focus();
 
   // Baris yang baru ditambah lewat Enter langsung menerima fokus.
   useEffect(() => {
     if (!fokusSetelahTambah.current) return;
     fokusSetelahTambah.current = false;
-    fokus(rows.length - 1, 'Nama Barang');
+    fokus(rows.length - 1, 'Nama barang');
   }, [rows.length]);
 
   const enterDiQty = (i: number) => {
-    if (i < rows.length - 1) return fokus(i + 1, 'Nama Barang');
+    if (i < rows.length - 1) return fokus(i + 1, 'Nama barang');
     fokusSetelahTambah.current = true;
     tambahBaris();
   };
@@ -64,9 +64,9 @@ export default function PermintaanPembelianBarisTable({ rows, isGudang, itemSear
         <thead className={LINE_THEAD}>
           <tr>
             <th scope="col" className={`${LINE_TH} w-10`}>No</th>
-            <th scope="col" className={`${LINE_TH} min-w-64`}>Nama Barang</th>
+            <th scope="col" className={`${LINE_TH} min-w-64`}>Nama barang</th>
             <th scope="col" className={`${LINE_TH} w-20 text-right`}>Stok</th>
-            <th scope="col" className={`${LINE_TH} w-28 text-right`}>QTY</th>
+            <th scope="col" className={`${LINE_TH} w-28 text-right`}>Jumlah</th>
             <th scope="col" className={`${LINE_TH} w-24`}>Satuan</th>
             {isGudang && <th scope="col" className={`${LINE_TH} min-w-36`}>Kategori</th>}
             <th scope="col" className={`${LINE_TH} min-w-44`}>Proyek</th>
@@ -85,19 +85,19 @@ export default function PermintaanPembelianBarisTable({ rows, isGudang, itemSear
                 <td className={`${LINE_TD_READONLY} text-center`}>{n}</td>
                 <td className={LINE_TD}>
                   <NamaBarangInput
-                    label={`Nama Barang baris ${n}`}
+                    label={`Nama barang baris ${n}`}
                     value={row.namaBarang}
                     invalid={dicoba && barisTerisi(row) && !row.namaBarang.trim()}
                     itemSearch={itemSearch}
                     onChange={(v) => changeRow(i, 'namaBarang', v)}
-                    onPick={(item) => { pickItem(i, item); fokus(i, 'QTY'); }}
-                    onFree={() => fokus(i, 'QTY')}
+                    onPick={(item) => { pickItem(i, item); fokus(i, 'Jumlah'); }}
+                    onFree={() => fokus(i, 'Jumlah')}
                   />
                 </td>
                 <td className={`${LINE_TD_READONLY} text-right tabular-nums`}>{row.stok ?? '-'}</td>
                 <td className={LINE_TD}>
                   <input
-                    aria-label={`QTY baris ${n}`}
+                    aria-label={`Jumlah baris ${n}`}
                     aria-invalid={qtyError || undefined}
                     {...INTEGER_INPUT}
                     maxLength={9}

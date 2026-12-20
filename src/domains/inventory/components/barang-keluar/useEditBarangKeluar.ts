@@ -15,11 +15,12 @@ type Props = {
   userId?: number;
   itemSearch: ReturnType<typeof useItemSearch>;
   reload: () => void;
+  onSaved?: (id: number) => void;
   setActionError: (message: string) => void;
 };
 
 // Edit satu transaksi setelah disetujui superadmin: semua barang disimpan bersama agar izin hanya terpakai sekali.
-export function useEditBarangKeluar({ userId, itemSearch, reload, setActionError }: Props) {
+export function useEditBarangKeluar({ userId, itemSearch, reload, setActionError, onSaved }: Props) {
   const [target, setTarget] = useState<EditTarget | null>(null);
   const [form, setForm] = useState<EditForm | null>(null);
   const [saving, setSaving] = useState(false);
@@ -158,6 +159,7 @@ export function useEditBarangKeluar({ userId, itemSearch, reload, setActionError
       });
       close();
       reload();
+      onSaved?.(trx.id);
       if (cetakSetelahSimpan) {
         try {
           await cetak(trx, form);

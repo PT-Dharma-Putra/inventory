@@ -17,6 +17,7 @@ import Pagination from '@/shared/components/Pagination';
 import { useApiData } from '@/shared/lib/use-api-data';
 import SelectField from '@/shared/components/SelectField';
 import PageTitle from '@/shared/components/PageTitle';
+import StatCard from '@/shared/components/StatCard';
 import ListToolbar from '@/shared/components/ListToolbar';
 import { useSort } from '@/shared/components/SortableTh';
 import { useDebouncedValue } from '@/shared/lib/use-debounced-value';
@@ -71,14 +72,9 @@ export default function SpkInternalMutasiStokPPIC() {
     }
   };
 
-  const SUMMARY: [string, string][] = [
-    ['Total Item Buffer Stock', `${summary.totalBuffer} pcs`],
-    ['Stock Unallocated', `${summary.stockUnallocated} pcs (Siap Pakai)`],
-    ['Dialokasikan ke SPK Klien', `${summary.dialokasikan} pcs (Locked)`],
-  ];
 
   return (
-    <div className="list-card">
+    <div className="flex flex-col">
       <PageTitle
         title="SPK internal & mutasi stok"
         actions={canCreate ? (
@@ -89,16 +85,15 @@ export default function SpkInternalMutasiStokPPIC() {
         ) : undefined}
       />
 
-      {/* Ringkasan stok */}
-      <dl className="grid grid-cols-1 md:grid-cols-3 gap-px bg-gray-100 border-b border-gray-100">
-        {SUMMARY.map(([label, value]) => (
-          <div key={label} className="bg-white px-4 py-3">
-            <dt className="text-sm text-gray-500">{label}</dt>
-            <dd className="text-base font-bold text-gray-900">{value}</dd>
-          </div>
-        ))}
-      </dl>
+      <div className="mb-(--section-gap) grid grid-cols-1 gap-(--section-gap) sm:grid-cols-2 lg:grid-cols-3">
+        <StatCard label="Buffer stok" value={result ? `${summary.totalBuffer} pcs` : undefined} error={error ?? undefined} />
+        <StatCard label="Belum dialokasikan" value={result ? `${summary.stockUnallocated} pcs` : undefined} hint="Siap dipakai" error={error ?? undefined} />
+        <StatCard label="Dialokasikan ke SPK" value={result ? `${summary.dialokasikan} pcs` : undefined} error={error ?? undefined} />
+      </div>
 
+      <div className="list-card">
+
+      {/* Ringkasan stok */}
       <ListToolbar
         searchValue={searchQuery}
         onSearchChange={setSearchQuery}
@@ -125,10 +120,10 @@ export default function SpkInternalMutasiStokPPIC() {
           onRowClick={canAllocate ? (item) => router.push(alokasiBarangPath(item.id)) : undefined}
           columns={[
             { key: 'noSpk', label: 'No. SPK Internal', sortKey: 'noSpk', width: '230px', className: 'font-medium text-gray-800' },
-            { key: 'barang', label: 'SKU & Nama Barang', sortKey: 'sku', width: '260px', render: (item) => `${item.sku} - ${item.namaBarang}` },
-            { key: 'periode', label: 'Periode Pembuatan', sortKey: 'tanggalTerbit', width: '160px' },
-            { key: 'totalStock', label: 'Total Stock', sortKey: 'totalQty', width: '120px', render: (item) => `${item.totalStock} pcs` },
-            { key: 'totalBisaPakai', label: 'Total Stock Bisa Pakai', sortKey: 'totalBisaPakai', width: '180px', render: (item) => `${item.totalBisaPakai} pcs` },
+            { key: 'barang', label: 'SKU & nama barang', sortKey: 'sku', width: '260px', render: (item) => `${item.sku} - ${item.namaBarang}` },
+            { key: 'periode', label: 'Periode pembuatan', sortKey: 'tanggalTerbit', width: '160px' },
+            { key: 'totalStock', label: 'Total stok', sortKey: 'totalQty', width: '120px', render: (item) => `${item.totalStock} pcs` },
+            { key: 'totalBisaPakai', label: 'Stok bisa dipakai', sortKey: 'totalBisaPakai', width: '180px', render: (item) => `${item.totalBisaPakai} pcs` },
             { key: 'status', label: 'Status', width: '110px', render: (item) => (
               <span className={`${actionButtonClass} ${statusButtonClass[item.status]}`}>{item.status}</span>
             ) },
@@ -148,6 +143,7 @@ export default function SpkInternalMutasiStokPPIC() {
         />
       </div>
       <Pagination page={page} pageSize={pageSize} total={total} onPageChange={(next) => setPageState({ key: filterKey, page: next })} />
+      </div>
     </div>
   );
 }

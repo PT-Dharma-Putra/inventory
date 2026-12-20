@@ -79,7 +79,7 @@ function PergerakanTerakhir({ base }: { base: string }) {
           { key: 'date', label: 'Tanggal', render: (m) => formatDate(m.date) },
           { key: 'jenis', label: 'Jenis', render: (m) => <StatusBadge tone={m.jenis === "Masuk" ? 'blue' : 'green'}>{m.jenis}</StatusBadge> },
           { key: 'barang', label: 'Barang', grow: true, render: (m) => m.barang },
-          { key: 'qty', label: 'Qty', align: 'right', render: (m) => fmt(m.qty) },
+          { key: 'qty', label: 'Jumlah', align: 'right', render: (m) => fmt(m.qty) },
           { key: 'ref', label: 'Referensi', render: (m) => m.ref },
         ]}
       />

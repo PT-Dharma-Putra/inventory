@@ -21,10 +21,10 @@ import { useDokubahSearch } from '@/domains/ppic/use-dokubah-search';
 import { cetakHtml } from '@/shared/lib/print-html';
 import { formatDate, formatDateTime } from '@/shared/lib/format-date';
 import Notice from "@/shared/components/Notice";
+import StatCard from "@/shared/components/StatCard";
 import PageTitle from '@/shared/components/PageTitle';
 import { INPUT, LABEL, TEXTAREA } from '@/shared/components/form-styles';
 
-const cardClass = 'bg-white rounded-lg border border-gray-200 p-6 min-h-32';
 
 
 function Field({ id, label, children }: { id: string; label: string; children: React.ReactNode }) {
@@ -165,7 +165,7 @@ export default function ViewDokubahPPIC() {
       <div className="bg-white">
         {/* Info SPK */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-x-16 gap-y-3 max-w-4xl mb-8">
-          <Field id="view-dokubah-spk" label="Pilih SPK / Proyek">
+          <Field id="view-dokubah-spk" label="Pilih No. SPK / proyek">
             <SearchableSelect
               value={String(dokubah.id)}
               onChange={handlePilihSpk}
@@ -177,16 +177,16 @@ export default function ViewDokubahPPIC() {
                 ...list.map((item) => ({ value: String(item.id), label: item.noSpk })),
               ]}
               placeholder="Pilih SPK / Proyek"
-              aria-label="Pilih SPK / Proyek"
+              aria-label="Pilih No. SPK / proyek"
               className={INPUT}
             />
           </Field>
         </div>
         <DetailCard items={[
-          ['Nama Client', dokubah.client],
-          ['Status Dokubah', dokubah.status],
-          ['Tanggal Mulai', formatDate(dokubah.tanggalMulai)],
-          ['Tanggal Selesai', formatDate(dokubah.tanggalSelesai)],
+          ['Klien', dokubah.client],
+          ['Status dokubah', dokubah.status],
+          ['Tanggal mulai', formatDate(dokubah.tanggalMulai)],
+          ['Tanggal selesai', formatDate(dokubah.tanggalSelesai)],
         ]} />
 
         {dokubah.status === 'Rejected' && lastReject?.catatan && (
@@ -195,19 +195,10 @@ export default function ViewDokubahPPIC() {
 
 
         {/* Ringkasan anggaran */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-          <div className={cardClass}>
-            <h2 className="text-lg font-bold text-gray-900 mb-3">Total Anggaran SPK (Rp)</h2>
-            <p className="text-base font-bold text-gray-900">{formatRupiah(dokubah.totalAnggaran)}</p>
-          </div>
-          <div className={cardClass}>
-            <h2 className="text-lg font-bold text-gray-900 mb-3">Total Biaya Aktual (HPP)</h2>
-            <p className="text-base font-bold text-gray-900">{formatRupiah(totalHpp)}</p>
-          </div>
-          <div className={cardClass}>
-            <h2 className="text-lg font-bold text-gray-900 mb-3">Margin / Sisa Anggaran (Rp)</h2>
-            <p className={`text-base font-bold ${margin < 0 ? 'text-red-600' : 'text-gray-900'}`}>{formatRupiah(margin)}</p>
-          </div>
+        <div className="mb-(--section-gap) grid grid-cols-1 gap-(--section-gap) sm:grid-cols-2 lg:grid-cols-3">
+          <StatCard label="Anggaran" value={formatRupiah(dokubah.totalAnggaran)} />
+          <StatCard label="Biaya aktual" value={formatRupiah(totalHpp)} />
+          <StatCard label="Sisa anggaran" value={formatRupiah(margin)} negative={margin < 0} />
         </div>
 
         {canUpdate && dokubah.status !== 'Approved' && (
@@ -227,11 +218,11 @@ export default function ViewDokubahPPIC() {
           <DataTable
             columns={[
               { key: 'no', label: 'No.', width: '56px', align: 'center', render: (b) => dokubah.bahan.indexOf(b) + 1 },
-              { key: 'kodeBarang', label: 'Kode Barang', className: 'font-medium text-gray-800' },
-              { key: 'namaBahan', label: 'Nama & Spesifikasi Bahan', grow: true },
-              { key: 'kuota', label: 'Kuota Alokasi (Dokubah)', render: (b) => `${formatAngka(b.kuota)} ${b.satuan}` },
-              { key: 'realisasi', label: 'Realisasi Pengambilan', render: (b) => `${formatAngka(b.realisasi)} ${b.satuan}` },
-              { key: 'sisa', label: 'Sisa Jatah Kuota', render: (b) => {
+              { key: 'kodeBarang', label: 'Kode barang', className: 'font-medium text-gray-800' },
+              { key: 'namaBahan', label: 'Nama & spesifikasi barang', grow: true },
+              { key: 'kuota', label: 'Kuota', render: (b) => `${formatAngka(b.kuota)} ${b.satuan}` },
+              { key: 'realisasi', label: 'Realisasi', render: (b) => `${formatAngka(b.realisasi)} ${b.satuan}` },
+              { key: 'sisa', label: 'Sisa kuota', render: (b) => {
                 const sisa = b.kuota - b.realisasi;
                 return <span className={sisa < 0 ? 'text-red-600 font-semibold' : undefined}>{formatAngka(sisa)} {b.satuan}</span>;
               } },

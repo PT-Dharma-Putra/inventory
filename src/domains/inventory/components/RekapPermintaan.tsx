@@ -241,11 +241,11 @@ export default function RekapPermintaan(){
                                 <th scope="col" {...at(0, cn(TH, 'print:hidden'), true)}>
                                     <input type="checkbox" aria-label="Pilih semua permintaan" checked={allSelected} onChange={toggleAll} className="w-4 h-4 accent-primary rounded cursor-pointer" />
                                 </th>
-                                <SortableTh label="SPK" sortKey="spk" sort={sort} onSort={toggle} align="left" {...at(1, TH, true)} />
-                                <SortableTh label="Tgl Permintaan" sortKey="requestDate" sort={sort} onSort={toggle} align="left" {...at(2, TH, true)} />
-                                <SortableTh label="Nama Klien" sortKey="clientName" sort={sort} onSort={toggle} align="left" {...at(3, TH, true)} />
-                                <SortableTh label="Item Produksi" sortKey="productionItem" sort={sort} onSort={toggle} align="left" {...at(4, TH, true)} />
-                                <SortableTh label="Group Tukang" sortKey="toolGroup" sort={sort} onSort={toggle} align="left" {...at(5, TH, true)} />
+                                <SortableTh label="No. SPK" sortKey="spk" sort={sort} onSort={toggle} align="left" {...at(1, TH, true)} />
+                                <SortableTh label="Tanggal permintaan" sortKey="requestDate" sort={sort} onSort={toggle} align="left" {...at(2, TH, true)} />
+                                <SortableTh label="Klien" sortKey="clientName" sort={sort} onSort={toggle} align="left" {...at(3, TH, true)} />
+                                <SortableTh label="Item produksi" sortKey="productionItem" sort={sort} onSort={toggle} align="left" {...at(4, TH, true)} />
+                                <SortableTh label="Group tukang" sortKey="toolGroup" sort={sort} onSort={toggle} align="left" {...at(5, TH, true)} />
                                 <SortableTh label="Status" sortKey="status" sort={sort} onSort={toggle} align="left" {...at(6, TH, true)} />
                             </tr>
                         </thead>
@@ -342,16 +342,16 @@ export default function RekapPermintaan(){
                     {!detailLoading && detailError && <p role="alert" className="text-red-600">{detailError}</p>}
                     {!detailLoading && !detailError && detailData && (
                     <div className="text-sm">
-                        <DetailRow label="SPK">
+                        <DetailRow label="No. SPK">
                             <span className="font-mono font-bold text-blue-600">{detailData.spk}</span>
                         </DetailRow>
-                        <DetailRow label="Tgl Permintaan">
+                        <DetailRow label="Tanggal permintaan">
                             <span className="font-medium text-gray-800">{formatDate(detailData.requestDate)}</span>
                         </DetailRow>
-                        <DetailRow label="Klien / Item Produksi">
+                        <DetailRow label="Klien / item produksi">
                             <span className="font-medium text-gray-800">{detailData.clientName} / {detailData.productionItem}</span>
                         </DetailRow>
-                        <DetailRow label="Group Tukang">
+                        <DetailRow label="Group tukang">
                             <span className="font-medium text-gray-800">{detailData.toolGroup}</span>
                         </DetailRow>
                         <DetailRow label="Status">

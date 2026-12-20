@@ -112,6 +112,12 @@ Tautan dashboard memakai query ini; daftar membacanya saat dibuka (`useUrlFilter
 - Yang dibekukan hanya kolom pengenal: centang dan nama (atau nomor transaksi). Kolom Aksi di kanan hanya dipakai bila ada aksi per baris yang tidak ada di panel detail.
 - Bayangan tepi beku muncul hanya bila tabel benar-benar bisa digeser (lebih lebar dari areanya) dan belum mentok di tepi itu (`syncScrollEdges`).
 
+### Urutan dan nama kolom
+
+- Urutan dari kiri: (centang), 1. pengenal rekaman (nomor dokumen, nama barang), 2. konteks (tanggal, klien, supplier, SPK, proyek), 3. angka, 4. status, 5. catatan atau dibuat oleh, 6. aksi. Pengecualian: daftar riwayat (Log aktivitas, Kartu stok, Rekap mutasi, aktivitas di dashboard, riwayat penerimaan) memulai dengan tanggal; Laporan masalah boleh menaruh status di tempatnya; form dengan sel isian mengikuti urutan mengetik.
+- Nama kolom, label form, kartu mobile, pemilih kolom, teks kosong, dan toast memakai nama yang sama, huruf kecil kecuali kata pertama dan nama diri. Nama baku: No. SPK, Klien, Proyek, Nama barang, Kode barang, Jumlah (gabungan: Jumlah PO, Realisasi), Harga, Tanggal (Tanggal masuk untuk penerimaan), Kuota, Stok bisa dipakai, No. order. "Sumber" hanya bila nilainya bisa bukan supplier; bila selalu supplier tulis "Supplier". Dua kolom dalam satu tabel tidak boleh berlabel sama.
+- Judul ekspor Excel/CSV, cetakan, dan templat impor tidak mengikuti nama di layar.
+
 ### Kolom: pilih dan lebar
 
 - Opt-in per tabel lewat `tableId` (mis. `inventory.data-barang`) pada toolbar (`ListToolbar`, `DataBarangToolbar`, `BarangKeluarToolbar`) dan tabelnya (`DataTable`, `DataBarangTable`, `ScrollableTable`). Tombol "Kolom" (ikon Columns3) membuka popover berisi centang per kolom dan "Tampilkan semua".
@@ -143,6 +149,7 @@ Tautan dashboard memakai query ini; daftar membacanya saat dibuka (`useUrlFilter
 - Data master (mis. Data Barang): klik baris membuka `DetailSheet`. Semua aksi per baris ada di footer sheet, jadi tabel tidak memakai menu ⋯. Foto barang tampil di sheet, bukan sebagai kolom.
 - `DetailSheet` memuat prev/next antar baris (juga lewat panah atas/bawah), tombol tutup, dan footer aksi.
 - Record yang terbuka disimpan di URL (`?detail=<id>`) lewat `useDetailParam` (`src/shared/hooks/useDetailParam.ts`), bukan state lokal: membuka baris menambah riwayat (tombol Back menutup panel), pindah prev/next mengganti (`setDetail`/`show`), dan tautan bisa dibagikan. `detailNav` menghitung baris terbuka dan tetangganya dari halaman yang tampil. Dua daftar dalam satu halaman memakai kunci berbeda: `useDetailParam('detail2')`. Test yang membuka panel memakai mock bersama `navMock` dari `src/test/next-navigation.ts`.
+- Angka ringkasan di atas daftar (jumlah, total rupiah, anggaran) memakai `StatCard` di luar dan di atas kotak daftar, dalam grid dashboard (`mb-(--section-gap) grid grid-cols-1 gap-(--section-gap) sm:grid-cols-2 lg:grid-cols-3`). Label singkat tanpa kata "Total", nilai hanya angka dengan satuan, penjelasan di `hint` bila perlu, `negative` untuk nilai merah (overbudget, rugi). Memuat dan galat lewat `value` kosong dan `error`, bukan angka 0.
 
 ### Halaman galat
 
@@ -236,6 +243,15 @@ Catatan:
 - `GlobalScan` mendengar pemindai barcode/QR di seluruh `/dashboard`: minimal 4 karakter, jeda antar tombol kurang dari 40 ms, diakhiri Enter, dan fokus tidak di kolom isian. Isi QR berupa kode barang, atau URL yang memuat kode. Barang ditemukan membuka detailnya dengan toast; jika tidak, toast galat.
 - Halaman yang menangani scan sendiri (Barang masuk, Barang keluar, Stock opname) memanggil `useDisableGlobalScan()` agar pendengar global diam.
 
+### Animasi
+
+CSS saja, tanpa dependensi, dan tidak ada yang bergerak saat halaman dibuka. Kelasnya di `globals.css`; dengan `prefers-reduced-motion` semuanya berhenti dan jadi keadaan statis.
+
+- `useSavedRow` (`src/shared/hooks`): setelah simpan berhasil panggil `flash(id)` dan pasang `rowClass(id)` di baris. Latar `primary-tint` memudar sekali dalam sekitar 2 detik. Dipakai di Barang keluar (tambah dan edit); dilewati bila id tidak tersedia atau baris pindah halaman.
+- `check-pop`: tanda centang "Tersimpan" pada hitungan Stock opname.
+- `flash-ok` dan `flash-fail`: hasil scan hijau atau merah. Warna bukan satu-satunya penanda: nama barang dengan centang, atau teks galat, tetap tampil.
+- `SkeletonRows` (tabel manual) dan `DataTable` menampilkan baris abu-abu pada pemuatan pertama, dengan teks `role="status"` `sr-only` berisi kalimat "Memuat ...". Halaman detail dan form tetap memakai teks.
+
 ### Skala teks
 
 - Teks isi memakai `text-sm`. Judul halaman di header `text-base font-semibold`, judul bagian `text-base font-semibold`, keterangan dan pesan galat kolom `text-xs`, dan angka ringkasan (`StatCard`) `text-2xl font-bold`.
@@ -285,6 +301,14 @@ Kolom yang sering diubah satu per satu (misalnya Lokasi di Data barang Gudang) b
 - Label dan chip info ditulis tanpa titik dua di belakangnya ("No. Transaksi", bukan "No. Transaksi :").
 - Menu ⋯ per baris yang hanya punya satu aksi tampil sebagai tombol ikon kecil dengan tooltip dan `aria-label` sama dengan nama aksi.
 - Blok tanda tangan hanya muncul saat cetak (`hidden print:grid`).
+
+### Tombol dan tautan
+
+- Tombol mengubah data, menghasilkan berkas (Cetak, Ekspor, Impor), atau membuka form (Buat, Edit). Pindah ke rekaman atau halaman lain memakai tautan `text-primary` dengan garis bawah saat hover; teksnya nama atau nomor rekaman (PO-055, nomor SPK), bukan "Lihat ..." atau "Klik di sini".
+- Satu tombol solid utama per halaman; tombol lain `outline`. Batal, hapus, dan tutup memakai outline merah; merah solid hanya untuk tombol konfirmasi di dialog. Label tombol utama hanya kata kerja (Simpan, Buat, Ekspor).
+- Di tabel, kolom pengenal pertama menaut atau membuka detail. Satu aksi baris berupa tombol kecil, lebih dari satu masuk menu ⋯ (`RowActions`); menu tidak mengulang "Lihat detail" bila pengenal sudah membukanya.
+- Aksi halaman di kanan atas (`actions` `PageTitle`), aksi form di kanan bawah (`FORM_FOOTER`), batal atau kembali di kiri tombol utama.
+- Tetap boleh: "Lihat semua" (kartu antrean dashboard, lonceng notifikasi, `PreviewSummary`), "Lihat" atau "Buka" di kartu ringkasan dan divisi, "Lihat foto", satu tombol panel detail yang membuka halaman penuh, tombol buka-tutup, dan `aria-label` seperti "Lihat rincian X".
 
 ### Aturan teks
 

@@ -100,9 +100,9 @@ export function StockOpnameList({ basePath, mode }: Props) {
               { key: 'progres', label: 'Progres', width: '140px', render: (row) => (
                 <div className="min-w-24"><span>{row.progress.filled} / {row.progress.total}</span><ProgressBar filled={row.progress.filled} total={row.progress.total} className="mt-1" /></div>
               ) },
-              { key: 'dibuat', label: 'Dibuat oleh', sortKey: 'createdBy', render: (row) => row.createdByName ?? '-' },
-              { key: 'status', label: 'Status', render: (row) => { const s = opnameStatus(row); return <StatusBadge tone={s.tone}>{s.label}</StatusBadge>; } },
               ...(seesDiff ? [{ key: 'selisih', label: 'Selisih', align: 'right' as const, render: (row: StockOpnameRow) => row.status === 'CANCELLED' ? '-' : `${(row.diffCount ?? 0).toLocaleString('id-ID')} barang` }] : []),
+              { key: 'status', label: 'Status', render: (row) => { const s = opnameStatus(row); return <StatusBadge tone={s.tone}>{s.label}</StatusBadge>; } },
+              { key: 'dibuat', label: 'Dibuat oleh', sortKey: 'createdBy', render: (row) => row.createdByName ?? '-' },
               { key: 'aksi', label: 'Aksi', align: 'center', width: '72px', render: (row) => (
                 <RowActions label={`Aksi stok opname ${row.id}`} items={[
                   { key: 'buka', label: row.status === 'OPEN' && canCount ? 'Hitung' : 'Lihat', icon: <ActionIcon action={row.status === 'OPEN' && canCount ? 'edit' : 'detail'} />, onClick: () => open(row) },

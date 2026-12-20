@@ -39,12 +39,12 @@ describe('purchase request edit routes', () => {
     expect(screen.getByRole('status').textContent).toBe('Memuat data...');
     expect(await screen.findByRole('heading', { name: 'Edit permintaan pembelian' })).toBeTruthy();
     expect(screen.getAllByText('Fauzi').length).toBeGreaterThan(0);
-    expect((screen.getByLabelText('Nama Barang baris 1') as HTMLInputElement).value).toBe('Paku');
-    expect((screen.getByLabelText('QTY baris 1') as HTMLInputElement).value).toBe('5');
+    expect((screen.getByLabelText('Nama barang baris 1') as HTMLInputElement).value).toBe('Paku');
+    expect((screen.getByLabelText('Jumlah baris 1') as HTMLInputElement).value).toBe('5');
     expect(screen.queryByRole('heading', { name: 'Permintaan pembelian' })).toBeNull();
     expect(push).not.toHaveBeenCalled();
 
-    fireEvent.change(screen.getByLabelText('QTY baris 1'), { target: { value: '8' } });
+    fireEvent.change(screen.getByLabelText('Jumlah baris 1'), { target: { value: '8' } });
     fireEvent.click(screen.getByRole('button', { name: 'Periksa' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Konfirmasi simpan' }));
     await waitFor(() => expect(push).toHaveBeenCalledWith(basePath));

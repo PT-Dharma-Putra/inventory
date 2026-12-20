@@ -58,7 +58,7 @@ function PengajuanEdit() {
         onRowClick={(r) => router.push(`${EDIT_PATH}?detail=${r.request.id}`)}
         columns={[
           { key: "trx", label: "Transaksi", className: "font-semibold", render: ({ outbound }) => outbound.noTransaksi ?? outbound.id },
-          { key: "item", label: "Produk/Proyek", grow: true, render: ({ outbound }) => outbound.itemName },
+          { key: "item", label: "Proyek", grow: true, render: ({ outbound }) => outbound.itemName },
           { key: "by", label: "Pengaju", render: (r) => r.requestedByName },
           { key: "at", label: "Diajukan", className: "whitespace-nowrap", render: ({ request }) => formatDateTime(request.requestedAt) },
         ]}

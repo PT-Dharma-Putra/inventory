@@ -121,7 +121,7 @@ export default function KartuStokDetail() {
                 {showFilter && (
                     <div id="kartu-stok-detail-filters" role="group" aria-label="Filter mutasi kartu stok" className="flex flex-wrap items-end gap-3 px-4 py-3 border-b border-gray-100 bg-white">
                         <div className="w-full sm:w-60">
-                            <label htmlFor="ks-proyek" className={LABEL}>Nama Proyek/Item</label>
+                            <label htmlFor="ks-proyek" className={LABEL}>Proyek / barang</label>
                             <input id="ks-proyek" type="text" value={project} maxLength={191} onChange={(e) => setProject(e.target.value)} placeholder="Cari nama proyek/item..."
                                 className={INPUT} />
                         </div>
@@ -191,7 +191,7 @@ export default function KartuStokDetail() {
                                 <th rowSpan={2} scope="col" className={cn(TH, 'align-middle')}>Keterangan</th>
                             </tr>
                             <tr>
-                                <th scope="col" className={TH}>Nama Proyek/Item</th>
+                                <th scope="col" className={TH}>Proyek / barang</th>
                                 <th scope="col" className={TH}>Penggunaan</th>
                             </tr>
                         </thead>

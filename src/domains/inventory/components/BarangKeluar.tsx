@@ -1,5 +1,6 @@
 "use client";
 
+import { useSavedRow } from "@/shared/hooks/useSavedRow";
 import { useState } from "react";
 import { useDisableGlobalScan } from "@/domains/auth/global-scan";
 import { X } from "lucide-react";
@@ -45,8 +46,9 @@ export default function BarangKeluarGudang() {
   const detailTrx = detail.detailId !== null && String(lastTrx?.id) === detail.detailId ? lastTrx : null;
   // Satu pencarian barang dipakai bersama form tambah dan form edit.
   const itemSearch = useItemSearch();
-  const form = useFormBarangKeluar({ itemSearch, reload: list.reload, setActionError });
-  const edit = useEditBarangKeluar({ userId, itemSearch, reload: list.reload, setActionError });
+  const saved = useSavedRow();
+  const form = useFormBarangKeluar({ itemSearch, reload: list.reload, setActionError, onSaved: saved.flash });
+  const edit = useEditBarangKeluar({ userId, itemSearch, reload: list.reload, setActionError, onSaved: saved.flash });
   const { requesting, ajukanEdit, pending: ajukanPending, batal: batalAjukan, kirim: kirimAjukan } = useAjukanEdit({
     reload: list.reload,
     setActionError,
@@ -128,6 +130,7 @@ export default function BarangKeluarGudang() {
           userId={userId}
           requesting={requesting}
           openedId={detailTrx?.id}
+          savedClass={saved.rowClass}
           onRincian={(trx) => detail.openDetail(trx.id)}
           onEdit={edit.open}
           onAjukan={ajukanEdit}

@@ -3,10 +3,11 @@
 import React, { useState } from 'react';
 import { usePageSize } from '@/shared/lib/use-page-size';
 import { usePathname, useRouter } from 'next/navigation';
-import { AlertCircle, AlertTriangle, FolderKanban, Inbox, Loader2, Wallet } from 'lucide-react';
+import { AlertCircle, Inbox, Loader2 } from 'lucide-react';
+import StatCard from '@/shared/components/StatCard';
 import { formatRupiah } from '@/domains/ppic/data/dokubah';
 import { toDateRange } from '@/domains/inventory/date';
-import { SUMBER_DATA_NOTICE, loadRealisasiList, periodeLabel, type RealisasiListRow, type StatusRealisasi } from '@/domains/inventory/components/RealisasiSPK';
+import { loadRealisasiList, periodeLabel, type RealisasiListRow, type StatusRealisasi } from '@/domains/inventory/components/RealisasiSPK';
 import { exportRealisasiExcel, printRealisasiPdf } from '@/domains/inventory/export/realisasi';
 import { useApiData } from '@/shared/lib/use-api-data';
 import { useDebouncedValue } from '@/shared/lib/use-debounced-value';
@@ -80,6 +81,9 @@ export function RealisasiSpkReport({ rowHref }: { rowHref?: (id: string) => stri
 
   // Ringkasan atas semua SPK yang cocok dengan pencarian dan filter, bukan hanya halaman ini
   const realisasiTotal = filtered.reduce((s, r) => s + r.realisasi, 0);
+  // Anggaran, Sisa anggaran, dan Status hanya tampil bila ada baris yang punya anggaran; ekspor dan cetak tetap lengkap.
+  const hasBudget = (semua ?? []).some((r) => r.anggaran !== null);
+  const rugi = filtered.filter((r) => r.status === 'Rugi').length;
 
   const allChecked = rows.length > 0 && rows.every((r) => selected.has(r.id));
   const toggleAll = () =>
@@ -111,20 +115,11 @@ export function RealisasiSpkReport({ rowHref }: { rowHref?: (id: string) => stri
   const handleExcel = () => jalankan((data) => exportRealisasiExcel(data, periode));
   const handlePdf = () => void jalankan((data) => printRealisasiPdf(data, periode), 'Gagal mencetak PDF.');
 
-  const widths = [W.check, W.spk, W.client, W.angka, W.angka, W.angka, W.status];
+  const widths = [W.check, W.spk, W.client, ...(hasBudget ? [W.angka] : []), W.angka, ...(hasBudget ? [W.angka, W.status] : [])];
+  const iReal = hasBudget ? 4 : 3;
+  const colCount = widths.length;
   const P = (i: number, head = false) => pin(widths, i, 2, 0, head);
   const at = (i: number, cls = '', head = false) => ({ className: cn(cls, P(i, head).className), style: P(i, head).style });
-  const stat = (icon: React.ReactNode, tint: string, title: string, value: React.ReactNode, sub: string) => (
-    <div className="flex items-center gap-3">
-      <div className={`w-10 h-10 rounded-lg ${tint} flex items-center justify-center shrink-0`}>{icon}</div>
-      <div className="min-w-0">
-        <h2 className="text-xs font-semibold text-gray-500">{title}</h2>
-        {value}
-        <p className="text-xs text-gray-400 mt-0.5">{sub}</p>
-      </div>
-    </div>
-  );
-
   return (
     <div className="flex flex-col">
       <PageTitle title="Realisasi SPK" notice={{ dismissKey: "realisasi-spk-sumber", title: "Sumber data realisasi" }}
@@ -134,16 +129,12 @@ export function RealisasiSpkReport({ rowHref }: { rowHref?: (id: string) => stri
         </>}
       />
 
-      <Notice tone="warning" title="Sumber data realisasi" dismissKey="realisasi-spk-sumber" className="mb-4">{SUMBER_DATA_NOTICE}</Notice>
+      <Notice tone="info" title={`Realisasi = jumlah keluar × harga saat ini.${hasBudget ? '' : ' Anggaran belum tersedia.'}`} dismissKey="realisasi-spk-sumber" className="mb-4" />
 
-      {/* Ringkasan global */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 px-6 py-4 border-b border-gray-100">
-        {stat(<FolderKanban className="w-5 h-5" />, 'bg-blue-50 text-blue-600', 'Total SPK Aktif',
-          <p className="text-lg font-bold text-gray-900 mt-0.5 tabular-nums">{total.toLocaleString('id-ID')} Proyek</p>, 'Sesuai filter yang aktif')}
-        {stat(<Wallet className="w-5 h-5" />, 'bg-emerald-50 text-emerald-600', 'Anggaran vs Realisasi',
-          <p className="text-lg font-bold text-gray-900 mt-0.5 tabular-nums">{formatRupiah(realisasiTotal)}</p>, 'Dari anggaran (belum tersedia)')}
-        {stat(<AlertTriangle className="w-5 h-5" />, 'bg-amber-50 text-amber-600', 'SPK Rugi (Overbudget)',
-          <p className="text-lg font-bold text-gray-400 mt-0.5">-</p>, 'Butuh anggaran dokubah')}
+      <div className="mb-(--section-gap) grid grid-cols-1 gap-(--section-gap) sm:grid-cols-2 lg:grid-cols-3">
+        <StatCard label="SPK" value={loading ? undefined : total.toLocaleString('id-ID')} error={error ?? undefined} />
+        <StatCard label="Realisasi" value={loading ? undefined : formatRupiah(realisasiTotal)} error={error ?? undefined} />
+        {hasBudget && <StatCard label="SPK rugi" value={rugi.toLocaleString('id-ID')} negative={rugi > 0} hint="Melebihi anggaran" />}
       </div>
 
       <div className="list-card">
@@ -183,11 +174,11 @@ export function RealisasiSpkReport({ rowHref }: { rowHref?: (id: string) => stri
                   <input type="checkbox" checked={allChecked} onChange={toggleAll} disabled={rows.length === 0} aria-label="Centang semua" className={checkboxClass} />
                 </th>
                 <SortableTh label="No. SPK" sortKey="noSpk" sort={sort} onSort={toggle} {...at(1, TH, true)} />
-                <SortableTh label="Klien & Proyek" sortKey="client" sort={sort} onSort={toggle} {...at(2, TH, true)} />
-                <th scope="col" {...at(3, cn(TH, 'text-right'), true)}>Anggaran</th>
-                <SortableTh label="Realisasi" sortKey="realisasi" sort={sort} onSort={toggle} align="right" {...at(4, TH, true)} />
-                <th scope="col" {...at(5, cn(TH, 'text-right'), true)}>Sisa Anggaran</th>
-                <th scope="col" {...at(6, cn(TH, 'text-center'), true)}>Status</th>
+                <SortableTh label="Klien & proyek" sortKey="client" sort={sort} onSort={toggle} {...at(2, TH, true)} />
+                {hasBudget && <th scope="col" {...at(3, cn(TH, 'text-right'), true)}>Anggaran</th>}
+                <SortableTh label="Realisasi" sortKey="realisasi" sort={sort} onSort={toggle} align="right" {...at(iReal, TH, true)} />
+                {hasBudget && <th scope="col" {...at(5, cn(TH, 'text-right'), true)}>Sisa anggaran</th>}
+                {hasBudget && <th scope="col" {...at(6, cn(TH, 'text-center'), true)}>Status</th>}
               </tr>
             </thead>
             <tbody className="text-gray-600">
@@ -211,15 +202,15 @@ export function RealisasiSpkReport({ rowHref }: { rowHref?: (id: string) => stri
                   </td>
                   <td {...at(1, cn(TD, 'font-mono font-medium text-primary'))}>{r.noSpk}</td>
                   <td {...at(2, cn(TD, 'font-medium text-gray-800 truncate'))}>{r.client}</td>
-                  <td {...at(3, cn(TD, 'text-right tabular-nums'))}>{r.anggaran === null ? '-' : formatRupiah(r.anggaran)}</td>
-                  <td {...at(4, cn(TD, 'text-right text-gray-800 tabular-nums'))}>{formatRupiah(r.realisasi)}</td>
-                  <td {...at(5, cn(TD, 'text-right tabular-nums', (r.sisa ?? 0) < 0 && 'text-red-600 font-semibold'))}>{r.sisa === null ? '-' : formatRupiah(r.sisa)}</td>
-                  <td {...at(6, cn(TD, 'text-center'))}>{statusBadge(r.status)}</td>
+                  {hasBudget && <td {...at(3, cn(TD, 'text-right tabular-nums'))}>{r.anggaran === null ? '-' : formatRupiah(r.anggaran)}</td>}
+                  <td {...at(iReal, cn(TD, 'text-right text-gray-800 tabular-nums'))}>{formatRupiah(r.realisasi)}</td>
+                  {hasBudget && <td {...at(5, cn(TD, 'text-right tabular-nums', (r.sisa ?? 0) < 0 && 'text-red-600 font-semibold'))}>{r.sisa === null ? '-' : formatRupiah(r.sisa)}</td>}
+                  {hasBudget && <td {...at(6, cn(TD, 'text-center'))}>{statusBadge(r.status)}</td>}
                 </tr>
               ))}
               {rows.length === 0 && (
                 <tr>
-                  <td colSpan={7} className="px-4 py-12 text-center">
+                  <td colSpan={colCount} className="px-4 py-12 text-center">
                     {loading ? (
                       <div className="flex items-center justify-center gap-2.5 text-gray-500">
                         <Loader2 className="w-5 h-5 animate-spin text-primary" />

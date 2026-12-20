@@ -44,12 +44,12 @@ async function ubahKategori(kategori: string) {
 }
 
 describe('DataBarang superadmin: kolom harga', () => {
-  it('menampilkan stockValue dari BE pada kolom Nilai Stok, "-" bila tidak dikirim', async () => {
+  it('menampilkan stockValue dari BE pada kolom Nilai stok, "-" bila tidak dikirim', async () => {
     setup({}, {}, { rows: [{ ...item, stockValue: 3500 }, { ...item, id: 2, name: 'Barang kosong', stock: 0, stockValue: 0 }, { ...item, id: 3, name: 'Barang pecahan', stock: 2.5, price: 1500 }] });
     await screen.findByText('Barang 1');
     const headers = screen.getAllByRole('columnheader').map((cell) => cell.textContent);
-    const priceIndex = headers.findIndex((label) => label?.startsWith('Harga Terbaru'));
-    expect(headers[priceIndex + 1]).toBe('Nilai Stok');
+    const priceIndex = headers.findIndex((label) => label?.startsWith('Harga terbaru'));
+    expect(headers[priceIndex + 1]).toBe('Nilai stok');
     for (const [name, value] of [['Barang 1', /^Rp\s3\.500$/], ['Barang kosong', /^Rp\s0$/], ['Barang pecahan', /^-$/]] as const) {
       const row = screen.getByText(name).closest('tr')!;
       const cells = within(row).getAllByRole('cell');
@@ -62,7 +62,7 @@ describe('DataBarang superadmin: kolom harga', () => {
     setup({}, { 'GET /api/v1/items/1/receipts': { item, stockValue: 3500, receipts: [] } }, { rows: [{ ...item, stockValue: 3500 }] });
     const row = (await screen.findByText('Barang 1')).closest('tr')!;
     const headers = screen.getAllByRole('columnheader').map((cell) => cell.textContent);
-    const nilaiIndex = headers.indexOf('Nilai Stok');
+    const nilaiIndex = headers.indexOf('Nilai stok');
     const listValue = within(row).getAllByRole('cell')[nilaiIndex].textContent;
     const detail = render(<ItemReceiptDetail />);
     const total = await detail.findByRole('rowheader', { name: 'Total nilai stok' });
@@ -70,12 +70,12 @@ describe('DataBarang superadmin: kolom harga', () => {
     expect(detailValue).toBe(listValue);
   });
 
-  it('menampilkan Harga Terbaru dan Nilai Stok dengan awalan Rp serta rata kanan', async () => {
+  it('menampilkan Harga terbaru dan Nilai stok dengan awalan Rp serta rata kanan', async () => {
     setup({});
     const row = (await screen.findByText('Barang 1')).closest('tr');
-    const priceHeader = screen.getByRole('columnheader', { name: 'Harga Terbaru' });
+    const priceHeader = screen.getByRole('columnheader', { name: 'Harga terbaru' });
     expect(within(priceHeader).getByRole('button').classList.contains('justify-end')).toBe(true);
-    expect(screen.getByRole('columnheader', { name: 'Nilai Stok' }).classList.contains('text-right')).toBe(true);
+    expect(screen.getByRole('columnheader', { name: 'Nilai stok' }).classList.contains('text-right')).toBe(true);
     expect(within(row!).getByText('Rp 1.000').closest('td')!.classList.contains('text-right')).toBe(true);
     expect(within(row!).queryByText(/^per /)).toBeNull();
   });
@@ -114,7 +114,7 @@ describe('DataBarang superadmin: detail penerimaan', () => {
     nav.push.mockClear();
   });
 
-  it('klik baris membuka panel detail; Lihat detail lengkap membuka halaman detail', async () => {
+  it('klik baris membuka panel detail; Buka halaman detail membuka halaman detail', async () => {
     const second = { ...item, id: 2, code: 'LEM014', name: 'Barang 2', unit: 'lembar' };
     setup({}, {}, { rows: [item, second] });
     const row2 = (await screen.findByText('Barang 2')).closest('tr')!;
@@ -124,7 +124,7 @@ describe('DataBarang superadmin: detail penerimaan', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Sebelumnya' }));
     expect(screen.getByRole('dialog', { name: 'Barang 1' })).not.toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Berikutnya' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Lihat detail lengkap' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Buka halaman detail' }));
     expect(nav.push).toHaveBeenCalledWith('/dashboard/superadmin/master/data-barang/2');
   });
 
@@ -133,7 +133,7 @@ describe('DataBarang superadmin: detail penerimaan', () => {
     setup({}, {}, { user });
     const row = (await screen.findByText('Barang 1')).closest('tr')!;
     fireEvent.keyDown(row, { key: 'Enter' });
-    expect(screen.getByRole('button', { name: 'Lihat detail lengkap' })).not.toBeNull();
+    expect(screen.getByRole('button', { name: 'Buka halaman detail' })).not.toBeNull();
     expect(screen.queryByRole('columnheader', { name: 'Aksi' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Sesuaikan stok' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Hapus barang' })).toBeNull();
@@ -143,7 +143,7 @@ describe('DataBarang superadmin: detail penerimaan', () => {
     const user: AuthUser = { id: 1, username: 'u', email: 'u@x.id', roleId: 2, roleName: 'Staff', isSuperadmin: false, permissions: ['item.adjust-stock'] };
     setup({}, {}, { user });
     fireEvent.click((await screen.findByText('Barang 1')).closest('tr')!);
-    expect(screen.queryByRole('button', { name: 'Lihat detail lengkap' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Buka halaman detail' })).toBeNull();
     expect(screen.getByRole('button', { name: 'Sesuaikan stok' })).not.toBeNull();
     expect(nav.push).not.toHaveBeenCalledWith(expect.stringContaining('/data-barang/'));
   });
@@ -162,10 +162,10 @@ describe('DataBarang superadmin: detail penerimaan', () => {
     const dialog = await screen.findByRole('dialog');
     fireEvent.click(within(dialog).getByText('Barang 1'));
     fireEvent.click(dialog.parentElement!);
-    expect(screen.queryByRole('button', { name: 'Lihat detail lengkap' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Buka halaman detail' })).toBeNull();
     fireEvent.click(within(dialog).getByText('Batal'));
     fireEvent.click((await screen.findByText('LEM013')).closest('tr')!);
-    expect(screen.getByRole('button', { name: 'Lihat detail lengkap' })).not.toBeNull();
+    expect(screen.getByRole('button', { name: 'Buka halaman detail' })).not.toBeNull();
   });
 
   it('tidak membuka panel saat latar pratinjau foto diklik', async () => {
@@ -175,9 +175,9 @@ describe('DataBarang superadmin: detail penerimaan', () => {
     fireEvent.click(await screen.findByRole('menuitem', { name: 'Lihat foto' }));
     fireEvent.click(screen.getByRole('dialog', { name: 'Foto Barang 1' }));
     expect(screen.queryByRole('dialog', { name: 'Foto Barang 1' })).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Lihat detail lengkap' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Buka halaman detail' })).toBeNull();
     fireEvent.click((await screen.findByText('LEM013')).closest('tr')!);
-    expect(screen.getByRole('button', { name: 'Lihat detail lengkap' })).not.toBeNull();
+    expect(screen.getByRole('button', { name: 'Buka halaman detail' })).not.toBeNull();
   });
 });
 

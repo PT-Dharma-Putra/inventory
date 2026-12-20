@@ -30,9 +30,9 @@ describe('ViewDokubah', () => {
     installFakeApi({ 'GET /api/v1/dokubah/7': base, 'GET /api/v1/dokubah': listRoute });
     render(<ViewDokubah />);
     expect(await screen.findByText('Triplex')).toBeTruthy();
-    expect(screen.getByText('Nama Client').nextElementSibling?.textContent).toBe('PT Maju');
-    expect(screen.getByText('Status Dokubah').nextElementSibling?.textContent).toBe('Approved');
-    expect(screen.getByText('Tanggal Mulai').nextElementSibling?.textContent).toBe('01/05/2026');
+    expect(screen.getByText('Klien').nextElementSibling?.textContent).toBe('PT Maju');
+    expect(screen.getByText('Status dokubah').nextElementSibling?.textContent).toBe('Approved');
+    expect(screen.getByText('Tanggal mulai').nextElementSibling?.textContent).toBe('01/05/2026');
     expect(screen.getByText('Rp. 100.000')).toBeTruthy();
     // HPP = 25*1000 + 2*500 = 26.000 ; margin = 74.000
     expect(screen.getByText('Rp. 26.000')).toBeTruthy();
@@ -53,7 +53,7 @@ describe('ViewDokubah', () => {
     render(<ViewDokubah />);
     await screen.findByText('Triplex');
     const label = status[0] + status.slice(1).toLowerCase();
-    expect(screen.getByText('Status Dokubah').nextElementSibling?.textContent).toBe(label);
+    expect(screen.getByText('Status dokubah').nextElementSibling?.textContent).toBe(label);
     expect(screen.getAllByText('Edit Dokubah').map((a) => a.closest('a')?.getAttribute('href'))).toEqual([
       '/dashboard/ppic/transaksi/dokubah/edit-material/7?from=dokubah',
     ]);
@@ -89,7 +89,7 @@ describe('ViewDokubah', () => {
     installFakeApi({ 'GET /api/v1/dokubah/7': base, 'GET /api/v1/dokubah': listRoute });
     render(<ViewDokubah />);
     await screen.findByText('Triplex');
-    fireEvent.click(screen.getByLabelText('Pilih SPK / Proyek'));
+    fireEvent.click(screen.getByLabelText('Pilih No. SPK / proyek'));
     fireEvent.click(await screen.findByText('SPK-008'));
     expect(replace).toHaveBeenCalledWith('/dashboard/ppic/transaksi/dokubah/view-dokubah/8');
   });
@@ -130,7 +130,7 @@ describe('approval flow', () => {
     const api = installFakeApi(routes({ status }, { 'POST /api/v1/dokubah/7/submit': { ...base, status: 'PENDING' } }));
     render(withUser(<ViewDokubah />, ppic));
     fireEvent.click(await screen.findByText('Kirim untuk Approval'));
-    await waitFor(() => expect(screen.getByText('Status Dokubah').nextElementSibling?.textContent).toBe('Pending'));
+    await waitFor(() => expect(screen.getByText('Status dokubah').nextElementSibling?.textContent).toBe('Pending'));
     expect(api.calls('POST /api/v1/dokubah/7/submit')).toHaveLength(1);
     expect(screen.queryByText('Kirim untuk Approval')).toBeNull();
   });
@@ -157,7 +157,7 @@ describe('approval flow', () => {
     const api = installFakeApi(routes({ status: 'PENDING' }, { 'POST /api/v1/dokubah/7/approve': { ...base, status: 'APPROVED', riwayat } }));
     render(withUser(<ViewDokubah />, approver));
     fireEvent.click(await screen.findByText('Setuju'));
-    await waitFor(() => expect(screen.getByText('Status Dokubah').nextElementSibling?.textContent).toBe('Approved'));
+    await waitFor(() => expect(screen.getByText('Status dokubah').nextElementSibling?.textContent).toBe('Approved'));
     expect(api.calls('POST /api/v1/dokubah/7/approve')[0].body).toBeUndefined();
     expect(screen.queryByText('Setuju')).toBeNull();
   });
@@ -174,7 +174,7 @@ describe('approval flow', () => {
     expect(api.calls('POST /api/v1/dokubah/7/reject')).toHaveLength(0);
     fireEvent.change(box, { target: { value: '  Kuota kurang  ' } });
     fireEvent.click(screen.getByText('Kirim'));
-    await waitFor(() => expect(screen.getByText('Status Dokubah').nextElementSibling?.textContent).toBe('Rejected'));
+    await waitFor(() => expect(screen.getByText('Status dokubah').nextElementSibling?.textContent).toBe('Rejected'));
     expect(api.calls('POST /api/v1/dokubah/7/reject')[0].body).toEqual({ note: 'Kuota kurang' });
   });
 

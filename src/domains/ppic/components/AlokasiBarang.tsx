@@ -58,7 +58,7 @@ export default function AlokasiBarangPPIC() {
     if (saving) return;
     const jumlahMutasi = Number(jumlah);
     if (!spkKlien) {
-      setFormError('Pilih SPK Klien terlebih dahulu.');
+      setFormError('Pilih SPK klien terlebih dahulu.');
       return;
     }
     if (jumlah.trim() === '' || !Number.isInteger(jumlahMutasi) || jumlahMutasi <= 0) {
@@ -90,12 +90,12 @@ export default function AlokasiBarangPPIC() {
         <fieldset disabled={saving} className="min-w-0 border-0 p-0 m-0">
           <dl className="mb-4 flex flex-wrap gap-x-8 gap-y-1 text-sm">
             <div><dt className="inline text-gray-500">No. SPK Internal: </dt><dd className="inline font-medium text-gray-900">{spk.noSpk}</dd></div>
-            <div><dt className="inline text-gray-500">SKU &amp; Nama Barang: </dt><dd className="inline font-medium text-gray-900">{spk.sku} - {spk.namaBarang}</dd></div>
-            <div><dt className="inline text-gray-500">Stock bebas: </dt><dd className={`inline font-medium ${stockBebas === 0 ? 'text-red-600' : 'text-gray-900'}`}>{stockBebas} pcs</dd></div>
+            <div><dt className="inline text-gray-500">SKU &amp; nama barang: </dt><dd className="inline font-medium text-gray-900">{spk.sku} - {spk.namaBarang}</dd></div>
+            <div><dt className="inline text-gray-500">Stok bebas: </dt><dd className={`inline font-medium ${stockBebas === 0 ? 'text-red-600' : 'text-gray-900'}`}>{stockBebas} pcs</dd></div>
           </dl>
           <div className={FIELD_GRID}>
             <div className="sm:col-span-2">
-              <p className={LABEL}>Pilih SPK Klien</p>
+              <p className={LABEL}>Pilih SPK klien</p>
               <SearchableSelect
                 value={spkKlien}
                 onChange={(v) => { const d = dokubahRows.find((item) => item.noSpk === v); setSpkKlien(v); setSpkKlienLabel(d ? `${v} - ${d.client}` : v === spkKlien ? spkKlienLabel : v); }}
@@ -106,13 +106,13 @@ export default function AlokasiBarangPPIC() {
                   ...(spkKlien && !dokubahRows.some((item) => item.noSpk === spkKlien) ? [{ value: spkKlien, label: spkKlienLabel }] : []),
                   ...dokubahRows.map((item) => ({ value: item.noSpk, label: `${item.noSpk} - ${item.client}` })),
                 ]}
-                placeholder="Pilih SPK Klien"
-                aria-label="Pilih SPK Klien"
+                placeholder="Pilih SPK klien"
+                aria-label="Pilih SPK klien"
                 className={INPUT}
               />
             </div>
             <div>
-              <label htmlFor="alokasi-jumlah" className={LABEL}>Jumlah Mutasi</label>
+              <label htmlFor="alokasi-jumlah" className={LABEL}>Jumlah mutasi</label>
               <input id="alokasi-jumlah" {...INTEGER_INPUT} maxLength={9} value={jumlah} onChange={(e) => setJumlah(digitsOnly(e.target.value))} placeholder="0" className={`${INPUT} text-right`} />
             </div>
           </div>
@@ -125,7 +125,7 @@ export default function AlokasiBarangPPIC() {
           {(formError || dokubahError) && <p role="alert" className={`mt-4 ${FORM_ERROR}`}>{formError || dokubahError}</p>}
           {stockBebas === 0 && (
             <p className="mt-4 p-3 bg-amber-50 text-amber-700 text-sm rounded-lg">
-              Stock bebas barang ini sudah habis, jadi tidak ada yang bisa dikaitkan ke SPK Klien.
+              Stok bebas barang ini sudah habis, jadi tidak ada yang bisa dikaitkan ke SPK klien.
             </p>
           )}
 

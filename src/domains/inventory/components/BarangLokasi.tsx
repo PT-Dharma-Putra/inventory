@@ -62,7 +62,7 @@ function DaftarBarang({ location }: Props) {
       <div className="overflow-x-auto">
         <table className={TABLE}>
           <thead className={THEAD}><tr>
-            {['No', 'Kode Barang', 'Nama Barang', 'Kategori', 'Stok', 'Satuan'].map((label) => <th key={label} scope="col" className={cn(TH, 'px-3')}>{label}</th>)}
+            {['No', 'Kode barang', 'Nama barang', 'Kategori', 'Stok', 'Satuan'].map((label) => <th key={label} scope="col" className={cn(TH, 'px-3')}>{label}</th>)}
           </tr></thead>
           <tbody>
             {loading && <tr><td colSpan={6} className={TD_EMPTY}>Memuat barang...</td></tr>}

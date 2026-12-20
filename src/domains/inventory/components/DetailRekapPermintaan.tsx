@@ -93,13 +93,13 @@ export default function DetailRekapPermintaan() {
       {/* Informasi permintaan */}
       <div className="grid grid-cols-1 gap-x-16 gap-y-4 lg:grid-cols-2 mb-8">
         <div className="flex flex-col gap-4">
-          <InfoRow label="Kepala Group Tukang" value={header?.toolGroup} />
-          <InfoRow label="Item Pekerjaan" value={header?.productionItem} />
-          <InfoRow label="Nama Proyek" value={header?.clientName} />
+          <InfoRow label="Kepala group tukang" value={header?.toolGroup} />
+          <InfoRow label="Item pekerjaan" value={header?.productionItem} />
+          <InfoRow label="Proyek" value={header?.clientName} />
         </div>
         <div className="flex flex-col gap-4">
-          <InfoRow label="Tanggal Mulai" value={formatDate(dokubah?.tanggalMulai)} />
-          <InfoRow label="Tanggal Selesai" value={formatDate(dokubah?.tanggalSelesai)} />
+          <InfoRow label="Tanggal mulai" value={formatDate(dokubah?.tanggalMulai)} />
+          <InfoRow label="Tanggal selesai" value={formatDate(dokubah?.tanggalSelesai)} />
         </div>
       </div>
 
@@ -109,10 +109,10 @@ export default function DetailRekapPermintaan() {
           <thead className="bg-gray-100 font-semibold text-gray-700">
             <tr>
               <th className={cn(TH, 'text-center w-12')}>No</th>
-              <th className={cn(TH, 'text-left')}>Item Bahan</th>
-              <th className={cn(TH, 'text-center')}>Jumlah Permintaan</th>
-              <th className={cn(TH, 'text-center')}>Sisa Kuota Dokubah</th>
-              <th className={cn(TH, 'text-center')}>Stok Gudang</th>
+              <th className={cn(TH, 'text-left')}>Nama barang</th>
+              <th className={cn(TH, 'text-center')}>Jumlah</th>
+              <th className={cn(TH, 'text-center')}>Sisa kuota</th>
+              <th className={cn(TH, 'text-center')}>Stok gudang</th>
               <th className={cn(TH, 'text-center')}>Status</th>
               <th className={cn(TH, 'text-center')}>Aksi</th>
             </tr>

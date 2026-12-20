@@ -106,9 +106,9 @@ export default function DaftarProyekPage() {
       <div className="overflow-x-auto">
         <DataTable<Proyek>
           columns={[
-            { key: "client", label: "Client", sortKey: "client" },
-            { key: "namaProyek", label: "Nama proyek", sortKey: "namaProyek", grow: true },
             { key: "noSpk", label: "No. SPK", sortKey: "noSpk", className: "font-medium text-gray-800" },
+            { key: "client", label: "Klien", sortKey: "client" },
+            { key: "namaProyek", label: "Proyek", sortKey: "namaProyek", grow: true },
             { key: "spkMasuk", label: "SPK masuk", sortKey: "spkMasuk" },
           ]}
           sort={sort}
@@ -135,7 +135,7 @@ export default function DaftarProyekPage() {
           onNext={next ? () => detail.setDetail(next.noSpk) : undefined}
         >
           <dl className="mb-6 grid grid-cols-1 gap-x-8 gap-y-3 sm:grid-cols-2">
-            {([["Client", detailRow.client], ["Nama proyek", detailRow.namaProyek], ["No. SPK", detailRow.noSpk], ["SPK masuk", detailRow.spkMasuk]] as const).map(([k, v]) => (
+            {([["Klien", detailRow.client], ["Proyek", detailRow.namaProyek], ["No. SPK", detailRow.noSpk], ["SPK masuk", detailRow.spkMasuk]] as const).map(([k, v]) => (
               <div key={k} className="flex flex-col">
                 <dt className="text-gray-500">{k}</dt>
                 <dd className="font-semibold text-gray-900 break-words">{v}</dd>

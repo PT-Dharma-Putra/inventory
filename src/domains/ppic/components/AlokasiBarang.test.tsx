@@ -18,7 +18,7 @@ const line = (id: number, bisa: number) => ({
   periode: '2026-05', totalQty: 10, alokasiSpkKlien: 0, alokasiStokBebas: bisa, totalStock: 10, totalBisaPakai: bisa, status: bisa ? 'BUFFER' : 'LOCKED',
 });
 const dokubah = paged([{ id: 1, noSpk: 'SPK-1', client: 'PT Maju', status: 'APPROVED' }]);
-const jumlah = () => screen.getByLabelText('Jumlah Mutasi') as HTMLInputElement;
+const jumlah = () => screen.getByLabelText('Jumlah mutasi') as HTMLInputElement;
 
 async function load(bisa = 6, extra: Record<string, unknown> = {}) {
   const api = installFakeApi({
@@ -33,7 +33,7 @@ async function load(bisa = 6, extra: Record<string, unknown> = {}) {
   return api;
 }
 const choose = async () => {
-  fireEvent.click(screen.getByLabelText('Pilih SPK Klien'));
+  fireEvent.click(screen.getByLabelText('Pilih SPK klien'));
   fireEvent.click(await screen.findByText('SPK-1 - PT Maju'));
 };
 const submit = () => fireEvent.click(screen.getByText('Kaitkan'));
@@ -43,8 +43,8 @@ beforeEach(() => replace.mockClear());
 describe('AlokasiBarang', () => {
   it('shows the SPK Internal row matching the route id and its stock bebas', async () => {
     await load();
-    expect(screen.getByText('SKU & Nama Barang:').nextElementSibling?.textContent).toBe('SKU-3 - Barang 3');
-    expect(screen.getByText('Stock bebas:').nextElementSibling?.textContent).toBe('6 pcs');
+    expect(screen.getByText('SKU & nama barang:').nextElementSibling?.textContent).toBe('SKU-3 - Barang 3');
+    expect(screen.getByText('Stok bebas:').nextElementSibling?.textContent).toBe('6 pcs');
   });
 
   it('not found when the id is unknown (404)', async () => {
@@ -91,7 +91,7 @@ describe('AlokasiBarang', () => {
     const api = await load();
     fireEvent.change(jumlah(), { target: { value: '2' } });
     submit();
-    expect(await screen.findByText('Pilih SPK Klien terlebih dahulu.')).toBeTruthy();
+    expect(await screen.findByText('Pilih SPK klien terlebih dahulu.')).toBeTruthy();
     expect(api.calls('POST /api/v1/spk-internal/3/allocate')).toHaveLength(0);
   });
 
@@ -127,7 +127,7 @@ describe('AlokasiBarang', () => {
   it('zero stock bebas disables Kaitkan and shows a warning', async () => {
     await load(0);
     expect((screen.getByText('Kaitkan') as HTMLButtonElement).disabled).toBe(true);
-    expect(screen.getByText(/Stock bebas barang ini sudah habis/)).toBeTruthy();
+    expect(screen.getByText(/Stok bebas barang ini sudah habis/)).toBeTruthy();
   });
 
   it('catatan textarea is limited to 500 chars like the other catatan fields', async () => {

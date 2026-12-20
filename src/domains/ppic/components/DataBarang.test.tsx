@@ -41,10 +41,10 @@ describe('DataBarang PPIC: header dan sel tabel', () => {
     expect(screen.queryByText('Stok & Satuan')).toBeNull();
   });
 
-  it('menampilkan kolom Harga Terbaru dengan format ribuan seperti Superadmin', async () => {
+  it('menampilkan kolom Harga terbaru dengan format ribuan seperti Superadmin', async () => {
     setup({});
     const row = (await screen.findByText('Barang 1')).closest('tr');
-    expect(screen.getByRole('columnheader', { name: 'Harga Terbaru' })).toBeTruthy();
+    expect(screen.getByRole('columnheader', { name: 'Harga terbaru' })).toBeTruthy();
     expect(within(row!).getByText('Rp 1.000')).toBeTruthy();
     expect(within(row!).queryByText(/^per /)).toBeNull();
   });

@@ -21,7 +21,7 @@ describe('RekapPembelian link per divisi', () => {
     });
     render(<RekapPembelianPurchasing />);
     expect(screen.getByRole('heading', { level: 1, name: 'Permintaan pembelian' })).toBeTruthy();
-    expect((await screen.findByText('Lihat Permintaan')).getAttribute('href')).toBe(
+    expect((await screen.findByRole('link', { name: /^\d{2}\/\d{2}\/\d{4}$/ })).getAttribute('href')).toBe(
       '/dashboard/purchasing/laporan/rekap-pembelian/permintaan-pembelian/7',
     );
     expect(screen.getByRole('columnheader', { name: 'Kedatangan' })).not.toBeNull();
@@ -48,7 +48,7 @@ describe('RekapPembelian link per divisi', () => {
     const api = installFakeApi({ 'GET /api/v1/approvals': paged([request(7)]) });
     render(<RekapPembelianPpic />);
     expect(screen.getByRole('heading', { level: 1, name: 'Permintaan pembelian' })).toBeTruthy();
-    expect((await screen.findByText('Lihat Permintaan')).getAttribute('href')).toBe(
+    expect((await screen.findByRole('link', { name: /^\d{2}\/\d{2}\/\d{4}$/ })).getAttribute('href')).toBe(
       '/dashboard/ppic/laporan/rekap-pembelian/permintaan-pembelian/7',
     );
     expect(screen.queryByRole('columnheader', { name: 'Kedatangan' })).toBeNull();
@@ -75,16 +75,16 @@ describe('kolom pengajuan dan barang Purchasing', () => {
     });
     render(<RekapPembelianPurchasing />);
     await screen.findByText('PPIC');
-    expect(screen.getAllByRole('columnheader').map((header) => header.textContent)).toEqual(['Tanggal', 'Divisi Pengajuan', 'Detail Barang', 'Status', 'Kedatangan', 'Aksi']);
+    expect(screen.getAllByRole('columnheader').map((header) => header.textContent)).toEqual(['Tanggal', 'Divisi Pengajuan', 'Detail Barang', 'Status', 'Kedatangan']);
     expect(screen.queryByRole('columnheader', { name: 'Permintaan' })).toBeNull();
     const rows = screen.getAllByRole('row').slice(1);
     const ppic = within(rows[0]).getAllByRole('cell');
-    expect(ppic).toHaveLength(6);
+    expect(ppic).toHaveLength(5);
     expect(ppic[1].textContent).toBe('PPIC');
     expect(within(ppic[2]).getByText('2 barang')).not.toBeNull();
     expect(within(ppic[2]).getAllByRole('listitem').map((item) => item.textContent)).toEqual(['Triplex 2mm — 123 Lembar', 'Paku — 5 Kg']);
     expect(within(ppic[2]).getByText('Kebutuhan segera')).not.toBeNull();
-    expect(within(ppic[5]).getByRole('link', { name: 'Lihat Permintaan' }).getAttribute('href')).toBe('/dashboard/purchasing/laporan/rekap-pembelian/permintaan-pembelian/7');
+    expect(within(ppic[0]).getByRole('link').getAttribute('href')).toBe('/dashboard/purchasing/laporan/rekap-pembelian/permintaan-pembelian/7');
     const gudang = within(rows[1]).getAllByRole('cell');
     expect(gudang[1].textContent).toBe('Gudang');
     expect(within(gudang[2]).getByText('1 barang')).not.toBeNull();
@@ -113,15 +113,15 @@ describe('kolom pengajuan dan barang Purchasing', () => {
     render(<RekapPembelianPurchasing />);
     const detail = await screen.findByText('0 barang');
     const cells = within(detail.closest('tr')!).getAllByRole('cell');
-    expect(cells).toHaveLength(6);
+    expect(cells).toHaveLength(5);
     expect(cells[1].textContent).toBe('-');
     expect(within(cells[2]).queryByRole('listitem')).toBeNull();
   });
 });
 
 describe.each([
-  ['Purchasing', RekapPembelianPurchasing, 6],
-  ['PPIC', RekapPembelianPpic, 5],
+  ['Purchasing', RekapPembelianPurchasing, 5],
+  ['PPIC', RekapPembelianPpic, 4],
 ] as const)('jumlah kolom rekap %s', (_division, Component, columnCount) => {
   it('menyesuaikan rentang kolom saat memuat dan saat data kosong', async () => {
     installFakeApi({ 'GET /api/v1/approvals': paged([]) });
@@ -152,7 +152,7 @@ describe('filter permintaan pembelian Purchasing', () => {
     await pickOption('Filter status', 'Disetujui');
     await waitFor(() => expect(screen.getAllByRole('row')).toHaveLength(3));
     await pickOption('Filter kedatangan', 'Belum datang semua');
-    await waitFor(() => expect(screen.getAllByRole('link', { name: 'Lihat Permintaan' }).map((a) => a.getAttribute('href')))
+    await waitFor(() => expect(screen.getAllByRole('link', { name: /^\d{2}\/\d{2}\/\d{4}$/ }).map((a) => a.getAttribute('href')))
       .toEqual(['/dashboard/purchasing/laporan/rekap-pembelian/permintaan-pembelian/9']));
     await pickOption('Filter tahun', '2026');
     await waitFor(() => expect(api.calls('GET /api/v1/approvals').at(-1)!.query.get('startDate')).toBe('2026-01-01'));

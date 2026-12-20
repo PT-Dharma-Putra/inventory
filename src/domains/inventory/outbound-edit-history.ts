@@ -29,9 +29,9 @@ export function outboundEditChanges(before: OutboundRow, after: OutboundRow): Ou
   if (before.date.slice(0, 10) !== after.date.slice(0, 10)) {
     add("Tanggal", formatDate(before.date), formatDate(after.date));
   }
-  add("Client", before.clientName, after.clientName);
+  add("Klien", before.clientName, after.clientName);
   add(before.recipientType === "INTERNAL" ? "ID Stok/Internal" : "SPK", before.spk, after.spk);
-  add("Nama Item/Projek", before.itemName, after.itemName);
+  add("Proyek", before.itemName, after.itemName);
   const recipients = { PRODUKSI: "Produksi", KLIEN: "Klien", INTERNAL: "Stok / Internal" };
   add("Tujuan / Penerima", recipients[before.recipientType], recipients[after.recipientType]);
   add("Catatan", before.notes, after.notes);

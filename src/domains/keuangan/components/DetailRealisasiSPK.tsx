@@ -162,7 +162,7 @@ export function RincianSpkDetail({ noSpk, mode, backHref }: {
         ? mode === 'biaya'
             ? [
                 ['No. SPK', rincian.noSpk],
-                ['Client', rincian.client],
+                ['Klien', rincian.client],
                 ['Anggaran', rincian.anggaran === null ? '-' : formatRupiah(rincian.anggaran)],
                 ['Realisasi', formatRupiah(rincian.totalBiaya)],
                 ['Sisa Anggaran', sisa === null ? '-' : <span key="s" className={sisa < 0 ? 'text-red-600' : ''}>{formatRupiah(sisa)}</span>],
@@ -170,7 +170,7 @@ export function RincianSpkDetail({ noSpk, mode, backHref }: {
             ]
             : [
                 ['No. SPK', rincian.noSpk],
-                ['Client', rincian.client],
+                ['Klien', rincian.client],
                 ['Material terpakai', `${rincian.rows.filter((r) => r.qty > 0).length} dari ${rincian.rows.length}`],
             ]
         : [];
@@ -223,12 +223,12 @@ export function RincianSpkDetail({ noSpk, mode, backHref }: {
                         <thead className={THEAD}>
                             <tr>
                                 <th className={`${TH} w-14`}>No</th>
-                                <th className={TH}>Kode Barang</th>
-                                <th className={TH}>{mode === 'biaya' ? 'Nama Barang' : 'Nama Bahan'}</th>
+                                <th className={TH}>Kode barang</th>
+                                <th className={TH}>Nama barang</th>
                                 <th className={TH}>Satuan</th>
                                 {mode === 'biaya' ? (
                                     <>
-                                        <th className={`${TH} text-right`}>Harga Satuan</th>
+                                        <th className={`${TH} text-right`}>Harga</th>
                                         <th className={`${TH} text-right`}>Jumlah</th>
                                         <th className={`${TH} text-right`}>Biaya</th>
                                     </>

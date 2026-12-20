@@ -74,7 +74,11 @@ describe('Laporan Barang Masuk', () => {
     });
     render(<LaporanBarangMasuk />);
     await screen.findByText('PO-1');
-    expect(await screen.findByText('99 transaksi · 999 qty')).toBeTruthy(); // total dari server, bukan dari halaman
+    // total dari server, bukan dari halaman
+    await waitFor(() => {
+      expect(screen.getByText('Transaksi', { selector: 'p' }).parentElement!.nextElementSibling!.textContent).toBe('99');
+      expect(screen.getByText('Jumlah', { selector: 'p' }).parentElement!.nextElementSibling!.textContent).toBe('999');
+    });
     fireEvent.click(screen.getByTitle('Cetak'));
     await waitFor(() => expect(print.cetakHtml).toHaveBeenCalled());
     const html = (print.cetakHtml.mock.calls[0] as unknown as [string])[0];

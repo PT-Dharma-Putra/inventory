@@ -3,7 +3,7 @@
 import StatusBadge from '@/shared/components/StatusBadge';
 import { usePageSize } from '@/shared/lib/use-page-size';
 import DataTable from '@/shared/components/DataTable';
-import { Button, buttonVariants } from '@/components/ui/button';
+import { Button } from '@/components/ui/button';
 import React, { useState } from 'react';
 import { useCan } from '@/domains/auth/user-context';
 import Link from 'next/link';
@@ -64,7 +64,7 @@ export default function PenawaranHargaPPIC() {
     const client = namaClient.trim();
     const proyek = namaProjek.trim();
     if (client === '' || proyek === '') {
-      setModalError('Nama client dan nama projek wajib diisi.');
+      setModalError('Klien dan proyek wajib diisi.');
       return;
     }
     setSaving(true);
@@ -93,7 +93,7 @@ export default function PenawaranHargaPPIC() {
       <ListToolbar
         searchValue={searchQuery}
         onSearchChange={setSearchQuery}
-        placeholder="Cari order, client, atau proyek"
+        placeholder="Cari order, klien, atau proyek"
         searchLabel="Cari penawaran harga"
       >
         <SelectField
@@ -111,22 +111,12 @@ export default function PenawaranHargaPPIC() {
           sort={sort}
           onSort={toggle}
           pinLeft={1}
-          pinRight={1}
-          // Ketiga aksi membuka halaman Estimasi Penawaran Biaya yang sama, jadi klik baris cukup.
           onRowClick={(item) => router.push(estimasiPenawaranPath(item.id, base))}
           columns={[
-            { key: 'noOrder', label: 'No Order', sortKey: 'noOrder', width: '200px', className: 'font-medium text-gray-800' },
-            { key: 'namaClient', label: 'Nama Client', sortKey: 'namaClient', width: '220px' },
-            { key: 'namaProyek', label: 'Nama Projek', sortKey: 'namaProyek', width: '240px' },
+            { key: 'noOrder', label: 'No. order', sortKey: 'noOrder', width: '200px', className: 'font-medium', render: (item) => <Link href={estimasiPenawaranPath(item.id, base)} className="text-primary hover:underline" onClick={(e) => e.stopPropagation()}>{item.noOrder}</Link> },
+            { key: 'namaClient', label: 'Klien', sortKey: 'namaClient', width: '220px' },
+            { key: 'namaProyek', label: 'Proyek', sortKey: 'namaProyek', width: '240px' },
             { key: 'status', label: 'Status', sortKey: 'status', width: '120px', render: (item) => <StatusBadge tone={STATUS_UI[item.status] === 'Publish' ? 'green' : 'gray'}>{STATUS_UI[item.status]}</StatusBadge> },
-            { key: 'action', label: 'Aksi', width: '224px', render: (item) => (
-              /* Ketiga tombol membuka halaman Estimasi Penawaran Biaya yang sama */
-              <div className="flex items-center gap-2">
-                <Link href={estimasiPenawaranPath(item.id, base)} className={buttonVariants({ variant: 'outline', size: 'xs' })}>Edit</Link>
-                <Link href={estimasiPenawaranPath(item.id, base)} className={buttonVariants({ variant: 'secondary', size: 'xs' })}>Detail</Link>
-                <Link href={estimasiPenawaranPath(item.id, base)} className={buttonVariants({ size: 'xs' })}>Rekap</Link>
-              </div>
-            ) },
           ]}
           rows={data}
           rowKey={(item) => item.id}
@@ -165,7 +155,7 @@ export default function PenawaranHargaPPIC() {
         >
           <form id="modal-penawaran-form" onSubmit={handleSimpan} noValidate>
 
-            <label htmlFor="modal-nama-client" className={LABEL}>Nama Client</label>
+            <label htmlFor="modal-nama-client" className={LABEL}>Klien</label>
             <input
               id="modal-nama-client"
               type="text"
@@ -176,11 +166,11 @@ export default function PenawaranHargaPPIC() {
                 setNamaClient(e.target.value);
                 if (modalError) setModalError('');
               }}
-              placeholder="Masukan nama client"
+              placeholder="Masukkan klien"
               className={`${INPUT} mb-4`}
             />
 
-            <label htmlFor="modal-nama-projek" className={LABEL}>Nama Projek</label>
+            <label htmlFor="modal-nama-projek" className={LABEL}>Proyek</label>
             <input
               id="modal-nama-projek"
               type="text"
@@ -190,7 +180,7 @@ export default function PenawaranHargaPPIC() {
                 setNamaProjek(e.target.value);
                 if (modalError) setModalError('');
               }}
-              placeholder="Masukan nama projek"
+              placeholder="Masukkan proyek"
               aria-invalid={modalError !== ''}
               className={INPUT}
             />

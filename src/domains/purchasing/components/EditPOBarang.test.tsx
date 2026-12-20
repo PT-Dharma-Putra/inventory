@@ -62,13 +62,13 @@ describe('Edit PO Barang', () => {
     change('PPN (%)', '11,5');
     change('Jasa', '300');
     fireEvent.click(screen.getByRole('button', { name: 'Simpan Perubahan' }));
-    await screen.findByText('Perubahan PO PO-012 berhasil disimpan.');
+    expect((await screen.findByRole('status')).textContent).toBe('Perubahan PO PO-012 berhasil disimpan.');
     expect(api.calls('PUT /api/v1/purchase-orders/12')[0].body).toEqual({
       tanggalPo: '2026-11-24', picSupplier: 'Budi', persenPpn: 11.5, jasa: 300,
       barang: [{ lineIndex: 0, kodeBarang: 'B2', namaBarang: 'Triplex', satuan: 'Lembar', jumlah: 12, hargaSatuan: 2000, diskon: 1000 }],
     });
     expect(api.calls('POST /api/v1/purchase-orders')).toHaveLength(0);
-    expect(screen.getByRole('link', { name: 'Lihat Detail PO' }).getAttribute('href')).toBe('/dashboard/purchasing/transaksi/buat-po-barang/detail-po/12');
+    expect(screen.getByRole('link', { name: 'PO-012' }).getAttribute('href')).toBe('/dashboard/purchasing/transaksi/buat-po-barang/detail-po/12');
   });
 
   it('menghitung ulang dan menyimpan hanya baris yang dipilih seperti pada form Buat PO', async () => {
@@ -81,7 +81,7 @@ describe('Edit PO Barang', () => {
     fireEvent.click(screen.getByLabelText('Pilih baris 2'));
     expect(screen.getByLabelText('Subtotal').textContent).toBe('12.000');
     fireEvent.click(screen.getByRole('button', { name: 'Simpan Perubahan' }));
-    await screen.findByText('Perubahan PO PO-012 berhasil disimpan.');
+    expect((await screen.findByRole('status')).textContent).toBe('Perubahan PO PO-012 berhasil disimpan.');
     expect(api.calls('PUT /api/v1/purchase-orders/12')[0].body).toMatchObject({ barang: [{ lineIndex: 0, kodeBarang: 'A1', namaBarang: 'Triplex', satuan: 'Lembar', jumlah: 12, hargaSatuan: 1000, diskon: 0 }] });
   });
 
@@ -137,7 +137,7 @@ describe('Edit PO Barang', () => {
     });
     await screen.findByRole('form', { name: 'Edit PO-012' });
     fireEvent.click(screen.getByRole('button', { name: 'Simpan Perubahan' }));
-    await screen.findByText('Perubahan PO PO-012 berhasil disimpan.');
+    expect((await screen.findByRole('status')).textContent).toBe('Perubahan PO PO-012 berhasil disimpan.');
     fireEvent.click(screen.getByRole('button', { name: 'Submit PO' }));
     await screen.findByText('Diterbitkan');
     expect(api.calls('POST /api/v1/purchase-orders/12/submit')).toHaveLength(1);

@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { usePageSize } from '@/shared/lib/use-page-size';
 import Link from "next/link";
-import { buttonVariants } from "@/components/ui/button";
 import { usePathname, useRouter } from "next/navigation";
 import { useSort } from "@/shared/components/SortableTh";
 import ScrollableTable from "@/shared/components/ScrollableTable";
@@ -57,13 +56,9 @@ export default function CeklistDokubahPage() {
             rowKey={(row) => row.dokubahId}
             empty="Data checklist Dokubah tidak ditemukan."
             columns={[
-              { key: 'kodeDokubah', label: 'Kode Dokubah', sortKey: 'noSpk', width: '180px', render: (row) => <span className="font-medium text-gray-800">{row.kodeDokubah}</span> },
-              { key: 'namaClient', label: 'Nama Client', sortKey: 'client', render: (row) => <span className="text-gray-900">{row.namaClient}</span> },
-              { key: 'namaItem', label: 'Nama Item/Proyek', render: (row) => row.namaItem },
-              { key: 'action', label: 'Aksi', align: 'center', width: '96px', render: (row) => (
-                // Membuka halaman Checklist Dokubah: [alamat halaman ini]/[id]
-                <Link href={`${pathname}/${row.dokubahId}`} className={buttonVariants({ size: "xs" })}>Detail</Link>
-              ) },
+              { key: 'kodeDokubah', label: 'Kode Dokubah', sortKey: 'noSpk', width: '180px', render: (row) => <Link href={`${pathname}/${row.dokubahId}`} className="font-medium text-primary hover:underline" onClick={(e) => e.stopPropagation()}>{row.kodeDokubah}</Link> },
+              { key: 'namaClient', label: 'Klien', sortKey: 'client', render: (row) => <span className="text-gray-900">{row.namaClient}</span> },
+              { key: 'namaItem', label: 'Proyek', render: (row) => row.namaItem },
             ]}
           />
         </ScrollableTable>

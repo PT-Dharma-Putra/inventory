@@ -30,7 +30,7 @@ describe.each([
     const api = installFakeApi({ 'GET /api/v1/locations': paged([lokasiA, lokasiB]), 'GET /api/v1/items': itemRoute });
     render(withUser(<Component />, ['location.view', 'item.view']));
     await screen.findByText('4 jenis barang');
-    expect(screen.getByRole('columnheader', { name: 'Informasi Barang' })).not.toBeNull();
+    expect(screen.getByRole('columnheader', { name: 'Nama barang' })).not.toBeNull();
     expect(screen.getByText('Triplex, Papan, Multiplek, dan 1 lainnya')).not.toBeNull();
     expect(screen.queryByRole('button', { name: /Lihat barang di lokasi/ })).toBeNull();
     expect(screen.queryByRole('columnheader', { name: 'Aksi' })).toBeNull();

@@ -13,6 +13,8 @@ vi.mock('next/navigation', () => ({
   useSearchParams: () => new URLSearchParams(),
 }));
 
+const stat = (label: string) => screen.getByText(label, { selector: 'p' }).parentElement!.nextElementSibling!.textContent;
+const expectTotal = (transaksi: string, jumlah: string) => waitFor(() => { expect(stat('Transaksi')).toBe(transaksi); expect(stat('Jumlah')).toBe(jumlah); });
 const summary = { total: 5, supplier: 3, produksi: 1, klien: 1, qtyTotal: 50, qtySupplier: 30, qtyProduksi: 10, qtyKlien: 10 };
 const filteredSummary = { total: 1, supplier: 0, produksi: 0, klien: 1, qtyTotal: 10, qtySupplier: 0, qtyProduksi: 0, qtyKlien: 10 };
 
@@ -20,13 +22,13 @@ describe('LaporanBarangMasuk', () => {
   it('total follows filteredSummary', async () => {
     installFakeApi({ 'GET /api/v1/reports/inbound': { rows: [], total: 0, page: 1, pageSize: 20, summary, filteredSummary } });
     render(<LaporanBarangMasuk />);
-    await screen.findByText('1 transaksi · 10 qty');
+    await expectTotal('1', '10');
   });
 
   it('falls back to summary when filteredSummary is absent', async () => {
     installFakeApi({ 'GET /api/v1/reports/inbound': { rows: [], total: 0, page: 1, pageSize: 20, summary } });
     render(<LaporanBarangMasuk />);
-    await screen.findByText('5 transaksi · 50 qty');
+    await expectTotal('5', '50');
   });
 });
 
@@ -35,7 +37,7 @@ describe.each(['/dashboard/gudang'])('Filter sumber inbound %s', (base) => {
     nav.pathname = `${base}/laporan/barang-masuk`;
     const api = installFakeApi({ 'GET /api/v1/reports/inbound': { rows: [], total: 0, page: 1, pageSize: 20, summary } });
     render(<LaporanBarangMasuk />);
-    await screen.findByText('5 transaksi · 50 qty');
+    await expectTotal('5', '50');
     expect(screen.queryByText('Sumber Inbound')).toBeNull();
     expect(screen.queryByText('Semua Sumber (Supplier / Produksi)')).toBeNull();
     expect(api.calls('GET /api/v1/reports/inbound')[0].query.has('source')).toBe(false);
@@ -50,6 +52,6 @@ it.each(['/dashboard/gudang-barang-jadi', '/dashboard/purchasing'])('%s menyembu
   nav.pathname = `${base}/laporan/barang-masuk`;
   installFakeApi({ 'GET /api/v1/reports/inbound': { rows: [], total: 0, page: 1, pageSize: 20, summary } });
   render(<LaporanBarangMasuk />);
-  await screen.findByText('5 transaksi · 50 qty');
+  await expectTotal('5', '50');
   expect(screen.queryByText('Sumber Inbound')).toBeNull();
 });

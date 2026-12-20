@@ -15,11 +15,12 @@ type Props = {
   itemSearch: ReturnType<typeof useItemSearch>;
   reload: () => void;
   setActionError: (message: string) => void;
+  onSaved?: (id: number) => void;
   saveRequest?: (form: FormBarangKeluar, mode: ModeKeluar, key: string) => Promise<unknown>;
 };
 
 // Form tambah barang keluar (SPK atau stok/internal): isian, scan, preview, dan simpan.
-export function useFormBarangKeluar({ itemSearch, reload, setActionError, saveRequest }: Props) {
+export function useFormBarangKeluar({ itemSearch, reload, setActionError, saveRequest, onSaved }: Props) {
   const { items } = itemSearch;
   const [isOpen, setIsOpen] = useState(false);
   const [modeKeluar, setModeKeluar] = useState<ModeKeluar>("spk");
@@ -189,7 +190,7 @@ export function useFormBarangKeluar({ itemSearch, reload, setActionError, saveRe
       if (!draftKey.current.key || draftKey.current.payload !== payload)
         draftKey.current = { key: randomId(), payload };
       if (saveRequest) await saveRequest(terkini, modeKeluar, draftKey.current.key);
-      else await createOutbound(input, draftKey.current.key);
+      else onSaved?.((await createOutbound(input, draftKey.current.key)).id);
       draftKey.current = { key: "", payload: "" };
 
       setPreviewOpen(false);

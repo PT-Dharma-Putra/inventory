@@ -80,7 +80,7 @@ describe('purchasing POBarang', () => {
   });
 });
 
-const findPoAction = (po: string, label: string) => {
+const findPoAction = (po: string, label: string | RegExp) => {
   const direct = screen.queryByRole('link', { name: label });
   if (direct) return direct;
   const trigger = screen.queryByRole('button', { name: `Aksi PO ${po}` });
@@ -104,13 +104,13 @@ describe('purchase requests stay in Rekap Pembelian', () => {
     await screen.findByText('PO-1');
     expect(screen.queryByText('Permintaan Gudang')).toBeNull();
     expect(api.calls('GET /api/v1/approvals')).toHaveLength(0);
-    expect(findPoAction('PO-1', 'Lihat Permintaan')!.getAttribute('href')).toBe(
+    expect(findPoAction('PO-1', /^Permintaan #/)!.getAttribute('href')).toBe(
       '/dashboard/purchasing/transaksi/buat-po-barang/permintaan-pembelian/101',
     );
     po.unmount();
     render(<RekapPembelian />);
     await screen.findByText('Permintaan Gudang');
-    expect(screen.getByRole('link', { name: 'Lihat Permintaan' }).getAttribute('href')).toBe(
+    expect(screen.getByRole('link', { name: /^\d{2}\/\d{2}\/\d{4}$/ }).getAttribute('href')).toBe(
       '/dashboard/purchasing/laporan/rekap-pembelian/permintaan-pembelian/9',
     );
   });
@@ -119,8 +119,7 @@ describe('purchase requests stay in Rekap Pembelian', () => {
     installFakeApi({ 'GET /api/v1/purchase-orders': paged([{ ...order(1), approvalRequestId: null }]) });
     render(<POBarang />);
     await screen.findByText('PO-1');
-    expect(findPoAction('PO-1', 'Lihat Permintaan')).toBeNull();
-    expect(findPoAction('PO-1', 'Lihat Detail PO')!.getAttribute('href')).toBe('/dashboard/purchasing/transaksi/buat-po-barang/detail-po/1');
+    expect(findPoAction('PO-1', /^Permintaan #/)).toBeNull();
   });
 
   it('shows an empty PO list when there are no POs', async () => {
@@ -142,8 +141,7 @@ describe('purchase requests stay in Rekap Pembelian', () => {
     };
     render(<AuthUserProvider user={user}><POBarang /></AuthUserProvider>);
     await screen.findByText(view ? 'PO-1' : 'Belum ada PO Barang.');
-    expect(!!findPoAction('PO-1', 'Lihat Detail PO')).toBe(view);
-    expect(!!findPoAction('PO-1', 'Lihat Permintaan')).toBe(review);
+    expect(!!findPoAction('PO-1', /^Permintaan #/)).toBe(review);
     expect(api.calls('GET /api/v1/purchase-orders')).toHaveLength(view ? 1 : 0);
     expect(!!screen.queryByRole('button', { name: 'Cetak' })).toBe(view);
     expect(!!screen.queryByRole('checkbox', { name: 'Centang PO-1' })).toBe(view);

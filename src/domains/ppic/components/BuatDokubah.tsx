@@ -54,11 +54,11 @@ export default function BuatDokubahPPIC() {
       return 'Tanggal Selesai tidak boleh sebelum Tanggal Mulai.';
     }
     if (rowsTerisi.some((row) => !row.kodeBarang.trim() || !row.namaBahan.trim() || !isAngkaValid(row.kuota))) {
-      return 'Setiap baris bahan yang diisi wajib punya Kode Barang, Nama & Spesifikasi Bahan, dan Kuota Alokasi (angka 0 atau lebih).';
+      return 'Setiap baris bahan yang diisi wajib punya Kode barang, Nama & spesifikasi barang, dan Kuota (angka 0 atau lebih).';
     }
     const kodeList = rowsTerisi.map((row) => row.kodeBarang.trim().toLowerCase());
     if (new Set(kodeList).size !== kodeList.length) {
-      return 'Kode Barang tidak boleh sama dalam satu Dokubah.';
+      return 'Kode barang tidak boleh sama dalam satu Dokubah.';
     }
     if (status === 'Pending' && rowsTerisi.length === 0) {
       return 'Isi minimal satu bahan sebelum Rilis.';
@@ -112,28 +112,28 @@ export default function BuatDokubahPPIC() {
           {/* Info SPK */}
           <div className={FIELD_GRID}>
             <div>
-              <p className={LABEL}>Pilih SPK / Proyek</p>
+              <p className={LABEL}>Pilih No. SPK / proyek</p>
               <SearchableSelect
                 value={form.noSpk}
                 onChange={(noSpk) => setForm({ ...form, noSpk, client: spk.options.find((t) => t.noSpk === noSpk)?.client ?? '' })}
                 onSearch={spk.onSearch}
                 options={spk.options.map((t) => ({ value: t.noSpk, label: t.noSpk }))}
-                placeholder={spk.error || 'No. SPK / Nama Proyek'}
-                aria-label="Pilih SPK / Proyek"
+                placeholder={spk.error || 'No. SPK / proyek'}
+                aria-label="Pilih No. SPK / proyek"
                 className={INPUT}
               />
             </div>
             <div>
-              <label htmlFor="buat-dokubah-mulai" className={LABEL}>Tanggal Mulai</label>
+              <label htmlFor="buat-dokubah-mulai" className={LABEL}>Tanggal mulai</label>
               <DatePicker id="buat-dokubah-mulai" aria-label="Tanggal Mulai" value={form.tanggalMulai} onChange={(tanggalMulai) => setForm({ ...form, tanggalMulai })} className="h-10 w-full" />
             </div>
             <div>
-              <label htmlFor="buat-dokubah-selesai" className={LABEL}>Tanggal Selesai</label>
+              <label htmlFor="buat-dokubah-selesai" className={LABEL}>Tanggal selesai</label>
               <DatePicker id="buat-dokubah-selesai" aria-label="Tanggal Selesai" value={form.tanggalSelesai} min={form.tanggalMulai || undefined} onChange={(tanggalSelesai) => setForm({ ...form, tanggalSelesai })} className="h-10 w-full" />
             </div>
           </div>
           <dl className="mt-4 flex flex-wrap gap-x-8 gap-y-1 text-sm">
-            <div><dt className="inline text-gray-500">Nama Client: </dt><dd className="inline font-medium text-gray-900">{form.client || '-'}</dd></div>
+            <div><dt className="inline text-gray-500">Klien: </dt><dd className="inline font-medium text-gray-900">{form.client || '-'}</dd></div>
             <div><dt className="inline text-gray-500">Status Dokubah: </dt><dd className="inline font-medium text-gray-900">Draft</dd></div>
           </dl>
 
@@ -143,12 +143,12 @@ export default function BuatDokubahPPIC() {
               <thead className={LINE_THEAD}>
                 <tr>
                   <th scope="col" className={`${LINE_TH} w-10`}>No</th>
-                  <th scope="col" className={`${LINE_TH} min-w-36`}>Kode Barang</th>
-                  <th scope="col" className={`${LINE_TH} min-w-64`}>Nama &amp; Spesifikasi Bahan</th>
-                  <th scope="col" className={`${LINE_TH} w-28 text-right`}>Kuota Alokasi</th>
+                  <th scope="col" className={`${LINE_TH} min-w-36`}>Kode barang</th>
+                  <th scope="col" className={`${LINE_TH} min-w-64`}>Nama &amp; spesifikasi barang</th>
+                  <th scope="col" className={`${LINE_TH} w-28 text-right`}>Kuota</th>
                   <th scope="col" className={`${LINE_TH} w-24`}>Satuan</th>
                   <th scope="col" className={`${LINE_TH} w-32 text-right`}>Realisasi</th>
-                  <th scope="col" className={`${LINE_TH} w-32 text-right`}>Sisa Kuota</th>
+                  <th scope="col" className={`${LINE_TH} w-32 text-right`}>Sisa kuota</th>
                 </tr>
               </thead>
               <tbody>

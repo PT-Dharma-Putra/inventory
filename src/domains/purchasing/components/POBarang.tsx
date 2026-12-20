@@ -1,5 +1,6 @@
 "use client";
 
+import SkeletonRows from '@/shared/components/SkeletonRows';
 import React, { useRef, useState } from 'react';
 import { useUrlFilter } from '@/shared/hooks/useUrlFilter';
 import FilterChip from '@/shared/components/FilterChip';
@@ -85,7 +86,7 @@ function PoSheetBody({ po }: { po: Omit<PurchaseOrder, 'barang'> }) {
         <>
           <div className="overflow-x-auto border border-gray-200 rounded-lg">
             <table className={cn(TABLE, 'whitespace-nowrap')}>
-              <thead className={THEAD}><tr>{['Barang', 'Jumlah', 'Harga/Sat', 'Total'].map((t) => <th key={t} scope="col" className={cn(TH, t !== 'Barang' && 'text-right')}>{t}</th>)}</tr></thead>
+              <thead className={THEAD}><tr>{['Barang', 'Jumlah', 'Harga', 'Total'].map((t) => <th key={t} scope="col" className={cn(TH, t !== 'Barang' && 'text-right')}>{t}</th>)}</tr></thead>
               <tbody>
                 {data.barang.map((b, i) => (
                   <tr key={i} className="border-b border-gray-100">
@@ -266,7 +267,7 @@ export default function POBarang() {
             </thead>
             <tbody>
               {loading && (
-                <tr><td colSpan={7} className={TD_EMPTY}>Memuat data...</td></tr>
+                <SkeletonRows cols={7} label="Memuat data..." />
               )}
               {!loading && filteredData.length === 0 && (
                 <tr><td colSpan={7} className={TD_EMPTY}>Belum ada PO Barang.</td></tr>
@@ -313,9 +314,8 @@ export default function POBarang() {
                   <td {...at(6, cn(TD, 'text-center'))}>
                     <div className="flex items-center justify-center">
                       <RowActions label={`Aksi PO ${item.nomorPo}`} items={[
-                        { key: 'detail', label: 'Lihat Detail PO', href: detailPoPath(item.id), icon: <ActionIcon action="detail" />, hidden: !canView },
                         { key: 'edit', label: `Edit ${item.nomorPo}`, href: editPoPath(item.id), icon: <ActionIcon action="edit" />, hidden: !(canUpdate && item.status === 'DRAFT') },
-                        { key: 'request', label: 'Lihat Permintaan', href: lihatPermintaanPoPath(item.approvalRequestId ?? 0), icon: <ActionIcon action="detail" />, hidden: !(canReview && item.approvalRequestId !== null) },
+                        { key: 'request', label: `Permintaan #${item.approvalRequestId}`, href: lihatPermintaanPoPath(item.approvalRequestId ?? 0), icon: <ActionIcon action="detail" />, hidden: !(canReview && item.approvalRequestId !== null) },
                       ]} />
                     </div>
                   </td>
@@ -332,7 +332,7 @@ export default function POBarang() {
                             { label: 'Barang', render: (b) => b.namaBarang },
                             { label: 'Jumlah', align: 'right', render: (b) => `${formatAngka(b.jumlah)} ${b.satuan}` },
                             { label: 'Diterima', align: 'right', render: (b) => formatAngka(b.qtyReceived ?? 0) },
-                            { label: 'Harga/Sat', align: 'right', render: (b) => formatRupiah(b.hargaSatuan) },
+                            { label: 'Harga', align: 'right', render: (b) => formatRupiah(b.hargaSatuan) },
                             { label: 'Total', align: 'right', render: (b) => formatRupiah(b.jumlah * b.hargaSatuan - b.diskon) },
                           ]}
                         />
@@ -362,7 +362,7 @@ export default function POBarang() {
           footer={
             <div className="flex flex-wrap items-center justify-end gap-2">
               {canReview && detail.approvalRequestId !== null && (
-                <Link href={lihatPermintaanPoPath(detail.approvalRequestId)} className={buttonVariants({ variant: 'outline', size: 'sm' })}>Lihat Permintaan</Link>
+                <Link href={lihatPermintaanPoPath(detail.approvalRequestId)} className="mr-auto text-sm font-semibold text-primary hover:underline">Permintaan #{detail.approvalRequestId}</Link>
               )}
               {canUpdate && detail.status === 'DRAFT' && (
                 <Link href={editPoPath(detail.id)} className={buttonVariants({ variant: 'outline', size: 'sm' })}>Edit PO</Link>

@@ -26,7 +26,7 @@ export function validasiEdit(
     lines.length === 0 ||
     lines.some((line) => !Number.isSafeInteger(Number(line.itemId)) || Number(line.itemId) <= 0 || !jumlahValid(line.qty))
   )
-    return "Isi tanggal, SPK, nama item/projek, nama pengambil, nama barang, dan jumlah lebih dari 0, maksimal 1000000, dengan maksimal 3 angka di belakang koma.";
+    return "Isi tanggal, SPK, proyek, nama pengambil, nama barang, dan jumlah lebih dari 0, maksimal 1000000, dengan maksimal 3 angka di belakang koma.";
   if (new Set(lines.map((line) => line.itemId)).size !== lines.length)
     return "Barang ini sudah ada pada baris lain di transaksi yang sama.";
   return "";

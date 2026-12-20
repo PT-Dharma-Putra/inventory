@@ -65,10 +65,10 @@ export function PemutihanStokList({ basePath, mode }: { basePath: string; mode: 
             rowKey={(row) => row.id}
             onRowClick={(row) => router.push(detail(row))}
             columns={[
-              { key: 'tanggal', label: 'Tanggal', sortKey: 'postedAt', width: '130px', render: (row) => <Link href={detail(row)} className="font-semibold text-primary hover:underline">{pemutihanDate(row)}</Link> },
               { key: 'opname', label: 'Opname', render: (row) => <Link href={`${basePath}/transaksi/stock-opname/${row.opnameId}`} className="text-primary hover:underline">Opname #{row.opnameId}</Link> },
-              { key: 'status', label: 'Status', sortKey: 'status', render: (row) => <StatusBadge tone={row.status === 'POSTED' ? 'green' : 'amber'}>{STATUS_LABEL[row.status]}</StatusBadge> },
+              { key: 'tanggal', label: 'Tanggal', sortKey: 'postedAt', width: '130px', render: (row) => <Link href={detail(row)} className="font-semibold text-primary hover:underline">{pemutihanDate(row)}</Link> },
               { key: 'lineCount', label: 'Jumlah barang', align: 'right', render: (row) => row.lineCount ?? '-' },
+              { key: 'status', label: 'Status', sortKey: 'status', render: (row) => <StatusBadge tone={row.status === 'POSTED' ? 'green' : 'amber'}>{STATUS_LABEL[row.status]}</StatusBadge> },
               { key: 'oleh', label: 'Disetujui oleh', sortKey: 'postedByName', render: (row) => row.postedByName ?? '-' },
             ]}
           />

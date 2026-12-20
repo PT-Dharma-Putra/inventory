@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import SkeletonRows from '@/shared/components/SkeletonRows';
 import SortableTh, { type Sort } from '@/shared/components/SortableTh';
 import ScrollableTable, { STICKY_HEAD_CLASS } from '@/shared/components/ScrollableTable';
 import SelectAllCheckbox from '@/shared/components/SelectAllCheckbox';
@@ -103,7 +104,7 @@ export default function DataBarangTable({ rows, loading, columns, sort, onSort, 
         </thead>
         <tbody className={cn(tbodyClassName, CARD.tbody)}>
           {loading && (
-            <tr className={CARD.full}><td colSpan={colSpan} className={cn(TD_EMPTY, CARD.full)}>Memuat data...</td></tr>
+            <SkeletonRows cols={colSpan} label="Memuat data..." cards />
           )}
           {!loading && rows.length === 0 && (
             <tr className={CARD.full}><td colSpan={colSpan} className={cn(TD_EMPTY, CARD.full)}>Belum ada data barang.</td></tr>
