@@ -54,7 +54,7 @@ describe('ViewDokubah', () => {
     await screen.findByText('Triplex');
     const label = status[0] + status.slice(1).toLowerCase();
     expect(screen.getByText('Status dokubah').nextElementSibling?.textContent).toBe(label);
-    expect(screen.getAllByText('Edit Dokubah').map((a) => a.closest('a')?.getAttribute('href'))).toEqual([
+    expect(screen.getAllByText('Edit dokubah').map((a) => a.closest('a')?.getAttribute('href'))).toEqual([
       '/dashboard/ppic/transaksi/dokubah/edit-material/7?from=dokubah',
     ]);
   });
@@ -63,7 +63,7 @@ describe('ViewDokubah', () => {
     installFakeApi({ 'GET /api/v1/dokubah/7': base, 'GET /api/v1/dokubah': listRoute });
     render(<ViewDokubah />);
     await screen.findByText('Triplex');
-    expect(screen.queryAllByText('Edit Dokubah')).toHaveLength(0);
+    expect(screen.queryAllByText('Edit dokubah')).toHaveLength(0);
   });
 
   it('loads the dokubah through GET /dokubah/{id}', async () => {
@@ -76,7 +76,7 @@ describe('ViewDokubah', () => {
   it('empty materials state', async () => {
     installFakeApi({ 'GET /api/v1/dokubah/7': { ...base, bahan: [] }, 'GET /api/v1/dokubah': listRoute });
     render(<ViewDokubah />);
-    expect(await screen.findByText('Belum ada bahan pada Dokubah ini.')).toBeTruthy();
+    expect(await screen.findByText('Belum ada bahan pada dokubah ini.')).toBeTruthy();
   });
 
   it('shows backend error when the dokubah fails to load', async () => {
@@ -101,7 +101,7 @@ describe('permissions', () => {
     installFakeApi({ 'GET /api/v1/dokubah/7': { ...base, status: 'DRAFT' }, 'GET /api/v1/dokubah': listRoute });
     render(withUser(<ViewDokubah />, ['dokubah.view']));
     await screen.findByText('Triplex');
-    expect(screen.queryAllByText('Edit Dokubah')).toHaveLength(0);
+    expect(screen.queryAllByText('Edit dokubah')).toHaveLength(0);
   });
 
   it.each([
@@ -111,7 +111,7 @@ describe('permissions', () => {
     installFakeApi({ 'GET /api/v1/dokubah/7': { ...base, status: 'DRAFT' }, 'GET /api/v1/dokubah': listRoute });
     render(withUser(<ViewDokubah />, perms, isSuperadmin));
     await screen.findByText('Triplex');
-    expect(screen.getAllByText('Edit Dokubah')).toHaveLength(1);
+    expect(screen.getAllByText('Edit dokubah')).toHaveLength(1);
   });
 });
 
@@ -129,10 +129,10 @@ describe('approval flow', () => {
   it.each(['DRAFT', 'REJECTED'])('submits from %s and shows the response', async (status) => {
     const api = installFakeApi(routes({ status }, { 'POST /api/v1/dokubah/7/submit': { ...base, status: 'PENDING' } }));
     render(withUser(<ViewDokubah />, ppic));
-    fireEvent.click(await screen.findByText('Kirim untuk Approval'));
+    fireEvent.click(await screen.findByText('Kirim untuk approval'));
     await waitFor(() => expect(screen.getByText('Status dokubah').nextElementSibling?.textContent).toBe('Pending'));
     expect(api.calls('POST /api/v1/dokubah/7/submit')).toHaveLength(1);
-    expect(screen.queryByText('Kirim untuk Approval')).toBeNull();
+    expect(screen.queryByText('Kirim untuk approval')).toBeNull();
   });
 
   it('no submit button for Approved, Pending or without permission', async () => {
@@ -140,7 +140,7 @@ describe('approval flow', () => {
       installFakeApi(routes({ status }));
       const { unmount } = render(withUser(<ViewDokubah />, [...perms]));
       await screen.findByText('Triplex');
-      expect(screen.queryByText('Kirim untuk Approval')).toBeNull();
+      expect(screen.queryByText('Kirim untuk approval')).toBeNull();
       unmount();
     }
   });
@@ -148,7 +148,7 @@ describe('approval flow', () => {
   it('refuses to submit without materials', async () => {
     const api = installFakeApi(routes({ status: 'DRAFT', bahan: [] }));
     render(withUser(<ViewDokubah />, ppic));
-    fireEvent.click(await screen.findByText('Kirim untuk Approval'));
+    fireEvent.click(await screen.findByText('Kirim untuk approval'));
     expect(await screen.findByText(/minimal satu bahan/)).toBeTruthy();
     expect(api.calls('POST /api/v1/dokubah/7/submit')).toHaveLength(0);
   });
@@ -197,7 +197,7 @@ describe('approval flow', () => {
   it('shows riwayat table and the rejection reason for a Rejected dokubah', async () => {
     installFakeApi(routes({ status: 'REJECTED', riwayat }));
     render(withUser(<ViewDokubah />, ppic));
-    expect(await screen.findByText('Riwayat Persetujuan')).toBeTruthy();
+    expect(await screen.findByText('Riwayat persetujuan')).toBeTruthy();
     expect(screen.getByText('Diajukan')).toBeTruthy();
     expect(screen.getByText('Ditolak')).toBeTruthy();
     expect(screen.getByText('Budi')).toBeTruthy();
@@ -210,7 +210,7 @@ describe('approval flow', () => {
     installFakeApi(routes({ status: 'DRAFT' }));
     render(<ViewDokubah />);
     await screen.findByText('Triplex');
-    expect(screen.queryByText('Riwayat Persetujuan')).toBeNull();
+    expect(screen.queryByText('Riwayat persetujuan')).toBeNull();
   });
 
   it('shows the backend error and re-enables the buttons', async () => {

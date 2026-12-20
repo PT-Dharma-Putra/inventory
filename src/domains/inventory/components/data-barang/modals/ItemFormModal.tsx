@@ -34,7 +34,7 @@ export default function ItemFormModal({ form, setForm, units, categories, error,
                 maxLength={191}
                 autoFocus
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
-                placeholder="Masukan nama barang"
+                placeholder="Masukkan nama barang"
                 className={INPUT}
               />
             </div>
@@ -46,7 +46,7 @@ export default function ItemFormModal({ form, setForm, units, categories, error,
               </div>
               <div>
                 <div className={LABEL}>Kategori</div>
-                <SelectField aria-label="Kategori" value={form.category} onValueChange={(v) => setForm({ ...form, category: v })} options={categories.map((c) => ({ value: c, label: c }))} placeholder="Pilih Kategori" className="w-full" />
+                <SelectField aria-label="Kategori" value={form.category} onValueChange={(v) => setForm({ ...form, category: v })} options={categories.map((c) => ({ value: c, label: c }))} placeholder="Pilih kategori" className="w-full" />
               </div>
             </div>
           </div>

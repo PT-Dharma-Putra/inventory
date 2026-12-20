@@ -53,7 +53,7 @@ export const STATUS_TONE: Record<PurchaseOrderStatus, BadgeTone> = {
 export const PO_STATUS_LABEL: Record<PurchaseOrderStatus, string> = {
   DRAFT: 'Draf',
   ISSUED: 'Diterbitkan',
-  PARTIALLY_RECEIVED: 'Diterima Sebagian',
+  PARTIALLY_RECEIVED: 'Diterima sebagian',
   RECEIVED: 'Diterima',
   CANCELLED: 'Dibatalkan',
   CLOSED: 'Ditutup',
@@ -99,7 +99,7 @@ function PoSheetBody({ po }: { po: Omit<PurchaseOrder, 'barang'> }) {
               </tbody>
             </table>
           </div>
-          <dl className="mt-4 flex items-center justify-between text-sm"><dt className="font-semibold text-xs">Grand Total</dt><dd className="font-bold text-gray-900">{formatRupiah(data.grandTotal)}</dd></dl>
+          <dl className="mt-4 flex items-center justify-between text-sm"><dt className="font-semibold text-xs">Grand total</dt><dd className="font-bold text-gray-900">{formatRupiah(data.grandTotal)}</dd></dl>
         </>
       )}
     </>
@@ -126,7 +126,7 @@ export default function POBarang() {
   const { data: result, loading, error } = useApiData(
     () => canView ? listPurchaseOrders({ page, pageSize, search: filterKey || undefined, status: statusFilter || undefined, ...sortParams, ...range }) : Promise.resolve({ rows: [], total: 0, page, pageSize }),
     `purchase-orders|${canView}|${filterKey}|${JSON.stringify(sortParams)}|${JSON.stringify(range)}|${statusFilter}|${page}`,
-    'Gagal memuat PO Barang.',
+    'Gagal memuat PO barang.',
   );
   const filteredData = result?.rows ?? [];
   // PO yang detailnya terbuka di panel kanan (diambil dari baris daftar).
@@ -208,7 +208,7 @@ export default function POBarang() {
           searchValue={searchQuery}
           onSearchChange={setSearchQuery}
           placeholder="Cari nomor PO"
-          searchLabel="Cari PO Barang"
+          searchLabel="Cari PO barang"
           actions={<>
             {canView && (
               <Button type="button" variant={hasSelection ? 'outline' : 'ghost'} size="lg" onClick={() => void handlePrint()} disabled={printing || !hasSelection} title="Cetak">
@@ -235,7 +235,7 @@ export default function POBarang() {
           />
         )}
 
-        {!canView && <p role="alert" className="mx-4 mt-4 text-sm text-gray-500">Anda tidak memiliki izin untuk melihat PO Barang.</p>}
+        {!canView && <p role="alert" className="mx-4 mt-4 text-sm text-gray-500">Anda tidak memiliki izin untuk melihat PO barang.</p>}
 
         {error && (
           <div className="mx-4 mt-4 p-3 bg-red-50 text-red-600 text-sm rounded-lg">{error}</div>
@@ -270,7 +270,7 @@ export default function POBarang() {
                 <SkeletonRows cols={7} label="Memuat data..." />
               )}
               {!loading && filteredData.length === 0 && (
-                <tr><td colSpan={7} className={TD_EMPTY}>Belum ada PO Barang.</td></tr>
+                <tr><td colSpan={7} className={TD_EMPTY}>Belum ada PO barang.</td></tr>
               )}
               {!loading && filteredData.map((item, rowIndex) => {
                 const terbuka = expanded.has(item.id);

@@ -50,7 +50,7 @@ function PoTerbaru() {
             { key: 'nomorPo', label: 'Nomor PO', render: (p) => p.nomorPo },
             { key: 'tanggal', label: 'Tanggal', render: (p) => formatDate(p.tanggalPo) },
             { key: 'supplier', label: 'Supplier', grow: true, render: (p) => p.supplierName },
-            { key: 'grandTotal', label: 'Grand Total', align: 'right', render: (p) => formatRupiah(p.grandTotal) },
+            { key: 'grandTotal', label: 'Grand total', align: 'right', render: (p) => formatRupiah(p.grandTotal) },
           ]}
         />
     </QueueCard>

@@ -65,7 +65,7 @@ export function AksiPengajuan({
           {(now) =>
             now < batasEdit(trx) ? (
               <Button type="button" disabled={requesting !== null} onClick={() => onAjukan(trx)} title={`Ajukan edit sebelum ${formatDateTime(new Date(batasEdit(trx)))}`} aria-label={`Ajukan edit barang keluar ${trx.id}`} variant="outline" size="sm">
-                {requesting === trx.id ? "Mengajukan..." : "Ajukan Edit"}
+                {requesting === trx.id ? "Mengajukan..." : "Ajukan edit"}
               </Button>
             ) : null
           }
@@ -90,7 +90,7 @@ export function AksiPengajuan({
           aria-label={`Riwayat edit barang keluar ${trx.id}`}
           className="text-xs text-blue-600 underline"
         >
-          Riwayat Edit
+          Riwayat edit
         </button>
       )}
     </div>

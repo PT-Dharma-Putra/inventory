@@ -107,7 +107,7 @@ export default function RekapPermintaan(){
         setActionError('');
 
         const rowsToPrint = anySelected ? rows.filter((r) => selected.has(r.id)) : rows;
-        const statusText = filterStatus === 'ALL' ? 'Semua Status' : STATUS_LABEL[filterStatus].label;
+        const statusText = filterStatus === 'ALL' ? 'Semua status' : STATUS_LABEL[filterStatus].label;
         const periodeText = `${startDate ? formatDate(startDate) : '-'} s/d ${endDate ? formatDate(endDate) : '-'}`;
 
         const bodyRows = rowsToPrint.map((item) => `
@@ -204,14 +204,14 @@ export default function RekapPermintaan(){
 
                         <div>
                             <SelectField
-                                aria-label="Status Permintaan"
+                                aria-label="Status permintaan"
                                 className="h-9 w-48"
                                 value={filterStatus}
                                 onValueChange={(v) => setFilterStatus(v as 'ALL' | MaterialRequestStatus)}
                                 options={[
-                                    { value: 'ALL', label: 'Semua Status' },
+                                    { value: 'ALL', label: 'Semua status' },
                                     { value: 'SELESAI', label: 'Selesai' },
-                                    { value: 'PROSES', label: 'Menunggu Proses' },
+                                    { value: 'PROSES', label: 'Menunggu proses' },
                                     { value: 'PENDING', label: 'Menunggu PPIC' },
                                 ]}
                             />
@@ -219,7 +219,7 @@ export default function RekapPermintaan(){
 
                         <div>
                             <div className="flex items-center gap-2">
-                                <span className="text-xs text-gray-500">Periode Tanggal</span>
+                                <span className="text-xs text-gray-500">Periode tanggal</span>
                                 <DatePicker aria-label="Dari tanggal" value={startDate} onChange={setStartDate} />
                                 <span className="text-xs text-gray-400 font-medium">s/d</span>
                                 <DatePicker aria-label="Sampai tanggal" value={endDate} onChange={setEndDate} />
@@ -333,7 +333,7 @@ export default function RekapPermintaan(){
                     open
                     onOpenChange={(open) => { if (!open) detail.closeDetail(); }}
                     title={nav.row.spk}
-                    subtitle="Detail Permintaan"
+                    subtitle="Detail permintaan"
                     position={{ index: nav.index, total: rows.length }}
                     onPrev={nav.prev ? () => detail.setDetail(nav.prev!.id) : undefined}
                     onNext={nav.next ? () => detail.setDetail(nav.next!.id) : undefined}

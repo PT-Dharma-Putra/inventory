@@ -90,7 +90,7 @@ export default function ImportSupplierMapping({ rows, onClose, onDone }: {
 
     return (
         <Modal
-            title={`Mapping Supplier (${rows.length})`}
+            title={`Mapping supplier (${rows.length})`}
             onClose={() => { if (!saving) void guardedClose(); }}
             size="xl"
             footer={

@@ -26,7 +26,7 @@ function WaktuSekarang() {
     const timer = setInterval(update, 1000);
     return () => clearInterval(timer);
   }, []);
-  return <p className="text-xs text-gray-900">Waktu Sekarang <span className="font-mono font-semibold">{waktu}</span></p>;
+  return <p className="text-xs text-gray-900">Waktu sekarang <span className="font-mono font-semibold">{waktu}</span></p>;
 }
 
 export default function FormBarangMasukModal({ onClose, onSave }: { onClose: () => void; onSave: SaveBarangMasuk }) {
@@ -42,7 +42,7 @@ export default function FormBarangMasukModal({ onClose, onSave }: { onClose: () 
     <Modal title={f.preview ? 'Preview barang masuk' : 'Form barang masuk'} size="xl" onClose={() => { if (!f.saving) void guardedClose(); }}>
       <form noValidate onSubmit={(event) => { event.preventDefault(); f.openPreview(false); }}>
         <fieldset disabled={f.saving} className="min-w-0 border-0 p-0 m-0">
-          <p className="mb-4 text-sm text-gray-500">Jumlah Barang {f.baris.length}</p>
+          <p className="mb-4 text-sm text-gray-500">Jumlah barang {f.baris.length}</p>
           <p id="barang-masuk-qc-note" className="mb-5 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
             <strong>Catatan:</strong> Hanya barang lolos QC yang menambah stok.
           </p>
@@ -72,10 +72,10 @@ export default function FormBarangMasukModal({ onClose, onSave }: { onClose: () 
             <>
               <div className="flex flex-wrap gap-2 max-md:*:h-11">
                 <Button type="button" disabled={!f.po || f.poLoading} onClick={f.bukaScan}>
-                  <ScanLine className="w-4 h-4" /> Scan Barang
+                  <ScanLine className="w-4 h-4" /> Scan barang
                 </Button>
                 <Button type="button" disabled={!f.po || f.poLoading} onClick={f.tambahManual} variant="outline">
-                  <Plus className="w-4 h-4" /> Input Manual
+                  <Plus className="w-4 h-4" /> Input manual
                 </Button>
                 <Button type="button" disabled={!f.po || f.poLoading} onClick={f.muatSisaPo} variant="outline">
                   <ListPlus className="w-4 h-4" /> Muat sisa PO
@@ -89,7 +89,7 @@ export default function FormBarangMasukModal({ onClose, onSave }: { onClose: () 
                     onChange={(event) => { f.setScanValue(event.target.value); f.setScanError(''); }}
                     onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); f.bacaInputScan(); } }}
                     className={`${INPUT} flex-1 min-w-40 border-2 border-primary/30`} />
-                  <Button type="button" onClick={f.bacaInputScan} variant="outline">Baca Kode</Button>
+                  <Button type="button" onClick={f.bacaInputScan} variant="outline">Baca kode</Button>
                   <Button type="button" aria-pressed={f.cameraOn} onClick={() => { f.setScanError(''); f.setCameraOn((current) => !current); }} variant="outline">
                     <Camera className="w-4 h-4" /> {f.cameraOn ? 'Matikan kamera' : 'Kamera'}
                   </Button>
@@ -138,10 +138,10 @@ export default function FormBarangMasukModal({ onClose, onSave }: { onClose: () 
             <div className={`${FORM_FOOTER} ml-auto border-0 pt-0 max-md:*:h-11 max-md:w-full`}>
               {f.preview ? (
                 <>
-                  <Button type="button" disabled={f.saving} onClick={f.kembaliEdit} variant="outline">Kembali Edit</Button>
+                  <Button type="button" disabled={f.saving} onClick={f.kembaliEdit} variant="outline">Kembali edit</Button>
                   <Button type="button" disabled={f.saving} onClick={() => void f.confirmSave()}>
                     {f.printAfter && <Printer className="w-4 h-4" />}
-                    {f.saving ? 'Menyimpan...' : f.printAfter ? 'Konfirmasi + Cetak' : 'Konfirmasi Simpan'}
+                    {f.saving ? 'Menyimpan...' : f.printAfter ? 'Konfirmasi + Cetak' : 'Konfirmasi simpan'}
                   </Button>
                 </>
               ) : (

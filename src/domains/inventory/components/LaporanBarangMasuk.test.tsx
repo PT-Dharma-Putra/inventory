@@ -38,10 +38,10 @@ describe.each(['/dashboard/gudang'])('Filter sumber inbound %s', (base) => {
     const api = installFakeApi({ 'GET /api/v1/reports/inbound': { rows: [], total: 0, page: 1, pageSize: 20, summary } });
     render(<LaporanBarangMasuk />);
     await expectTotal('5', '50');
-    expect(screen.queryByText('Sumber Inbound')).toBeNull();
-    expect(screen.queryByText('Semua Sumber (Supplier / Produksi)')).toBeNull();
+    expect(screen.queryByText('Sumber inbound')).toBeNull();
+    expect(screen.queryByText('Semua sumber (Supplier / Produksi)')).toBeNull();
     expect(api.calls('GET /api/v1/reports/inbound')[0].query.has('source')).toBe(false);
-    expect(screen.getByText('Periode Tanggal')).not.toBeNull();
+    expect(screen.getByText('Periode tanggal')).not.toBeNull();
     await pickDate('Dari tanggal', '2026-10-15');
     await waitFor(() => expect(api.calls('GET /api/v1/reports/inbound').at(-1)!.query.get('startDate')).toBe('2026-10-15'));
     expect(api.calls('GET /api/v1/reports/inbound').at(-1)!.query.has('source')).toBe(false);
@@ -53,5 +53,5 @@ it.each(['/dashboard/gudang-barang-jadi', '/dashboard/purchasing'])('%s menyembu
   installFakeApi({ 'GET /api/v1/reports/inbound': { rows: [], total: 0, page: 1, pageSize: 20, summary } });
   render(<LaporanBarangMasuk />);
   await expectTotal('5', '50');
-  expect(screen.queryByText('Sumber Inbound')).toBeNull();
+  expect(screen.queryByText('Sumber inbound')).toBeNull();
 });

@@ -90,7 +90,7 @@ export default function DetailPOBarang() {
 
   return (
     <div className="pb-10">
-      <PageTitle title={po?.nomorPo ?? 'Detail PO'} badge={po && <StatusBadge tone={STATUS_TONE[po.status] ?? 'gray'}>{PO_STATUS_LABEL[po.status] ?? po.status}</StatusBadge>} back={{ href: po_barang_path, label: 'Kembali ke PO Barang' }} actions={actions} />
+      <PageTitle title={po?.nomorPo ?? 'Detail PO'} badge={po && <StatusBadge tone={STATUS_TONE[po.status] ?? 'gray'}>{PO_STATUS_LABEL[po.status] ?? po.status}</StatusBadge>} back={{ href: po_barang_path, label: 'Kembali ke PO barang' }} actions={actions} />
       {dialog === 'cancel' && po && (
         <AlasanPoDialog
           title={`Batalkan PO ${po.nomorPo}`}
@@ -115,7 +115,7 @@ export default function DetailPOBarang() {
         />
       )}
       {!canView ? (
-        <p role="alert" className="py-10 text-center text-sm text-gray-500">Anda tidak memiliki izin untuk melihat PO Barang.</p>
+        <p role="alert" className="py-10 text-center text-sm text-gray-500">Anda tidak memiliki izin untuk melihat PO barang.</p>
       ) : loading ? (
         <p role="status" className="py-10 text-center text-sm text-gray-500">Memuat detail PO...</p>
       ) : error || !po ? (

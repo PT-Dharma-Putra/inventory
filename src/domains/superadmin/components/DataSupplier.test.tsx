@@ -44,7 +44,7 @@ describe('superadmin DataSupplier', () => {
   it('links the detail button back to the superadmin screen', async () => {
     await setup(userWith([]));
     fireEvent.click(screen.getByText('Supplier 1'));
-    const link = await screen.findByRole('link', { name: 'Detail Barang' });
+    const link = await screen.findByRole('link', { name: 'Detail barang' });
     expect(link.getAttribute('href')).toBe('/dashboard/superadmin/master/data-supplier/1/detail?from=superadmin');
   });
 });

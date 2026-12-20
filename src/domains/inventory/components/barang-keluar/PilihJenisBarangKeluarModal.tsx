@@ -2,7 +2,7 @@ import Modal from "@/shared/components/Modal";
 import { ArrowRight, ClipboardList, Warehouse } from "lucide-react";
 import type { ModeKeluar } from "./types";
 
-export default function PilihJenisBarangKeluarModal({ label = "Barang Keluar", onClose, onSelect }: {
+export default function PilihJenisBarangKeluarModal({ label = "Barang keluar", onClose, onSelect }: {
   label?: string;
   onClose: () => void;
   onSelect: (mode: ModeKeluar) => void;

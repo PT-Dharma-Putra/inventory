@@ -72,6 +72,6 @@ it('menampilkan kolom Harga Terbaru untuk Keuangan', async () => {
     'GET /api/v1/suppliers': paged([{ id: 150, name: 'PT Kayu' }]),
   });
   render(<DataBarang />);
-  expect(await screen.findByRole('columnheader', { name: 'Harga Terbaru' })).not.toBeNull();
+  expect(await screen.findByRole('columnheader', { name: 'Harga terbaru' })).not.toBeNull();
   expect(screen.getByText('Rp 1.000')).not.toBeNull();
 });

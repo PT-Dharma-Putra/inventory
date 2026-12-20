@@ -236,7 +236,7 @@ describe('DaftarPermintaanPembelian', () => {
     ['pending', 'Menunggu'],
     ['approved', 'Disetujui'],
     ['rejected', 'Ditolak'],
-    ['revision_requested', 'Perlu Revisi'],
+    ['revision_requested', 'Perlu revisi'],
   ])('detail modal shows status label for %s', async (status, label) => {
     installFakeApi({ 'GET /api/v1/approvals': paged([row(1, status)]) });
     render(<DaftarPermintaanPembelianPPIC />);
@@ -367,7 +367,7 @@ describe('purchase status and edit links', () => {
     expect(screen.queryByText('Disetujui')).toBeNull();
   });
 
-  it.each([['rejected', 'Ditolak'], ['revision_requested', 'Perlu Revisi'], ['cancelled', 'Dibatalkan']])('mempertahankan status %s pada permintaan PPIC', async (status, label) => {
+  it.each([['rejected', 'Ditolak'], ['revision_requested', 'Perlu revisi'], ['cancelled', 'Dibatalkan']])('mempertahankan status %s pada permintaan PPIC', async (status, label) => {
     const request = row(1, status, { currentStepOrder: 1 });
     request.payload.bagian = 'PPIC';
     installFakeApi({ 'GET /api/v1/approvals': paged([request]) });
@@ -441,7 +441,7 @@ describe('Batalkan', () => {
     await openActions();
     fireEvent.click(getAction('Batalkan'));
     fireEvent.change(screen.getByLabelText(/Alasan pembatalan/), { target: { value: 'Salah input' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Batalkan Permintaan' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Batalkan permintaan' }));
     await waitFor(() => expect(api.calls('POST /api/v1/approvals/1/cancel')).toHaveLength(1));
     expect(api.calls('POST /api/v1/approvals/1/cancel')[0].body).toEqual({ reason: 'Salah input' });
     await waitFor(() => expect(api.calls('GET /api/v1/approvals').length).toBeGreaterThan(1));
@@ -456,7 +456,7 @@ describe('Batalkan', () => {
     render(withUser(<DaftarPermintaanPembelianPPIC />, perms));
     await openActions();
     fireEvent.click(getAction('Batalkan'));
-    fireEvent.click(screen.getByRole('button', { name: 'Batalkan Permintaan' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Batalkan permintaan' }));
     expect((await screen.findByRole('alert')).textContent).toContain('Sudah diproses');
     expect(screen.getByRole('dialog')).toBeTruthy();
   });
@@ -482,8 +482,8 @@ describe.each([
     ['approved', 'PARTIALLY_PURCHASED', 'Sebagian dibeli'],
     ['approved', 'PURCHASED', 'Sudah dibeli'],
     ['rejected', 'NOT_PURCHASED', 'Ditolak'],
-    ['revision_requested', 'NOT_PURCHASED', 'Perlu Revisi'],
-  ])('menampilkan satu status %s + %s di kolom Status Permintaan', async (status, purchaseStatus, label) => {
+    ['revision_requested', 'NOT_PURCHASED', 'Perlu revisi'],
+  ])('menampilkan satu status %s + %s di kolom Status permintaan', async (status, purchaseStatus, label) => {
     installFakeApi({ 'GET /api/v1/approvals': paged([row(1, status, { purchaseStatus })]) });
     render(withUser(<Component />, ['approval.view']));
     await screen.findByText('Triplex — 5 Lbr');
@@ -509,7 +509,7 @@ describe.each([
     render(withUser(<Component />, ['purchase-request.create']));
     await screen.findByText('Triplex 2mm — 10 Lbr');
     expect(screen.getAllByRole('columnheader').map((header) => header.textContent)).toEqual([
-      'Tanggal', 'Bagian / sub bagian', 'Nama Pengaju', 'Proyek / klien', 'Rincian permintaan', 'Status permintaan', 'Aksi',
+      'Tanggal', 'Bagian / sub bagian', 'Nama pengaju', 'Proyek / klien', 'Rincian permintaan', 'Status permintaan', 'Aksi',
     ]);
     const cells = within(screen.getAllByRole('row')[1]).getAllByRole('cell');
     expect(cells[1].textContent).toBe('Gudang Bahan Baku');

@@ -35,7 +35,7 @@ describe('Kartu Stok list', () => {
     await screen.findByText('Triplex 2mm');
     expect(screen.queryByRole('button', { name: /^Filter/ })).toBeNull();
     expect(screen.queryByLabelText('Nama Proyek/Item')).toBeNull();
-    expect(screen.getByRole('link', { name: 'View Detail' }).getAttribute('href')).toBe('/dashboard/gudang/laporan/kartu-stok/1');
+    expect(screen.getByRole('link', { name: 'View detail' }).getAttribute('href')).toBe('/dashboard/gudang/laporan/kartu-stok/1');
     expect(lastQuery(api).get('itemName')).toBeNull();
     expect(lastQuery(api).get('project')).toBeNull();
   });

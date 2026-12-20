@@ -78,7 +78,7 @@ describe('dashboard layout guard', () => {
     const { unmount } = renderLayout();
     expect(await screen.findByText('Akses ditolak')).not.toBeNull();
     // Every other role can report a problem to IT from the sidebar
-    expect(screen.getAllByText('Laporkan Masalah').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Laporkan masalah').length).toBeGreaterThan(0);
     unmount();
 
     installFakeApi({ 'POST /api/v1/auth/refresh': me([], { isSuperadmin: true, roleName: 'Superadmin' }) });
@@ -87,7 +87,7 @@ describe('dashboard layout guard', () => {
     // Shown twice: as the role label in the header and as the superadmin-only division in the sidebar.
     expect(screen.getAllByText('Super Admin').length).toBeGreaterThanOrEqual(1);
     // Superadmin receives the reports, so it gets no report button
-    expect(screen.queryByText('Laporkan Masalah')).toBeNull();
+    expect(screen.queryByText('Laporkan masalah')).toBeNull();
   });
 
   it('always lets any logged-in user open /dashboard', async () => {

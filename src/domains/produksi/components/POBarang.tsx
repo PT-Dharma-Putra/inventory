@@ -98,7 +98,7 @@ export default function RealisasiSPK() {
         />
       )}
 
-      {!canView && <p role="alert" className="mx-4 mt-4 text-sm text-gray-500">Anda tidak memiliki izin untuk melihat PO Barang.</p>}
+      {!canView && <p role="alert" className="mx-4 mt-4 text-sm text-gray-500">Anda tidak memiliki izin untuk melihat PO barang.</p>}
       {error && <p role="alert" className="mx-4 mt-4 p-3 bg-red-50 text-red-600 text-sm rounded-lg">{error}</p>}
 
       <div className="overflow-x-auto">

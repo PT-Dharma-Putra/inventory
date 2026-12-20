@@ -14,10 +14,10 @@ const change = (placeholder: string, value: string) => fireEvent.change(screen.g
 for (const [division, Page] of [['Purchasing', Purchasing], ['Superadmin', Superadmin]] as const) {
   describe(`Form Supplier ${division}`, () => {
     it.each([
-      [[], ['Detail Barang']],
-      [['supplier.update'], ['Detail Barang', 'Edit']],
-      [['supplier.delete'], ['Detail Barang', 'Hapus']],
-      [['supplier.update', 'supplier.delete'], ['Detail Barang', 'Edit', 'Hapus']],
+      [[], ['Detail barang']],
+      [['supplier.update'], ['Detail barang', 'Edit']],
+      [['supplier.delete'], ['Detail barang', 'Hapus']],
+      [['supplier.update', 'supplier.delete'], ['Detail barang', 'Edit', 'Hapus']],
     ])('menampilkan aksi di panel detail sesuai permission %j dan tautan khusus divisi', async (permissions, labels) => {
       installFakeApi({ 'GET /api/v1/suppliers': paged([supplier]) });
       render(withUser(<Page />, ['supplier.view', ...permissions]));
@@ -27,14 +27,14 @@ for (const [division, Page] of [['Purchasing', Purchasing], ['Superadmin', Super
       const actions = [...footer.queryAllByRole('link'), ...footer.queryAllByRole('button')].map((action) => action.textContent);
       expect(actions.sort()).toEqual([...labels].sort());
       const base = division.toLowerCase();
-      expect(footer.getByRole('link', { name: 'Detail Barang' }).getAttribute('href')).toBe(`/dashboard/${base}/master/data-supplier/7/detail?from=${base}`);
+      expect(footer.getByRole('link', { name: 'Detail barang' }).getAttribute('href')).toBe(`/dashboard/${base}/master/data-supplier/7/detail?from=${base}`);
     });
 
     it('menyimpan alamat multiline dari textarea dan pajak yang dipilih lewat radio button', async () => {
       const api = installFakeApi({ 'GET /api/v1/suppliers': paged([]), 'POST /api/v1/suppliers': supplier });
       render(withUser(<Page />, ['supplier.view', 'supplier.create']));
-      fireEvent.click(screen.getByRole('button', { name: 'Tambah Data' }));
-      const tax = within(screen.getByRole('group', { name: 'Pajak Vendor' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Tambah data' }));
+      const tax = within(screen.getByRole('group', { name: 'Pajak vendor' }));
       expect(tax.getByRole('radio', { name: 'Non PKP', checked: true })).toBeTruthy();
       expect(tax.getByRole('radio', { name: 'PKP', checked: false })).toBeTruthy();
       expect(tax.queryByRole('combobox')).toBeNull();
@@ -45,12 +45,12 @@ for (const [division, Page] of [['Purchasing', Purchasing], ['Superadmin', Super
       const textarea = screen.getByRole('textbox', { name: 'Alamat' });
       expect(textarea.tagName).toBe('TEXTAREA');
       expect(textarea).toHaveProperty('maxLength', 255);
-      change('Masukan kode supplier', 'S7');
-      change('Masukan nama supplier', 'PT Contoh');
-      change('Masukan nama Bank', 'BCA');
-      change('Masukan Npwp', '123');
-      change('Masukan nama PIC', 'Budi');
-      change('Masukan nomor kontak', '0812');
+      change('Masukkan kode supplier', 'S7');
+      change('Masukkan nama supplier', 'PT Contoh');
+      change('Masukkan nama bank', 'BCA');
+      change('Masukkan NPWP', '123');
+      change('Masukkan nama PIC', 'Budi');
+      change('Masukkan nomor kontak', '0812');
       fireEvent.change(textarea, { target: { value: address } });
       fireEvent.click(screen.getByRole('button', { name: 'Simpan' }));
       await waitFor(() => expect(api.calls('POST /api/v1/suppliers')).toHaveLength(1));
@@ -62,15 +62,15 @@ for (const [division, Page] of [['Purchasing', Purchasing], ['Superadmin', Super
       render(withUser(<Page />, ['supplier.view', 'supplier.update']));
       fireEvent.click(await screen.findByText('PT Contoh'));
       fireEvent.click(await screen.findByRole('button', { name: 'Edit' }));
-      const tax = within(screen.getByRole('group', { name: 'Pajak Vendor' }));
+      const tax = within(screen.getByRole('group', { name: 'Pajak vendor' }));
       expect(tax.getByRole('radio', { name: 'PKP', checked: true })).toBeTruthy();
       expect(screen.getByRole('textbox', { name: 'Alamat' })).toHaveProperty('value', supplier.address);
-      expect(screen.getByPlaceholderText('Masukan nama PIC')).toHaveProperty('value', supplier.pic);
-      expect(screen.getByPlaceholderText('Masukan nomor kontak')).toHaveProperty('value', supplier.phone);
+      expect(screen.getByPlaceholderText('Masukkan nama PIC')).toHaveProperty('value', supplier.pic);
+      expect(screen.getByPlaceholderText('Masukkan nomor kontak')).toHaveProperty('value', supplier.phone);
       fireEvent.click(tax.getByRole('radio', { name: 'Non PKP' }));
       expect(tax.getByRole('radio', { name: 'PKP', checked: false })).toBeTruthy();
-      change('Masukan nama PIC', 'Rina');
-      change('Masukan nomor kontak', '0813');
+      change('Masukkan nama PIC', 'Rina');
+      change('Masukkan nomor kontak', '0813');
       fireEvent.change(screen.getByRole('textbox', { name: 'Alamat' }), { target: { value: address } });
       fireEvent.click(screen.getByRole('button', { name: 'Simpan' }));
       await waitFor(() => expect(api.calls('PUT /api/v1/suppliers/7')).toHaveLength(1));
@@ -83,7 +83,7 @@ for (const [division, Page] of [['Purchasing', Purchasing], ['Superadmin', Super
       render(withUser(<Page />, ['supplier.view', 'supplier.update']));
       fireEvent.click(await screen.findByText('PT Contoh'));
       fireEvent.click(await screen.findByRole('button', { name: 'Edit' }));
-      const tax = within(screen.getByRole('group', { name: 'Pajak Vendor' }));
+      const tax = within(screen.getByRole('group', { name: 'Pajak vendor' }));
       fireEvent.click(tax.getByRole('radio', { name: 'Non PKP' }));
       fireEvent.change(screen.getByRole('textbox', { name: 'Alamat' }), { target: { value: address } });
       fireEvent.click(screen.getByRole('button', { name: 'Simpan' }));

@@ -62,7 +62,7 @@ const isRowKosong = (row: BahanDraftRow) =>
 
 export default function EditMaterialPPIC() {
   const { id } = useParams<{ id: string }>();
-  const { data, loading, error } = useApiData(() => getDokubah(Number(id)), id, 'Gagal memuat Dokubah.');
+  const { data, loading, error } = useApiData(() => getDokubah(Number(id)), id, 'Gagal memuat dokubah.');
   return <EditMaterialForm key={data?.id ?? 'loading'} dokubah={data} message={loading ? 'Memuat data...' : error || 'Dokubah tidak ditemukan.'} />;
 }
 function EditMaterialForm({ dokubah, message }: { dokubah?: DokubahItem; message: string }) {
@@ -91,7 +91,7 @@ function EditMaterialForm({ dokubah, message }: { dokubah?: DokubahItem; message
     <PageTitle title="Edit material" back={{ href: backHref, replace: true }} />
   );
 
-  if (!canUpdate) return <NoPermission action="mengubah material Dokubah" />;
+  if (!canUpdate) return <NoPermission action="mengubah material dokubah" />;
 
   if (!dokubah) {
     return (
@@ -123,7 +123,7 @@ function EditMaterialForm({ dokubah, message }: { dokubah?: DokubahItem; message
     // Cek duplikasi kode barang
     const kodeList = activeRows.map((b) => b.kodeBarang.trim().toLowerCase());
     if (new Set(kodeList).size !== kodeList.length) {
-      setSaveError('Kode barang tidak boleh ada yang sama di dalam satu Dokubah.');
+      setSaveError('Kode barang tidak boleh ada yang sama di dalam satu dokubah.');
       return;
     }
 
@@ -221,14 +221,14 @@ function EditMaterialForm({ dokubah, message }: { dokubah?: DokubahItem; message
           </div>
           <Button type="button" variant="ghost" onClick={tambahBaris} className="mt-2 gap-1.5 text-primary hover:text-primary/90">
             <Plus className="w-4 h-4" />
-            Tambah Baris
+            Tambah baris
           </Button>
 
           {saveError && <p role="alert" className={`mt-4 ${FORM_ERROR}`}>{saveError}</p>}
 
           <div className={`mt-6 ${FORM_FOOTER}`}>
             <Link href={backHref} replace className={buttonVariants({ variant: 'outline' })}>Batal</Link>
-            <Button type="submit">{saving ? 'Menyimpan...' : 'Simpan Perubahan'}</Button>
+            <Button type="submit">{saving ? 'Menyimpan...' : 'Simpan perubahan'}</Button>
           </div>
         </fieldset>
       </form>

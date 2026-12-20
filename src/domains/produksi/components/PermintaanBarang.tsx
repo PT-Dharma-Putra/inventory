@@ -213,7 +213,7 @@ function PermintaanBarangScreen() {
         <DetailSheet
           open
           onOpenChange={(open) => { if (!open) setDetailId(null); }}
-          title="Detail Permintaan Barang"
+          title="Detail permintaan barang"
           subtitle={detail.data ? `${detail.data.spk} · ${detail.data.clientName}` : undefined}
           position={detailIndex >= 0 ? { index: detailIndex, total: rows.length } : undefined}
           onPrev={detailIndex > 0 ? () => setDetailId(rows[detailIndex - 1].id) : undefined}
@@ -225,7 +225,7 @@ function PermintaanBarangScreen() {
                 {[
                   ['Tanggal', formatDate(detail.data.requestDate)], ['SPK', detail.data.spk],
                   ['Klien', detail.data.clientName], ['Item Produksi', detail.data.productionItem],
-                  ['Group Tukang', detail.data.toolGroup], ['Status', REQUEST_STATUS[detail.data.status].label],
+                  ['Group tukang', detail.data.toolGroup], ['Status', REQUEST_STATUS[detail.data.status].label],
                 ].map(([label, value]) => <div key={label}><dt className="text-gray-500">{label}</dt><dd className="font-medium">{value}</dd></div>)}
               </dl>
               <div className="overflow-x-auto">

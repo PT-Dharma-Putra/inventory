@@ -252,10 +252,10 @@ export default function TambahPermintaanPembelianPPIC({ permintaan, basePath = p
             <div className={FIELD_GRID}>
               {!readOnlyPemohon && pilihHeader('namaPemohon', 'Nama', 'Nama pemohon', 'Pilih nama')}
               {!readOnlyPemohon && pilihHeader('jabatan', 'Jabatan', 'Jabatan', 'Pilih jabatan')}
-              {!readOnlyPemohon && pilihHeader('bagian', 'Bagian / Sub bagian', 'Bagian / Sub Bagian', 'Pilih bagian / sub bagian')}
+              {!readOnlyPemohon && pilihHeader('bagian', 'Bagian / Sub bagian', 'Bagian / Sub bagian', 'Pilih bagian / sub bagian')}
               <div>
                 <label htmlFor="pp-tanggal" className={LABEL}>Tanggal pengajuan</label>
-                <DatePicker id="pp-tanggal" aria-label="Tanggal Pengajuan" value={header.tanggalPengajuan} onChange={(v) => setHeader({ ...header, tanggalPengajuan: v })} className="h-10 w-full" />
+                <DatePicker id="pp-tanggal" aria-label="Tanggal pengajuan" value={header.tanggalPengajuan} onChange={(v) => setHeader({ ...header, tanggalPengajuan: v })} className="h-10 w-full" />
               </div>
             </div>
             {editing && <p className="mt-4 text-sm text-gray-500">Perubahan akan mengulang proses persetujuan permintaan.</p>}
@@ -288,7 +288,7 @@ export default function TambahPermintaanPembelianPPIC({ permintaan, basePath = p
             {/* Tanda tangan hanya untuk cetak. */}
             <div className="hidden print:grid grid-cols-2 gap-8 mt-8 text-center text-sm text-gray-600">
               <div>Dibuat<p className="mt-12 font-semibold">{header.namaPemohon}</p><p className="text-xs">{header.jabatan || (header.namaPemohon ? '' : 'Kepala Gudang')}</p></div>
-              <div>Disetujui Oleh<p className="mt-12 font-semibold">{isGudang ? 'PPIC' : penyetujuPermintaanPembelian(header.bagian)}</p></div>
+              <div>Disetujui oleh<p className="mt-12 font-semibold">{isGudang ? 'PPIC' : penyetujuPermintaanPembelian(header.bagian)}</p></div>
             </div>
           </div>
 

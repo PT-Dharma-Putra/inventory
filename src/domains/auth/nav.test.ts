@@ -40,7 +40,7 @@ describe("visibleNav", () => {
     const path = "/dashboard/produksi/transaksi/permintaan-barang";
     expect(labels(produksi)).toEqual([]);
     expect(itemsOf(produksi, "produksi")).toEqual([]);
-    expect(itemsOf(user([], true), "produksi")).not.toContain("Permintaan Barang");
+    expect(itemsOf(user([], true), "produksi")).not.toContain("Permintaan barang");
     expect(canAccess(produksi, path)).toBe(true);
     expect(canAccess(withDomain(user(["material-request.update"]), "produksi"), path)).toBe(false);
     expect(canAccess(withDomain(user([permission]), "ppic"), path)).toBe(false);

@@ -84,8 +84,8 @@ export default function BarisBarangKeluarTable({
                 colSpan={5}
                 className={`${formCellClass} px-4 py-8 text-center text-gray-400`}
               >
-                {manualOnly ? "Belum ada barang. Tekan Input Manual untuk memilih material." : <>Belum ada barang. Tekan Scan Barang lalu scan QR
-                barang, atau Input Manual untuk memilih material.</>}
+                {manualOnly ? "Belum ada barang. Tekan input manual untuk memilih material." : <>Belum ada barang. Tekan scan barang lalu scan QR
+                barang, atau Input manual untuk memilih material.</>}
               </td>
             </tr>
           )}
@@ -160,7 +160,7 @@ export default function BarisBarangKeluarTable({
                     onValueChange={(dokubah) =>
                       patchBaris(b.key, { dokubah })
                     }
-                    placeholder="Isi Dokubah"
+                    placeholder="Isi dokubah"
                     aria-label={`Dokubah ${nama}`}
                     className="w-full min-w-28 border border-gray-300 rounded-md px-2 py-1.5 text-sm"
                   />

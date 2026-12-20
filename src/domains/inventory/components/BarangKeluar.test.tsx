@@ -82,8 +82,8 @@ async function openForm(api: ReturnType<typeof installFakeApi>) {
   await screen.findAllByText('Klien 1');
   await waitFor(() => expect(api.calls('GET /api/v1/items').length).toBeGreaterThan(0));
   fireEvent.click(screen.getByRole('button', { name: 'Tambah' }));
-  fireEvent.click(screen.getByText('Barang Keluar SPK'));
-  await screen.findByText('Form Barang Keluar SPK');
+  fireEvent.click(screen.getByText('Barang keluar SPK'));
+  await screen.findByText('Form barang keluar SPK');
   await waitFor(() => expect(api.calls('GET /api/v1/tracking/clients').length).toBeGreaterThan(0));
 }
 
@@ -93,7 +93,7 @@ async function choose(trigger: HTMLElement, option: string) {
   // Nama produk jadi awalan nama opsi; baris ruang/ukuran ikut dalam nama aksesibel.
   fireEvent.click(await screen.findByRole('option', { name: awalan(option) }));
 }
-// Opsi Nama Item memuat baris ruang/ukuran, jadi nama aksesibelnya diawali nama produk.
+// Opsi Nama item memuat baris ruang/ukuran, jadi nama aksesibelnya diawali nama produk.
 const awalan = (nama: string) => new RegExp(`^${nama.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`);
 
 // Menunggu daftar item SPK dari tracking selesai dimuat: dropdown dibuka sampai pilihan muncul, lalu ditutup.
@@ -103,8 +103,8 @@ async function tungguItemSpk(nama: string) {
   fireEvent.mouseDown(document.body);
 }
 
-// Scan Barang and the camera stay disabled until the Nama Pengambil is filled
-const typePengambil = () => fireEvent.change(label('Nama Pengambil'), { target: { value: 'Rudi' } });
+// Scan barang and the camera stay disabled until the Nama pengambil is filled
+const typePengambil = () => fireEvent.change(label('Nama pengambil'), { target: { value: 'Rudi' } });
 
 const clientOfSpk: Record<string, string> = { 'SPK-9': 'PT Maju', 'SPK-7': 'PT Jaya', 'SPK-8': 'PT Gagal' };
 // Client first, then one of its SPKs
@@ -122,7 +122,7 @@ async function fillHeader(v: { spk: string; item: string } = { spk: 'SPK-9', ite
 
 // The USB scanner types the code and presses Enter
 function scan(code: string) {
-  if (!screen.queryByLabelText('Hasil scan')) fireEvent.click(screen.getByText('Scan Barang'));
+  if (!screen.queryByLabelText('Hasil scan')) fireEvent.click(screen.getByText('Scan barang'));
   fireEvent.change(label('Hasil scan'), { target: { value: code } });
   fireEvent.keyDown(label('Hasil scan'), { key: 'Enter' });
 }
@@ -260,7 +260,7 @@ describe('BarangKeluar list', () => {
     expect((screen.getByRole('button', { name: 'Selanjutnya' }) as HTMLButtonElement).disabled).toBe(true);
   });
 
-  it('shows the Pengambil once per transaction, right after Nama Item/Projek', async () => {
+  it('shows the Pengambil once per transaction, right after Nama item/Projek', async () => {
     setup({}, paged([{ ...trx(1), lines: [{ itemId: 1, itemCode: 'BRG-1', itemName: 'Triplex', qty: 4, pic: 'Andi' }, { itemId: 2, itemCode: 'BRG-2', itemName: 'Paku', qty: 9, pic: 'Budi' }] }]));
     await screen.findByText('Triplex');
     expect(screen.getAllByRole('columnheader').slice(0, 10).map((th) => th.textContent))
@@ -310,11 +310,11 @@ describe('BarangKeluar list', () => {
     setup({}, paged([{ ...trx(1), createdAt: '2026-03-05T03:30:00.000Z' }, { ...trx(2), createdAt: '2026-03-05T20:15:00.000Z' }]));
     await screen.findAllByText('Klien 2');
     fireEvent.click(screen.getAllByRole('button', { name: 'Lihat rincian 1' })[0]);
-    expect(within(screen.getByRole('dialog', { name: 'Rincian Barang Keluar' })).getByText('05/03/2026 10:30 WIB')).toBeTruthy();
+    expect(within(screen.getByRole('dialog', { name: 'Rincian barang keluar' })).getByText('05/03/2026 10:30 WIB')).toBeTruthy();
     fireEvent.click(screen.getByLabelText('Tutup'));
     // 20:15 UTC is already the next day in Jakarta
     fireEvent.click(screen.getAllByRole('button', { name: 'Lihat rincian 2' })[0]);
-    expect(within(screen.getByRole('dialog', { name: 'Rincian Barang Keluar' })).getByText('06/03/2026 03:15 WIB')).toBeTruthy();
+    expect(within(screen.getByRole('dialog', { name: 'Rincian barang keluar' })).getByText('06/03/2026 03:15 WIB')).toBeTruthy();
   });
 
   it('opens the rincian pop-up from the transaction number with every line and the edit status', async () => {
@@ -322,7 +322,7 @@ describe('BarangKeluar list', () => {
     await screen.findAllByText('Klien 1');
     // Only the transaction number opens the pop-up; the rest of the row expands it
     fireEvent.click(screen.getAllByRole('button', { name: 'Lihat rincian 1' })[0]);
-    const dialog = screen.getByRole('dialog', { name: 'Rincian Barang Keluar' });
+    const dialog = screen.getByRole('dialog', { name: 'Rincian barang keluar' });
     expect(within(dialog).getByText('Triplex')).toBeTruthy();
     expect(within(dialog).getByText('Paku')).toBeTruthy();
     expect(within(dialog).getByText(/Ajukan edit ke superadmin/)).toBeTruthy();
@@ -355,10 +355,10 @@ describe('BarangKeluar list', () => {
     await screen.findAllByText('Klien 1');
     await waitFor(() => expect(api.calls('GET /api/v1/items').length).toBeGreaterThan(0));
     fireEvent.click(screen.getAllByRole('button', { name: 'Lihat rincian 1' })[0]);
-    const dialog = screen.getByRole('dialog', { name: 'Rincian Barang Keluar' });
+    const dialog = screen.getByRole('dialog', { name: 'Rincian barang keluar' });
     expect(within(dialog).getByText(/Disetujui superadmin/)).toBeTruthy();
     fireEvent.click(within(dialog).getByLabelText('Edit barang keluar 1 Paku'));
-    expect(screen.queryByRole('dialog', { name: 'Rincian Barang Keluar' })).toBeNull();
+    expect(screen.queryByRole('dialog', { name: 'Rincian barang keluar' })).toBeNull();
     expect(label('Jumlah').value).toBe('9');
   });
 
@@ -413,23 +413,23 @@ describe('BarangKeluar create', () => {
     fireEvent.click(screen.getByText('Simpan'));
     expect(screen.getByText('Scan atau pilih minimal satu barang yang keluar.')).not.toBeNull();
     // a manual row whose material was never picked is ignored
-    fireEvent.click(screen.getByText('Input Manual'));
+    fireEvent.click(screen.getByText('Input manual'));
     fireEvent.click(screen.getByText('Simpan'));
     expect(screen.getByText('Scan atau pilih minimal satu barang yang keluar.')).not.toBeNull();
     expect(api.calls('POST /api/v1/outbound').length).toBe(0);
   });
 
-  it('keeps Scan Barang and the camera disabled until Nama Pengambil is filled', async () => {
+  it('keeps Scan barang and the camera disabled until Nama pengambil is filled', async () => {
     const api = setup();
     await openForm(api);
-    const scanBtn = screen.getByText('Scan Barang').closest('button') as HTMLButtonElement;
+    const scanBtn = screen.getByText('Scan barang').closest('button') as HTMLButtonElement;
     expect(scanBtn.disabled).toBe(true);
-    expect(screen.getByText('Isi Nama Pengambil dulu')).not.toBeNull();
+    expect(screen.getByText('Isi nama pengambil dulu')).not.toBeNull();
     fireEvent.click(scanBtn);
     expect(screen.queryByLabelText('Hasil scan')).toBeNull();
     typePengambil();
     expect(scanBtn.disabled).toBe(false);
-    expect(screen.queryByText('Isi Nama Pengambil dulu')).toBeNull();
+    expect(screen.queryByText('Isi nama pengambil dulu')).toBeNull();
     fireEvent.click(scanBtn);
     expect((screen.getByText('Kamera').closest('button') as HTMLButtonElement).disabled).toBe(false);
   });
@@ -437,7 +437,7 @@ describe('BarangKeluar create', () => {
   it('picks the Client first; its SPKs are fetched with that client and a new client clears the SPK', async () => {
     const api = setup();
     await openForm(api);
-    expect(screen.getByText('No. Transaksi')).not.toBeNull();
+    expect(screen.getByText('No. transaksi')).not.toBeNull();
     await pickSpk('SPK-7');
     expect(api.calls('GET /api/v1/tracking/spk').some((c) => c.query.get('client') === 'PT Jaya')).toBe(true);
     expect(label('SPK').value).toContain('SPK-7');
@@ -456,7 +456,7 @@ describe('BarangKeluar create', () => {
     expect(cari.query.get('limit')).toBe('50');
   });
 
-  it('offers the products of the chosen SPK from tracking as Nama Item choices', async () => {
+  it('offers the products of the chosen SPK from tracking as Nama item choices', async () => {
     const api = setup();
     await openForm(api);
     await pickSpk('SPK-9');
@@ -477,24 +477,24 @@ describe('BarangKeluar create', () => {
     scan('BRG-1');
     await screen.findByText('Triplex', { selector: 'td' });
     fireEvent.click(screen.getByText('Simpan'));
-    fireEvent.click(await screen.findByText('Konfirmasi Simpan'));
+    fireEvent.click(await screen.findByText('Konfirmasi simpan'));
     await waitFor(() => expect(api.calls('POST /api/v1/outbound')).toHaveLength(1));
     expect(api.calls('POST /api/v1/outbound')[0].body).toMatchObject({ trackingItemId: 13, itemName: 'Lemari' });
   });
 
-  it('shows the detail from tracking of the chosen product under Nama Item, or - when it is null', async () => {
+  it('shows the detail from tracking of the chosen product under Nama item, or - when it is null', async () => {
     const api = setup();
     await openForm(api);
     await pickSpk('SPK-9');
     await choose(label('Proyek'), 'Lemari');
     expect(screen.getByText('Finishing HPL putih · 1,8 × 0,02 × 0,58 m')).toBeTruthy();
-    expect(screen.queryByRole('textbox', { name: 'Detail Item' })).toBeNull();
+    expect(screen.queryByRole('textbox', { name: 'Detail item' })).toBeNull();
     await choose(label('Proyek'), 'Meja');
     expect(screen.queryByText('Finishing HPL putih · 1,8 × 0,02 × 0,58 m')).toBeNull();
     expect(screen.getByText('-')).toBeTruthy();
   });
 
-  it('omits the Detail Item in the preview when the chosen product has no detail', async () => {
+  it('omits the Detail item in the preview when the chosen product has no detail', async () => {
     const api = setup({ 'POST /api/v1/outbound': { id: 5 } });
     await openForm(api);
     await pickSpk('SPK-9');
@@ -503,8 +503,8 @@ describe('BarangKeluar create', () => {
     scan('BRG-1');
     await screen.findByText('Triplex', { selector: 'td' });
     fireEvent.click(screen.getByText('Simpan'));
-    const preview = await screen.findByRole('dialog', { name: 'Preview Barang Keluar' });
-    expect(within(preview).queryByText('Detail Item')).toBeNull();
+    const preview = await screen.findByRole('dialog', { name: 'Preview barang keluar' });
+    expect(within(preview).queryByText('Detail item')).toBeNull();
   });
 
   it('offers no item when tracking has no products for the SPK', async () => {
@@ -525,12 +525,12 @@ describe('BarangKeluar create', () => {
     expect(api.calls('GET /api/v1/tracking/spk/SPK-8')).toHaveLength(1);
   });
 
-  it('shows the scanner input only after pressing Scan Barang, and the table headers', async () => {
+  it('shows the scanner input only after pressing Scan barang, and the table headers', async () => {
     const api = setup();
     await openForm(api);
     typePengambil();
     expect(screen.queryByLabelText('Hasil scan')).toBeNull();
-    fireEvent.click(screen.getByText('Scan Barang'));
+    fireEvent.click(screen.getByText('Scan barang'));
     expect(document.activeElement).toBe(label('Hasil scan'));
     expect(screen.getAllByRole('columnheader').map((th) => th.textContent).slice(-5))
       .toEqual(['No', 'Nama barang', 'Satuan/Vol', 'Kode', 'Pengambilan']);
@@ -556,7 +556,7 @@ describe('BarangKeluar create', () => {
   it('enforces input limits', async () => {
     const api = setup();
     await openForm(api);
-    expect(label('Nama Pengambil').maxLength).toBe(191);
+    expect(label('Nama pengambil').maxLength).toBe(191);
     typePengambil();
     scan('BRG-1');
     await screen.findByText('Triplex', { selector: 'td' });
@@ -580,14 +580,14 @@ describe('BarangKeluar create', () => {
     expect(q.getAttribute('aria-invalid')).toBe('true');
     expect(document.getElementById(q.getAttribute('aria-describedby')!)?.textContent).toBeTruthy();
     fireEvent.click(screen.getByText('Simpan'));
-    expect(screen.queryByText('Konfirmasi Simpan')).toBeNull();
+    expect(screen.queryByText('Konfirmasi simpan')).toBeNull();
     expect(api.calls('POST /api/v1/outbound')).toHaveLength(0);
     await act(async () => { await new Promise((resolve) => setTimeout(resolve, 20)); });
     fireEvent.change(q, { target: { value: '0,75' } });
     expect(q.getAttribute('aria-invalid')).toBe('false');
     expect(q.hasAttribute('aria-describedby')).toBe(false);
     fireEvent.click(screen.getByText('Simpan'));
-    expect(await screen.findByText('Konfirmasi Simpan')).toBeTruthy();
+    expect(await screen.findByText('Konfirmasi simpan')).toBeTruthy();
   });
 
   it('blocks letters and dots from the keyboard and paste, preserving the last quantity', async () => {
@@ -632,12 +632,12 @@ describe('BarangKeluar create', () => {
     await screen.findByText('Triplex', { selector: 'td' });
     fireEvent.change(label('Pengambilan Triplex'), { target: { value: '0,123' } });
     expect(label('Pengambilan Triplex').value).toBe('0,123');
-    fireEvent.click(screen.getByText('Input Manual'));
+    fireEvent.click(screen.getByText('Input manual'));
     await choose(label('Nama material baris 2'), 'Paku (BRG-2)');
     fireEvent.change(label('Pengambilan Paku'), { target: { value: '1,234' } });
     expect(label('Pengambilan Paku').value).toBe('1,234');
     fireEvent.click(screen.getByText('Simpan'));
-    fireEvent.click(await screen.findByText('Konfirmasi Simpan'));
+    fireEvent.click(await screen.findByText('Konfirmasi simpan'));
     await waitFor(() => expect(api.calls('POST /api/v1/outbound')).toHaveLength(1));
     expect(api.calls('POST /api/v1/outbound')[0].body).toMatchObject({
       lines: [{ itemId: 1, qty: 0.123, pic: 'Rudi' }, { itemId: 2, qty: 1.234, pic: 'Rudi' }],
@@ -667,14 +667,14 @@ describe('BarangKeluar create', () => {
     });
   });
 
-  it('edit: mengubah Nama Pengambil dan menghapus satu barang, lalu mengirim baris yang tersisa', async () => {
+  it('edit: mengubah Nama pengambil dan menghapus satu barang, lalu mengirim baris yang tersisa', async () => {
     const approved = { ...disetujui(), notes: 'Pengambil: Andi\nDetail Item: Warna biru' };
     const api = setup({ 'PUT /api/v1/outbound/1': { id: 1 } }, paged([approved]));
     await screen.findAllByText('Klien 1');
     fireEvent.click(screen.getByLabelText('Edit barang keluar 1 Triplex'));
-    expect(label('Nama Pengambil').value).toBe('Andi');
-    fireEvent.change(label('Nama Pengambil'), { target: { value: 'budi santoso' } });
-    expect(label('Nama Pengambil').value).toBe('Budi Santoso');
+    expect(label('Nama pengambil').value).toBe('Andi');
+    fireEvent.change(label('Nama pengambil'), { target: { value: 'budi santoso' } });
+    expect(label('Nama pengambil').value).toBe('Budi Santoso');
     fireEvent.click(screen.getByRole('button', { name: 'Hapus barang 2' }));
     expect(screen.queryByLabelText('Nama barang 2')).toBeNull();
     expect(screen.queryByRole('button', { name: /Hapus barang/ })).toBeNull();
@@ -686,18 +686,18 @@ describe('BarangKeluar create', () => {
     });
   });
 
-  it('edit: transaksi satu barang tidak punya tombol Hapus dan Nama Pengambil wajib diisi', async () => {
+  it('edit: transaksi satu barang tidak punya tombol Hapus dan Nama pengambil wajib diisi', async () => {
     const api = setup({ 'PUT /api/v1/outbound/1': { id: 1 } }, paged([{ ...disetujui(), lines: [trx(1).lines[0]] }]));
     await screen.findAllByText('Klien 1');
     fireEvent.click(screen.getByLabelText('Edit barang keluar 1 Triplex'));
     expect(screen.queryByRole('button', { name: /Hapus barang/ })).toBeNull();
-    fireEvent.change(label('Nama Pengambil'), { target: { value: '' } });
+    fireEvent.change(label('Nama pengambil'), { target: { value: '' } });
     fireEvent.click(screen.getByText('Simpan'));
     expect(screen.getByRole('alert').textContent).toContain('nama pengambil');
     expect(api.calls('PUT /api/v1/outbound/1')).toHaveLength(0);
   });
 
-  it.each(['SPK', 'Stok / Internal'])('capitalizes Nama Pengambil immediately and saves the same name in %s', async (mode) => {
+  it.each(['SPK', 'Stok / Internal'])('capitalizes Nama pengambil immediately and saves the same name in %s', async (mode) => {
     const api = setup({ 'POST /api/v1/outbound': { id: 5 } });
     if (mode === 'SPK') {
       await openForm(api);
@@ -705,11 +705,11 @@ describe('BarangKeluar create', () => {
     } else {
       await screen.findAllByText('Klien 1');
       fireEvent.click(screen.getByRole('button', { name: 'Tambah' }));
-      fireEvent.click(screen.getByText('Barang Keluar Stok / Internal'));
-      fireEvent.change(label('ID Stok / Internal'), { target: { value: 'OPS-1' } });
+      fireEvent.click(screen.getByText('Barang keluar Stok / Internal'));
+      fireEvent.change(label('ID stok / Internal'), { target: { value: 'OPS-1' } });
       fireEvent.change(label('Proyek'), { target: { value: 'Rak bengkel' } });
     }
-    const input = label('Nama Pengambil');
+    const input = label('Nama pengambil');
     for (const value of ['pak mul', 'PAK MUL', 'pAk mUL']) {
       fireEvent.change(input, { target: { value } });
       expect(input.value).toBe('Pak Mul');
@@ -722,19 +722,19 @@ describe('BarangKeluar create', () => {
     scan('BRG-1');
     await screen.findByText('Triplex', { selector: 'td' });
     fireEvent.click(screen.getByText('Simpan'));
-    const preview = await screen.findByRole('dialog', { name: 'Preview Barang Keluar' });
+    const preview = await screen.findByRole('dialog', { name: 'Preview barang keluar' });
     expect(within(preview).getByText('Pak Mul')).toBeTruthy();
-    fireEvent.click(within(preview).getByText('Konfirmasi Simpan'));
+    fireEvent.click(within(preview).getByText('Konfirmasi simpan'));
     await waitFor(() => expect(api.calls('POST /api/v1/outbound')).toHaveLength(1));
     expect(api.calls('POST /api/v1/outbound')[0].body).toMatchObject({
       notes: 'Pengambil: Pak Mul', lines: [{ itemId: 1, pic: 'Pak Mul' }],
     });
   });
 
-  it('preserves the cursor when correcting a letter in the middle of Nama Pengambil', async () => {
+  it('preserves the cursor when correcting a letter in the middle of Nama pengambil', async () => {
     const api = setup();
     await openForm(api);
-    const input = label('Nama Pengambil');
+    const input = label('Nama pengambil');
     fireEvent.change(input, { target: { value: 'pak mul' } });
     await act(async () => {});
     fireEvent.change(input, { target: { value: 'Pak amul', selectionStart: 5, selectionEnd: 5 } });
@@ -750,26 +750,26 @@ describe('BarangKeluar create', () => {
     scan('BRG-1');
     await screen.findByText('Triplex', { selector: 'td' });
     fireEvent.click(screen.getByText('Simpan'));
-    const preview = await screen.findByRole('dialog', { name: 'Preview Barang Keluar' });
+    const preview = await screen.findByRole('dialog', { name: 'Preview barang keluar' });
     expect(within(preview).getByText('Finishing HPL putih · 1,8 × 0,02 × 0,58 m')).toBeTruthy();
-    fireEvent.click(within(preview).getByText('Konfirmasi Simpan'));
+    fireEvent.click(within(preview).getByText('Konfirmasi simpan'));
     await waitFor(() => expect(api.calls('POST /api/v1/outbound')).toHaveLength(1));
     expect(api.calls('POST /api/v1/outbound')[0].body).toMatchObject({ trackingItemId: 11, itemName: 'Lemari', notes: 'Pengambil: Rudi' });
   });
 
-  it('Stok / Internal: Nama Item tetap isian bebas, tanpa Detail Item dan tanpa trackingItemId', async () => {
+  it('Stok / Internal: Nama item tetap isian bebas, tanpa Detail item dan tanpa trackingItemId', async () => {
     const api = setup({ 'POST /api/v1/outbound': { id: 5 } });
     await screen.findAllByText('Klien 1');
     fireEvent.click(screen.getByRole('button', { name: 'Tambah' }));
-    fireEvent.click(screen.getByText('Barang Keluar Stok / Internal'));
-    fireEvent.change(label('ID Stok / Internal'), { target: { value: 'OPS-1' } });
+    fireEvent.click(screen.getByText('Barang keluar Stok / Internal'));
+    fireEvent.change(label('ID stok / Internal'), { target: { value: 'OPS-1' } });
     fireEvent.change(label('Proyek'), { target: { value: 'Rak bengkel' } });
     typePengambil();
-    expect(screen.queryByRole('textbox', { name: 'Detail Item' })).toBeNull();
+    expect(screen.queryByRole('textbox', { name: 'Detail item' })).toBeNull();
     scan('BRG-1');
     await screen.findByText('Triplex', { selector: 'td' });
     fireEvent.click(screen.getByText('Simpan'));
-    fireEvent.click(await screen.findByText('Konfirmasi Simpan'));
+    fireEvent.click(await screen.findByText('Konfirmasi simpan'));
     await waitFor(() => expect(api.calls('POST /api/v1/outbound')).toHaveLength(1));
     const body = api.calls('POST /api/v1/outbound')[0].body as Record<string, unknown>;
     expect(body).toMatchObject({ itemName: 'Rak bengkel', notes: 'Pengambil: Rudi' });
@@ -780,16 +780,16 @@ describe('BarangKeluar create', () => {
     setup({}, paged([{ ...trx(1), notes: 'Pengambil: Andi', itemDetail: 'Finishing HPL putih · 1,8 × 0,58 m' }]));
     await screen.findAllByText('Klien 1');
     fireEvent.click(screen.getAllByRole('button', { name: 'Lihat rincian 1' })[0]);
-    const dialog = screen.getByRole('dialog', { name: 'Rincian Barang Keluar' });
-    expect(within(dialog).getByText('Detail Item')).toBeTruthy();
+    const dialog = screen.getByRole('dialog', { name: 'Rincian barang keluar' });
+    expect(within(dialog).getByText('Detail item')).toBeTruthy();
     expect(within(dialog).getByText('Finishing HPL putih · 1,8 × 0,58 m')).toBeTruthy();
   });
 
-  it('falls back to the Detail Item saved in notes of an old transaction without itemDetail', async () => {
+  it('falls back to the Detail item saved in notes of an old transaction without itemDetail', async () => {
     setup({}, paged([{ ...trx(1), notes: 'Pengambil: Andi\nDetail Item: Ukuran 120 x 60 cm\nWarna putih' }]));
     await screen.findAllByText('Klien 1');
     fireEvent.click(screen.getAllByRole('button', { name: 'Lihat rincian 1' })[0]);
-    const dialog = screen.getByRole('dialog', { name: 'Rincian Barang Keluar' });
+    const dialog = screen.getByRole('dialog', { name: 'Rincian barang keluar' });
     expect(within(dialog).getByText('Ukuran 120 x 60 cm Warna putih').textContent).toBe('Ukuran 120 x 60 cm\nWarna putih');
   });
 
@@ -803,7 +803,7 @@ describe('BarangKeluar create', () => {
     scan('HPL-01');
     await screen.findByText('HPL Putih', { selector: 'td' });
     fireEvent.click(screen.getByText('Simpan'));
-    fireEvent.click(await screen.findByText('Konfirmasi Simpan'));
+    fireEvent.click(await screen.findByText('Konfirmasi simpan'));
     await waitFor(() => expect(api.calls('POST /api/v1/outbound').length).toBe(1));
     const a = api.calls('POST /api/v1/outbound')[0].body as Record<string, unknown>;
     expect(a).toMatchObject({ spk: 'SPK-9', itemName: 'Lemari', trackingItemId: 11, recipientType: 'PRODUKSI', notes: 'Pengambil: Rudi' });
@@ -822,7 +822,7 @@ describe('BarangKeluar create', () => {
     await fillHeader();
     scan('BRG-1');
     await screen.findByText('Triplex', { selector: 'td' });
-    fireEvent.click(screen.getByText('Input Manual'));
+    fireEvent.click(screen.getByText('Input manual'));
     fireEvent.click(label('Nama material baris 2'));
     // Triplex is already in the table, so only Paku is offered; the list is searchable
     expect(within(screen.getByRole('listbox')).getAllByRole('option').map((o) => o.textContent)).toEqual(['Paku (BRG-2)']);
@@ -832,7 +832,7 @@ describe('BarangKeluar create', () => {
     expect(Array.from(row.querySelectorAll('td')).slice(2, 4).map((td) => td.textContent)).toEqual(['kg', 'BRG-2']);
     fireEvent.change(label('Pengambilan Paku'), { target: { value: '7' } });
     fireEvent.click(screen.getByText('Simpan'));
-    fireEvent.click(await screen.findByText('Konfirmasi Simpan'));
+    fireEvent.click(await screen.findByText('Konfirmasi simpan'));
     await waitFor(() => expect(api.calls('POST /api/v1/outbound').length).toBe(1));
     expect((api.calls('POST /api/v1/outbound')[0].body as Record<string, unknown>).lines)
       .toEqual([{ itemId: 1, qty: 1, pic: 'Rudi' }, { itemId: 2, qty: 7, pic: 'Rudi' }]);
@@ -842,10 +842,10 @@ describe('BarangKeluar create', () => {
     const api = setup({ 'POST /api/v1/outbound': { id: 9 } });
     await screen.findAllByText('Klien 1');
     fireEvent.click(screen.getByRole('button', { name: 'Tambah' }));
-    fireEvent.click(screen.getByText('Barang Keluar Stok / Internal'));
-    await screen.findByText('Form Barang Keluar Stok / Internal');
+    fireEvent.click(screen.getByText('Barang keluar Stok / Internal'));
+    await screen.findByText('Form barang keluar Stok / Internal');
     expect(screen.queryByLabelText('SPK')).toBeNull();
-    const id = screen.getByRole('textbox', { name: 'ID Stok / Internal' }) as HTMLInputElement;
+    const id = screen.getByRole('textbox', { name: 'ID stok / Internal' }) as HTMLInputElement;
     const name = screen.getByRole('textbox', { name: 'Proyek' }) as HTMLInputElement;
     expect(id.value).toBe('');
     expect(name.disabled).toBe(false);
@@ -860,9 +860,9 @@ describe('BarangKeluar create', () => {
     scan('BRG-1');
     await screen.findByText('Triplex', { selector: 'td' });
     fireEvent.click(screen.getByText('Simpan'));
-    const preview = await screen.findByRole('dialog', { name: 'Preview Barang Keluar' });
+    const preview = await screen.findByRole('dialog', { name: 'Preview barang keluar' });
     expect(within(preview).getByText('OPS-0912')).toBeTruthy();
-    fireEvent.click(within(preview).getByText('Konfirmasi Simpan'));
+    fireEvent.click(within(preview).getByText('Konfirmasi simpan'));
     await waitFor(() => expect(api.calls('POST /api/v1/outbound')).toHaveLength(1));
     expect(api.calls('POST /api/v1/outbound')[0].body).toMatchObject({ spk: 'OPS-0912', itemName: 'Rak kerja bengkel', recipientType: 'INTERNAL', lines: [{ itemId: 1, qty: 1, pic: 'Rudi' }] });
     expect(api.calls('GET /api/v1/tracking/spk/OPS-0912')).toHaveLength(0);
@@ -872,14 +872,14 @@ describe('BarangKeluar create', () => {
     const api = setup();
     await screen.findAllByText('Klien 1');
     fireEvent.click(screen.getByRole('button', { name: 'Tambah' }));
-    fireEvent.click(screen.getByText('Barang Keluar Stok / Internal'));
+    fireEvent.click(screen.getByText('Barang keluar Stok / Internal'));
     fireEvent.click(screen.getByText('Simpan'));
     expect(screen.getByText('Lengkapi tanggal, ID stok/internal, nama pengambil, dan nama item.')).toBeTruthy();
-    fireEvent.change(label('ID Stok / Internal'), { target: { value: '  ' } });
+    fireEvent.change(label('ID stok / Internal'), { target: { value: '  ' } });
     fireEvent.change(label('Proyek'), { target: { value: 'Meja internal' } });
     typePengambil();
     fireEvent.click(screen.getByText('Simpan'));
-    expect(screen.queryByRole('dialog', { name: 'Preview Barang Keluar' })).toBeNull();
+    expect(screen.queryByRole('dialog', { name: 'Preview barang keluar' })).toBeNull();
     expect(api.calls('POST /api/v1/outbound')).toHaveLength(0);
   });
 
@@ -890,7 +890,7 @@ describe('BarangKeluar create', () => {
     scan('BRG-1');
     await screen.findByText('Triplex', { selector: 'td' });
     fireEvent.click(screen.getByText('Simpan'));
-    fireEvent.click(await screen.findByText('Konfirmasi Simpan'));
+    fireEvent.click(await screen.findByText('Konfirmasi simpan'));
     // while saving the form and preview buttons read Menyimpan... and every save button is disabled
     expect(screen.getAllByText('Menyimpan...').every((b) => (b as HTMLButtonElement).disabled)).toBe(true);
     expect((screen.getByText('Simpan + Cetak') as HTMLButtonElement).disabled).toBe(true);
@@ -905,7 +905,7 @@ describe('BarangKeluar edit', () => {
     await screen.findByText('Internal');
     fireEvent.click(screen.getByLabelText('Edit barang keluar 1 Triplex'));
     expect(screen.queryByLabelText('SPK')).toBeNull();
-    fireEvent.change(label('ID Stok / Internal'), { target: { value: 'OPS-2' } });
+    fireEvent.change(label('ID stok / Internal'), { target: { value: 'OPS-2' } });
     fireEvent.change(label('Proyek'), { target: { value: 'Rak internal baru' } });
     fireEvent.click(screen.getByText('Simpan'));
     await waitFor(() => expect(api.calls('PUT /api/v1/outbound/1')).toHaveLength(1));
@@ -922,7 +922,7 @@ describe('BarangKeluar edit', () => {
     expect(api.calls('PUT /api/v1/outbound/1')[0].body).toMatchObject({ trackingItemId: 11, notes: 'Pengambil: Andi' });
   });
 
-  it('shows the tracking product of the transaction selected under Nama Item, with its detail', async () => {
+  it('shows the tracking product of the transaction selected under Nama item, with its detail', async () => {
     setup({ 'PUT /api/v1/outbound/1': { id: 1 } }, paged([{ ...disetujui(), spk: 'SPK-9', itemName: 'Lemari', trackingItemId: 11, itemDetail: 'Finishing HPL putih · 1,8 × 0,02 × 0,58 m' }]));
     await screen.findAllByText('Klien 1');
     fireEvent.click(screen.getByLabelText('Edit barang keluar 1 Triplex'));
@@ -997,7 +997,7 @@ describe('BarangKeluar edit', () => {
     expect(label('Klien').value).toBe('PT Maju');
     await choose(label('Proyek'), 'Lemari');
     fireEvent.change(label('Jumlah'), { target: { value: '12' } });
-    fireEvent.change(label('Jumlah Barang 1'), { target: { value: '6' } });
+    fireEvent.change(label('Jumlah barang 1'), { target: { value: '6' } });
     fireEvent.click(screen.getByText('Simpan'));
     await waitFor(() => expect(api.calls('PUT /api/v1/outbound/1').length).toBe(1));
     expect(api.calls('PUT /api/v1/outbound/1')[0].body).toEqual({
@@ -1055,7 +1055,7 @@ describe('BarangKeluar edit', () => {
     expect(await screen.findByLabelText('Edit barang keluar 1 Triplex')).toBeTruthy();
   });
 
-  it('removes Ajukan Edit at the exact 24-hour deadline without a reload', async () => {
+  it('removes Ajukan edit at the exact 24-hour deadline without a reload', async () => {
     vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'] });
     const createdAt = new Date(Date.now() - 24 * 3600_000 + 500).toISOString();
     setup({}, paged([{ ...baru(), createdAt }]));
@@ -1074,7 +1074,7 @@ describe('BarangKeluar edit', () => {
     expect(screen.queryByLabelText('Edit barang keluar 1 Triplex')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Ajukan edit barang keluar 1' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Riwayat edit barang keluar 1' }));
-    const dialog = await screen.findByRole('dialog', { name: 'Riwayat Edit Barang Keluar #1' });
+    const dialog = await screen.findByRole('dialog', { name: 'Riwayat edit barang keluar #1' });
     expect(await within(dialog).findByText('Sebelum')).toBeTruthy();
     expect(within(dialog).getByText('Sesudah')).toBeTruthy();
     expect(within(dialog).getByRole('cell', { name: '7' })).toBeTruthy();
@@ -1100,7 +1100,7 @@ describe('BarangKeluar camera', () => {
     const api = setup();
     await openForm(api);
     typePengambil();
-    fireEvent.click(screen.getByText('Scan Barang'));
+    fireEvent.click(screen.getByText('Scan barang'));
     fireEvent.click(screen.getByText('Kamera'));
     await waitFor(() => expect(qr.start).toHaveBeenCalled());
     qr.cb!({ data: 'BRG-1' });
@@ -1115,7 +1115,7 @@ describe('BarangKeluar camera', () => {
     const api = setup();
     await openForm(api);
     typePengambil();
-    fireEvent.click(screen.getByText('Scan Barang'));
+    fireEvent.click(screen.getByText('Scan barang'));
     fireEvent.click(screen.getByText('Kamera'));
     await waitFor(() => expect(qr.start).toHaveBeenCalled());
     qr.cb!({ data: 'BRG-1' });
@@ -1134,7 +1134,7 @@ describe('BarangKeluar camera', () => {
     const api = setup();
     await openForm(api);
     typePengambil();
-    fireEvent.click(screen.getByText('Scan Barang'));
+    fireEvent.click(screen.getByText('Scan barang'));
     fireEvent.click(screen.getByText('Kamera'));
     await waitFor(() => expect(qr.start).toHaveBeenCalled());
     fireEvent.click(screen.getByLabelText('Tutup'));
@@ -1180,7 +1180,7 @@ describe('BarangKeluar safety paths', () => {
     expect(printed.body.textContent).toContain('Triplex');
     expect(printed.body.textContent).toContain('lembar');
     expect(printed.body.textContent).toContain('Rudi');
-    await waitFor(() => expect(screen.queryByText('Form Barang Keluar SPK')).toBeNull());
+    await waitFor(() => expect(screen.queryByText('Form barang keluar SPK')).toBeNull());
   });
 
   it('tells the user the data is saved when the print dialog fails after Konfirmasi + Cetak', async () => {
@@ -1196,7 +1196,7 @@ describe('BarangKeluar safety paths', () => {
       fireEvent.click(confirm);
       expect(await screen.findByText('Data sudah tersimpan, tetapi dialog cetak gagal dibuka. Dokumen cetak tidak dapat dibuka.')).toBeTruthy();
       expect(api.calls('POST /api/v1/outbound')).toHaveLength(1);
-      expect(screen.queryByText('Form Barang Keluar SPK')).toBeNull();
+      expect(screen.queryByText('Form barang keluar SPK')).toBeNull();
     } finally {
       spy.mockRestore();
     }
@@ -1236,22 +1236,22 @@ describe('BarangKeluar safety paths', () => {
     try {
       fireEvent.click(screen.getByText('Simpan + Cetak'));
       expect(await screen.findByText('Perubahan sudah tersimpan, tetapi dialog cetak gagal dibuka. Dokumen cetak tidak dapat dibuka.')).toBeTruthy();
-      expect(screen.queryByText('Edit Barang Keluar')).toBeNull();
+      expect(screen.queryByText('Edit barang keluar')).toBeNull();
     } finally {
       spy.mockRestore();
     }
   });
 
-  it('warns "Tidak Bisa Diedit" and closes the form when the approval no longer belongs to the user', async () => {
+  it('warns "Tidak bisa diedit" and closes the form when the approval no longer belongs to the user', async () => {
     const api = installFakeApi({ 'GET /api/v1/outbound': paged([disetujui()]), 'GET /api/v1/items': items, ...tracking });
     const { rerender } = render(<AuthUserProvider user={{ ...who(['outbound.update']), id: 1 }}><BarangKeluar /></AuthUserProvider>);
     fireEvent.click(await screen.findByLabelText('Edit barang keluar 1 Triplex'));
-    expect(screen.getByText('Edit Barang Keluar')).toBeTruthy();
+    expect(screen.getByText('Edit barang keluar')).toBeTruthy();
     rerender(<AuthUserProvider user={{ ...who(['outbound.update']), id: 9 }}><BarangKeluar /></AuthUserProvider>);
     fireEvent.click(screen.getByText('Simpan'));
-    const dialog = await screen.findByRole('dialog', { name: 'Tidak Bisa Diedit' });
+    const dialog = await screen.findByRole('dialog', { name: 'Tidak bisa diedit' });
     expect(within(dialog).getByText(/Ajukan edit ke superadmin dan tunggu persetujuan/)).toBeTruthy();
-    expect(screen.queryByText('Edit Barang Keluar')).toBeNull();
+    expect(screen.queryByText('Edit barang keluar')).toBeNull();
     expect(api.calls('PUT /api/v1/outbound/1')).toHaveLength(0);
     fireEvent.click(within(dialog).getByText('Mengerti'));
     expect(screen.queryByRole('dialog')).toBeNull();
@@ -1267,7 +1267,7 @@ describe('BarangKeluar safety paths', () => {
     fireEvent.click(screen.getByText('Simpan'));
     expect(await screen.findByText('Jumlah Triplex melebihi stok 25 lembar.')).toBeTruthy();
     expect(api.calls('GET /api/v1/items/1')).toHaveLength(1);
-    expect(screen.queryByRole('dialog', { name: 'Preview Barang Keluar' })).toBeNull();
+    expect(screen.queryByRole('dialog', { name: 'Preview barang keluar' })).toBeNull();
     expect(api.calls('POST /api/v1/outbound')).toHaveLength(0);
   });
 
@@ -1279,9 +1279,9 @@ describe('BarangKeluar safety paths', () => {
     await screen.findByText('Triplex', { selector: 'td' });
     fireEvent.change(label('Pengambilan Triplex'), { target: { value: '28' } });
     fireEvent.click(screen.getByText('Simpan'));
-    await screen.findByRole('dialog', { name: 'Preview Barang Keluar' });
+    await screen.findByRole('dialog', { name: 'Preview barang keluar' });
     expect(api.calls('GET /api/v1/items/1')).toHaveLength(1);
-    fireEvent.click(screen.getByText('Konfirmasi Simpan'));
+    fireEvent.click(screen.getByText('Konfirmasi simpan'));
     await waitFor(() => expect(api.calls('POST /api/v1/outbound')).toHaveLength(1));
   });
 
@@ -1292,14 +1292,14 @@ describe('BarangKeluar safety paths', () => {
     scan('BRG-1');
     await screen.findByText('Triplex', { selector: 'td' });
     fireEvent.change(label('Pengambilan Triplex'), { target: { value: '28' } });
-    const form = label('Nama Pengambil').closest('form')!;
+    const form = label('Nama pengambil').closest('form')!;
     fireEvent.submit(form);
     fireEvent.submit(form);
-    await screen.findByRole('dialog', { name: 'Preview Barang Keluar' });
+    await screen.findByRole('dialog', { name: 'Preview barang keluar' });
     expect(api.calls('GET /api/v1/items/1')).toHaveLength(1);
   });
 
-  it('closes the scan panel and camera when the preview opens, and ignores scans until Kembali Edit', async () => {
+  it('closes the scan panel and camera when the preview opens, and ignores scans until Kembali edit', async () => {
     Object.defineProperty(window, 'isSecureContext', { value: true, configurable: true });
     qr.start.mockClear(); qr.stop.mockClear();
     const api = setup();
@@ -1310,14 +1310,14 @@ describe('BarangKeluar safety paths', () => {
     fireEvent.click(screen.getByText('Kamera'));
     await waitFor(() => expect(qr.start).toHaveBeenCalled());
     fireEvent.click(screen.getByText('Simpan'));
-    await screen.findByRole('dialog', { name: 'Preview Barang Keluar' });
+    await screen.findByRole('dialog', { name: 'Preview barang keluar' });
     expect(qr.stop).toHaveBeenCalled();
     expect(screen.queryByLabelText('Hasil scan')).toBeNull();
     qr.cb?.({ data: 'HPL-01' });
     await act(async () => { await new Promise((resolve) => setTimeout(resolve, 20)); });
     expect(api.calls('GET /api/v1/items/by-code/HPL-01')).toHaveLength(0);
     expect(screen.queryByText('HPL Putih', { selector: 'td' })).toBeNull();
-    fireEvent.click(screen.getByText('Kembali Edit'));
+    fireEvent.click(screen.getByText('Kembali edit'));
     scan('HPL-01');
     await screen.findByText('HPL Putih', { selector: 'td' });
   });
@@ -1329,10 +1329,10 @@ describe('BarangKeluar safety paths', () => {
     scan('BRG-1');
     await screen.findByText('Triplex', { selector: 'td' });
     fireEvent.click(screen.getByText('Simpan'));
-    await screen.findByRole('dialog', { name: 'Preview Barang Keluar' });
+    await screen.findByRole('dialog', { name: 'Preview barang keluar' });
     // Form is still mounted under the preview; change a row behind it
     fireEvent.change(label('Pengambilan Triplex'), { target: { value: '0' } });
-    fireEvent.click(screen.getByText('Konfirmasi Simpan'));
+    fireEvent.click(screen.getByText('Konfirmasi simpan'));
     expect((await screen.findAllByText(/Jumlah pengambilan harus lebih dari 0/)).length).toBeGreaterThan(0);
     expect(api.calls('POST /api/v1/outbound')).toHaveLength(0);
   });
@@ -1346,7 +1346,7 @@ describe('BarangKeluar safety paths', () => {
     expect((await screen.findByRole('status')).textContent).toBe('Membaca 1 scan barang...');
     expect((screen.getByText('Simpan') as HTMLButtonElement).disabled).toBe(true);
     expect((screen.getByText('Simpan + Cetak') as HTMLButtonElement).disabled).toBe(true);
-    fireEvent.submit(label('Nama Pengambil').closest('form')!);
+    fireEvent.submit(label('Nama pengambil').closest('form')!);
     expect(screen.getByText('Tunggu proses scan barang selesai sebelum menyimpan.')).toBeTruthy();
     release();
     await screen.findByText('HPL Putih', { selector: 'td' });
@@ -1363,8 +1363,8 @@ describe('BarangKeluar safety paths', () => {
     await screen.findByRole('status');
     fireEvent.click(screen.getByLabelText('Tutup'));
     fireEvent.click(await screen.findByRole('button', { name: 'Tambah' }));
-    fireEvent.click(screen.getByText('Barang Keluar SPK'));
-    await screen.findByText('Form Barang Keluar SPK');
+    fireEvent.click(screen.getByText('Barang keluar SPK'));
+    await screen.findByText('Form barang keluar SPK');
     release();
     await waitFor(() => expect(api.calls('GET /api/v1/items/by-code/HPL-01')).toHaveLength(1));
     await act(async () => { await new Promise((resolve) => setTimeout(resolve, 20)); });
@@ -1465,12 +1465,12 @@ describe('BarangKeluar type selection', () => {
     await screen.findAllByText('Klien 1');
     fireEvent.click(screen.getByRole('button', { name: 'Tambah' }));
     for (const mode of ['SPK', 'Stok / Internal']) {
-      fireEvent.click(screen.getByRole('button', { name: `Barang Keluar ${mode}` }));
-      expect(screen.getByText(`Form Barang Keluar ${mode}`)).not.toBeNull();
+      fireEvent.click(screen.getByRole('button', { name: `Barang keluar ${mode}` }));
+      expect(screen.getByText(`Form barang keluar ${mode}`)).not.toBeNull();
       fireEvent.click(screen.getByRole('button', { name: 'Kembali ke pilihan jenis barang keluar' }));
       expect(screen.getByText('Pilih jenis barang keluar')).not.toBeNull();
-      expect(screen.queryByLabelText('Nama Pengambil')).toBeNull();
-      expect(screen.queryByText(`Form Barang Keluar ${mode}`)).toBeNull();
+      expect(screen.queryByLabelText('Nama pengambil')).toBeNull();
+      expect(screen.queryByText(`Form barang keluar ${mode}`)).toBeNull();
     }
     expect(api.calls('POST /api/v1/outbound')).toHaveLength(0);
   });
@@ -1482,7 +1482,7 @@ describe('BarangKeluar type selection', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Tambah' }));
       close();
       expect(screen.queryByRole('dialog')).toBeNull();
-      expect(screen.queryByLabelText('Nama Pengambil')).toBeNull();
+      expect(screen.queryByLabelText('Nama pengambil')).toBeNull();
     }
   });
 });
@@ -1496,9 +1496,8 @@ describe('permissions', () => {
 
   it('hides mutation and download buttons from a view-only user but keeps the list', async () => {
     await open(who([]));
-    expect(screen.queryByText('Barang Keluar')).toBeNull();
-    expect(screen.queryByText('Barang Keluar SPK')).toBeNull();
-    expect(screen.queryByText('Barang Keluar Stok / Internal')).toBeNull();
+    expect(screen.queryByText('Barang keluar SPK')).toBeNull();
+    expect(screen.queryByText('Barang keluar Stok / Internal')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Ekspor' })).toBeNull();
   });
 
@@ -1526,7 +1525,7 @@ describe('cancel transaction', () => {
     render(<AuthUserProvider user={user}><BarangKeluar /></AuthUserProvider>);
     await screen.findAllByText('Klien 1');
     fireEvent.click(screen.getAllByRole('button', { name: 'Lihat rincian 1' })[0]);
-    return { api, dialog: screen.getByRole('dialog', { name: 'Rincian Barang Keluar' }) };
+    return { api, dialog: screen.getByRole('dialog', { name: 'Rincian barang keluar' }) };
   };
 
   it('lets a superadmin cancel with a reason and refreshes the list', async () => {
@@ -1538,7 +1537,7 @@ describe('cancel transaction', () => {
     });
     fireEvent.click(within(dialog).getByRole('button', { name: 'Batalkan' }));
     fireEvent.change(screen.getByLabelText('Alasan pembatalan'), { target: { value: '  Salah input  ' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Batalkan Transaksi' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Batalkan transaksi' }));
     await screen.findByRole('status');
     expect(api.calls('POST /api/v1/outbound/1/cancel')[0].body).toEqual({ reason: 'Salah input' });
     expect(await within(dialog).findByText(/Alasan: Salah input/)).toBeTruthy();

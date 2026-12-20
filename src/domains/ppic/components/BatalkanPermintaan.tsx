@@ -46,7 +46,7 @@ export default function BatalkanPermintaan({ id, onDone, renderTrigger }: { id: 
       </Button>}
       {open && (
         <Modal
-          title="Batalkan Permintaan Pembelian"
+          title="Batalkan permintaan pembelian"
           size="sm"
           onClose={() => setOpen(false)}
           footer={
@@ -60,7 +60,7 @@ export default function BatalkanPermintaan({ id, onDone, renderTrigger }: { id: 
                 form="batalkan-permintaan-form"
                 disabled={saving}
               >
-                {saving ? "Membatalkan..." : "Batalkan Permintaan"}
+                {saving ? "Membatalkan..." : "Batalkan permintaan"}
               </Button>
             </>
           }

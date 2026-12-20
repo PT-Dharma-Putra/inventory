@@ -23,7 +23,7 @@ export default function DetailBarangSheet({ item, position, onPrev, onNext, onCl
     ["Keterangan", item.detail || "-"],
     ["Kategori", item.category],
     ["Satuan", item.unit],
-    ["Stok Saat Ini", formatAngka(item.stock)],
+    ["Stok saat ini", formatAngka(item.stock)],
     ["Stok minimum", item.minimumStock == null ? "-" : formatAngka(item.minimumStock)],
     ["Lokasi", item.locationCode ?? "-"],
   ];
@@ -36,7 +36,7 @@ export default function DetailBarangSheet({ item, position, onPrev, onNext, onCl
           <div key={label}><dt className="text-gray-500">{label}</dt><dd className="font-semibold text-gray-900">{value}</dd></div>
         ))}
       </dl>
-      <h3 className="mb-2 mt-6 text-sm font-bold text-gray-900">Riwayat Mutasi</h3>
+      <h3 className="mb-2 mt-6 text-sm font-bold text-gray-900">Riwayat mutasi</h3>
       {loading && <p role="status" className="text-sm text-gray-400">Memuat riwayat...</p>}
       {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
       {!loading && !error && rows.length === 0 && <p className="text-sm text-gray-400">Belum ada mutasi.</p>}

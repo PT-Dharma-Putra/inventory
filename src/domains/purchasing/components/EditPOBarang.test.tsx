@@ -24,18 +24,18 @@ function setup(extra: Record<string, unknown> = {}, perms = permissions) {
 }
 const change = (name: string, value: string) => fireEvent.change(screen.getByLabelText(name), { target: { value } });
 
-describe('Edit PO Barang', () => {
+describe('Edit PO barang', () => {
   it('membuka seluruh isian PO yang tersimpan dan kembali ke daftar PO Purchasing', async () => {
     setup();
     await screen.findByRole('form', { name: 'Edit PO-012' });
     expect(screen.getByLabelText('Tanggal PO')).toHaveProperty('value', '2026-11-23');
     expect(screen.getByRole('heading', { name: 'Supplier' })).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'Penerima' })).toBeTruthy();
-    expect(within(screen.getByRole('region', { name: 'Supplier' })).getByLabelText('PIC / Telp Supplier')).toHaveProperty('value', 'Andi');
+    expect(within(screen.getByRole('region', { name: 'Supplier' })).getByLabelText('PIC / Telp supplier')).toHaveProperty('value', 'Andi');
     expect(within(screen.getByRole('region', { name: 'Penerima' })).getByText('SPK-1')).toBeTruthy();
     expect(within(screen.getByRole('table', { name: 'Daftar barang PO' })).getAllByRole('columnheader').map((el) => el.textContent)).toEqual(['Pilih', 'No.', 'Kode', 'Nama barang', 'Satuan', 'No. SPK', 'Jumlah', 'Harga', 'Diskon', 'Total']);
     expect(within(screen.getByRole('table', { name: 'Daftar barang PO' })).getByText('SPK-1')).toBeTruthy();
-    expect(screen.getByLabelText('PIC / Telp Supplier')).toHaveProperty('value', 'Andi');
+    expect(screen.getByLabelText('PIC / Telp supplier')).toHaveProperty('value', 'Andi');
     expect(screen.getByLabelText('Kode barang baris 1')).toHaveProperty('value', 'A1');
     // Nama, satuan, dan jumlah dari pemetaan hanya teks.
     expect(screen.queryByLabelText('Nama barang baris 1')).toBeNull();
@@ -46,22 +46,22 @@ describe('Edit PO Barang', () => {
     expect(screen.getByLabelText('PPN (%)')).toHaveProperty('value', '12');
     expect(screen.getByLabelText('Jasa')).toHaveProperty('value', '100');
     expect(screen.getByRole('link', { name: 'Batal' }).getAttribute('href')).toBe('/dashboard/purchasing/transaksi/buat-po-barang');
-    expect(screen.getByRole('link', { name: 'Kembali ke PO Barang' }).getAttribute('href')).toBe('/dashboard/purchasing/transaksi/buat-po-barang');
+    expect(screen.getByRole('link', { name: 'Kembali ke PO barang' }).getAttribute('href')).toBe('/dashboard/purchasing/transaksi/buat-po-barang');
   });
 
   it('mengirim perubahan field yang bisa diubah lewat PUT tanpa supplierId atau PO baru', async () => {
     const api = setup();
     await screen.findByRole('form', { name: 'Edit PO-012' });
-    expect(screen.getByLabelText('Data Supplier')).toHaveProperty('readOnly', true);
-    expect(screen.getByLabelText('Data Supplier')).toHaveProperty('value', 'Supplier Lama');
+    expect(screen.getByLabelText('Data supplier')).toHaveProperty('readOnly', true);
+    expect(screen.getByLabelText('Data supplier')).toHaveProperty('value', 'Supplier Lama');
     await pickDate('Tanggal PO', '2026-11-24');
-    change('PIC / Telp Supplier', ' Budi ');
+    change('PIC / Telp supplier', ' Budi ');
     change('Kode barang baris 1', ' B2 ');
     change('Harga satuan baris 1', '2000');
     change('Diskon baris 1', '1000');
     change('PPN (%)', '11,5');
     change('Jasa', '300');
-    fireEvent.click(screen.getByRole('button', { name: 'Simpan Perubahan' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Simpan perubahan' }));
     expect((await screen.findByRole('status')).textContent).toBe('Perubahan PO PO-012 berhasil disimpan.');
     expect(api.calls('PUT /api/v1/purchase-orders/12')[0].body).toEqual({
       tanggalPo: '2026-11-24', picSupplier: 'Budi', persenPpn: 11.5, jasa: 300,
@@ -80,7 +80,7 @@ describe('Edit PO Barang', () => {
     expect(screen.getByLabelText('Subtotal').textContent).toBe('16.000');
     fireEvent.click(screen.getByLabelText('Pilih baris 2'));
     expect(screen.getByLabelText('Subtotal').textContent).toBe('12.000');
-    fireEvent.click(screen.getByRole('button', { name: 'Simpan Perubahan' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Simpan perubahan' }));
     expect((await screen.findByRole('status')).textContent).toBe('Perubahan PO PO-012 berhasil disimpan.');
     expect(api.calls('PUT /api/v1/purchase-orders/12')[0].body).toMatchObject({ barang: [{ lineIndex: 0, kodeBarang: 'A1', namaBarang: 'Triplex', satuan: 'Lembar', jumlah: 12, hargaSatuan: 1000, diskon: 0 }] });
   });
@@ -89,7 +89,7 @@ describe('Edit PO Barang', () => {
     const api = setup();
     await screen.findByRole('form', { name: 'Edit PO-012' });
     fireEvent.click(screen.getByLabelText('Pilih baris 1'));
-    fireEvent.click(screen.getByRole('button', { name: 'Simpan Perubahan' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Simpan perubahan' }));
     expect(screen.getByRole('alert').textContent).toBe('Pilih minimal satu barang untuk PO ini.');
     expect(api.calls('PUT /api/v1/purchase-orders/12')).toHaveLength(0);
   });
@@ -98,11 +98,11 @@ describe('Edit PO Barang', () => {
     const api = setup();
     await screen.findByRole('form', { name: 'Edit PO-012' });
     change('Diskon baris 1', '999999');
-    fireEvent.click(screen.getByRole('button', { name: 'Simpan Perubahan' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Simpan perubahan' }));
     expect(screen.getByRole('alert').textContent).toContain('Diskon tidak boleh melebihi');
     change('Diskon baris 1', '0');
     change('PPN (%)', '101');
-    fireEvent.click(screen.getByRole('button', { name: 'Simpan Perubahan' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Simpan perubahan' }));
     expect(screen.getByRole('alert').textContent).toContain('PPN harus antara');
     expect(api.calls('PUT /api/v1/purchase-orders/12')).toHaveLength(0);
   });
@@ -136,7 +136,7 @@ describe('Edit PO Barang', () => {
       'POST /api/v1/purchase-orders/12/submit': { ...po, status: 'ISSUED', submittedAt: '2026-11-24T00:00:00Z', submittedBy: 1 },
     });
     await screen.findByRole('form', { name: 'Edit PO-012' });
-    fireEvent.click(screen.getByRole('button', { name: 'Simpan Perubahan' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Simpan perubahan' }));
     expect((await screen.findByRole('status')).textContent).toBe('Perubahan PO PO-012 berhasil disimpan.');
     fireEvent.click(screen.getByRole('button', { name: 'Submit PO' }));
     await screen.findByText('Diterbitkan');

@@ -32,7 +32,7 @@ export default function DetailDataBarang() {
   const { page, setPage, pageRows } = useClientPage(rows, keyword, pageSize);
   return (
     <div className="list-card">
-        <PageTitle title="Detail data barang" description={`Daftar barang untuk supplier ${data?.supplierName ?? 'terkait'}.`} back={{ href: backPath, label: 'Kembali ke Data Supplier' }} />
+        <PageTitle title="Detail data barang" description={`Daftar barang untuk supplier ${data?.supplierName ?? 'terkait'}.`} back={{ href: backPath, label: 'Kembali ke Data supplier' }} />
 
       <div className="w-full flex flex-col">
         <ListToolbar

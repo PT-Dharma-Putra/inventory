@@ -103,7 +103,7 @@ export default function KartuStokDetail() {
                             className={showPeriod || activeDateFilters > 0 ? 'border-primary/30 bg-primary-tint text-primary hover:bg-primary-tint' : ''}
                         >
                             <CalendarDays className="w-4 h-4" />
-                            <span>Filter Tanggal</span>
+                            <span>Filter tanggal</span>
                         </Button>
                         <ExportExcellButton iconOnly onClick={() => exportData && filteredKartu && exportKartuExcel(exportData, filteredKartu)} disabled={exportDisabled} />
                         <Button type="button" onClick={handlePrint} disabled={exportDisabled} variant="outline" className="flex items-center gap-2">
@@ -184,7 +184,7 @@ export default function KartuStokDetail() {
                             <tr>
                                 <th rowSpan={2} scope="col" className={cn(TH, 'w-16 align-middle')}>No</th>
                                 <th rowSpan={2} scope="col" className={cn(TH, 'align-middle')}>Tanggal</th>
-                                <th colSpan={2} scope="colgroup" className={cn(TH, 'text-center border-b border-gray-200')}>Informasi Mutasi</th>
+                                <th colSpan={2} scope="colgroup" className={cn(TH, 'text-center border-b border-gray-200')}>Informasi mutasi</th>
                                 <th rowSpan={2} scope="col" className={cn(TH, 'text-right align-middle')}>Masuk</th>
                                 <th rowSpan={2} scope="col" className={cn(TH, 'text-right align-middle')}>Keluar</th>
                                 <th rowSpan={2} scope="col" className={cn(TH, 'text-right align-middle')}>Saldo</th>

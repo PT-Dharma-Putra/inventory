@@ -55,13 +55,13 @@ export default function SupplierBulkModal({
 
   return (
     <Modal
-      title={step === "pilih" ? `Edit Supplier · ${count} Barang` : `Tinjau Pemetaan · ${count} Barang`}
+      title={step === "pilih" ? `Edit supplier · ${count} barang` : `Tinjau pemetaan · ${count} barang`}
       onClose={onClose}
       footer={step === "pilih" ? (
         <>
           <Button type="button" onClick={onClose} disabled={saving} variant="outline">Batal</Button>
           <Button type="button" onClick={() => setStep("tinjau")} disabled={!value.length}>
-            {`Tinjau ${count} Barang`}
+            {`Tinjau ${count} barang`}
           </Button>
         </>
       ) : (
@@ -70,7 +70,7 @@ export default function SupplierBulkModal({
           <Button type="button" onClick={onSave} disabled={saving}>
             {saving
               ? `Menyimpan ${progress?.done ?? 0}/${progress?.total ?? count}...`
-              : `Simpan ${count} Barang`}
+              : `Simpan ${count} barang`}
           </Button>
         </>
       )}

@@ -36,16 +36,16 @@ export default function PreviewBarangKeluarModal({
   const baris = form.baris.filter((b) => b.itemId !== null);
   return (
     <Modal
-      title={`Preview ${requestMode ? "Permintaan Barang" : "Barang Keluar"}`}
+      title={`Preview ${requestMode ? "permintaan barang" : "barang keluar"}`}
       size="xl"
       onClose={() => { if (!saving) onBack(); }}
       footer={
         <>
           <Button type="button" onClick={onBack} disabled={saving} variant="outline">
-            Kembali Edit
+            Kembali edit
           </Button>
           <Button type="button" onClick={onConfirm} disabled={saving || disabled}>
-            {saving ? "Menyimpan..." : cetak ? "Konfirmasi + Cetak" : "Konfirmasi Simpan"}
+            {saving ? "Menyimpan..." : cetak ? "Konfirmasi + Cetak" : "Konfirmasi simpan"}
           </Button>
         </>
       }
@@ -57,10 +57,10 @@ export default function PreviewBarangKeluarModal({
               { label: "Tanggal", value: formatDate(form.tanggal) || "-" },
               { label: "Nama pengambil", value: form.namaPengambil || "-" },
               { label: "Klien", value: (stok ? "Internal" : form.client) || "-" },
-              { label: stok ? "ID Stok / Internal" : "No. SPK", value: (stok ? form.stockId : form.spk) || "-" },
+              { label: stok ? "ID stok / Internal" : "No. SPK", value: (stok ? form.stockId : form.spk) || "-" },
               { label: "Proyek", value: form.namaItem || "-" },
               { label: "Tujuan", value: stok ? "Stok / Internal" : "Tukang / Produksi" },
-              ...(!requestMode && !stok && detailItem ? [{ label: "Detail Item", value: detailItem, full: true }] : []),
+              ...(!requestMode && !stok && detailItem ? [{ label: "Detail item", value: detailItem, full: true }] : []),
             ]} />
             <div className="mt-3 flex items-baseline justify-between border-t border-gray-200 pt-3 text-base font-semibold text-gray-900">
               <span>Total jumlah</span><span className="tabular-nums">{total}</span>

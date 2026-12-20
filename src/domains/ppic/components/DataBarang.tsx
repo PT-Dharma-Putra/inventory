@@ -231,12 +231,12 @@ export default function DataBarangPPIC() {
             <div className="flex flex-wrap items-center justify-end gap-2">
               {canDelete && (
                 <Button type="button" variant="outline" size="sm" className="border-red-200 text-red-600 hover:bg-red-50 hover:text-red-700" onClick={() => { setDetailId(null); void handleHapus(detailItem.id); }}>
-                  Hapus Data
+                  Hapus data
                 </Button>
               )}
               {canUpdate && (
                 <Button type="button" size="sm" onClick={() => { setDetailId(null); handleEdit(detailItem); }}>
-                  Edit Data
+                  Edit data
                 </Button>
               )}
             </div>

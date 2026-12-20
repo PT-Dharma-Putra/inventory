@@ -236,7 +236,7 @@ export function DaftarPengajuanEdit({ riwayatHref }: { riwayatHref?: string }) {
                 aria-label={`Riwayat edit barang keluar ${detail.outbound.id}`}
                 className="mr-auto"
               >
-                Riwayat Edit
+                Riwayat edit
               </Button>
               {canReview(detail) && (
                 <>

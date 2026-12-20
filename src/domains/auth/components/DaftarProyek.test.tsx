@@ -75,7 +75,7 @@ describe('DaftarProyek', () => {
     await screen.findByText('SPK-1');
     fireEvent.click(screen.getByRole('button', { name: 'Selanjutnya' }));
     expect(screen.getByRole('button', { name: '2' }).getAttribute('aria-current')).toBe('page');
-    fireEvent.change(screen.getByRole('textbox', { name: 'Cari di semua kolom Daftar Proyek' }), { target: { value: 'Klien 12' } });
+    fireEvent.change(screen.getByRole('textbox', { name: 'Cari di semua kolom Daftar proyek' }), { target: { value: 'Klien 12' } });
     await waitFor(() => expect(screen.getByRole('button', { name: '1' }).getAttribute('aria-current')).toBe('page'));
     expect(api.calls('GET /api/v1/tracking/spk')).toHaveLength(1);
     expect(api.calls('GET /api/v1/tracking/spk')[0].query.has('search')).toBe(false);
@@ -93,7 +93,7 @@ describe('DaftarProyek', () => {
     render(<DaftarProyekPage />);
     await screen.findByText('SPK-1');
     expect(screen.queryByText('SPK-120')).toBeNull();
-    fireEvent.change(screen.getByRole('textbox', { name: 'Cari di semua kolom Daftar Proyek' }), { target: { value: query } });
+    fireEvent.change(screen.getByRole('textbox', { name: 'Cari di semua kolom Daftar proyek' }), { target: { value: query } });
     expect(await screen.findByText('SPK-120')).not.toBeNull();
     expect(rowCount()).toBe(1);
 

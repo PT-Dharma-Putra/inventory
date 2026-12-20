@@ -15,7 +15,7 @@ vi.mock('next/navigation', () => ({ useRouter: () => ({ push, back: vi.fn() }) }
 vi.mock('@/shared/lib/print-laporan', () => ({ cetakLaporan: cetak.cetakLaporan, tungguGambarCetak: vi.fn() }));
 const basePath = '/dashboard/gudang/transaksi/permintaan-pembelian';
 const existing: PermintaanPembelian = {
-  id: 7, tanggal: '2026-11-09', permintaan: 'Bahan', status: 'Belum Disetujui', statusApi: 'pending', bagian: 'Gudang', nama: 'Fauzi', jabatan: 'Staff', periode: 'November 2026', catatan: 'Penting',
+  id: 7, tanggal: '2026-11-09', permintaan: 'Bahan', status: 'Belum disetujui', statusApi: 'pending', bagian: 'Gudang', nama: 'Fauzi', jabatan: 'Staff', periode: 'November 2026', catatan: 'Penting',
   barang: [{ namaBarang: 'Paku', qty: 5, satuan: 'Kg', kategori: 'Kayu', proyek: 'Hotel', noSpk: 'SPK-1', supplier: 'PT Bahan', tanggal: '2026-11-09', keterangan: 'Segera', deadlineTanggal: '2026-11-20' }],
 };
 const routes = {
@@ -120,7 +120,7 @@ describe('purchase request form', () => {
   it('submits the photo fields in a new request, omitting blank rows', async () => {
     const api = installFakeApi({ ...routes, 'POST /api/v1/approvals': { id: 8 } });
     render(<Form basePath={basePath} />);
-    await pickOption('Bagian / Sub Bagian', 'Gudang');
+    await pickOption('Bagian / Sub bagian', 'Gudang');
     await pickOption('Nama pemohon', 'Fauzi');
     await pickOption('Jabatan', 'Staff');
     await pickDate('Tanggal pengajuan', '2026-11-09');
@@ -143,7 +143,7 @@ describe('purchase request form', () => {
     await waitFor(() => expect(push).toHaveBeenCalledWith(basePath));
   });
 
-  it.each([['PPIC', Form], ['Gudang', GudangForm]] as const)('loads unique client names from Daftar Proyek and supports searching in %s', async (_division, Component) => {
+  it.each([['PPIC', Form], ['Gudang', GudangForm]] as const)('loads unique client names from Daftar proyek and supports searching in %s', async (_division, Component) => {
     const api = installFakeApi({ ...routes, 'GET /api/v1/tracking/spk': [
       { noSpk: 'SPK-1', client: 'PT MAJU JAYA', projectName: 'Hotel' },
       { noSpk: 'SPK-2', client: ' PT MAJU JAYA ', projectName: 'Hotel Lain' },
@@ -180,7 +180,7 @@ describe('purchase request form', () => {
     expect(api.calls('PUT /api/v1/approvals/7')[0].body).toMatchObject({ payload: { items: [{ noSpk: 'SPK-1' }] } });
   });
 
-  it('preserves a saved project no longer present in Daftar Proyek', async () => {
+  it('preserves a saved project no longer present in Daftar proyek', async () => {
     const api = installFakeApi({ ...routes, 'PUT /api/v1/approvals/7': null });
     render(<Form permintaan={{ ...existing, barang: [{ ...existing.barang[0], proyek: 'Proyek lama' }] }} basePath={basePath} editing />);
     expect((screen.getByRole('combobox', { name: 'Proyek baris 1' }) as HTMLInputElement).value).toBe('Proyek lama');
@@ -205,7 +205,7 @@ describe('purchase request form', () => {
     expect(body.payload.items[1]).toMatchObject({ proyek: 'Hotel', noSpk: 'SPK-1' });
   });
 
-  it('shows an empty state when Daftar Proyek has no usable names', async () => {
+  it('shows an empty state when Daftar proyek has no usable names', async () => {
     installFakeApi({ ...routes, 'GET /api/v1/tracking/spk': [{ noSpk: 'SPK-1', client: '', projectName: 'Hotel' }] });
     render(<Form basePath={basePath} />);
     fireEvent.click(screen.getByRole('combobox', { name: 'Proyek baris 1' }));
@@ -222,7 +222,7 @@ describe('purchase request form', () => {
   it('preserves existing requester values outside the dummy choices during editing', async () => {
     const api = installFakeApi({ ...routes, 'PUT /api/v1/approvals/7': null });
     render(<Form permintaan={{ ...existing, bagian: 'Maintenance', nama: 'Rina', jabatan: 'Teknisi' }} basePath={basePath} editing />);
-    for (const [name, value] of [['Bagian / Sub Bagian', 'Maintenance'], ['Nama pemohon', 'Rina'], ['Jabatan', 'Teknisi']]) {
+    for (const [name, value] of [['Bagian / Sub bagian', 'Maintenance'], ['Nama pemohon', 'Rina'], ['Jabatan', 'Teknisi']]) {
       expect(screen.getByRole('combobox', { name }).textContent).toContain(value);
     }
     await kirim('simpan');
@@ -312,7 +312,7 @@ describe('purchase request form', () => {
   });
 
   const fillHeader = async () => {
-    await pickOption('Bagian / Sub Bagian', 'Gudang');
+    await pickOption('Bagian / Sub bagian', 'Gudang');
     await pickOption('Nama pemohon', 'Fauzi');
     await pickOption('Jabatan', 'Staff');
     await pickDate('Tanggal pengajuan', '2026-11-09');
@@ -424,7 +424,7 @@ describe('purchase request form', () => {
     const master = { id: 31, code: 'TRP001', externalCode: null, name: 'Triplex 2 mm', stock: 2, minimumStock: 10, unit: 'lembar', category: 'Lembaran', price: 1000, locationId: null, locationCode: null, supplierId: 4, supplierName: 'PT Kayu' };
     const api = installFakeApi({ ...routes, 'GET /api/v1/items': paged([master]), 'POST /api/v1/approvals': { id: 9 } });
     render(<Form basePath={basePath} />);
-    fireEvent.click(await screen.findByRole('button', { name: /Rekomendasi Restock/ }));
+    fireEvent.click(await screen.findByRole('button', { name: /Rekomendasi restock/ }));
     expect(await screen.findByText('1 barang di bawah stok minimum')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Tambah Triplex 2 mm ke permintaan' }));
 
@@ -570,7 +570,7 @@ describe('tanda tangan permintaan Gudang', () => {
     await screen.findByRole('combobox', { name: 'Proyek baris 1' });
     // Form baru belum punya pemohon, jadi caption-nya Kepala Gudang; form lama menampilkan pemohonnya.
     expect(screen.getByText('Dibuat').textContent).toContain(mode === 'baru' ? 'Kepala Gudang' : 'Fauzi');
-    expect(screen.getByText('Disetujui Oleh').textContent).toContain('PPIC');
+    expect(screen.getByText('Disetujui oleh').textContent).toContain('PPIC');
     expect(screen.queryByText('Bag. Purchasing', { selector: 'p' })).toBeNull();
   });
 
@@ -578,6 +578,6 @@ describe('tanda tangan permintaan Gudang', () => {
     installFakeApi(routes);
     render(<Form permintaan={{ ...existing, bagian: 'Produksi' }} editing />);
     await screen.findByRole('combobox', { name: 'Proyek baris 1' });
-    expect(screen.getByText('Disetujui Oleh').textContent).toContain('Bag. Purchasing');
+    expect(screen.getByText('Disetujui oleh').textContent).toContain('Bag. Purchasing');
   });
 });

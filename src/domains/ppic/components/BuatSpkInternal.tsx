@@ -94,11 +94,11 @@ export default function BuatSpkInternalPPIC() {
     e.preventDefault();
     const { tanggalTerbit, tujuanProduksi, spkKlienInduk, penanggungJawab, targetSelesai } = form;
     if (!tanggalTerbit || !tujuanProduksi || !spkKlienInduk || !penanggungJawab || !targetSelesai) {
-      setFormError('Tanggal Terbit, Target Selesai, Tujuan Produksi, SPK Klien Induk, dan Penanggung Jawab wajib diisi.');
+      setFormError('Tanggal terbit, Target selesai, Tujuan Produksi, SPK klien induk, dan Penanggung jawab wajib diisi.');
       return;
     }
     if (targetSelesai < tanggalTerbit) {
-      setFormError('Target Selesai tidak boleh sebelum Tanggal Terbit.');
+      setFormError('Target selesai tidak boleh sebelum Tanggal terbit.');
       return;
     }
     const filled = rows.filter((row) => row.itemId !== undefined || [row.totalQty, row.alokasiSpkKlien, row.alokasiStokBebas].some((v) => v.trim() !== ''));
@@ -137,38 +137,38 @@ export default function BuatSpkInternalPPIC() {
       markSaved();
       router.replace(spk_internal_path);
     } catch (err) {
-      setFormError(err instanceof ApiError ? err.message : 'Gagal menyimpan SPK Internal.');
+      setFormError(err instanceof ApiError ? err.message : 'Gagal menyimpan SPK internal.');
       setLines(null);
       setSaving(false);
     }
   };
 
-  if (!canCreate) return <NoPermission action="membuat SPK Internal" />;
+  if (!canCreate) return <NoPermission action="membuat SPK internal" />;
 
   const pesan = formError || itemError;
   return (
     <div className="pb-10">
-      <PageTitle title="Buat SPK internal" back={{ href: spk_internal_path, label: 'Kembali ke SPK Internal & Mutasi Stok' }} />
+      <PageTitle title="Buat SPK internal" back={{ href: spk_internal_path, label: 'Kembali ke SPK internal & Mutasi stok' }} />
 
       <form noValidate onSubmit={handlePeriksa} className="bg-white">
         <fieldset disabled={saving} className="min-w-0 border-0 p-0 m-0">
-          <p className="mb-4 text-sm text-gray-500">No. SPK Internal dibuat otomatis saat disimpan.</p>
+          <p className="mb-4 text-sm text-gray-500">No. SPK internal dibuat otomatis saat disimpan.</p>
           <div className={FIELD_GRID}>
             <div>
               <p className={LABEL}>Penanggung jawab</p>
-              <SelectField aria-label="Penanggung Jawab" value={form.penanggungJawab} onValueChange={(v) => setField('penanggungJawab', v)} placeholder="Pilih Penanggung Jawab" options={opsi((picList ?? []).map((p) => p.nama))} className="w-full" />
+              <SelectField aria-label="Penanggung jawab" value={form.penanggungJawab} onValueChange={(v) => setField('penanggungJawab', v)} placeholder="Pilih penanggung jawab" options={opsi((picList ?? []).map((p) => p.nama))} className="w-full" />
             </div>
             <div>
               <label htmlFor="spk-internal-terbit" className={LABEL}>Tanggal terbit</label>
-              <DatePicker id="spk-internal-terbit" aria-label="Tanggal Terbit" value={form.tanggalTerbit} onChange={(v) => setField('tanggalTerbit', v)} className="h-10 w-full" />
+              <DatePicker id="spk-internal-terbit" aria-label="Tanggal terbit" value={form.tanggalTerbit} onChange={(v) => setField('tanggalTerbit', v)} className="h-10 w-full" />
             </div>
             <div>
               <label htmlFor="spk-internal-target" className={LABEL}>Target selesai</label>
-              <DatePicker id="spk-internal-target" aria-label="Target Selesai" value={form.targetSelesai} min={form.tanggalTerbit || undefined} onChange={(v) => setField('targetSelesai', v)} className="h-10 w-full" />
+              <DatePicker id="spk-internal-target" aria-label="Target selesai" value={form.targetSelesai} min={form.tanggalTerbit || undefined} onChange={(v) => setField('targetSelesai', v)} className="h-10 w-full" />
             </div>
             <div>
-              <p className={LABEL}>Tujuan produksi</p>
-              <SelectField aria-label="Tujuan Produksi" value={form.tujuanProduksi} onValueChange={(v) => setField('tujuanProduksi', v)} placeholder="Pilih Tujuan Produksi" options={opsi(TUJUAN_PRODUKSI)} className="w-full" />
+              <p className={LABEL}>Tujuan Produksi</p>
+              <SelectField aria-label="Tujuan Produksi" value={form.tujuanProduksi} onValueChange={(v) => setField('tujuanProduksi', v)} placeholder="Pilih tujuan Produksi" options={opsi(TUJUAN_PRODUKSI)} className="w-full" />
             </div>
             <div>
               <p className={LABEL}>SPK klien induk</p>
@@ -177,8 +177,8 @@ export default function BuatSpkInternalPPIC() {
                 onChange={(v) => setField('spkKlienInduk', v)}
                 onSearch={spkKlien.onSearch}
                 options={spkKlien.options.map((t) => ({ value: t.noSpk, label: t.noSpk }))}
-                placeholder="Pilih SPK Klien Induk"
-                aria-label="SPK Klien Induk"
+                placeholder="Pilih SPK klien induk"
+                aria-label="SPK klien induk"
                 className={INPUT}
               />
             </div>
@@ -248,7 +248,7 @@ export default function BuatSpkInternalPPIC() {
                 {rows.length === 0 && (
                   <tr>
                     <td colSpan={7} className={`${LINE_TD} px-6 py-8 text-center text-gray-400 italic`}>
-                      Belum ada barang. Klik Tambah Baris untuk menambah.
+                      Belum ada barang. Klik tambah baris untuk menambah.
                     </td>
                   </tr>
                 )}
@@ -258,7 +258,7 @@ export default function BuatSpkInternalPPIC() {
 
           <Button type="button" variant="ghost" onClick={tambahBaris} className="mt-2 gap-1.5 text-primary hover:text-primary/90">
             <Plus className="w-4 h-4" />
-            Tambah Baris
+            Tambah baris
           </Button>
 
           <div className="mt-6 max-w-4xl">
@@ -294,7 +294,7 @@ export default function BuatSpkInternalPPIC() {
                 { label: 'Penanggung jawab', value: form.penanggungJawab || '-' },
                 { label: 'Tanggal terbit', value: formatDate(form.tanggalTerbit) || '-' },
                 { label: 'Target selesai', value: formatDate(form.targetSelesai) || '-' },
-                { label: 'Tujuan produksi', value: form.tujuanProduksi || '-' },
+                { label: 'Tujuan Produksi', value: form.tujuanProduksi || '-' },
                 { label: 'SPK klien induk', value: form.spkKlienInduk || '-' },
                 { label: 'Catatan', value: form.catatan.trim() || '-', full: true },
               ]} />

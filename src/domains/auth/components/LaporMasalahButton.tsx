@@ -24,12 +24,12 @@ export default function LaporMasalahButton({ onNavigate }: { onNavigate?: () => 
       <Link
         href={LAPORAN_SAYA_HREF}
         onClick={onNavigate}
-        className={`flex w-full items-center gap-3 rounded-lg px-4 py-3 transition-colors hover:bg-amber-50 hover:text-amber-700 ${
-          active ? "bg-amber-50 text-amber-700" : "text-gray-600"
+        className={`flex h-9 w-full items-center gap-3 rounded-lg px-3 text-sm transition-colors ${
+          active ? "bg-primary-tint font-semibold text-primary" : "font-medium text-gray-700 hover:bg-gray-200/60"
         }`}
       >
-        <MessageSquareWarning className="h-5 w-5" />
-        <span className="font-medium">Laporkan Masalah</span>
+        <MessageSquareWarning className="h-5 w-5 shrink-0" />
+        <span className="truncate">Laporkan masalah</span>
       </Link>
     </div>
   );

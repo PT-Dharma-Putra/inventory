@@ -100,7 +100,7 @@ export default function DaftarProyekPage() {
         searchValue={searchTerm}
         onSearchChange={setSearchTerm}
         placeholder="Cari di semua kolom"
-        searchLabel="Cari di semua kolom Daftar Proyek"
+        searchLabel="Cari di semua kolom Daftar proyek"
       />
 
       <div className="overflow-x-auto">

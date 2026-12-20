@@ -6,7 +6,7 @@ import { getTrackingSpk } from '@/domains/ppic/api';
 
 // Informasi sumber data realisasi
 export const SUMBER_DATA_NOTICE =
-  'Data realisasi dihitung dari transaksi Barang Keluar (jumlah x harga barang saat ini). Anggaran, sisa, dan status akan tersedia setelah data dokubah PPIC digunakan.';
+  'Data realisasi dihitung dari transaksi Barang keluar (jumlah x harga barang saat ini). Anggaran, sisa, dan status akan tersedia setelah data dokubah PPIC digunakan.';
 
 export const realisasiSpkPath =
   '/dashboard/keuangan/laporan/realisasi-spk';

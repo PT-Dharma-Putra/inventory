@@ -165,7 +165,7 @@ export function RincianSpkDetail({ noSpk, mode, backHref }: {
                 ['Klien', rincian.client],
                 ['Anggaran', rincian.anggaran === null ? '-' : formatRupiah(rincian.anggaran)],
                 ['Realisasi', formatRupiah(rincian.totalBiaya)],
-                ['Sisa Anggaran', sisa === null ? '-' : <span key="s" className={sisa < 0 ? 'text-red-600' : ''}>{formatRupiah(sisa)}</span>],
+                ['Sisa anggaran', sisa === null ? '-' : <span key="s" className={sisa < 0 ? 'text-red-600' : ''}>{formatRupiah(sisa)}</span>],
                 ['Status', status === null ? '-' : <span key="st" className={status === 'Rugi' ? 'text-red-600' : 'text-green-700'}>{status}</span>],
             ]
             : [
@@ -190,14 +190,14 @@ export function RincianSpkDetail({ noSpk, mode, backHref }: {
             <div className="list-card">
                 <div className="px-4 py-3 border-b border-gray-100 flex flex-col lg:flex-row lg:items-end justify-between gap-4">
                     <div className="w-full lg:w-96">
-                        <label className="block text-xs text-gray-600 mb-1">Pilih Item Barang</label>
+                        <label className="block text-xs text-gray-600 mb-1">Pilih item barang</label>
                         <SearchableSelect
                             value={itemDipilih}
                             onChange={(v) => setItemDipilih(v || SEMUA)}
                             options={opsiItem}
                             placeholder="Semua item"
                             emptyText="Item tidak ditemukan"
-                            aria-label="Pilih Item Barang"
+                            aria-label="Pilih item barang"
                             className={selectClass}
                         />
                     </div>

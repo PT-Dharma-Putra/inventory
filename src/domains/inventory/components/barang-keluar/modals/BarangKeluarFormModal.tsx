@@ -50,7 +50,7 @@ function WaktuSekarang() {
   }, []);
   return (
     <div className="text-xs">
-      Waktu Sekarang
+      Waktu sekarang
       <span className="font-mono font-semibold text-gray-800 ml-1 ">{waktu}</span>
     </div>
   );
@@ -115,7 +115,7 @@ function PilihNamaItemSpk({
         value={value}
         onChange={onChange}
         options={options}
-        placeholder="Pilih Item"
+        placeholder="Pilih item"
         emptyText={emptyText}
         aria-label="Proyek"
         className={className}
@@ -136,7 +136,7 @@ function TambahBody({ f, itemSearch, onBack, requestMode = false }: TambahProps)
 
   return (
     <Kerangka
-      title={`Form ${requestMode ? "Permintaan Barang" : "Barang Keluar"} ${modeKeluar === "stok" ? "Stok / Internal" : "SPK"}`}
+      title={`Form ${requestMode ? "permintaan barang" : "barang keluar"} ${modeKeluar === "stok" ? "Stok / Internal" : "SPK"}`}
       onSubmit={f.bukaPreview}
       onClose={f.close}
       dirtyValue={f.form}
@@ -153,15 +153,15 @@ function TambahBody({ f, itemSearch, onBack, requestMode = false }: TambahProps)
             </div>
 
             <p className="text-sm text-gray-500">
-              <span className="font-medium">No. Transaksi</span>{" "}
+              <span className="font-medium">No. transaksi</span>{" "}
             </p>
           </div>
 
-          {/* Nama Pengambil, Client, SPK, Tanggal dalam satu baris lebar; Nama Item di baris penuh di bawahnya (bergantung pada SPK). */}
+          {/* Nama pengambil, Client, SPK, Tanggal dalam satu baris lebar; Nama item di baris penuh di bawahnya (bergantung pada SPK). */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-4">
             <div className="min-w-0">
               <label htmlFor="form-bk-pengambil" className={labelClass}>
-                Nama Pengambil
+                Nama pengambil
               </label>
               <input
                 id="form-bk-pengambil"
@@ -182,7 +182,7 @@ function TambahBody({ f, itemSearch, onBack, requestMode = false }: TambahProps)
             {modeKeluar === "stok" ? (
               <div className="min-w-0">
                 <label htmlFor="form-bk-stock-id" className={labelClass}>
-                  ID Stok / Internal
+                  ID stok / Internal
                 </label>
                 <input
                   id="form-bk-stock-id"
@@ -328,7 +328,7 @@ function EditBody({ edit, itemSearch }: EditProps) {
 
   return (
     <Kerangka
-      title="Edit Barang Keluar"
+      title="Edit barang keluar"
       onSubmit={edit.submit}
       onClose={edit.close}
       dirtyValue={editForm}
@@ -336,7 +336,7 @@ function EditBody({ edit, itemSearch }: EditProps) {
       atas={
         <>
           <p className="text-sm text-gray-500 mb-6">
-            No. Transaksi{" "}
+            No. transaksi{" "}
             <span className="font-semibold text-gray-800">
               {editTarget.trx.id}
             </span>{" "}
@@ -346,7 +346,7 @@ function EditBody({ edit, itemSearch }: EditProps) {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <div>
               <label htmlFor="edit-bk-pengambil" className={labelClass}>
-                Nama Pengambil
+                Nama pengambil
               </label>
               <input
                 id="edit-bk-pengambil"
@@ -381,7 +381,7 @@ function EditBody({ edit, itemSearch }: EditProps) {
               {editTarget.trx.recipientType === "INTERNAL" ? (
                 <>
                   <label htmlFor="edit-bk-internal-id" className={labelClass}>
-                    ID Stok / Internal
+                    ID stok / Internal
                   </label>
                   <input
                     id="edit-bk-internal-id"
@@ -499,7 +499,7 @@ function EditBody({ edit, itemSearch }: EditProps) {
                   </div>
                   <div>
                     <label htmlFor={`edit-bk-jumlah-${index}`} className={labelClass}>
-                      {utama ? "Jumlah" : `Jumlah Barang ${index + 1}`}
+                      {utama ? "Jumlah" : `Jumlah barang ${index + 1}`}
                     </label>
                     <JumlahPengambilanInput
                       id={`edit-bk-jumlah-${index}`}

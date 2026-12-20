@@ -71,12 +71,12 @@ describe('Kartu Stok detail filters', () => {
     await screen.findByText('OUT-1');
     expect(screen.getByText('PRIOR')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Filter' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Filter Tanggal' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Filter tanggal' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Filter' }));
     expect(screen.getByLabelText('Proyek / barang')).toBeTruthy();
     expect(screen.getByLabelText('Penggunaan')).toBeTruthy();
     expect(screen.queryByLabelText('Dari tanggal')).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Filter Tanggal' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Filter tanggal' }));
     expect((screen.getByLabelText('Dari tanggal') as HTMLInputElement).value).toBe('');
     expect((screen.getByLabelText('Sampai tanggal') as HTMLInputElement).value).toBe('');
     expect(screen.getByText('Semua tanggal')).toBeTruthy();
@@ -102,7 +102,7 @@ describe('Kartu Stok detail filters', () => {
   it('preserves transaction balances across hidden movements and totals only matching rows', async () => {
     setup();
     await openFilters();
-    fireEvent.click(screen.getByRole('button', { name: 'Filter Tanggal' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Filter tanggal' }));
     await change('Dari tanggal', monthStart);
     await change('Sampai tanggal', today);
     await change('Proyek / barang', 'Kursi');
@@ -132,7 +132,7 @@ describe('Kartu Stok detail filters', () => {
   it('combines both panels, retains their values when closed, and resets each independently', async () => {
     setup();
     await openFilters();
-    fireEvent.click(screen.getByRole('button', { name: 'Filter Tanggal' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Filter tanggal' }));
     await change('Dari tanggal', today);
     await change('Sampai tanggal', today);
     await change('Proyek / barang', 'Kursi');
@@ -143,10 +143,10 @@ describe('Kartu Stok detail filters', () => {
     expect(screen.queryByText('OUT-2')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Filter (2)' }));
     expect((screen.getByLabelText('Penggunaan') as HTMLInputElement).value).toBe('Tiga');
-    fireEvent.click(screen.getByRole('button', { name: 'Filter Tanggal' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Filter tanggal' }));
     expect(screen.queryByLabelText('Dari tanggal')).toBeNull();
     expect(screen.queryByText('OUT-2')).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Filter Tanggal' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Filter tanggal' }));
     expect((screen.getByLabelText('Dari tanggal') as HTMLInputElement).value).toBe(today);
 
     fireEvent.click(screen.getByRole('button', { name: 'Reset filter' }));
@@ -174,7 +174,7 @@ describe('Kartu Stok detail filters', () => {
   it('exports the matching transactions with their actual balances and period opening balance', async () => {
     setup();
     await openFilters();
-    fireEvent.click(screen.getByRole('button', { name: 'Filter Tanggal' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Filter tanggal' }));
     await change('Dari tanggal', monthStart);
     await change('Sampai tanggal', today);
     await change('Proyek / barang', 'Kursi');
@@ -192,7 +192,7 @@ describe('Kartu Stok detail filters', () => {
   it('still applies text filters when a date range is reversed', async () => {
     setup();
     await openFilters();
-    fireEvent.click(screen.getByRole('button', { name: 'Filter Tanggal' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Filter tanggal' }));
     await change('Sampai tanggal', today);
     await change('Dari tanggal', `${Number(today.slice(0, 4)) + 1}-01-01`);
     await change('Proyek / barang', 'Lemari');
@@ -207,7 +207,7 @@ describe('Kartu Stok detail filters', () => {
   ])('supports an open-ended period using only %s without changing the Filter count', async (label, date, visible, hidden, opening) => {
     setup();
     await screen.findByText('OUT-1');
-    fireEvent.click(screen.getByRole('button', { name: 'Filter Tanggal' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Filter tanggal' }));
     await change(label, date);
     expect(screen.getByText(visible)).toBeTruthy();
     expect(screen.queryByText(hidden)).toBeNull();

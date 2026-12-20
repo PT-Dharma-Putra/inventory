@@ -218,12 +218,12 @@ export default function DataBarangGudang() {
             <div className="flex flex-wrap items-center justify-end gap-2">
               {detailItem.code && (
                 <Button type="button" variant="outline" size="sm" className="inline-flex items-center gap-1.5" onClick={() => { setDetailId(null); setQrItems([detailItem]); }}>
-                  <QrCode className="h-3.5 w-3.5" /> Cetak Label QR
+                  <QrCode className="h-3.5 w-3.5" /> Cetak label QR
                 </Button>
               )}
               {canAssign && (
                 <Button type="button" size="sm" onClick={() => { setDetailId(null); openAssignModal(detailItem); }}>
-                  {detailItem.locationId === null ? 'Tambah Lokasi' : 'Edit Lokasi'}
+                  {detailItem.locationId === null ? 'Tambah lokasi' : 'Edit lokasi'}
                 </Button>
               )}
             </div>

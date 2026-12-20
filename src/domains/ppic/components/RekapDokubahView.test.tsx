@@ -39,7 +39,7 @@ describe('RekapDokubahView selection', () => {
     fireEvent.click(screen.getByLabelText('Centang SPK-1'));
     expect(screen.getByRole('status').textContent).toContain('1 baris dipilih');
 
-    fireEvent.change(screen.getByLabelText('Cari Data'), { target: { value: 'SPK-2' } });
+    fireEvent.change(screen.getByLabelText('Cari data'), { target: { value: 'SPK-2' } });
     await waitFor(() => expect(api.calls('GET /api/v1/dokubah').at(-1)!.query.get('search')).toBe('SPK-2'));
 
     expect((screen.getByLabelText('Centang SPK-1') as HTMLInputElement).checked).toBe(true);

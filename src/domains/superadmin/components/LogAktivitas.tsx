@@ -37,20 +37,20 @@ const TABLES: Record<string, string> = {
   items: "Barang",
   locations: "Lokasi",
   suppliers: "Supplier",
-  item_supplier_prices: "Harga Supplier",
-  inbound_transactions: "Barang Masuk",
-  inbound_returns: "Retur Barang Masuk",
-  outbound_transactions: "Barang Keluar",
-  stock_opnames: "Stock Opname",
-  material_requests: "Permintaan Barang",
+  item_supplier_prices: "Harga supplier",
+  inbound_transactions: "Barang masuk",
+  inbound_returns: "Retur barang masuk",
+  outbound_transactions: "Barang keluar",
+  stock_opnames: "Stock opname",
+  material_requests: "Permintaan barang",
   approval_requests: "Persetujuan",
   dokubah: "Dokubah",
-  dokubah_checklists: "Checklist Dokubah",
-  spk_internal: "SPK Internal",
-  spk_internal_lines: "Baris SPK Internal",
-  penawaran_harga: "Penawaran Harga",
-  purchase_mappings: "Mapping Pembelian",
-  purchase_orders: "Purchase Order",
+  dokubah_checklists: "Checklist dokubah",
+  spk_internal: "SPK internal",
+  spk_internal_lines: "Baris SPK internal",
+  penawaran_harga: "Penawaran harga",
+  purchase_mappings: "Mapping pembelian",
+  purchase_orders: "Purchase order",
 };
 
 const FIELDS: Record<string, string> = {
@@ -189,7 +189,7 @@ export default function LogAktivitas() {
           <SelectField aria-label="Aksi" value={action} onValueChange={(v) => setAction(v as typeof action)} className="min-w-32 h-9 bg-white" options={[{ value: "", label: "Semua aksi" }, ...Object.entries(ACTIONS).map(([value, a]) => ({ value, label: a.label }))]} />
         </label>
         <label className={label}>
-          ID Data
+          ID data
           <input
             inputMode="numeric"
             placeholder="mis. 42"

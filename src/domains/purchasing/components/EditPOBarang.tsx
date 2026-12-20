@@ -38,7 +38,7 @@ export default function EditPOBarang() {
   const { data: po, loading, error } = useApiData(() => allowed ? getPurchaseOrder(id) : Promise.resolve(null), `edit-po|${id}|${allowed}`, 'Gagal memuat PO untuk diedit.');
   return (
     <div className="pb-10">
-      <PageTitle title="Edit PO barang" back={{ href: po_barang_path, label: 'Kembali ke PO Barang' }} />
+      <PageTitle title="Edit PO barang" back={{ href: po_barang_path, label: 'Kembali ke PO barang' }} />
       {!allowed ? <p role="alert">Anda tidak memiliki izin untuk mengedit PO.</p>
         : loading ? <p role="status">Memuat data PO...</p>
         : error || !po ? <p role="alert" className="text-red-600">{error || 'PO tidak ditemukan.'}</p>
@@ -153,10 +153,10 @@ function FormEditPO({ po }: { po: PurchaseOrder }) {
         </div>
         <PurchaseOrderParties
           supplier={supplier}
-          supplierControl={<input type="text" readOnly aria-label="Data Supplier" value={supplier.name} className={`${cellInputClass} cursor-default`} />}
+          supplierControl={<input type="text" readOnly aria-label="Data supplier" value={supplier.name} className={`${cellInputClass} cursor-default`} />}
           pic={pic}
           onPicChange={setPic}
-          picLabel="PIC / Telp Supplier"
+          picLabel="PIC / Telp supplier"
           projectLabel="No. SPK"
           project={noSpk || '-'}
         />
@@ -194,7 +194,7 @@ function FormEditPO({ po }: { po: PurchaseOrder }) {
         {error && <p role="alert" className={FORM_ERROR}>{error}</p>}
         <div className={FORM_FOOTER}>
           <Link href={po_barang_path} aria-disabled={saving} onClick={(event) => { if (saving) event.preventDefault(); }} className={buttonVariants({ variant: 'outline' })}>Batal</Link>
-          <Button type="submit" disabled={saving}>{saving ? 'Menyimpan...' : 'Simpan Perubahan'}</Button>
+          <Button type="submit" disabled={saving}>{saving ? 'Menyimpan...' : 'Simpan perubahan'}</Button>
         </div>
       </fieldset>
     </form>

@@ -58,7 +58,7 @@ export default function RincianTrxSheet({
     <DetailSheet
       open
       onOpenChange={(open) => { if (!open) onClose(); }}
-      title="Rincian Barang Keluar"
+      title="Rincian barang keluar"
       subtitle={trx.noTransaksi ?? trx.id}
       position={position}
       onPrev={onPrev}
@@ -80,10 +80,10 @@ export default function RincianTrxSheet({
         <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-3 mb-6 text-sm">
           {(
             [
-              ["No. Transaksi", trx.noTransaksi ?? trx.id],
+              ["No. transaksi", trx.noTransaksi ?? trx.id],
               ["Tanggal", formatDate(trx.date)],
               ["Klien", trx.clientName],
-              [trx.recipientType === "INTERNAL" ? "ID Stok / Internal" : "SPK", trx.spk],
+              [trx.recipientType === "INTERNAL" ? "ID stok / Internal" : "SPK", trx.spk],
               ["Proyek", trx.itemName],
               ["Pengambil", trx.lines[0]?.pic ?? "-"],
               ["Dicatat", formatDateTime(trx.createdAt)],
@@ -97,7 +97,7 @@ export default function RincianTrxSheet({
         </dl>
 
         <dl className="mb-6 text-sm">
-          <dt className="text-gray-500">Detail Item</dt>
+          <dt className="text-gray-500">Detail item</dt>
           <dd className="font-semibold text-gray-900 whitespace-pre-wrap break-words">{detailItemTampil(trx) || "-"}</dd>
         </dl>
 

@@ -56,7 +56,7 @@ export default function EstimasiPenawaranBiayaPPIC() {
 
 function PageHeader() {
   return (
-    <PageTitle title="Estimasi penawaran harga" back={{ href: penawaranBasePath(usePathname()), label: 'Kembali ke Estimasi Penawaran Harga' }} />
+    <PageTitle title="Estimasi penawaran harga" back={{ href: penawaranBasePath(usePathname()), label: 'Kembali ke Estimasi penawaran harga' }} />
   );
 }
 
@@ -270,7 +270,7 @@ function FormEstimasi({ detail }: { detail: PenawaranDetail }) {
           </table>
         </div>
 
-        <p className="mt-4 text-right text-sm font-bold text-gray-900">Grand Total: Rp. {formatAngka(grandTotal)}</p>
+        <p className="mt-4 text-right text-sm font-bold text-gray-900">Grand total: Rp. {formatAngka(grandTotal)}</p>
 
         {formError && <p role="alert" className={`mt-4 ${FORM_ERROR}`}>{formError}</p>}
         {notice && <p role="status" className="mt-4 p-3 bg-green-50 text-green-700 text-sm rounded-lg">{notice}</p>}

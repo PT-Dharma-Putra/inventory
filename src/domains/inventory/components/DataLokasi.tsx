@@ -437,7 +437,7 @@ export function DataLokasi() {
           <form onSubmit={(e) => { e.preventDefault(); void handleSimpan(); }} noValidate>
           <fieldset disabled={saving} className="min-w-0 border-0 p-0 m-0">
           <div className="mb-4">
-            <label htmlFor="lokasi-kode" className={LABEL}>Kode Lokasi</label>
+            <label htmlFor="lokasi-kode" className={LABEL}>Kode lokasi</label>
             <input
               id="lokasi-kode"
               type="text"

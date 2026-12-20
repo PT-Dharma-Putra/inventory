@@ -97,17 +97,17 @@ describe('SearchableSelect', () => {
 
 describe('SearchableSelect berkelompok', () => {
   const groupedOptions = [
-    { value: '1', label: 'PT Kayu', group: 'Supplier Lainnya' },
-    { value: '2', label: 'PT Besi', group: 'Supplier Material' },
+    { value: '1', label: 'PT Kayu', group: 'Supplier lainnya' },
+    { value: '2', label: 'PT Besi', group: 'Supplier material' },
   ];
-  const groups = [{ label: 'Supplier Material', emptyText: 'Belum dipetakan' }, { label: 'Supplier Lainnya' }];
+  const groups = [{ label: 'Supplier material', emptyText: 'Belum dipetakan' }, { label: 'Supplier lainnya' }];
 
   it('mengurutkan pilihan menurut kelompok dan melewati judul kelompok saat navigasi keyboard', () => {
     const onChange = vi.fn();
     render(<SearchableSelect value="" onChange={onChange} options={groupedOptions} groups={groups} placeholder="Pilih" aria-label="Supplier" />);
     const input = buka('Supplier');
     expect(screen.getAllByRole('option').map((o) => o.textContent)).toEqual(['PT Besi', 'PT Kayu']);
-    expect(within(screen.getByRole('group', { name: 'Supplier Material' })).getByRole('option').textContent).toBe('PT Besi');
+    expect(within(screen.getByRole('group', { name: 'Supplier material' })).getByRole('option').textContent).toBe('PT Besi');
     fireEvent.keyDown(input, { key: 'ArrowDown' });
     fireEvent.keyDown(input, { key: 'Enter' });
     expect(onChange).toHaveBeenCalledWith('1');
@@ -127,7 +127,7 @@ describe('SearchableSelect berkelompok', () => {
     render(<SearchableSelect value="" onChange={vi.fn()} options={groupedOptions.slice(0, 1)} groups={groups} placeholder="Pilih" aria-label="Supplier" />);
     buka('Supplier');
     expect(screen.getByText('Belum dipetakan')).toBeTruthy();
-    expect(screen.getByRole('group', { name: 'Supplier Lainnya' }).parentElement?.className).toContain('border-t');
+    expect(screen.getByRole('group', { name: 'Supplier lainnya' }).parentElement?.className).toContain('border-t');
     expect(screen.getAllByRole('option')).toHaveLength(1);
   });
 });

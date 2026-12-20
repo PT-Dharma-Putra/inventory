@@ -39,17 +39,17 @@ export default function PanelScan({
   <div className="flex flex-wrap items-center gap-2">
     {!manualOnly && <Button type="button" onClick={bukaScan} disabled={!pengambilOk}>
       <ScanLine className="w-4 h-4" strokeWidth={2.5} />
-      <span>Scan Barang</span>
+      <span>Scan barang</span>
     </Button>}
     <Button type="button" onClick={onTambahManual} variant="outline" className="flex items-center justify-center gap-2">
       <Plus className="w-4 h-4" strokeWidth={2.5} />
-      <span>Input Manual</span>
+      <span>Input manual</span>
     </Button>
     {ringkasan && <p className="ml-auto text-sm text-gray-700 font-medium">{ringkasan}</p>}
   </div>
   {!pengambilOk && (
     <p className="mt-2 text-xs text-gray-500">
-      Isi Nama Pengambil dulu
+      Isi nama pengambil dulu
     </p>
   )}
   {!manualOnly && pendingScans > 0 && (

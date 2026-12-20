@@ -78,7 +78,7 @@ export default function LaporMasalahModal({ onClose, onSent }: { onClose: () => 
 
   return (
     <Modal
-      title="Laporkan Masalah"
+      title="Laporkan masalah"
       size="md"
       onClose={close}
       footer={
@@ -87,7 +87,7 @@ export default function LaporMasalahModal({ onClose, onSent }: { onClose: () => 
                     Batal
                   </Button>
                   <Button type="submit" form="lapor-masalah-form" disabled={sending || !description.trim()}>
-                    {sending ? "Mengirim..." : "Kirim Laporan"}
+                    {sending ? "Mengirim..." : "Kirim laporan"}
                   </Button>
         </>
       }
@@ -107,7 +107,7 @@ export default function LaporMasalahModal({ onClose, onSent }: { onClose: () => 
                     rows={5}
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
-                    placeholder={"Apa yang terjadi? Apa yang sedang Anda lakukan?\nContoh: Klik Simpan di Barang Keluar, muncul error \"Stok tidak cukup\" padahal stok 20."}
+                    placeholder={"Apa yang terjadi? Apa yang sedang Anda lakukan?\nContoh: Klik simpan di Barang keluar, muncul error \"Stok tidak cukup\" padahal stok 20."}
                     className={`${TEXTAREA} resize-none`}
                   />
                   <p className="mt-1 text-right text-xs text-gray-400">
@@ -135,7 +135,7 @@ export default function LaporMasalahModal({ onClose, onSent }: { onClose: () => 
                     <label className="flex cursor-pointer flex-col items-center gap-1 rounded-lg border-2 border-dashed border-gray-200 px-4 py-5 text-center transition-colors hover:border-blue-300 hover:bg-blue-50/40 focus-within:border-blue-400">
                       <ImagePlus className="h-6 w-6 text-gray-400" />
                       <span className="text-sm font-medium text-gray-700">Pilih gambar atau tekan Ctrl+V</span>
-                      <span className="text-xs text-gray-400">JPEG, PNG, WebP. Maksimal 10 MB.</span>
+                      <span className="text-xs text-gray-400">JPEG, PNG, WebP. maksimal 10 MB.</span>
                       <input
                         type="file"
                         accept={ACCEPT}

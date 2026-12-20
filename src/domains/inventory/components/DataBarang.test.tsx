@@ -140,7 +140,7 @@ describe('DataBarang assign location', () => {
   async function openAssign(api: ReturnType<typeof installFakeApi>) {
     await ready(api);
     await screen.findByText('A01');
-    fireEvent.click(openRow('Barang 2').getByRole('button', { name: 'Tambah Lokasi' }));
+    fireEvent.click(openRow('Barang 2').getByRole('button', { name: 'Tambah lokasi' }));
     await screen.findByText(/Tambah lokasi/);
   }
 
@@ -148,11 +148,11 @@ describe('DataBarang assign location', () => {
     const api = setup();
     await ready(api);
     const withLocation = openRow('Barang 1');
-    expect(withLocation.getByRole('button', { name: 'Edit Lokasi' })).not.toBeNull();
-    expect(withLocation.queryByRole('button', { name: 'Tambah Lokasi' })).toBeNull();
+    expect(withLocation.getByRole('button', { name: 'Edit lokasi' })).not.toBeNull();
+    expect(withLocation.queryByRole('button', { name: 'Tambah lokasi' })).toBeNull();
     fireEvent.click(withLocation.getByLabelText('Tutup'));
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
-    expect(openRow('Barang 2').getByRole('button', { name: 'Tambah Lokasi' })).not.toBeNull();
+    expect(openRow('Barang 2').getByRole('button', { name: 'Tambah lokasi' })).not.toBeNull();
   });
 
   it('PUTs assign-location with the picked location only', async () => {
@@ -220,7 +220,7 @@ describe('DataBarang QR labels', () => {
   it('prints a single label from the row button', async () => {
     const api = setup();
     await ready(api);
-    fireEvent.click(openRow('Barang 1').getByRole('button', { name: 'Cetak Label QR' }));
+    fireEvent.click(openRow('Barang 1').getByRole('button', { name: 'Cetak label QR' }));
     fireEvent.click(screen.getByRole('button', { name: 'Cetak 1 label' }));
     const frame = await labelFrame();
     expect(frame.srcdoc).toContain('<svg');
@@ -230,7 +230,7 @@ describe('DataBarang QR labels', () => {
   it('mencetak beberapa label untuk barang yang sama sesuai jumlah yang diisi', async () => {
     const api = setup();
     await ready(api);
-    fireEvent.click(openRow('Barang 1').getByRole('button', { name: 'Cetak Label QR' }));
+    fireEvent.click(openRow('Barang 1').getByRole('button', { name: 'Cetak label QR' }));
     fireEvent.change(screen.getByLabelText('Jumlah label per barang'), { target: { value: '5' } });
     expect(screen.getByText(/1 barang × 5 = 5 label/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Cetak 5 label' }));
@@ -243,7 +243,7 @@ describe('DataBarang QR labels', () => {
     vi.spyOn(HTMLIFrameElement.prototype, 'contentWindow', 'get').mockReturnValue(null);
     const api = setup();
     await ready(api);
-    fireEvent.click(openRow('Barang 1').getByRole('button', { name: 'Cetak Label QR' }));
+    fireEvent.click(openRow('Barang 1').getByRole('button', { name: 'Cetak label QR' }));
     fireEvent.click(screen.getByRole('button', { name: 'Cetak 1 label' }));
     expect(await screen.findByText(/Dokumen cetak tidak dapat dibuka/)).not.toBeNull();
     expect(document.querySelector('iframe[title="Cetak label barang"]')).toBeNull();
@@ -276,17 +276,17 @@ describe('permissions', () => {
 
   it('hides assign-location from a view-only user', async () => {
     await open(who([]));
-    expect(openRow('Barang 2').queryByRole('button', { name: 'Tambah Lokasi' })).toBeNull();
+    expect(openRow('Barang 2').queryByRole('button', { name: 'Tambah lokasi' })).toBeNull();
   });
 
   it('shows assign-location with item.assign-location', async () => {
     await open(who(['item.assign-location']));
-    expect(openRow('Barang 2').getByRole('button', { name: 'Tambah Lokasi' })).not.toBeNull();
+    expect(openRow('Barang 2').getByRole('button', { name: 'Tambah lokasi' })).not.toBeNull();
   });
 
   it('shows assign-location to a superadmin', async () => {
     await open(who([], true));
-    expect(openRow('Barang 2').getByRole('button', { name: 'Tambah Lokasi' })).not.toBeNull();
+    expect(openRow('Barang 2').getByRole('button', { name: 'Tambah lokasi' })).not.toBeNull();
   });
 
   // Stock is adjusted from its own sidebar menu, so Data Barang has no Stok button.

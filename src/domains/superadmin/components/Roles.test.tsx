@@ -97,7 +97,7 @@ describe('Roles delete', () => {
     const api = setup();
     vi.mocked(confirmAction).mockResolvedValueOnce(false);
     await pick('ppic');
-    fireEvent.click(screen.getByRole('button', { name: 'Hapus Role' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Hapus role' }));
     expect(api.calls('DELETE /api/v1/superadmin/roles/2')).toHaveLength(0);
   });
 
@@ -105,7 +105,7 @@ describe('Roles delete', () => {
     const api = setup({ 'DELETE /api/v1/superadmin/roles/2': null });
     
     await pick('ppic');
-    fireEvent.click(screen.getByRole('button', { name: 'Hapus Role' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Hapus role' }));
     await waitFor(() => expect(api.calls('DELETE /api/v1/superadmin/roles/2')).toHaveLength(1));
     expect(confirmAction).toHaveBeenCalledWith(expect.objectContaining({ title: 'Hapus role ppic?' }));
     await waitFor(() => expect(api.calls('GET /api/v1/superadmin/roles').length).toBeGreaterThan(1));
@@ -115,7 +115,7 @@ describe('Roles delete', () => {
   it('shows backend delete error (409 role still used by users)', async () => {
     setup({ 'DELETE /api/v1/superadmin/roles/2': fail(409, 'Role masih dipakai 3 user') });
         await pick('ppic');
-    fireEvent.click(screen.getByRole('button', { name: 'Hapus Role' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Hapus role' }));
     expect(await screen.findByText('Role masih dipakai 3 user')).not.toBeNull();
   });
 });
@@ -127,7 +127,7 @@ describe('Superadmin role is locked', () => {
     expect(box('Ubah User').checked).toBe(true);
     expect(box('Ubah User').disabled).toBe(true);
     expect(box('item.read').disabled).toBe(true);
-    expect(screen.queryByRole('button', { name: 'Hapus Role' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Hapus role' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Simpan' })).toBeNull();
     expect(screen.getByText('Role superadmin memiliki semua akses dan tidak bisa diubah.')).not.toBeNull();
   });
@@ -175,7 +175,7 @@ describe('Roles create', () => {
 
 describe('Roles update divisi', () => {
   const editForm = () => screen.getByRole('form', { name: 'Edit role' });
-  const saveRoleBtn = () => screen.getByRole('button', { name: 'Simpan Role' }) as HTMLButtonElement;
+  const saveRoleBtn = () => screen.getByRole('button', { name: 'Simpan role' }) as HTMLButtonElement;
 
   it('Simpan Role is disabled until the name or divisi changes', async () => {
     setup();

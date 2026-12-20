@@ -112,11 +112,11 @@ it('memetakan supplier untuk barang yang dicentang', async () => {
   fireEvent.click(dialog.getByRole('option', { name: 'PT Kayu' }));
   fireEvent.click(dialog.getByRole('combobox', { name: 'Supplier' }));
   fireEvent.click(dialog.getByRole('option', { name: 'CV Baja' }));
-  fireEvent.click(dialog.getByRole('button', { name: 'Tinjau 2 Barang' }));
+  fireEvent.click(dialog.getByRole('button', { name: 'Tinjau 2 barang' }));
   expect(dialog.getByText('Barang 1')).not.toBeNull();
   expect(dialog.getByText('PT Kayu, CV Baja')).not.toBeNull();
   expect(dialog.getByText('CV Baja')).not.toBeNull();
-  fireEvent.click(dialog.getByRole('button', { name: 'Simpan 2 Barang' }));
+  fireEvent.click(dialog.getByRole('button', { name: 'Simpan 2 barang' }));
 
   await waitFor(() => expect(api.calls('PUT /api/v1/items/2/suppliers')).toHaveLength(1));
   expect(api.calls('PUT /api/v1/items/1/suppliers')[0].body).toEqual({ supplierIds: [7, 8] });

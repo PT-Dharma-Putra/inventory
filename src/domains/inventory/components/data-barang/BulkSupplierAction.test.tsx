@@ -45,8 +45,8 @@ describe("BulkSupplierAction", () => {
     fireEvent.click(screen.getByRole("button", { name: "Edit supplier" }));
     expect((screen.getByRole("checkbox", { name: "PT Kayu" }) as HTMLInputElement).checked).toBe(true);
     choose("CV Baja");
-    fireEvent.click(screen.getByRole("button", { name: "Tinjau 1 Barang" }));
-    fireEvent.click(screen.getByRole("button", { name: "Simpan 1 Barang" }));
+    fireEvent.click(screen.getByRole("button", { name: "Tinjau 1 barang" }));
+    fireEvent.click(screen.getByRole("button", { name: "Simpan 1 barang" }));
     await waitFor(() => expect(onFinished).toHaveBeenCalledOnce());
     expect(api.calls("PUT /api/v1/items/1/suppliers")[0].body).toEqual({ supplierIds: [7, 8] });
   });
@@ -58,9 +58,9 @@ describe("BulkSupplierAction", () => {
     expect((screen.getByRole("checkbox", { name: "PT Kayu" }) as HTMLInputElement).checked).toBe(true);
     choose("CV Baja");
     expect(screen.getAllByRole("checkbox")).toHaveLength(2);
-    fireEvent.click(screen.getByRole("button", { name: "Tinjau 1 Barang" }));
+    fireEvent.click(screen.getByRole("button", { name: "Tinjau 1 barang" }));
     expect(screen.getByText("PT Kayu, CV Baja")).not.toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Simpan 1 Barang" }));
+    fireEvent.click(screen.getByRole("button", { name: "Simpan 1 barang" }));
     await waitFor(() => expect(onFinished).toHaveBeenCalledOnce());
     expect(api.calls("PUT /api/v1/items/1/suppliers")[0].body).toEqual({ supplierIds: [7, 8] });
     expect(onFinished).toHaveBeenCalledWith({ supplierName: "PT Kayu, CV Baja", assigned: 1, failed: [] });
@@ -71,8 +71,8 @@ describe("BulkSupplierAction", () => {
     const { onFinished } = renderAction({ selected: new Map([[1, { ...item(1, "Triplex", 7), suppliers }]]) });
     fireEvent.click(screen.getByRole("button", { name: "Edit supplier" }));
     fireEvent.click(screen.getByRole("checkbox", { name: "PT Kayu" }));
-    fireEvent.click(screen.getByRole("button", { name: "Tinjau 1 Barang" }));
-    fireEvent.click(screen.getByRole("button", { name: "Simpan 1 Barang" }));
+    fireEvent.click(screen.getByRole("button", { name: "Tinjau 1 barang" }));
+    fireEvent.click(screen.getByRole("button", { name: "Simpan 1 barang" }));
     await waitFor(() => expect(onFinished).toHaveBeenCalledOnce());
     expect(api.calls("PUT /api/v1/items/1/suppliers")[0].body).toEqual({ supplierIds: [8] });
   });
@@ -98,8 +98,8 @@ describe("BulkSupplierAction", () => {
     expect(screen.getByText("1 barang sudah punya supplier. Daftar suppliernya akan diganti sesuai pilihan.")).not.toBeNull();
 
     choose("PT Kayu");
-    fireEvent.click(screen.getByRole("button", { name: "Tinjau 2 Barang" }));
-    fireEvent.click(screen.getByRole("button", { name: "Simpan 2 Barang" }));
+    fireEvent.click(screen.getByRole("button", { name: "Tinjau 2 barang" }));
+    fireEvent.click(screen.getByRole("button", { name: "Simpan 2 barang" }));
 
     await waitFor(() => expect(onFinished).toHaveBeenCalledOnce());
     expect(api.calls("PUT /api/v1/items/1/suppliers")[0].body).toEqual({ supplierIds: [7] });
@@ -116,8 +116,8 @@ describe("BulkSupplierAction", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Edit supplier" }));
     choose("PT Kayu");
-    fireEvent.click(screen.getByRole("button", { name: "Tinjau 2 Barang" }));
-    fireEvent.click(screen.getByRole("button", { name: "Simpan 2 Barang" }));
+    fireEvent.click(screen.getByRole("button", { name: "Tinjau 2 barang" }));
+    fireEvent.click(screen.getByRole("button", { name: "Simpan 2 barang" }));
 
     await waitFor(() => expect(onFinished).toHaveBeenCalledOnce());
     expect(onFinished).toHaveBeenCalledWith({
@@ -133,8 +133,8 @@ describe("BulkSupplierAction", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Edit supplier" }));
     choose("— Kosongkan supplier —");
-    fireEvent.click(screen.getByRole("button", { name: "Tinjau 1 Barang" }));
-    fireEvent.click(screen.getByRole("button", { name: "Simpan 1 Barang" }));
+    fireEvent.click(screen.getByRole("button", { name: "Tinjau 1 barang" }));
+    fireEvent.click(screen.getByRole("button", { name: "Simpan 1 barang" }));
 
     await waitFor(() => expect(onFinished).toHaveBeenCalledOnce());
     expect(api.calls("PUT /api/v1/items/1/suppliers")[0].body).toEqual({ supplierIds: [] });

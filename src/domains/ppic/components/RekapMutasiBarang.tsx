@@ -229,7 +229,7 @@ export default function RekapMutasiBarang() {
         searchValue={searchQuery}
         onSearchChange={(v) => setSearchQuery(v)}
         placeholder="Cari mutasi"
-        searchLabel="Cari Data"
+        searchLabel="Cari data"
         actions={<>
           <FilterToggle open={showFilter} count={nFilter} onToggle={() => setShowFilter((v) => !v)} />
         </>}
@@ -243,7 +243,7 @@ export default function RekapMutasiBarang() {
               className="w-full"
               value={filterTipe}
               onValueChange={(v) => setFilterTipe(v as TipeMutasi | '')}
-              options={[{ value: '', label: 'Semua Tipe' }, ...TIPE_OPTIONS.map((t) => ({ value: t, label: t }))]}
+              options={[{ value: '', label: 'Semua tipe' }, ...TIPE_OPTIONS.map((t) => ({ value: t, label: t }))]}
             />
           </FilterRow>
           <FilterRow id="mutasi-lokasi" label="Lokasi">

@@ -38,9 +38,9 @@ describe("ActionMenu", () => {
   });
 
   it("keeps navigation actions as links and closes the menu when selected", () => {
-    render(<ActionMenu label="Aksi" items={[{ key: "detail", label: "Detail Barang", href: "/supplier/7" }, EXTRA]} />);
+    render(<ActionMenu label="Aksi" items={[{ key: "detail", label: "Detail barang", href: "/supplier/7" }, EXTRA]} />);
     fireEvent.click(screen.getByRole("button", { name: "Aksi" }));
-    const link = screen.getByRole("menuitem", { name: "Detail Barang" });
+    const link = screen.getByRole("menuitem", { name: "Detail barang" });
     expect(link.tagName).toBe("A");
     expect(link.getAttribute("href")).toBe("/supplier/7");
     link.addEventListener("click", (event) => event.preventDefault());
@@ -49,9 +49,9 @@ describe("ActionMenu", () => {
   });
 
   it("does not expose a navigable link for disabled navigation actions", () => {
-    render(<ActionMenu label="Aksi" items={[{ key: "detail", label: "Detail Barang", href: "/supplier/7", disabled: true }, EXTRA]} />);
+    render(<ActionMenu label="Aksi" items={[{ key: "detail", label: "Detail barang", href: "/supplier/7", disabled: true }, EXTRA]} />);
     fireEvent.click(screen.getByRole("button", { name: "Aksi" }));
-    const item = screen.getByRole("menuitem", { name: "Detail Barang" });
+    const item = screen.getByRole("menuitem", { name: "Detail barang" });
     expect(item.getAttribute("aria-disabled")).toBe("true");
     expect(item.hasAttribute("href")).toBe(false);
     fireEvent.click(item);

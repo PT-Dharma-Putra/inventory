@@ -87,7 +87,7 @@ export default function DetailRekapPermintaan() {
       <PageTitle title="Detail rekap permintaan" back={{ onClick: () => router.back() }} />
 
       <h2 className="mb-6 text-center text-lg font-bold text-gray-900">
-        Permintaan Pengambilan Bahan
+        Permintaan pengambilan bahan
       </h2>
 
       {/* Informasi permintaan */}

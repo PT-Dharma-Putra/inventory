@@ -48,17 +48,17 @@ export default function BuatDokubahPPIC() {
   // Baris yang dibiarkan kosong tidak ikut disimpan
   const validasi = (status: StatusDokubah, rowsTerisi: BahanRow[]) => {
     if (!form.noSpk || !form.tanggalMulai || !form.tanggalSelesai) {
-      return 'SPK / Proyek, Tanggal Mulai, dan Tanggal Selesai wajib diisi.';
+      return 'SPK / Proyek, Tanggal mulai, dan Tanggal selesai wajib diisi.';
     }
     if (form.tanggalSelesai < form.tanggalMulai) {
-      return 'Tanggal Selesai tidak boleh sebelum Tanggal Mulai.';
+      return 'Tanggal selesai tidak boleh sebelum Tanggal mulai.';
     }
     if (rowsTerisi.some((row) => !row.kodeBarang.trim() || !row.namaBahan.trim() || !isAngkaValid(row.kuota))) {
       return 'Setiap baris bahan yang diisi wajib punya Kode barang, Nama & spesifikasi barang, dan Kuota (angka 0 atau lebih).';
     }
     const kodeList = rowsTerisi.map((row) => row.kodeBarang.trim().toLowerCase());
     if (new Set(kodeList).size !== kodeList.length) {
-      return 'Kode barang tidak boleh sama dalam satu Dokubah.';
+      return 'Kode barang tidak boleh sama dalam satu dokubah.';
     }
     if (status === 'Pending' && rowsTerisi.length === 0) {
       return 'Isi minimal satu bahan sebelum Rilis.';
@@ -96,16 +96,16 @@ export default function BuatDokubahPPIC() {
       markSaved();
       router.replace(dokubah_path);
     } catch (err) {
-      setFormError(err instanceof ApiError ? err.message : 'Gagal menyimpan Dokubah.');
+      setFormError(err instanceof ApiError ? err.message : 'Gagal menyimpan dokubah.');
       setSaving(false);
     }
   };
 
-  if (!canCreate) return <NoPermission action="membuat Dokubah" />;
+  if (!canCreate) return <NoPermission action="membuat dokubah" />;
 
   return (
     <div className="pb-10">
-      <PageTitle title="Buat dokubah" back={{ href: dokubah_path, replace: true, label: 'Kembali ke daftar Dokubah' }} />
+      <PageTitle title="Buat dokubah" back={{ href: dokubah_path, replace: true, label: 'Kembali ke daftar dokubah' }} />
 
       <div className="bg-white">
         <fieldset disabled={saving} className="min-w-0 border-0 p-0 m-0">
@@ -125,16 +125,16 @@ export default function BuatDokubahPPIC() {
             </div>
             <div>
               <label htmlFor="buat-dokubah-mulai" className={LABEL}>Tanggal mulai</label>
-              <DatePicker id="buat-dokubah-mulai" aria-label="Tanggal Mulai" value={form.tanggalMulai} onChange={(tanggalMulai) => setForm({ ...form, tanggalMulai })} className="h-10 w-full" />
+              <DatePicker id="buat-dokubah-mulai" aria-label="Tanggal mulai" value={form.tanggalMulai} onChange={(tanggalMulai) => setForm({ ...form, tanggalMulai })} className="h-10 w-full" />
             </div>
             <div>
               <label htmlFor="buat-dokubah-selesai" className={LABEL}>Tanggal selesai</label>
-              <DatePicker id="buat-dokubah-selesai" aria-label="Tanggal Selesai" value={form.tanggalSelesai} min={form.tanggalMulai || undefined} onChange={(tanggalSelesai) => setForm({ ...form, tanggalSelesai })} className="h-10 w-full" />
+              <DatePicker id="buat-dokubah-selesai" aria-label="Tanggal selesai" value={form.tanggalSelesai} min={form.tanggalMulai || undefined} onChange={(tanggalSelesai) => setForm({ ...form, tanggalSelesai })} className="h-10 w-full" />
             </div>
           </div>
           <dl className="mt-4 flex flex-wrap gap-x-8 gap-y-1 text-sm">
             <div><dt className="inline text-gray-500">Klien: </dt><dd className="inline font-medium text-gray-900">{form.client || '-'}</dd></div>
-            <div><dt className="inline text-gray-500">Status Dokubah: </dt><dd className="inline font-medium text-gray-900">Draft</dd></div>
+            <div><dt className="inline text-gray-500">Status dokubah: </dt><dd className="inline font-medium text-gray-900">Draft</dd></div>
           </dl>
 
           {/* Tabel bahan */}
@@ -183,13 +183,13 @@ export default function BuatDokubahPPIC() {
 
           <Button type="button" variant="ghost" onClick={tambahBaris} className="mt-2 gap-1.5 text-primary hover:text-primary/90">
             <Plus className="w-4 h-4" />
-            Tambah Baris
+            Tambah baris
           </Button>
 
           {formError && <p role="alert" className={`mt-4 ${FORM_ERROR}`}>{formError}</p>}
 
           <div className={`mt-6 ${FORM_FOOTER}`}>
-            <Button type="button" variant="outline" onClick={() => handleSimpan('Draft')}>Simpan Draft</Button>
+            <Button type="button" variant="outline" onClick={() => handleSimpan('Draft')}>Simpan draft</Button>
             <Button type="button" onClick={() => handleSimpan('Pending')}>Rilis</Button>
           </div>
         </fieldset>

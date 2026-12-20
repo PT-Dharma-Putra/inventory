@@ -122,7 +122,7 @@ export default function BuatSPHBaru() {
                 className="bg-white"
             >
                 <h2 className="text-base font-bold text-gray-900 text-center mb-6">
-                    Buat Penawaran Harga
+                    Buat penawaran harga
                 </h2>
             </form>
         </div>

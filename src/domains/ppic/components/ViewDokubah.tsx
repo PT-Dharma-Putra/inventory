@@ -49,12 +49,12 @@ export default function ViewDokubahPPIC() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
   const { rows: list, onSearch: searchDokubah, pending: dokubahPending } = useDokubahSearch();
-  const { data: fetched, loading, error } = useApiData(() => getDokubah(Number(id)), id, 'Gagal memuat Dokubah.');
+  const { data: fetched, loading, error } = useApiData(() => getDokubah(Number(id)), id, 'Gagal memuat dokubah.');
 
   const dokubah = updated && updated.id === fetched?.id ? updated : fetched;
 
   const header = (
-    <PageTitle title="View dokubah" back={{ href: dokubah_path, label: 'Kembali ke daftar Dokubah' }} />
+    <PageTitle title="View dokubah" back={{ href: dokubah_path, label: 'Kembali ke daftar dokubah' }} />
   );
 
   if (!dokubah) {
@@ -79,7 +79,7 @@ export default function ViewDokubahPPIC() {
       setRejecting(false);
       setNote('');
     } catch (err) {
-      setActionError(err instanceof ApiError ? err.message : 'Gagal memproses Dokubah.');
+      setActionError(err instanceof ApiError ? err.message : 'Gagal memproses dokubah.');
     } finally {
       setBusy(false);
     }
@@ -208,7 +208,7 @@ export default function ViewDokubahPPIC() {
               className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 bg-primary/10 text-primary text-xs font-bold rounded-lg hover:bg-primary/20 transition-all duration-200 opacity-90 group-hover:opacity-100"
             >
               <Edit2 className="w-3.5 h-3.5"/>
-                Edit Dokubah
+                Edit dokubah
             </Link>
           </div>
         )}
@@ -232,19 +232,19 @@ export default function ViewDokubahPPIC() {
                   size="sm"
                   aria-label={`Hapus material ${b.kodeBarang}`}
                 >
-                  Hapus Material
+                  Hapus material
                 </Button>
               ) }] : []),
             ]}
             rows={dokubah.bahan}
             rowKey={(b) => b.kodeBarang}
-            empty="Belum ada bahan pada Dokubah ini."
+            empty="Belum ada bahan pada dokubah ini."
           />
         </div>
 
         {riwayat.length > 0 && (
           <div className="mt-8">
-            <h2 className="text-base font-bold text-gray-900 mb-4">Riwayat Persetujuan</h2>
+            <h2 className="text-base font-bold text-gray-900 mb-4">Riwayat persetujuan</h2>
             <div className="overflow-x-auto max-w-4xl">
               <DataTable
                 columns={[
@@ -289,7 +289,7 @@ export default function ViewDokubahPPIC() {
                     return;
                   }
                   run(() => submitDokubah(dokubah.id));
-                }} className="px-5">Kirim untuk Approval</Button>
+                }} className="px-5">Kirim untuk approval</Button>
               )}
               {canDecide && !rejecting && (
                 <>

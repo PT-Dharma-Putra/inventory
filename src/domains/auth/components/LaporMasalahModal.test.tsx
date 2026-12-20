@@ -39,7 +39,7 @@ describe("Lapor Masalah modal", () => {
     const api = installFakeApi({ "POST /api/v1/bug-reports": report });
     render(<LaporMasalahModal onClose={onClose} onSent={onSent} />);
     fireEvent.change(screen.getByLabelText("Deskripsi"), { target: { value: "Tombol tidak jalan" } });
-    fireEvent.click(screen.getByRole("button", { name: "Kirim Laporan" }));
+    fireEvent.click(screen.getByRole("button", { name: "Kirim laporan" }));
 
     await waitFor(() => expect(onSent).toHaveBeenCalledTimes(1));
     const [, init] = api.fetchMock.mock.calls[0];
@@ -54,7 +54,7 @@ describe("Lapor Masalah modal", () => {
   it("does not submit an empty description", () => {
     const api = installFakeApi({ "POST /api/v1/bug-reports": report });
     render(<LaporMasalahModal onClose={onClose} onSent={onSent} />);
-    fireEvent.click(screen.getByRole("button", { name: "Kirim Laporan" }));
+    fireEvent.click(screen.getByRole("button", { name: "Kirim laporan" }));
     expect(api.calls("POST /api/v1/bug-reports")).toHaveLength(0);
   });
 
@@ -64,7 +64,7 @@ describe("Lapor Masalah modal", () => {
     fireEvent.change(screen.getByLabelText("Deskripsi"), { target: { value: "Foto besar" } });
     const big = new File([new Uint8Array(10 * 1024 * 1024 + 1)], "besar.png", { type: "image/png" });
     fireEvent.change(screen.getByLabelText("Screenshot (opsional)"), { target: { files: [big] } });
-    fireEvent.click(screen.getByRole("button", { name: "Kirim Laporan" }));
+    fireEvent.click(screen.getByRole("button", { name: "Kirim laporan" }));
 
     expect(await screen.findByRole("alert")).toHaveProperty(
       "textContent",
@@ -77,7 +77,7 @@ describe("Lapor Masalah modal", () => {
     installFakeApi({ "POST /api/v1/bug-reports": fail(429, "Too many reports") });
     render(<LaporMasalahModal onClose={onClose} onSent={onSent} />);
     fireEvent.change(screen.getByLabelText("Deskripsi"), { target: { value: "x" } });
-    fireEvent.click(screen.getByRole("button", { name: "Kirim Laporan" }));
+    fireEvent.click(screen.getByRole("button", { name: "Kirim laporan" }));
     expect(await screen.findByRole("alert")).toHaveProperty("textContent", "Terlalu banyak laporan, coba lagi nanti.");
     expect(onSent).not.toHaveBeenCalled();
   });
@@ -86,8 +86,8 @@ describe("Lapor Masalah modal", () => {
     installFakeApi({ "POST /api/v1/bug-reports": fail(422, "Deskripsi wajib diisi.") });
     render(<LaporMasalahModal onClose={onClose} onSent={onSent} />);
     fireEvent.change(screen.getByLabelText("Deskripsi"), { target: { value: "x" } });
-    fireEvent.click(screen.getByRole("button", { name: "Kirim Laporan" }));
+    fireEvent.click(screen.getByRole("button", { name: "Kirim laporan" }));
     expect(await screen.findByRole("alert")).toHaveProperty("textContent", "Deskripsi wajib diisi.");
-    await waitFor(() => expect(screen.getByRole("button", { name: "Kirim Laporan" })).toBeTruthy());
+    await waitFor(() => expect(screen.getByRole("button", { name: "Kirim laporan" })).toBeTruthy());
   });
 });

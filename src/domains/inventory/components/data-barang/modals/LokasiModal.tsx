@@ -26,7 +26,7 @@ function LokasiForm({ locations, value, onChange, onSave, onClose, saving, error
           value={value}
           onChange={onChange}
           options={locations.map((loc) => ({ value: String(loc.id), label: loc.code }))}
-          placeholder="Pilih Lokasi"
+          placeholder="Pilih lokasi"
           aria-label="Lokasi"
           emptyText="Lokasi tidak ditemukan"
           autoFocus

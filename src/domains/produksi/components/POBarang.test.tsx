@@ -20,7 +20,7 @@ describe('produksi RealisasiSPK', () => {
     render(<RealisasiSPK />);
     const row = (await screen.findByText('Triplex')).closest('tr')!;
     expect([...row.cells].map((c) => c.textContent)).toEqual(
-      expect.arrayContaining(['PO-1', 'SPK-9', 'BRG-1', '10', '4', '6', 'Supplier A', 'Diterima Sebagian']),
+      expect.arrayContaining(['PO-1', 'SPK-9', 'BRG-1', '10', '4', '6', 'Supplier A', 'Diterima sebagian']),
     );
     expect(row.querySelectorAll('a, button, input')).toHaveLength(0);
     fireEvent.click(row);

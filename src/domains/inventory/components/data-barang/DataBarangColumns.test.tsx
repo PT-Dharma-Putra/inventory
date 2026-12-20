@@ -43,7 +43,7 @@ describe.each([
     route.pathname = pathname;
     installFakeApi({ ...routes, 'GET /api/v1/items': paged([item]) });
     render(withUser(<Page />, [], true));
-    const table = within(screen.getByRole('region', { name: 'Tabel Data Barang' })).getByRole('table');
+    const table = within(screen.getByRole('region', { name: 'Tabel data barang' })).getByRole('table');
     const headers = within(table).getAllByRole('columnheader');
     expect(within(table).getByText('Memuat data...').closest('tr')!.querySelectorAll('td').length).toBe(headers.length);
     const row = (await within(table).findByText('Material uji')).closest('tr')!;
@@ -59,7 +59,7 @@ describe.each([
     route.pathname = pathname;
     installFakeApi({ ...routes, 'GET /api/v1/items': paged([]) });
     render(withUser(<Page />, [], true));
-    const table = within(screen.getByRole('region', { name: 'Tabel Data Barang' })).getByRole('table');
+    const table = within(screen.getByRole('region', { name: 'Tabel data barang' })).getByRole('table');
     const empty = await within(table).findByText('Belum ada data barang.');
     expect(empty.closest('td')!.colSpan).toBe(within(table).getAllByRole('columnheader').length);
     expect(within(table).queryByRole('columnheader', { name: 'Supplier' })).toBeNull();

@@ -169,7 +169,7 @@ export default function PermintaanPembelianPPIC({ backPath = rekap_pembelian_pat
             <p className="text-sm text-gray-600">Status permintaan: <span className="font-bold text-gray-900">{permintaan.status}</span></p>
             {canResubmit && permintaan.statusApi === 'revision_requested' && (
               <Link href={revisiPath(permintaan.id)} className={buttonVariants()}>
-                Perbaiki dan Kirim Ulang
+                Perbaiki dan kirim ulang
               </Link>
             )}
           </>

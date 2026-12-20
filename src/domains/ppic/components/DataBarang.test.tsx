@@ -26,7 +26,7 @@ function setup(updated: Record<string, unknown>) {
 async function ubahKategori(kategori: string) {
   await screen.findByText('Barang 1');
   fireEvent.click(screen.getByText('Barang 1'));
-  fireEvent.click(await screen.findByRole('button', { name: 'Edit Data' }));
+  fireEvent.click(await screen.findByRole('button', { name: 'Edit data' }));
   await waitFor(() => expect(screen.getByRole('combobox', { name: 'Kategori' }).textContent).toContain('Lembaran'));
   await pickOption('Kategori', kategori);
   fireEvent.click(screen.getByRole('button', { name: 'Simpan' }));
@@ -126,7 +126,7 @@ describe('DataBarang PPIC: form tambah barang', () => {
     fireEvent.click(screen.getByRole('button', { name: /^Tambah$/ }));
     expect(screen.queryByText('Harga')).toBeNull();
     expect(within(screen.getByRole('dialog')).queryByText('Supplier')).toBeNull();
-    fireEvent.change(screen.getByPlaceholderText('Masukan nama barang'), { target: { value: 'Baru' } });
+    fireEvent.change(screen.getByPlaceholderText('Masukkan nama barang'), { target: { value: 'Baru' } });
     await pickOption('Satuan', 'pcs');
     await pickOption('Kategori', 'Lembaran');
     fireEvent.click(screen.getByRole('button', { name: 'Simpan' }));

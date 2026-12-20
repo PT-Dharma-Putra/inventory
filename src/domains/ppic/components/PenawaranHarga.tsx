@@ -126,10 +126,10 @@ export default function PenawaranHargaPPIC() {
       </div>
       <Pagination page={page} pageSize={pageSize} total={result?.total ?? 0} onPageChange={(next) => setPageState({ key: filterKey, page: next })} />
 
-      {/* Pop up Tambah Data */}
+      {/* Pop up Tambah data */}
       {showModal && (
         <Modal
-          title="Tambah Penawaran Harga"
+          title="Tambah penawaran harga"
           size="sm"
           onClose={tutupModal}
           footer={

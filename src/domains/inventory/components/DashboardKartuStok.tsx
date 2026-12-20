@@ -123,7 +123,7 @@ export default function KartuStok() {
               </Button>
             )}
             <ExportExcellButton iconOnly onClick={() => exportDaftarExcel(rowsToExport)} />
-            <Button type="button" size="lg" onClick={handlePrint} disabled={rowsToExport.length === 0} title="Print Data ke PDF" variant={selected.size > 0 ? 'outline' : 'ghost'} className="flex items-center gap-2">
+            <Button type="button" size="lg" onClick={handlePrint} disabled={rowsToExport.length === 0} title="Print data ke PDF" variant={selected.size > 0 ? 'outline' : 'ghost'} className="flex items-center gap-2">
               <Printer className="w-4 h-4" />
               <span className="hidden sm:inline">Cetak PDF</span>
             </Button>
@@ -168,7 +168,7 @@ export default function KartuStok() {
                       href={kartuStokPath(item.id)}
                       className="inline-flex items-center gap-1.5 text-primary font-medium text-xs bg-primary-tint hover:bg-primary/10 px-2.5 py-1.5 rounded border border-primary/20 transition-colors"
                     >
-                      <Eye className="w-3.5 h-3.5" /> View Detail
+                      <Eye className="w-3.5 h-3.5" /> View detail
                     </Link>
                   </td>
                 </tr>

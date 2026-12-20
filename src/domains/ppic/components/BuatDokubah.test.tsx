@@ -23,8 +23,8 @@ async function renderForm(extra: Record<string, unknown> = {}) {
 const fillHeader = async (mulai = '2026-05-01', selesai = '2026-05-31') => {
   fireEvent.click(screen.getByLabelText('Pilih No. SPK / proyek'));
   fireEvent.click(await screen.findByRole('option', { name: 'SPK-001' }));
-  await pickDate('Tanggal Mulai', mulai);
-  await pickDate('Tanggal Selesai', selesai);
+  await pickDate('Tanggal mulai', mulai);
+  await pickDate('Tanggal selesai', selesai);
 };
 const fillRow = (n: number, kode: string, nama: string, kuota: string, satuan = 'lembar') => {
   type(`Kode barang baris ${n}`, kode);
@@ -50,12 +50,12 @@ describe('BuatDokubah', () => {
     expect(await screen.findByPlaceholderText('Tracking down')).toBeTruthy();
   });
 
-  it('Simpan Draft posts DRAFT with integer kuota, dropping blank rows', async () => {
+  it('Simpan draft posts DRAFT with integer kuota, dropping blank rows', async () => {
     const api = await renderForm();
     await fillHeader();
     fillRow(1, ' BRG-1 ', ' Triplex 18mm ', '25');
     fillRow(3, 'BRG-2', 'Paku', '0', 'kg');
-    fireEvent.click(screen.getByText('Simpan Draft'));
+    fireEvent.click(screen.getByText('Simpan draft'));
     await waitFor(() => expect(replace).toHaveBeenCalledWith('/dashboard/ppic/transaksi/dokubah'));
     expect(api.calls('POST /api/v1/dokubah')[0].body).toEqual({
       noSpk: 'SPK-001', tanggalMulai: '2026-05-01', tanggalSelesai: '2026-05-31', status: 'DRAFT',
@@ -69,7 +69,7 @@ describe('BuatDokubah', () => {
   it('Draft can be saved without any material', async () => {
     const api = await renderForm();
     await fillHeader();
-    fireEvent.click(screen.getByText('Simpan Draft'));
+    fireEvent.click(screen.getByText('Simpan draft'));
     await waitFor(() => expect(replace).toHaveBeenCalled());
     expect((api.calls('POST /api/v1/dokubah')[0].body as { bahan: unknown[] }).bahan).toEqual([]);
   });
@@ -93,8 +93,8 @@ describe('BuatDokubah', () => {
 
   it('requires SPK and both dates', async () => {
     const api = await renderForm();
-    fireEvent.click(screen.getByText('Simpan Draft'));
-    expect(await screen.findByText('SPK / Proyek, Tanggal Mulai, dan Tanggal Selesai wajib diisi.')).toBeTruthy();
+    fireEvent.click(screen.getByText('Simpan draft'));
+    expect(await screen.findByText('SPK / Proyek, Tanggal mulai, dan Tanggal selesai wajib diisi.')).toBeTruthy();
     expect(api.calls('POST /api/v1/dokubah')).toHaveLength(0);
   });
 
@@ -103,17 +103,17 @@ describe('BuatDokubah', () => {
     fireEvent.click(screen.getByLabelText('Pilih No. SPK / proyek'));
     fireEvent.click(await screen.findByRole('option', { name: 'SPK-001' }));
     // The picker blocks an earlier end date, so set the end first and then move the start past it.
-    await pickDate('Tanggal Selesai', '2026-05-01');
-    await pickDate('Tanggal Mulai', '2026-05-10');
-    fireEvent.click(screen.getByText('Simpan Draft'));
-    expect(await screen.findByText('Tanggal Selesai tidak boleh sebelum Tanggal Mulai.')).toBeTruthy();
+    await pickDate('Tanggal selesai', '2026-05-01');
+    await pickDate('Tanggal mulai', '2026-05-10');
+    fireEvent.click(screen.getByText('Simpan draft'));
+    expect(await screen.findByText('Tanggal selesai tidak boleh sebelum Tanggal mulai.')).toBeTruthy();
     expect(api.calls('POST /api/v1/dokubah')).toHaveLength(0);
   });
 
   it('accepts same-day start and end', async () => {
     const api = await renderForm();
     await fillHeader('2026-05-10', '2026-05-10');
-    fireEvent.click(screen.getByText('Simpan Draft'));
+    fireEvent.click(screen.getByText('Simpan draft'));
     await waitFor(() => expect(api.calls('POST /api/v1/dokubah')).toHaveLength(1));
   });
 
@@ -121,7 +121,7 @@ describe('BuatDokubah', () => {
     const api = await renderForm();
     await fillHeader();
     type('Kode barang baris 1', 'BRG-1');
-    fireEvent.click(screen.getByText('Simpan Draft'));
+    fireEvent.click(screen.getByText('Simpan draft'));
     expect(await screen.findByText(/Setiap baris bahan yang diisi wajib punya/)).toBeTruthy();
     expect(api.calls('POST /api/v1/dokubah')).toHaveLength(0);
   });
@@ -131,16 +131,16 @@ describe('BuatDokubah', () => {
     await fillHeader();
     fillRow(1, 'BRG-1', 'A', '1');
     fillRow(2, 'brg-1', 'B', '2');
-    fireEvent.click(screen.getByText('Simpan Draft'));
-    expect(await screen.findByText('Kode barang tidak boleh sama dalam satu Dokubah.')).toBeTruthy();
+    fireEvent.click(screen.getByText('Simpan draft'));
+    expect(await screen.findByText('Kode barang tidak boleh sama dalam satu dokubah.')).toBeTruthy();
     expect(api.calls('POST /api/v1/dokubah')).toHaveLength(0);
   });
 
   it('displays a backend error and stays on the page', async () => {
-    await renderForm({ 'POST /api/v1/dokubah': fail(409, 'No. SPK sudah punya Dokubah') });
+    await renderForm({ 'POST /api/v1/dokubah': fail(409, 'No. SPK sudah punya dokubah') });
     await fillHeader();
-    fireEvent.click(screen.getByText('Simpan Draft'));
-    expect(await screen.findByText('No. SPK sudah punya Dokubah')).toBeTruthy();
+    fireEvent.click(screen.getByText('Simpan draft'));
+    expect(await screen.findByText('No. SPK sudah punya dokubah')).toBeTruthy();
     expect(replace).not.toHaveBeenCalled();
   });
 
@@ -160,13 +160,13 @@ describe('BuatDokubah', () => {
     expect(val('Satuan baris 1').maxLength).toBe(50);
   });
 
-  it('Tambah Baris adds a row; end date has min = start date', async () => {
+  it('Tambah baris adds a row; end date has min = start date', async () => {
     await renderForm();
     expect(screen.queryByLabelText('Kode barang baris 6')).toBeNull();
-    fireEvent.click(screen.getByText('Tambah Baris'));
+    fireEvent.click(screen.getByText('Tambah baris'));
     expect(screen.getByLabelText('Kode barang baris 6')).toBeTruthy();
-    await pickDate('Tanggal Mulai', '2026-05-10');
-    fireEvent.click(screen.getByLabelText('Tanggal Selesai'));
+    await pickDate('Tanggal mulai', '2026-05-10');
+    fireEvent.click(screen.getByLabelText('Tanggal selesai'));
     await waitFor(() => expect(document.querySelector('td[data-day="2026-05-09"] button')).toHaveProperty('disabled', true));
     expect(document.querySelector('td[data-day="2026-05-11"] button')).toHaveProperty('disabled', false);
   });
@@ -184,9 +184,9 @@ describe('permissions', () => {
   it('a view-only user keeps the screen but not the actions', async () => {
     installFakeApi({ 'GET /api/v1/tracking/spk': spk });
     render(withUser(<BuatDokubah />, ['dokubah.view']));
-    await screen.findByText(/Anda tidak punya izin|Simpan Draft/);
+    await screen.findByText(/Anda tidak punya izin|Simpan draft/);
     expect(screen.getByText(/Anda tidak punya izin/)).toBeTruthy();
-    expect(screen.queryByText('Simpan Draft')).toBeNull();
+    expect(screen.queryByText('Simpan draft')).toBeNull();
   });
 
   it.each([
@@ -195,7 +195,7 @@ describe('permissions', () => {
   ])('a user who %s sees the actions', async (_label, perms, isSuperadmin) => {
     installFakeApi({ 'GET /api/v1/tracking/spk': spk });
     render(withUser(<BuatDokubah />, perms, isSuperadmin));
-    await screen.findByText(/Anda tidak punya izin|Simpan Draft/);
-    expect(screen.getByText('Simpan Draft')).toBeTruthy();
+    await screen.findByText(/Anda tidak punya izin|Simpan draft/);
+    expect(screen.getByText('Simpan draft')).toBeTruthy();
   });
 });

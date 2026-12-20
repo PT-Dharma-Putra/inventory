@@ -84,7 +84,7 @@ export default function DokubahPPIC() {
   const { data: result, loading, error } = useApiData(
     () => listDokubah({ ...filters, ...sortParams, page, pageSize }),
     `${filterKey}|${page}`,
-    'Gagal memuat daftar Dokubah.',
+    'Gagal memuat daftar dokubah.',
   );
   const filteredData = result?.rows ?? [];
   const total = result?.total ?? 0;
@@ -219,7 +219,7 @@ export default function DokubahPPIC() {
               className="w-48"
               value={filterStatus}
               onValueChange={(v) => setFilterStatus(v as StatusDokubah | '')}
-              options={[{ value: '', label: 'Semua Status' }, ...STATUS_OPTIONS.map((s) => ({ value: s, label: s }))]}
+              options={[{ value: '', label: 'Semua status' }, ...STATUS_OPTIONS.map((s) => ({ value: s, label: s }))]}
             />
           </div>
 
@@ -240,7 +240,7 @@ export default function DokubahPPIC() {
         </div>
       )}
 
-      <ScrollableTable ariaLabel="Tabel Dokubah" reserve={112}>
+      <ScrollableTable ariaLabel="Tabel dokubah" reserve={112}>
         <table className={`${TABLE} whitespace-nowrap`}>
           <thead className={`${STICKY_HEAD_CLASS} ${THEAD}`}>
             <tr>

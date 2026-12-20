@@ -25,10 +25,10 @@ const getStatusMaterial = (sisaKuota: number): StatusMaterial => {
 
 export default function DetailRekapDokubahPPIC() {
   const { id } = useParams<{ id: string }>();
-  const { data: dokubah, loading, error } = useApiData(() => getDokubah(Number(id)), id, 'Gagal memuat Dokubah.');
+  const { data: dokubah, loading, error } = useApiData(() => getDokubah(Number(id)), id, 'Gagal memuat dokubah.');
 
   const header = (
-    <PageTitle title="Detail rekap dokubah" back={{ href: rekap_dokubah_path, label: 'Kembali ke Rekap Dokubah' }} />
+    <PageTitle title="Detail rekap dokubah" back={{ href: rekap_dokubah_path, label: 'Kembali ke Rekap dokubah' }} />
   );
 
   if (!dokubah) {
@@ -36,7 +36,7 @@ export default function DetailRekapDokubahPPIC() {
       <div className="pb-10">
         {header}
         <div className="bg-white px-6 py-10 text-center text-gray-400 italic">
-          {loading ? 'Memuat data...' : error || 'Rekap Dokubah tidak ditemukan.'}
+          {loading ? 'Memuat data...' : error || 'Rekap dokubah tidak ditemukan.'}
         </div>
       </div>
     );
@@ -74,7 +74,7 @@ export default function DetailRekapDokubahPPIC() {
             ]}
             rows={dokubah.bahan}
             rowKey={(b) => b.kodeBarang}
-            empty="Belum ada material pada Dokubah ini."
+            empty="Belum ada material pada dokubah ini."
           />
         </div>
 

@@ -23,7 +23,7 @@ export default function AlokasiBarangPPIC() {
   const { data: spk, loading, error } = useApiData(
     () => getSpkInternal(id).catch((err) => { if (err instanceof ApiError && err.status === 404) return null; throw err; }),
     `spk|${id}`,
-    'Gagal memuat SPK Internal.',
+    'Gagal memuat SPK internal.',
   );
   const { rows: dokubahRows, onSearch: searchDokubah, pending: dokubahPending, error: dokubahError } = useDokubahSearch();
   const [spkKlien, setSpkKlien] = useState('');
@@ -34,7 +34,7 @@ export default function AlokasiBarangPPIC() {
   const [saving, setSaving] = useState(false);
 
   const header = (
-    <PageTitle title="Alokasikan barang" back={{ href: spk_internal_path, replace: true, label: 'Kembali ke SPK Internal & Mutasi Stok' }} />
+    <PageTitle title="Alokasikan barang" back={{ href: spk_internal_path, replace: true, label: 'Kembali ke SPK internal & Mutasi stok' }} />
   );
 
   if (!canAllocate) return <NoPermission action="mengalokasikan barang" />;
@@ -44,7 +44,7 @@ export default function AlokasiBarangPPIC() {
       <div className="pb-10">
         {header}
         <div className="bg-white px-6 py-10 text-center text-gray-400 italic">
-          {loading ? 'Memuat data...' : error || 'SPK Internal tidak ditemukan.'}
+          {loading ? 'Memuat data...' : error || 'SPK internal tidak ditemukan.'}
         </div>
       </div>
     );
@@ -62,11 +62,11 @@ export default function AlokasiBarangPPIC() {
       return;
     }
     if (jumlah.trim() === '' || !Number.isInteger(jumlahMutasi) || jumlahMutasi <= 0) {
-      setFormError('Jumlah Mutasi wajib diisi dengan angka bulat lebih dari 0.');
+      setFormError('Jumlah mutasi wajib diisi dengan angka bulat lebih dari 0.');
       return;
     }
     if (jumlahMutasi > stockBebas) {
-      setFormError(`Jumlah Mutasi tidak boleh melebihi stock bebas (${stockBebas} pcs).`);
+      setFormError(`Jumlah mutasi tidak boleh melebihi stock bebas (${stockBebas} pcs).`);
       return;
     }
     setFormError('');

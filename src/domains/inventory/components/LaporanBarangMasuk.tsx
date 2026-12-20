@@ -37,9 +37,9 @@ import PageTitle from '@/shared/components/PageTitle';
 import ListToolbar from '@/shared/components/ListToolbar';
 
 const SUMBER_LABEL: Record<InboundSource, string> = {
-  SUPPLIER: 'Supplier External',
-  PRODUKSI: 'Produksi Internal',
-  KLIEN: 'Barang Kembali (Klien)',
+  SUPPLIER: 'Supplier external',
+  PRODUKSI: 'Produksi internal',
+  KLIEN: 'Barang kembali (Klien)',
 };
 
 const sumberName = (item: InboundRow) => item.supplierName ?? item.clientName ?? '-';
@@ -127,7 +127,7 @@ export default function LaporanBarangMasuk() {
     }
     toast.dismiss(toastId);
 
-    const sumberText = !showSourceFilter || filterSumber === 'ALL' ? 'Semua Sumber' : SUMBER_LABEL[filterSumber];
+    const sumberText = !showSourceFilter || filterSumber === 'ALL' ? 'Semua sumber' : SUMBER_LABEL[filterSumber];
     const periodeText = `${startDate ? formatDate(startDate) : '-'} s/d ${endDate ? formatDate(endDate) : '-'}`;
 
     const pageQty = rows.reduce((sum, r) => sum + r.qtyArrived, 0);
@@ -256,18 +256,18 @@ export default function LaporanBarangMasuk() {
 >
             {showSourceFilter && (
               <div>
-                <SelectField aria-label="Sumber Inbound" value={filterSumber} onValueChange={(v) => setFilterSumber(v as 'ALL' | InboundSource)} className="h-9 min-w-56 rounded-lg bg-white" options={[
-                    { value: 'ALL', label: 'Semua Sumber (Supplier / Produksi)' },
+                <SelectField aria-label="Sumber inbound" value={filterSumber} onValueChange={(v) => setFilterSumber(v as 'ALL' | InboundSource)} className="h-9 min-w-56 rounded-lg bg-white" options={[
+                    { value: 'ALL', label: 'Semua sumber (Supplier / Produksi)' },
                     { value: 'SUPPLIER', label: 'Supplier (PO)' },
-                    { value: 'PRODUKSI', label: 'Barang Jadi Produksi' },
-                    { value: 'KLIEN', label: 'Barang Kembali' },
+                    { value: 'PRODUKSI', label: 'Barang jadi Produksi' },
+                    { value: 'KLIEN', label: 'Barang kembali' },
                   ]} />
               </div>
             )}
 
             <div>
               <div className="flex items-center gap-2">
-                <span className="text-xs text-gray-500">Periode Tanggal</span>
+                <span className="text-xs text-gray-500">Periode tanggal</span>
                 <DatePicker aria-label="Dari tanggal" value={startDate} onChange={setStartDate} />
                 <span className="text-xs text-gray-400 font-medium">s/d</span>
                 <DatePicker aria-label="Sampai tanggal" value={endDate} onChange={setEndDate} />
@@ -288,7 +288,7 @@ export default function LaporanBarangMasuk() {
         <table className={cn(TABLE, 'whitespace-nowrap')}>
           <thead className={`${STICKY_HEAD_CLASS} ${THEAD}`}>
             <tr>
-              <SortableTh label="No. Referensi" sortKey="referenceNo" sort={sort} onSort={toggle} {...at(0, TH, true)} />
+              <SortableTh label="No. referensi" sortKey="referenceNo" sort={sort} onSort={toggle} {...at(0, TH, true)} />
               <SortableTh label="Tanggal" sortKey="date" sort={sort} onSort={toggle} {...at(1, TH, true)} />
               <SortableTh label={produksiVisible ? "Sumber" : "Supplier"} sortKey="supplierName" sort={sort} onSort={toggle} {...at(2, TH, true)} />
               <th scope="col" {...at(3, cn(TH, 'text-right'), true)}>Jumlah</th>
@@ -393,7 +393,7 @@ export default function LaporanBarangMasuk() {
           open
           onOpenChange={(open) => { if (!open) detail.closeDetail(); }}
           title={selectedDetail.referenceNo ?? selectedDetail.itemName}
-          subtitle="Detail Penerimaan Barang"
+          subtitle="Detail penerimaan barang"
           position={nav.index >= 0 ? { index: nav.index, total: rows.length } : undefined}
           onPrev={nav.prev ? () => detail.setDetail(nav.prev!.id) : undefined}
           onNext={nav.next ? () => detail.setDetail(nav.next!.id) : undefined}
@@ -410,11 +410,11 @@ export default function LaporanBarangMasuk() {
         >
           <InfoPembatalan row={selectedDetail} />
           <div className="text-sm">
-            <DetailRow label="No. Referensi / PO">
+            <DetailRow label="No. referensi / PO">
               <span className="font-mono font-bold text-blue-600">{selectedDetail.referenceNo ?? '-'}</span>
             </DetailRow>
             {selectedDetail.supplierDeliveryNo && (
-              <DetailRow label="No. Surat Jalan">
+              <DetailRow label="No. surat jalan">
                 <span className="font-mono font-medium text-gray-800">{selectedDetail.supplierDeliveryNo}</span>
               </DetailRow>
             )}

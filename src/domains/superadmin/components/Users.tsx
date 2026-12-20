@@ -499,7 +499,7 @@ export default function UserManagementPage() {
         <div className="mx-4 mt-4 p-3 bg-red-50 border border-red-100 text-red-600 text-sm rounded-lg">{loadError}</div>
       )}
 
-      {/* Users Table */}
+      {/* Users table */}
       <ScrollableTable tableId="superadmin.users" ariaLabel="Tabel user" reserve={80}>
         <DataTable
           stickyHeader
@@ -507,7 +507,7 @@ export default function UserManagementPage() {
           columns={[
             {
               key: "fullName",
-              label: "Nama Lengkap",
+              label: "Nama lengkap",
               width: "220px",
               render: (user) => (
                 <>
@@ -640,7 +640,7 @@ export default function UserManagementPage() {
       )}
 
       {restoring && (
-        <Modal title="Pulihkan User" size="sm" onClose={() => setRestoring(null)}>
+        <Modal title="Pulihkan user" size="sm" onClose={() => setRestoring(null)}>
           <form onSubmit={handleRestoreSubmit} noValidate>
             <fieldset disabled={savingRestore} className="min-w-0 border-0 p-0 m-0 space-y-4">
               <p className="text-sm text-gray-600">
@@ -686,7 +686,7 @@ export default function UserManagementPage() {
       {/* Add/Edit Modal */}
       {showModal && (
         <FormModal
-          title={editingId ? "Edit User" : "Tambah User Baru"}
+          title={editingId ? "Edit user" : "Tambah user baru"}
           size="md"
           dirtyValue={formData}
           onClose={() => setShowModal(false)}
@@ -765,10 +765,10 @@ export default function UserManagementPage() {
                           type="button"
                           variant="link"
                           size="xs"
-                          aria-label="Tambah Role Baru"
+                          aria-label="Tambah role baru"
                           onClick={() => { setShowRoleForm(true); setQuickError(""); }}
                         >
-                          + Tambah Role Baru
+                          + Tambah role baru
                         </Button>
                       ) : (
                         <div className="mt-2 space-y-2 p-3 bg-blue-50/60 border border-blue-100 rounded-lg">
@@ -792,11 +792,11 @@ export default function UserManagementPage() {
                             <Button
                               size="sm"
                               type="button"
-                              aria-label="Simpan Role"
+                              aria-label="Simpan role"
                               onClick={handleCreateRole}
                               disabled={savingQuick}
                             >
-                              Simpan Role
+                              Simpan role
                             </Button>
                             <Button
                               type="button"
@@ -841,10 +841,10 @@ export default function UserManagementPage() {
                           type="button"
                           variant="link"
                           size="xs"
-                          aria-label="Tambah Jabatan"
+                          aria-label="Tambah jabatan"
                           onClick={() => { setShowPositionForm(true); setQuickError(""); }}
                         >
-                          + Tambah Jabatan
+                          + Tambah jabatan
                         </Button>
                       ) : (
                         <div className="mt-2 space-y-2 p-3 bg-blue-50/60 border border-blue-100 rounded-lg">
@@ -867,11 +867,11 @@ export default function UserManagementPage() {
                             <Button
                               size="sm"
                               type="button"
-                              aria-label="Simpan Jabatan"
+                              aria-label="Simpan jabatan"
                               onClick={handleCreatePosition}
                               disabled={savingQuick}
                             >
-                              Simpan Jabatan
+                              Simpan jabatan
                             </Button>
                             <Button
                               type="button"
@@ -932,7 +932,7 @@ export default function UserManagementPage() {
               )}
               <div className={FORM_FOOTER}>
                 <Button type="button" variant="outline" onClick={requestClose}>Batal</Button>
-                <Button type="submit">{saving ? "Menyimpan..." : "Simpan Akun User"}</Button>
+                <Button type="submit">{saving ? "Menyimpan..." : "Simpan akun user"}</Button>
               </div>
             </fieldset>
           </form>

@@ -99,7 +99,7 @@ export default function BatalkanTransaksi<T extends Cancelled>({
                 Batal
               </Button>
               <Button type="submit" form="batalkan-form" disabled={saving || !reason.trim()} variant="destructive">
-                {saving ? "Membatalkan..." : "Batalkan Transaksi"}
+                {saving ? "Membatalkan..." : "Batalkan transaksi"}
               </Button>
             </>
           }

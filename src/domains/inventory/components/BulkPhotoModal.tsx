@@ -211,7 +211,7 @@ export default function BulkPhotoModal({ items, onClose, onDone }: Props) {
 
   return (
     <Modal
-      title="Pasang Foto Massal"
+      title="Pasang foto massal"
       size="xl"
       onClose={() => { if (!running) onClose(); }}
       footer={
@@ -230,7 +230,7 @@ export default function BulkPhotoModal({ items, onClose, onDone }: Props) {
           </Button>
         )}
         <Button type="button" onClick={() => start()} disabled={running || pendingCount === 0}>
-          Mulai Upload
+          Mulai upload
         </Button>
         </>
       }

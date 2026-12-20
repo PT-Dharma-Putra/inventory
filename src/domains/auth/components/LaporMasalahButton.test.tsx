@@ -18,7 +18,7 @@ describe("Lapor Masalah sidebar link", () => {
 
   it("links to the reports page", () => {
     render(<LaporMasalahButton />);
-    expect(screen.getByRole("link", { name: "Laporkan Masalah" }).getAttribute("href")).toBe("/dashboard/laporan-masalah");
+    expect(screen.getByRole("link", { name: "Laporkan masalah" }).getAttribute("href")).toBe("/dashboard/laporan-masalah");
   });
 
   it("sends the notification deep link to the reports page", () => {

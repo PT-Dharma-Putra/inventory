@@ -104,13 +104,13 @@ function KelompokPemesanan({ permintaan }: { permintaan: PermintaanPembelian }) 
   if (prepared) {
     const groups = groupPoPreparation(permintaan, prepared.lines);
     return <>
-      <p className="mb-4 text-sm text-gray-600">Barang dikelompokkan otomatis per supplier, proyek, dan SPK. Qty Beli digunakan sebagai jumlah pesanan. Lengkapi harga, tanggal PO, serta PIC lalu simpan setiap PO sebagai DRAFT; yang sudah final bisa di-submit agar harganya beku.</p>
+      <p className="mb-4 text-sm text-gray-600">Barang dikelompokkan otomatis per supplier, proyek, dan SPK. Qty beli digunakan sebagai jumlah pesanan. Lengkapi harga, tanggal PO, serta PIC lalu simpan setiap PO sebagai DRAFT; yang sudah final bisa di-submit agar harganya beku.</p>
       {groups.map((group, index) => <FormPemesanan key={JSON.stringify([group.proyek, group.noSpk, group.supplier.id])} permintaan={permintaan} proyek={group.proyek} noSpk={group.noSpk} initialSupplier={group.supplier} preparedLines={group.lines} showHeader={index === 0} poState={poState} ensureApproved={ensureApproved} />)}
     </>;
   }
   return (
     <>
-      <p className="mb-4 text-sm text-gray-600">Barang dikelompokkan otomatis per proyek dan SPK. Lengkapi dan simpan setiap PO sebagai DRAFT secara terpisah. Untuk supplier berbeda, pilih sebagian barang lalu buat PO berikutnya pada proyek dan SPK yang sama.</p>
+      <p className="mb-4 text-sm text-gray-600">Barang dikelompokkan otomatis per proyek dan SPK. lengkapi dan simpan setiap PO sebagai DRAFT secara terpisah. Untuk supplier berbeda, pilih sebagian barang lalu buat PO berikutnya pada proyek dan SPK yang sama.</p>
       {(lokasi.length ? lokasi : [{ proyek: '', noSpk: '' }]).map(({ proyek, noSpk }, index) => (
         <FormPemesanan key={JSON.stringify([proyek, noSpk])} permintaan={permintaan} proyek={proyek} noSpk={noSpk} showHeader={index === 0} poState={poState} ensureApproved={ensureApproved} />
       ))}
@@ -229,7 +229,7 @@ function FormPemesanan({ permintaan, proyek, noSpk, showHeader, poState, initial
       return;
     }
     if (barang.some((b) => b.diskon < 0 || b.total < 0) || ppn < 0 || ppn > 100 || toNumber(jasa) < 0) {
-      setFormError('Diskon, PPN, dan Jasa tidak boleh minus, PPN maksimal 100, dan diskon tidak boleh melebihi harga barang.');
+      setFormError('Diskon, PPN, dan jasa tidak boleh minus, PPN maksimal 100, dan diskon tidak boleh melebihi harga barang.');
       return;
     }
     setSaving(true);
@@ -299,7 +299,7 @@ function FormPemesanan({ permintaan, proyek, noSpk, showHeader, poState, initial
     try {
       await printPurchaseOrder(po);
     } catch {
-      setPrintError('PO sudah tersimpan, tetapi dialog cetak gagal dibuka. Klik Cetak PO untuk mencoba lagi.');
+      setPrintError('PO sudah tersimpan, tetapi dialog cetak gagal dibuka. Klik cetak PO untuk mencoba lagi.');
     } finally {
       setPrinting(false);
     }
@@ -317,12 +317,12 @@ function FormPemesanan({ permintaan, proyek, noSpk, showHeader, poState, initial
           {isDraft && <p className="mt-4 text-sm text-amber-700">Harga masih bisa diedit. Submit PO untuk membekukan harga dan mengizinkan penerimaan barang.</p>}
           {submitError && <p role="alert" className="mt-4 text-sm text-red-600">{submitError}</p>}
           {!preparedLines && sisaBarang.length > 0 && (
-            <Button type="button" onClick={() => { setDibuat(null); setDipilih({}); setSupplier(initialSupplier ?? null); setPpnManual(null); setPicSupplier(''); setJasa(''); }} className="mt-6">Simpan Draft PO berikutnya untuk proyek ini ({sisaBarang.length} barang tersisa)</Button>
+            <Button type="button" onClick={() => { setDibuat(null); setDipilih({}); setSupplier(initialSupplier ?? null); setPpnManual(null); setPicSupplier(''); setJasa(''); }} className="mt-6">Simpan draft PO berikutnya untuk proyek ini ({sisaBarang.length} barang tersisa)</Button>
           )}
           {printError && <p role="alert" className="mt-4 text-sm text-red-600">{printError}</p>}
           <Button type="button" onClick={() => void handlePrint(dibuat)} disabled={printing} className="mt-6">{printing ? 'Menyiapkan cetak...' : 'Cetak PO'}</Button>
           {isDraft && canUpdate && <Button type="button" onClick={() => void handleSubmit(dibuat)} disabled={submitting} className="mt-6 ml-3">{submitting ? 'Mengirim...' : 'Submit PO'}</Button>}
-          <Link href={backPath} className={cn(buttonVariants({ variant: 'outline' }), 'mt-6 ml-3')}>Kembali ke {from === 'po-barang' ? 'PO Barang' : 'Detail Permintaan'}</Link>
+          <Link href={backPath} className={cn(buttonVariants({ variant: 'outline' }), 'mt-6 ml-3')}>Kembali ke {from === 'po-barang' ? 'PO barang' : 'Detail permintaan'}</Link>
         </div>
       </div>
     );
@@ -361,8 +361,8 @@ function FormPemesanan({ permintaan, proyek, noSpk, showHeader, poState, initial
                             ...(supplier && !suppliers.some((s) => s.id === supplier.id) ? [{ value: String(supplier.id), label: `${supplier.code} - ${supplier.name}` }] : []),
                             ...suppliers.map((s) => ({ value: String(s.id), label: `${s.code} - ${s.name}` })),
                           ]}
-                          placeholder="Kode Supplier"
-                          aria-label="Data Supplier"
+                          placeholder="Kode supplier"
+                          aria-label="Data supplier"
                           onPicked={() => document.getElementById(`${idPrefix}-pic`)?.focus()}
                           className={cellInputClass}
                         />
@@ -488,7 +488,7 @@ function FormPemesanan({ permintaan, proyek, noSpk, showHeader, poState, initial
         )}
 
         <div className={FORM_FOOTER}>
-          <Button type="submit" disabled={saving || poLoading || !!poError || sisaBarang.length === 0 || !proyek}>{saving ? 'Menyimpan...' : 'Simpan Draft'}</Button>
+          <Button type="submit" disabled={saving || poLoading || !!poError || sisaBarang.length === 0 || !proyek}>{saving ? 'Menyimpan...' : 'Simpan draft'}</Button>
         </div>
         </fieldset>
       </form>

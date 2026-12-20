@@ -76,7 +76,7 @@ export default function ImportSupplierModal({ onClose, onNext }: {
 
     return (
         <Modal
-            title="Import Data Supplier"
+            title="Impor data supplier"
             onClose={onClose}
             size="lg"
             footer={
@@ -85,7 +85,7 @@ export default function ImportSupplierModal({ onClose, onNext }: {
                         Batal
                     </Button>
                     <Button type="button" disabled={!canNext} onClick={() => onNext(rows)}>
-                        Lanjut ke Mapping
+                        Lanjut ke mapping
                     </Button>
                 </>
             }
@@ -128,10 +128,10 @@ export default function ImportSupplierModal({ onClose, onNext }: {
                             rowKey={(r) => rows.indexOf(r)}
                             stickyHeader
                             columns={[
-                                { key: 'name', label: 'Nama Supplier', className: 'font-medium text-gray-800', render: (r) => r.name },
+                                { key: 'name', label: 'Nama supplier', className: 'font-medium text-gray-800', render: (r) => r.name },
                                 { key: 'address', label: 'Alamat', render: (r) => r.address },
-                                { key: 'npwp', label: 'NPWP Badan', className: 'font-mono', render: (r) => r.npwp },
-                                { key: 'npwpPerorangan', label: 'NPWP Perorangan', className: 'font-mono', render: (r) => r.npwpPerorangan },
+                                { key: 'npwp', label: 'NPWP badan', className: 'font-mono', render: (r) => r.npwp },
+                                { key: 'npwpPerorangan', label: 'NPWP perorangan', className: 'font-mono', render: (r) => r.npwpPerorangan },
                                 { key: 'nik', label: 'NIK', className: 'font-mono', render: (r) => r.nik },
                             ]}
                         />

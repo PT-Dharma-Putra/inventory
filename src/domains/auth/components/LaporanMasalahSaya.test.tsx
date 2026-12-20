@@ -47,9 +47,9 @@ describe("Laporan Masalah Saya page", () => {
     });
     render(<LaporanMasalahSaya />);
     await screen.findByText("Belum ada laporan");
-    fireEvent.click(screen.getByRole("button", { name: "Lapor Masalah" }));
+    fireEvent.click(screen.getByRole("button", { name: "Lapor masalah" }));
     fireEvent.change(screen.getByLabelText("Deskripsi"), { target: { value: "Tombol tidak jalan" } });
-    fireEvent.click(screen.getByRole("button", { name: "Kirim Laporan" }));
+    fireEvent.click(screen.getByRole("button", { name: "Kirim laporan" }));
 
     expect(await screen.findByText("Laporan terkirim. Terima kasih.")).toBeTruthy();
     await waitFor(() => expect(api.calls("GET /api/v1/bug-reports/mine")).toHaveLength(2));

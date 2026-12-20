@@ -107,7 +107,7 @@ export default function LaporanBarangKeluar() {
         const tableRows = toTableRows(rows);
         const totalQty = qtyOf(rows);
 
-        const penerimaText = filterPenerima === 'ALL' ? 'Semua Penerima' : RECIPIENT_LABEL[filterPenerima];
+        const penerimaText = filterPenerima === 'ALL' ? 'Semua penerima' : RECIPIENT_LABEL[filterPenerima];
         const periodeText = `${startDate ? formatDate(startDate) : '-'} s/d ${endDate ? formatDate(endDate) : '-'}`;
 
         const bodyRows = tableRows.map(({ trx, line, no, firstLine }) => {
@@ -224,7 +224,7 @@ export default function LaporanBarangKeluar() {
                                 value={filterPenerima}
                                 onValueChange={(v) => setFilterPenerima(v as 'ALL' | RecipientType)}
                                 options={[
-                                    { value: 'ALL', label: 'Semua Penerima' },
+                                    { value: 'ALL', label: 'Semua penerima' },
                                     { value: 'PRODUKSI', label: 'Tukang / Produksi' },
                                     { value: 'KLIEN', label: 'Klien' },
                                     { value: 'INTERNAL', label: 'Stok / Internal' },
@@ -336,7 +336,7 @@ export default function LaporanBarangKeluar() {
                     open
                     onOpenChange={(open) => { if (!open) detail.closeDetail(); }}
                     title={selectedDetail.spk}
-                    subtitle="Detail Pengeluaran Barang"
+                    subtitle="Detail pengeluaran barang"
                     position={nav.index >= 0 ? { index: nav.index, total: rows.length } : undefined}
                     onPrev={nav.prev ? () => detail.setDetail(nav.prev!.id) : undefined}
                     onNext={nav.next ? () => detail.setDetail(nav.next!.id) : undefined}

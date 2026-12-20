@@ -45,7 +45,7 @@ export default function RekapPembelian() {
 }
 
 // Label seperti yang tampil di kolom Status.
-const STATUS_OPTIONS: StatusPermintaan[] = ['Belum Disetujui', 'Menunggu PPIC', 'Menunggu Purchasing', 'Disetujui', 'Perlu Revisi', 'Ditolak', 'Dibatalkan'];
+const STATUS_OPTIONS: StatusPermintaan[] = ['Belum disetujui', 'Menunggu PPIC', 'Menunggu Purchasing', 'Disetujui', 'Perlu revisi', 'Ditolak', 'Dibatalkan'];
 const KEDATANGAN_OPTIONS = ['Belum dipesan', 'Belum datang semua', 'Sudah datang semua'];
 const selectClass = 'h-10 px-3 border border-gray-200 rounded-lg text-sm text-gray-700 bg-white';
 
@@ -206,8 +206,8 @@ export function RekapPembelianReport({
             empty={error ? <span className="text-red-500">{error}</span> : 'Data tidak ditemukan.'}
             columns={[
               { key: 'tanggal', label: 'Tanggal', sortKey: 'date', width: '130px', className: 'font-medium', render: (item) => <Link href={lihatPath(item.id)} className="text-primary hover:underline">{formatDate(item.tanggal)}</Link> },
-              ...(splitRequestColumns ? [{ key: 'bagian', label: 'Divisi Pengajuan', width: '12%', className: 'whitespace-normal break-words', render: (item: PermintaanRow) => item.bagian.trim() || '-' }] : []),
-              { key: 'detail', label: splitRequestColumns ? 'Detail Barang' : 'Permintaan', width: splitRequestColumns ? '24%' : '26%', className: 'whitespace-normal break-words', render: (item) => splitRequestColumns ? <>
+              ...(splitRequestColumns ? [{ key: 'bagian', label: 'Divisi pengajuan', width: '12%', className: 'whitespace-normal break-words', render: (item: PermintaanRow) => item.bagian.trim() || '-' }] : []),
+              { key: 'detail', label: splitRequestColumns ? 'Detail barang' : 'Permintaan', width: splitRequestColumns ? '24%' : '26%', className: 'whitespace-normal break-words', render: (item) => splitRequestColumns ? <>
                 <p className="mb-1 text-xs text-gray-500">{item.barang.length} barang</p>
                 <ListRingkas gap="space-y-1" items={item.barang.map((barang) => `${barang.namaBarang || '-'} — ${barang.qty ?? '-'} ${barang.satuan || '-'}`)} />
                 {item.catatan && <p className="mt-1 text-xs text-gray-500">{item.catatan}</p>}

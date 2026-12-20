@@ -50,7 +50,7 @@ describe('AlokasiBarang', () => {
   it('not found when the id is unknown (404)', async () => {
     installFakeApi({ 'GET /api/v1/spk-internal/3': fail(404, 'SPK internal line not found'), 'GET /api/v1/dokubah': dokubah });
     render(<AlokasiBarang />);
-    expect(await screen.findByText('SPK Internal tidak ditemukan.')).toBeTruthy();
+    expect(await screen.findByText('SPK internal tidak ditemukan.')).toBeTruthy();
   });
 
   it('backend error on load', async () => {
@@ -83,7 +83,7 @@ describe('AlokasiBarang', () => {
     await choose();
     fireEvent.change(jumlah(), { target: { value: '7' } });
     submit();
-    expect(await screen.findByText('Jumlah Mutasi tidak boleh melebihi stock bebas (6 pcs).')).toBeTruthy();
+    expect(await screen.findByText('Jumlah mutasi tidak boleh melebihi stock bebas (6 pcs).')).toBeTruthy();
     expect(api.calls('POST /api/v1/spk-internal/3/allocate')).toHaveLength(0);
   });
 

@@ -5,7 +5,7 @@ import type { ApprovalAction, ApprovalRequest, ApprovalStatus, PurchaseRequestIt
 export const PPIC_STEP = 1;
 export const PURCHASING_STEP = 2;
 
-export type StatusPermintaan = 'Belum Disetujui' | 'Disetujui' | 'Perlu Revisi' | 'Ditolak' | 'Dibatalkan' | 'Menunggu PPIC' | 'Menunggu Purchasing';
+export type StatusPermintaan = 'Belum disetujui' | 'Disetujui' | 'Perlu revisi' | 'Ditolak' | 'Dibatalkan' | 'Menunggu PPIC' | 'Menunggu Purchasing';
 
 export type BarangPermintaan = PurchaseRequestItem;
 
@@ -35,9 +35,9 @@ export const rekap_pembelian_path = '/dashboard/ppic/laporan/rekap-pembelian';
 export const lihatPermintaanPath = (id: number | string) => `${rekap_pembelian_path}/permintaan-pembelian/${id}`;
 
 export const STATUS_LABEL: Record<ApprovalStatus, StatusPermintaan> = {
-  pending: 'Belum Disetujui',
+  pending: 'Belum disetujui',
   approved: 'Disetujui',
-  revision_requested: 'Perlu Revisi',
+  revision_requested: 'Perlu revisi',
   rejected: 'Ditolak',
   cancelled: 'Dibatalkan',
 };

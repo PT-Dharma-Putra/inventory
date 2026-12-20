@@ -44,7 +44,7 @@ async function ready() {
   await waitFor(() => expect(screen.queryByText('Memuat PO sebelumnya...')).toBeNull());
 }
 async function pickSupplier() {
-  fireEvent.click(screen.getByLabelText('Data Supplier'));
+  fireEvent.click(screen.getByLabelText('Data supplier'));
   fireEvent.click(await screen.findByText('S3 - PT Kayu'));
 }
 async function fillValid() {
@@ -58,7 +58,7 @@ async function fillValid() {
   type('Harga satuan Paku', '2500');
 }
 async function submit() {
-  const button = screen.getByText('Simpan Draft') as HTMLButtonElement;
+  const button = screen.getByText('Simpan draft') as HTMLButtonElement;
   // The button stays disabled while existing POs load; clicking earlier silently does nothing.
   await waitFor(() => expect(button.disabled).toBe(false));
   fireEvent.click(button);
@@ -77,7 +77,7 @@ describe('PemesananPembelian guards', () => {
     expect(val('Tanggal PO')).toBe(todayIso());
   });
 
-  it('kembali ke daftar PO Barang saat dibuka dengan ?from=po-barang', async () => {
+  it('kembali ke daftar PO barang saat dibuka dengan ?from=po-barang', async () => {
     nav.query = 'from=po-barang';
     setup('approved');
     await ready();
@@ -85,7 +85,7 @@ describe('PemesananPembelian guards', () => {
     nav.query = '';
   });
 
-  it('kembali ke detail permintaan versi PO Barang saat dibuka dari tombol Buat PO di sana', async () => {
+  it('kembali ke detail permintaan versi PO barang saat dibuka dari tombol Buat PO di sana', async () => {
     nav.query = 'from=permintaan-po-barang';
     setup('approved');
     await ready();
@@ -128,12 +128,12 @@ describe('PemesananPembelian preview totals', () => {
   it('sets PPN to 0 for a non-PKP supplier, keeps a manual rate, and resets it when the supplier changes', async () => {
     setup('approved', { 'GET /api/v1/suppliers': paged([...suppliers.rows, { ...suppliers.rows[0], id: 4, code: 'S4', name: 'PT Cat', pajak: 'NON_PKP' }]) });
     await ready();
-    fireEvent.click(screen.getByLabelText('Data Supplier'));
+    fireEvent.click(screen.getByLabelText('Data supplier'));
     fireEvent.click(await screen.findByText('S4 - PT Cat'));
     expect(val('PPN (persen)')).toBe('0');
     type('PPN (persen)', '11');
     expect(val('PPN (persen)')).toBe('11');
-    fireEvent.click(screen.getByLabelText('Data Supplier'));
+    fireEvent.click(screen.getByLabelText('Data supplier'));
     fireEvent.click(await screen.findByText('S3 - PT Kayu'));
     expect(val('PPN (persen)')).toBe('12');
   });
@@ -179,7 +179,7 @@ describe('PemesananPembelian submit', () => {
     expect(body).not.toHaveProperty('nomorPo');
     expect(body).not.toHaveProperty('dppLain');
     expect(body).not.toHaveProperty('kebutuhanProyek');
-    expect(screen.getByText('Kembali ke Detail Permintaan').getAttribute('href')).toBe('/dashboard/purchasing/laporan/rekap-pembelian/permintaan-pembelian/7');
+    expect(screen.getByText('Kembali ke Detail permintaan').getAttribute('href')).toBe('/dashboard/purchasing/laporan/rekap-pembelian/permintaan-pembelian/7');
   });
 
   it('mengirim submit untuk PO draft setelah dibuat', async () => {
@@ -323,8 +323,8 @@ describe('pemilihan baris per PO', () => {
     });
     await ready();
     expect(await screen.findByText('Semua barang pada proyek ini sudah masuk PO.')).not.toBeNull();
-    fireEvent.click(screen.getByText('Simpan Draft'));
-    expect((screen.getByRole('button', { name: 'Simpan Draft' }) as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.click(screen.getByText('Simpan draft'));
+    expect((screen.getByRole('button', { name: 'Simpan draft' }) as HTMLButtonElement).disabled).toBe(true);
     expect(api.calls('POST /api/v1/purchase-orders')).toHaveLength(0);
   });
 });
@@ -338,7 +338,7 @@ describe('permissions', () => {
   it('without purchase-order.create shows a message instead of the form', async () => {
     renderAs(user(['purchase-order.view']));
     await screen.findByText('Anda tidak memiliki izin untuk membuat PO.');
-    expect(screen.queryByText('Simpan Draft')).toBeNull();
+    expect(screen.queryByText('Simpan draft')).toBeNull();
   });
   it('with permission or superadmin shows the form', async () => {
     renderAs(user(['purchase-order.create']));
@@ -360,14 +360,14 @@ describe('pemisahan otomatis per proyek', () => {
   async function fillProject(name: string, items: string[], supplierName = 'S3 - PT Kayu') {
     const form = within(screen.getByRole('form', { name: `PO ${name}` }));
     await pickDate(form.getByLabelText('Tanggal PO'), '2026-03-10');
-    fireEvent.click(form.getByLabelText('Data Supplier'));
+    fireEvent.click(form.getByLabelText('Data supplier'));
     fireEvent.click(await form.findByText(supplierName));
     fireEvent.change(form.getByLabelText('PIC / Telp'), { target: { value: `PIC ${name}` } });
     for (const item of items) {
       fireEvent.change(form.getByLabelText(`Kode barang ${item}`), { target: { value: `K-${item}` } });
       fireEvent.change(form.getByLabelText(`Harga satuan ${item}`), { target: { value: '1000' } });
     }
-    const simpan = form.getByRole('button', { name: 'Simpan Draft' }) as HTMLButtonElement;
+    const simpan = form.getByRole('button', { name: 'Simpan draft' }) as HTMLButtonElement;
     await waitFor(() => expect(simpan.disabled).toBe(false));
     return form;
   }
@@ -403,9 +403,9 @@ describe('pemisahan otomatis per proyek', () => {
     expect(formA.getByLabelText('Subtotal').textContent).toBe('13.000');
     const formB = await fillProject('Proyek B', ['Paku'], 'S4 - PT Cat');
     fireEvent.change(formB.getByLabelText('PPN (persen)'), { target: { value: '11' } });
-    fireEvent.click(formA.getByRole('button', { name: 'Simpan Draft' }));
+    fireEvent.click(formA.getByRole('button', { name: 'Simpan draft' }));
     await screen.findByText('PO PO-A berhasil disimpan sebagai DRAFT');
-    fireEvent.click(formB.getByRole('button', { name: 'Simpan Draft' }));
+    fireEvent.click(formB.getByRole('button', { name: 'Simpan draft' }));
     await waitFor(() => expect(api.calls('POST /api/v1/purchase-orders')).toHaveLength(2));
     const bodies = api.calls('POST /api/v1/purchase-orders').map((call) => call.body as { barang: { lineIndex: number }[] });
     expect(bodies[0]).toMatchObject({ approvalRequestId: 7, supplierId: 3, jasa: 300, persenPpn: 12 });
@@ -432,14 +432,14 @@ describe('pemisahan otomatis per proyek', () => {
     await screen.findByRole('form', { name: 'PO Proyek A' });
     const a = await fillProject('Proyek A', ['Triplex', 'Lem']);
     const b = await fillProject('Proyek B', ['Paku']);
-    fireEvent.click(a.getByRole('button', { name: 'Simpan Draft' }));
+    fireEvent.click(a.getByRole('button', { name: 'Simpan draft' }));
     await screen.findByText('PO Proyek A berhasil disimpan sebagai DRAFT');
-    fireEvent.click(b.getByRole('button', { name: 'Simpan Draft' }));
+    fireEvent.click(b.getByRole('button', { name: 'Simpan draft' }));
     await b.findByText('Gagal menyimpan Proyek B');
     expect(screen.getByText('PO Proyek A berhasil disimpan sebagai DRAFT')).not.toBeNull();
     expect((b.getByLabelText('Harga satuan Paku') as HTMLInputElement).value).toBe('1000');
     gagal = false;
-    fireEvent.click(b.getByRole('button', { name: 'Simpan Draft' }));
+    fireEvent.click(b.getByRole('button', { name: 'Simpan draft' }));
     await screen.findByText('PO Proyek B berhasil disimpan sebagai DRAFT');
     expect(api.calls('POST /api/v1/purchase-orders').map((call) => (call.body as { barang: { lineIndex: number }[] }).barang[0]?.lineIndex)).toEqual([0, 1, 1]);
   });
@@ -452,7 +452,7 @@ describe('pemisahan otomatis per proyek', () => {
     await fillValid();
     fireEvent.click(screen.getByLabelText('Pilih Paku'));
     await submit();
-    fireEvent.click(await screen.findByRole('button', { name: /Simpan Draft PO berikutnya/ }));
+    fireEvent.click(await screen.findByRole('button', { name: /Simpan draft PO berikutnya/ }));
     expect(screen.queryByLabelText('Pilih Triplex')).toBeNull();
     expect(screen.getByText('Sudah dipesan')).not.toBeNull();
     expect((screen.getByLabelText('Pilih Paku') as HTMLInputElement).checked).toBe(true);
@@ -467,10 +467,10 @@ describe('pemisahan otomatis per proyek', () => {
     let gagal = true;
     const api = setup('approved', { 'GET /api/v1/purchase-orders': () => gagal ? fail(500, 'Daftar PO gagal') : paged([]) });
     await screen.findByText('Daftar PO gagal');
-    expect((screen.getByRole('button', { name: 'Simpan Draft' }) as HTMLButtonElement).disabled).toBe(true);
+    expect((screen.getByRole('button', { name: 'Simpan draft' }) as HTMLButtonElement).disabled).toBe(true);
     gagal = false;
     fireEvent.click(screen.getByRole('button', { name: 'Coba lagi' }));
-    await waitFor(() => expect((screen.getByRole('button', { name: 'Simpan Draft' }) as HTMLButtonElement).disabled).toBe(false));
+    await waitFor(() => expect((screen.getByRole('button', { name: 'Simpan draft' }) as HTMLButtonElement).disabled).toBe(false));
     expect(api.calls('POST /api/v1/purchase-orders')).toHaveLength(0);
   });
 
@@ -481,7 +481,7 @@ describe('pemisahan otomatis per proyek', () => {
     await screen.findByRole('form', { name: 'PO Belum diisi' });
     expect(screen.getByText('Proyek barang belum diisi. Perbaiki permintaan pembelian terlebih dahulu.')).not.toBeNull();
     expect(screen.getByLabelText('Harga satuan Triplex')).not.toBeNull();
-    expect((screen.getByRole('button', { name: 'Simpan Draft' }) as HTMLButtonElement).disabled).toBe(true);
+    expect((screen.getByRole('button', { name: 'Simpan draft' }) as HTMLButtonElement).disabled).toBe(true);
     expect(api.calls('POST /api/v1/purchase-orders')).toHaveLength(0);
   });
 });

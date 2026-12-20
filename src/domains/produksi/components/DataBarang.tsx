@@ -16,7 +16,7 @@ import DetailBarangSheet from "./DetailBarangSheet";
 // Data barang untuk Produksi: hanya lihat, tanpa harga. Klik baris membuka panel detail beserta kartu stok.
 export default function DataBarang() {
   const canView = useCan("item.view");
-  if (!canView) return <p role="alert">Anda tidak memiliki izin untuk melihat Data Barang.</p>;
+  if (!canView) return <p role="alert">Anda tidak memiliki izin untuk melihat Data barang.</p>;
   return <DataBarangList />;
 }
 

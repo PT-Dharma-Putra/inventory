@@ -64,7 +64,7 @@ export default function RekapDokubahView({ detailPath, showAnggaran = false, sor
   const { data: result, loading, error } = useApiData(
     () => listDokubahRows({ ...filters, ...sortQuery, page, pageSize }),
     `${filterKey}|${page}`,
-    'Gagal memuat rekap Dokubah.',
+    'Gagal memuat rekap dokubah.',
   );
   const total = result?.total ?? 0;
   const summary = result?.summary;
@@ -187,7 +187,7 @@ export default function RekapDokubahView({ detailPath, showAnggaran = false, sor
         searchValue={searchQuery}
         onSearchChange={(v) => setSearchQuery(v)}
         placeholder="Cari SPK atau proyek"
-        searchLabel="Cari Data"
+        searchLabel="Cari data"
         actions={<>
           <FilterToggle open={showFilter} count={nFilter} onToggle={() => setShowFilter((v) => !v)} />
         </>}
@@ -202,7 +202,7 @@ export default function RekapDokubahView({ detailPath, showAnggaran = false, sor
               className="w-56"
               value={filterStatus}
               onValueChange={(v) => setFilterStatus(v as StatusDokubah | '')}
-              options={[{ value: '', label: 'Semua Status' }, ...STATUS_OPTIONS.map((s) => ({ value: s, label: s }))]}
+              options={[{ value: '', label: 'Semua status' }, ...STATUS_OPTIONS.map((s) => ({ value: s, label: s }))]}
             />
           </div>
           <div>
@@ -218,7 +218,7 @@ export default function RekapDokubahView({ detailPath, showAnggaran = false, sor
 
       <SelectionBanner count={selection.size} onClear={selection.clear} />
 
-      <ScrollableTable ariaLabel="Tabel rekapitulasi Dokubah per SPK" reserve={112}>
+      <ScrollableTable ariaLabel="Tabel rekapitulasi dokubah per SPK" reserve={112}>
         <table className={`${TABLE} whitespace-nowrap`}>
           <thead className={`${STICKY_HEAD_CLASS} ${THEAD}`}>
             <tr>

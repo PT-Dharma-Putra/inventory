@@ -33,7 +33,7 @@ describe('BatalkanTransaksi', () => {
     view(row(), true, (u) => (done = u));
     fireEvent.click(screen.getByRole('button', { name: 'Batalkan' }));
     expect(screen.getByText(/Stok akan disesuaikan/)).toBeTruthy();
-    const submit = screen.getByRole('button', { name: 'Batalkan Transaksi' }) as HTMLButtonElement;
+    const submit = screen.getByRole('button', { name: 'Batalkan transaksi' }) as HTMLButtonElement;
     expect(submit.disabled).toBe(true);
     fireEvent.change(screen.getByLabelText('Alasan pembatalan'), { target: { value: ' Salah catat ' } });
     fireEvent.click(submit);
@@ -47,7 +47,7 @@ describe('BatalkanTransaksi', () => {
     view(row());
     fireEvent.click(screen.getByRole('button', { name: 'Batalkan' }));
     fireEvent.change(screen.getByLabelText('Alasan pembatalan'), { target: { value: 'x' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Batalkan Transaksi' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Batalkan transaksi' }));
     await waitFor(() => expect(screen.getByRole('alert').textContent).toBe('Stok sudah terpakai'));
   });
 

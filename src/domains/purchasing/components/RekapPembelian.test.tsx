@@ -53,8 +53,8 @@ describe('RekapPembelian link per divisi', () => {
     );
     expect(screen.queryByRole('columnheader', { name: 'Kedatangan' })).toBeNull();
     expect(screen.getByRole('columnheader', { name: 'Permintaan' })).not.toBeNull();
-    expect(screen.queryByRole('columnheader', { name: 'Divisi Pengajuan' })).toBeNull();
-    expect(screen.queryByRole('columnheader', { name: 'Detail Barang' })).toBeNull();
+    expect(screen.queryByRole('columnheader', { name: 'Divisi pengajuan' })).toBeNull();
+    expect(screen.queryByRole('columnheader', { name: 'Detail barang' })).toBeNull();
     expect(api.calls('GET /api/v1/purchase-orders')).toHaveLength(0);
   });
 });
@@ -75,7 +75,7 @@ describe('kolom pengajuan dan barang Purchasing', () => {
     });
     render(<RekapPembelianPurchasing />);
     await screen.findByText('PPIC');
-    expect(screen.getAllByRole('columnheader').map((header) => header.textContent)).toEqual(['Tanggal', 'Divisi Pengajuan', 'Detail Barang', 'Status', 'Kedatangan']);
+    expect(screen.getAllByRole('columnheader').map((header) => header.textContent)).toEqual(['Tanggal', 'Divisi pengajuan', 'Detail barang', 'Status', 'Kedatangan']);
     expect(screen.queryByRole('columnheader', { name: 'Permintaan' })).toBeNull();
     const rows = screen.getAllByRole('row').slice(1);
     const ppic = within(rows[0]).getAllByRole('cell');

@@ -48,7 +48,7 @@ export default function LaporanMasalahSaya() {
             className="font-semibold"
           >
             <MessageSquareWarning className="h-4 w-4" />
-            Lapor Masalah
+            Lapor masalah
           </Button>
         }
       />

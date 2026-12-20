@@ -27,7 +27,7 @@ export default function CeklistDokubahPage() {
   const { data: loaded } = useApiData(
     () => listChecklistDokubah({ page, pageSize: pageSize, search: debouncedQuery || undefined, ...sortParams }),
     `${debouncedQuery}|${JSON.stringify(sortParams)}|${page}`,
-    "Gagal memuat data checklist Dokubah.",
+    "Gagal memuat data checklist dokubah.",
   );
   const pageRows = loaded?.rows ?? [];
   const total = loaded?.total ?? 0;
@@ -54,9 +54,9 @@ export default function CeklistDokubahPage() {
             onRowClick={(row) => router.push(`${pathname}/${row.dokubahId}`)}
             rows={pageRows}
             rowKey={(row) => row.dokubahId}
-            empty="Data checklist Dokubah tidak ditemukan."
+            empty="Data checklist dokubah tidak ditemukan."
             columns={[
-              { key: 'kodeDokubah', label: 'Kode Dokubah', sortKey: 'noSpk', width: '180px', render: (row) => <Link href={`${pathname}/${row.dokubahId}`} className="font-medium text-primary hover:underline" onClick={(e) => e.stopPropagation()}>{row.kodeDokubah}</Link> },
+              { key: 'kodeDokubah', label: 'Kode dokubah', sortKey: 'noSpk', width: '180px', render: (row) => <Link href={`${pathname}/${row.dokubahId}`} className="font-medium text-primary hover:underline" onClick={(e) => e.stopPropagation()}>{row.kodeDokubah}</Link> },
               { key: 'namaClient', label: 'Klien', sortKey: 'client', render: (row) => <span className="text-gray-900">{row.namaClient}</span> },
               { key: 'namaItem', label: 'Proyek', render: (row) => row.namaItem },
             ]}

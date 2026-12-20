@@ -26,7 +26,7 @@ describe('EditMaterial kuota validation', () => {
     fireEvent.change(kuota, { target: { value: '' } });
     expect(kuota.getAttribute('aria-invalid')).toBe('false');
 
-    fireEvent.click(screen.getByRole('button', { name: 'Simpan Perubahan' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Simpan perubahan' }));
     await waitFor(() => expect(kuota.getAttribute('aria-invalid')).toBe('true'));
 
     fireEvent.change(kuota, { target: { value: '5' } });

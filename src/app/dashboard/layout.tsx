@@ -170,7 +170,7 @@ export default function DashboardLayout({
         </div>
       )}
 
-      {/* Main Content */}
+      {/* Main content */}
       <main className="flex-1 flex flex-col min-w-0 min-h-0 bg-gray-50">
         {/* Header for Mobile/Desktop */}
         <header className="h-12 bg-white/90 backdrop-blur-md border-b border-gray-100 flex items-center justify-between gap-4 px-4 md:px-6 z-20 shrink-0">
@@ -226,7 +226,7 @@ export default function DashboardLayout({
         {/* Header halaman di luar area gulir, tepat di bawah top bar: gulir otomatis Next.js (scrollIntoView ke segmen halaman) tidak bisa lagi menyorongnya ke bawah bar. */}
         {header && <div className="shrink-0"><PageHeader {...header} /></div>}
 
-        {/* Page Content: satu-satunya area gulir. */}
+        {/* Page content: satu-satunya area gulir. */}
         <div className={`flex-1 min-h-0 min-w-0 p-4 md:p-6 overflow-y-auto overflow-x-hidden ${header ? "pt-2 md:pt-2 scroll-pt-2" : "scroll-pt-4 md:scroll-pt-6"}`}>
           <AuthUserProvider user={user}>
             <GlobalScan />

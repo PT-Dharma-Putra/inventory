@@ -44,7 +44,7 @@ function Panel({ existingItemIds, onAdd }: {
       <button type="button" aria-expanded={open} onClick={() => setOpen((v) => !v)} className="flex w-full items-center gap-3 px-3.5 py-3 text-left">
         <TriangleAlert aria-hidden="true" className="size-5 shrink-0" />
         <div className="min-w-0 flex-1">
-          <p className="font-semibold text-amber-900">Rekomendasi Restock</p>
+          <p className="font-semibold text-amber-900">Rekomendasi restock</p>
           <p>
             {loading ? 'Memuat barang di bawah stok minimum...' : `${items.length} barang di bawah stok minimum`}
           </p>

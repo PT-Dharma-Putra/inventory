@@ -25,7 +25,7 @@ describe('rekomendasi stok minimum', () => {
   it('hanya menampilkan barang yang menyentuh batas, urut dari yang paling kritis', async () => {
     renderPanel();
     expect(await screen.findByText('2 barang di bawah stok minimum')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: /Rekomendasi Restock/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Rekomendasi restock/ }));
     const nama = screen.getAllByText(/Triplex 2 mm|^Lem$/).map((el) => el.textContent);
     expect(nama).toEqual(['Triplex 2 mm', 'Lem']);
     expect(screen.queryByText('Paku')).toBeNull();
@@ -37,7 +37,7 @@ describe('rekomendasi stok minimum', () => {
   it('menambahkan barang ke form lewat tombol Tambah', async () => {
     const onAdd = renderPanel();
     await screen.findByText('2 barang di bawah stok minimum');
-    fireEvent.click(screen.getByRole('button', { name: /Rekomendasi Restock/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Rekomendasi restock/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Tambah Triplex 2 mm ke permintaan' }));
     expect(onAdd).toHaveBeenCalledWith(menipis);
   });
@@ -45,7 +45,7 @@ describe('rekomendasi stok minimum', () => {
   it('menonaktifkan barang yang sudah ada di form', async () => {
     renderPanel(new Set([1]));
     await screen.findByText('2 barang di bawah stok minimum');
-    fireEvent.click(screen.getByRole('button', { name: /Rekomendasi Restock/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Rekomendasi restock/ }));
     expect(screen.getByRole('button', { name: 'Tambah Triplex 2 mm ke permintaan' })).toHaveProperty('disabled', true);
     expect(screen.getByRole('button', { name: 'Tambah Lem ke permintaan' })).toHaveProperty('disabled', false);
   });
@@ -54,7 +54,7 @@ describe('rekomendasi stok minimum', () => {
     installFakeApi({ 'GET /api/v1/items': paged([aman]) });
     const { unmount } = render(<RekomendasiStokMinimum existingItemIds={new Set()} onAdd={vi.fn()} />);
     await screen.findByText('0 barang di bawah stok minimum');
-    fireEvent.click(screen.getByRole('button', { name: /Rekomendasi Restock/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Rekomendasi restock/ }));
     expect(screen.getByText('Tidak ada barang di bawah stok minimum.')).toBeTruthy();
     unmount();
 
@@ -63,7 +63,7 @@ describe('rekomendasi stok minimum', () => {
         <RekomendasiStokMinimum existingItemIds={new Set()} onAdd={vi.fn()} />
       </AuthUserProvider>,
     );
-    expect(screen.queryByRole('button', { name: /Rekomendasi Restock/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Rekomendasi restock/ })).toBeNull();
   });
 
   it('menghitung kriteria dan qty saran', () => {

@@ -84,8 +84,8 @@ function SupplierBaris({ value, onChange, label, search, assignedSuppliers, disa
   return (
     <>
       <SearchableSelect value={value ? String(value.id) : ''} onChange={(id) => { const supplier = options.find((s) => String(s.id) === id); if (supplier) onChange(supplier); }}
-        options={options.map((s) => ({ value: String(s.id), label: s.code ? `${s.code} - ${s.name}` : s.name, group: mapped.has(s.id) ? 'Supplier Material' : 'Supplier Lainnya' }))}
-        groups={[{ label: 'Supplier Material', emptyText: assignedSuppliers ? 'Belum ada supplier yang dipetakan.' : 'Pemetaan material belum tersedia.' }, { label: 'Supplier Lainnya' }]}
+        options={options.map((s) => ({ value: String(s.id), label: s.code ? `${s.code} - ${s.name}` : s.name, group: mapped.has(s.id) ? 'Supplier material' : 'Supplier lainnya' }))}
+        groups={[{ label: 'Supplier material', emptyText: assignedSuppliers ? 'Belum ada supplier yang dipetakan.' : 'Pemetaan material belum tersedia.' }, { label: 'Supplier lainnya' }]}
         disabled={disabled} pending={pending} placeholder="Pilih supplier" aria-label={label} className={`${fieldClass} min-w-48`} />
       {error && <p role="alert" className="mt-1 text-xs text-red-600">{error}</p>}
     </>

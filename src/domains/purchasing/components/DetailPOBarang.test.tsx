@@ -39,7 +39,7 @@ describe('Detail PO Barang', () => {
     expect(screen.getByText('Total', { selector: 'dt' }).parentElement?.textContent).toContain('Rp. 2.220');
     expect(screen.queryByRole('textbox')).toBeNull();
     expect(screen.queryByRole('link', { name: /^#\d+$/ })).toBeNull();
-    expect(screen.getByRole('link', { name: 'Kembali ke PO Barang' }).getAttribute('href')).toBe('/dashboard/purchasing/transaksi/buat-po-barang');
+    expect(screen.getByRole('link', { name: 'Kembali ke PO barang' }).getAttribute('href')).toBe('/dashboard/purchasing/transaksi/buat-po-barang');
     expect(api.calls('GET /api/v1/purchase-orders/54')).toHaveLength(1);
     expect(api.calls('GET /api/v1/approvals/54')).toHaveLength(0);
     expect(api.calls('GET /api/v1/suppliers')).toHaveLength(0);
@@ -57,7 +57,7 @@ describe('Detail PO Barang', () => {
   it('does not fetch PO data without purchase-order.view', async () => {
     const api = installFakeApi({});
     render(withUser(<DetailPOBarang />, ['purchase-order.create']));
-    expect(screen.getByRole('alert').textContent).toBe('Anda tidak memiliki izin untuk melihat PO Barang.');
+    expect(screen.getByRole('alert').textContent).toBe('Anda tidak memiliki izin untuk melihat PO barang.');
     expect(api.calls('GET /api/v1/purchase-orders/54')).toHaveLength(0);
   });
 
@@ -65,7 +65,7 @@ describe('Detail PO Barang', () => {
     installFakeApi({ 'GET /api/v1/purchase-orders/54': fail(404, 'PO tidak ditemukan') });
     render(withUser(<DetailPOBarang />, ['purchase-order.view']));
     expect((await screen.findByRole('alert')).textContent).toBe('PO tidak ditemukan');
-    expect(screen.getByRole('link', { name: 'Kembali ke PO Barang' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Kembali ke PO barang' })).toBeTruthy();
   });
 
   it('shows a draft notice and an edit link for a draft PO with update permission', async () => {

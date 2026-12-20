@@ -24,7 +24,7 @@ export default function RiwayatEditBarangKeluar({
   const changes = before && after ? outboundEditChanges(before, after) : [];
 
   return (
-    <Modal title={`Riwayat Edit Barang Keluar #${id}`} onClose={onClose} size="lg">
+    <Modal title={`Riwayat edit barang keluar #${id}`} onClose={onClose} size="lg">
       <div>
         {loading && <p className="mt-4 text-gray-500">Memuat riwayat...</p>}
         {error && (
@@ -77,12 +77,12 @@ export default function RiwayatEditBarangKeluar({
             )}
             {data.status === "APPROVED" && (
               <p className="text-sm text-green-700">
-                Disetujui. Izin edit satu kali belum digunakan.
+                Disetujui. izin edit satu kali belum digunakan.
               </p>
             )}
             {before && after && (
               <div className="mt-5">
-                <h3 className="font-semibold text-gray-900">Rincian Perubahan</h3>
+                <h3 className="font-semibold text-gray-900">Rincian perubahan</h3>
                 <p className="mb-3 mt-1 text-sm text-gray-500">
                   {changes.length} data diubah oleh gudang.
                 </p>

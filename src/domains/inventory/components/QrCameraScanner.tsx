@@ -95,7 +95,7 @@ export default function QrCameraScanner({ onScan, lockedLabel, rejected = false,
             Terbaca: <span className="font-mono">{locked}</span>{lockedLabel && ` · ${lockedLabel}`}
           </p>
         )}
-        {state === 'rejected' && <p role="alert" className="font-semibold text-red-600">Kode tidak bisa dipakai. Tekan Scan lagi.</p>}
+        {state === 'rejected' && <p role="alert" className="font-semibold text-red-600">Kode tidak bisa dipakai. Tekan scan lagi.</p>}
         {state !== 'idle' && (
           <Button type="button" onClick={rescan} variant="outline" className="shrink-0">
             Scan lagi

@@ -64,7 +64,7 @@ export function RealisasiSpkReport({ rowHref }: { rowHref?: (id: string) => stri
   const { data: semua, loading, error } = useApiData(
     () => loadRealisasiList(range),
     `realisasi-outbound|${JSON.stringify(range)}|all`,
-    'Gagal memuat realisasi Dokubah.',
+    'Gagal memuat realisasi dokubah.',
   );
   const q = debouncedSearch.trim().toLowerCase();
   const filtered = (semua ?? [])

@@ -20,7 +20,7 @@ export default function BarisBarangMasukTable({ f }: { f: TableForm }) {
   const tbodyRef = useRef<HTMLTableSectionElement>(null);
   // Pilih material dengan Enter: fokus pindah ke Kedatangan baris itu.
   const fokusKedatangan = (i: number) =>
-    tbodyRef.current?.querySelectorAll('tr')[i]?.querySelector<HTMLInputElement>("input[aria-label^='Jumlah Sesuai Kedatangan']")?.focus();
+    tbodyRef.current?.querySelectorAll('tr')[i]?.querySelector<HTMLInputElement>("input[aria-label^='Jumlah sesuai kedatangan']")?.focus();
   return (
     <div className={cn(LINE_WRAP, LINE_CARD_WRAP)}>
       <table className={cn(LINE_TABLE, LINE_CARD_BLOCK)}>
@@ -88,7 +88,7 @@ export default function BarisBarangMasukTable({ f }: { f: TableForm }) {
                         onClick={() => f.patchBaris(row.key, { qtyArrived: String(Number(Math.max((Number(row.qtyArrived) || 0) - 1, 1).toFixed(3))) })}
                         className={cn('p-1 text-gray-500 hover:text-gray-900 disabled:opacity-30', TOUCH_BTN)}><Minus className="w-4 h-4" /></button>
                       <JumlahInput validate={(value) => peringatanJumlahMasuk(value, 'kedatangan')} placeholder="0" value={row.qtyArrived}
-                        aria-label={`Jumlah Sesuai Kedatangan ${name}`}
+                        aria-label={`Jumlah sesuai kedatangan ${name}`}
                         onValueChange={(qtyArrived) => f.patchBaris(row.key, { qtyArrived })}
                         className={cn('w-16 border border-gray-300 rounded-md py-1.5 px-2 text-center text-sm max-md:w-20', TOUCH_INPUT)} />
                       <button type="button" aria-label={`Tambah ${name}`} disabled={!!peringatanJumlahMasuk(row.qtyArrived, 'kedatangan') || Number(row.qtyArrived) >= batas}

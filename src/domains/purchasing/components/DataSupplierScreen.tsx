@@ -146,7 +146,7 @@ export default function DataSupplierScreen({ detailHref }: DataSupplierProps) {
 
             <Button type="button" onClick={handleMulaiTambah}>
               <Plus className="w-4 h-4" />
-              <span>Tambah Data</span>
+              <span>Tambah data</span>
             </Button>
           </>
         ) : undefined}
@@ -215,7 +215,7 @@ export default function DataSupplierScreen({ detailHref }: DataSupplierProps) {
           onNext={detailIndex < dataSupplier.length - 1 ? () => setDetailId(dataSupplier[detailIndex + 1].id) : undefined}
           footer={
             <div className="flex flex-wrap items-center justify-end gap-2">
-              <Link href={detailHref(detail.id)} className={buttonVariants({ variant: 'outline', size: 'sm' })}>Detail Barang</Link>
+              <Link href={detailHref(detail.id)} className={buttonVariants({ variant: 'outline', size: 'sm' })}>Detail barang</Link>
               {canDelete && (
                 <Button type="button" variant="outline" size="sm" className="border-red-200 text-red-600 hover:bg-red-50" onClick={() => { void handleHapus(detail.id); }}>Hapus</Button>
               )}
@@ -248,14 +248,14 @@ export default function DataSupplierScreen({ detailHref }: DataSupplierProps) {
         </DetailSheet>
       )}
 
-      {/* Modal Tambah/Edit Data */}
+      {/* Modal tambah/Edit Data */}
       {isModalOpen && (
         <FormModal title="Data supplier" size="lg" dirtyValue={formData} onClose={() => setIsModalOpen(false)}>{(requestClose) => (
           <form onSubmit={(e) => { e.preventDefault(); void handleSimpan(); }} noValidate>
           <fieldset disabled={saving} className="min-w-0 border-0 p-0 m-0">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4 mb-4">
               <div>
-                <label htmlFor="supplier-code" className={LABEL}>Kode Supplier</label>
+                <label htmlFor="supplier-code" className={LABEL}>Kode supplier</label>
                 <input
                   id="supplier-code"
                   aria-invalid={bad('code')}
@@ -263,14 +263,14 @@ export default function DataSupplierScreen({ detailHref }: DataSupplierProps) {
                   value={formData.code}
                   onChange={(e) => setFormData({ ...formData, code: e.target.value })}
                   maxLength={20}
-                  placeholder="Masukan kode supplier"
+                  placeholder="Masukkan kode supplier"
                   className={INPUT}
                 />
                 {bad('code') && <p role="alert" className={FIELD_ERROR}>Wajib diisi.</p>}
               </div>
 
               <div>
-                <label htmlFor="supplier-name" className={LABEL}>Nama Supplier</label>
+                <label htmlFor="supplier-name" className={LABEL}>Nama supplier</label>
                 <input
                   id="supplier-name"
                   aria-invalid={bad('name')}
@@ -278,14 +278,14 @@ export default function DataSupplierScreen({ detailHref }: DataSupplierProps) {
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                   maxLength={191}
-                  placeholder="Masukan nama supplier"
+                  placeholder="Masukkan nama supplier"
                   className={INPUT}
                 />
                 {bad('name') && <p role="alert" className={FIELD_ERROR}>Wajib diisi.</p>}
               </div>
 
               <div>
-                <label htmlFor="supplier-bank" className={LABEL}>Jenis Bank</label>
+                <label htmlFor="supplier-bank" className={LABEL}>Jenis bank</label>
                 <input
                   id="supplier-bank"
                   aria-invalid={bad('bank')}
@@ -293,14 +293,14 @@ export default function DataSupplierScreen({ detailHref }: DataSupplierProps) {
                   value={formData.bank}
                   onChange={(e) => setFormData({ ...formData, bank: e.target.value })}
                   maxLength={100}
-                  placeholder="Masukan nama Bank"
+                  placeholder="Masukkan nama bank"
                   className={INPUT}
                 />
                 {bad('bank') && <p role="alert" className={FIELD_ERROR}>Wajib diisi.</p>}
               </div>
 
               <div>
-                <label htmlFor="supplier-npwp" className={LABEL}>Npwp</label>
+                <label htmlFor="supplier-npwp" className={LABEL}>NPWP</label>
                 <input
                   id="supplier-npwp"
                   aria-invalid={bad('npwp')}
@@ -309,7 +309,7 @@ export default function DataSupplierScreen({ detailHref }: DataSupplierProps) {
                   onChange={(e) => setFormData({ ...formData, npwp: e.target.value.replace(/[^\d.\-]/g, "") })}
                   maxLength={50}
                   inputMode="numeric"
-                  placeholder="Masukan Npwp"
+                  placeholder="Masukkan NPWP"
                   className={INPUT}
                 />
                 {bad('npwp') && <p role="alert" className={FIELD_ERROR}>Wajib diisi.</p>}
@@ -323,13 +323,13 @@ export default function DataSupplierScreen({ detailHref }: DataSupplierProps) {
                   value={formData.pic}
                   onChange={(e) => setFormData({ ...formData, pic: e.target.value })}
                   maxLength={100}
-                  placeholder="Masukan nama PIC"
+                  placeholder="Masukkan nama PIC"
                   className={INPUT}
                 />
               </div>
 
               <fieldset>
-                <legend className={LABEL}>Pajak Vendor</legend>
+                <legend className={LABEL}>Pajak vendor</legend>
                 <div className="grid grid-cols-2 gap-2">
                   {([['NON_PKP', 'Non PKP'], ['PKP', 'PKP']] as const).map(([value, label]) => (
                     <label key={value} className="flex items-center gap-2 h-10 text-sm text-gray-800 cursor-pointer">
@@ -349,7 +349,7 @@ export default function DataSupplierScreen({ detailHref }: DataSupplierProps) {
               </fieldset>
 
               <div>
-                <label htmlFor="supplier-phone" className={LABEL}>Nomor Kontak</label>
+                <label htmlFor="supplier-phone" className={LABEL}>Nomor kontak</label>
                 <input
                   id="supplier-phone"
                   aria-invalid={bad('phone')}
@@ -358,7 +358,7 @@ export default function DataSupplierScreen({ detailHref }: DataSupplierProps) {
                   onChange={(e) => setFormData({ ...formData, phone: e.target.value.replace(/[^\d\s+\-()]/g, "") })}
                   maxLength={30}
                   inputMode="tel"
-                  placeholder="Masukan nomor kontak"
+                  placeholder="Masukkan nomor kontak"
                   className={INPUT}
                 />
                 {bad('phone') && <p role="alert" className={FIELD_ERROR}>Wajib diisi.</p>}
@@ -374,7 +374,7 @@ export default function DataSupplierScreen({ detailHref }: DataSupplierProps) {
                 value={formData.address}
                 onChange={(e) => setFormData({ ...formData, address: e.target.value })}
                 maxLength={255}
-                placeholder="Masukan alamat"
+                placeholder="Masukkan alamat"
                 className={`${TEXTAREA} resize-y`}
               />
               {bad('address') && <p role="alert" className={FIELD_ERROR}>Wajib diisi.</p>}

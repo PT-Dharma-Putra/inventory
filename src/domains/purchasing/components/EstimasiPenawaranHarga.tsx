@@ -53,7 +53,7 @@ export default function EstimasiPenawaranHarga() {
                 title="Penawaran harga / SPH"
                 actions={<>
                     <ExportExcellButton iconOnly onClick={handleExportCSV} disabled={loading || filteredData.length === 0} />
-                    {/* tersembunyi: tombol "Buat Penawaran Baru" ke /penawaran-harga/baru belum ada isinya (belum diimplementasikan) */}
+                    {/* tersembunyi: tombol "Buat penawaran baru" ke /penawaran-harga/baru belum ada isinya (belum diimplementasikan) */}
                 </>}
             />
 
@@ -87,7 +87,7 @@ export default function EstimasiPenawaranHarga() {
                         rows={filteredData}
                         rowKey={(item) => item.id}
                         loading={loading}
-                        empty="Belum ada data Penawaran."
+                        empty="Belum ada data penawaran."
                         columns={[
                             { key: 'noOrder', label: 'No. order', sortKey: 'noOrder', width: '180px', className: 'font-medium', render: (item) => <Link href={estimasiPenawaranPath(item.id, base)} className="text-primary hover:underline">{item.noOrder}</Link> },
                             { key: 'namaClient', label: 'Klien', sortKey: 'namaClient', className: 'font-medium text-gray-800', render: (item) => item.namaClient },

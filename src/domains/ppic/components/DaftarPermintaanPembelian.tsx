@@ -40,7 +40,7 @@ const STATUS_LABEL: Record<ApprovalStatus, { label: string; tone: BadgeTone }> =
   pending: { label: 'Menunggu', tone: 'amber' },
   approved: { label: 'Disetujui', tone: 'green' },
   rejected: { label: 'Ditolak', tone: 'red' },
-  revision_requested: { label: 'Perlu Revisi', tone: 'amber' },
+  revision_requested: { label: 'Perlu revisi', tone: 'amber' },
   cancelled: { label: 'Dibatalkan', tone: 'gray' },
 };
 
@@ -242,7 +242,7 @@ export function DaftarPermintaanPembelian({ basePath = permintaan_pembelian_path
           columns={[
             { key: 'tanggal', label: 'Tanggal', sortKey: 'date', width: '120px', className: 'whitespace-nowrap font-medium text-gray-800', render: (item) => formatDate(item.payload?.tanggalPengajuan ?? item.createdAt) },
             { key: 'bagian', label: 'Bagian / sub bagian', width: '160px', className: 'whitespace-normal wrap-break-word', render: (item) => item.payload?.bagian?.trim() || '-' },
-            { key: 'pemohon', label: 'Nama Pengaju', width: '150px', className: 'whitespace-normal wrap-break-word', render: (item) => item.payload?.namaPemohon?.trim() || '-' },
+            { key: 'pemohon', label: 'Nama pengaju', width: '150px', className: 'whitespace-normal wrap-break-word', render: (item) => item.payload?.namaPemohon?.trim() || '-' },
             { key: 'proyek', label: 'Proyek / klien', width: '180px', className: 'whitespace-normal wrap-break-word', render: (item) => projectNames(item).length ? <ul className="space-y-1">{projectNames(item).map((name) => <li key={name}>{name}</li>)}</ul> : '-' },
             { key: 'rincian', label: 'Rincian permintaan', width: '300px', className: 'whitespace-normal wrap-break-word', render: (item) => (
               <div data-row-click-ignore>
@@ -257,7 +257,7 @@ export function DaftarPermintaanPembelian({ basePath = permintaan_pembelian_path
                   <ActionMenu label={`Aksi permintaan ${item.id}`} iconOnly showItemLabels items={[
                     { key: 'edit', label: 'Edit', href: `${basePath}/${item.id}/edit`, icon: <ActionIcon action="edit" />, hidden: !canEditRequest(item) },
                     { key: 'cancel', label: 'Batalkan', onClick: openCancel, icon: <ActionIcon action="cancel" />, danger: true, hidden: !canEditRequest(item) },
-                    { key: 'detail', label: reviewMode ? 'Tinjau Permintaan' : 'Detail', ...(reviewMode ? { href: `${permintaan_pembelian_path}/${item.id}` } : { onClick: () => setDetailId(item.id) }), icon: <ActionIcon action="detail" /> },
+                    { key: 'detail', label: reviewMode ? 'Tinjau permintaan' : 'Detail', ...(reviewMode ? { href: `${permintaan_pembelian_path}/${item.id}` } : { onClick: () => setDetailId(item.id) }), icon: <ActionIcon action="detail" /> },
                     { key: 'print', label: printingId === item.id ? 'Mencetak...' : 'Cetak', onClick: () => { void handleCetak(item); }, icon: <ActionIcon action="print" />, disabled: !item.payload || printingId !== null, hidden: basePath !== permintaan_pembelian_path || !(canCreate || canView || canApprove) },
                   ]} />
                 )} />
@@ -277,7 +277,7 @@ export function DaftarPermintaanPembelian({ basePath = permintaan_pembelian_path
         <DetailSheet
           open
           onOpenChange={(open) => { if (!open) setDetailId(null); }}
-          title="Permintaan Pembelian"
+          title="Permintaan pembelian"
           subtitle={`${detail.payload.bagian ?? detail.requester?.department ?? '-'} · ${formatDate(detail.payload.tanggalPengajuan ?? detail.createdAt)}`}
           position={{ index: detailIndex, total: rows.length }}
           onPrev={detailIndex > 0 ? () => setDetailId(rows[detailIndex - 1].id) : undefined}

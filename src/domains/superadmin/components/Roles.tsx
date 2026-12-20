@@ -240,7 +240,7 @@ export default function RolesPage() {
                     onClick={handleDelete}
                     className="font-bold text-red-600 hover:bg-red-50 hover:text-red-600">
                     <Trash2 className="w-4 h-4" />
-                    Hapus Role
+                    Hapus role
                   </Button>
                 )}
               </div>
@@ -273,7 +273,7 @@ export default function RolesPage() {
                       type="submit"
                       disabled={!roleDirty || savingRole}
                      >
-                      {savingRole ? "Menyimpan..." : "Simpan Role"}
+                      {savingRole ? "Menyimpan..." : "Simpan role"}
                     </Button>
                   </div>
                   </fieldset>

@@ -222,7 +222,7 @@ function DetailDrawer({
       <DetailSheet
         open
         onOpenChange={(open) => { if (!open && !preview) onClose(); }}
-        title="Detail Laporan"
+        title="Detail laporan"
         position={index >= 0 ? { index, total } : undefined}
         onPrev={canPrev ? onPrev : undefined}
         onNext={canNext ? onNext : undefined}

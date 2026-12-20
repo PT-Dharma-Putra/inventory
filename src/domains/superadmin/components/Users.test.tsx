@@ -92,11 +92,11 @@ async function clickUserAction(username: string, label: string) {
 async function openAdd() {
   await screen.findByText('user1');
   fireEvent.click(screen.getByText('Tambah', { selector: 'button' }));
-  await screen.findByRole('heading', { name: 'Tambah User Baru' });
+  await screen.findByRole('heading', { name: 'Tambah user baru' });
   await waitFor(() => expect(screen.queryByText('Memuat daftar bagian...')).toBeNull());
 }
 // the form has native `required`/minLength; jsdom enforces them on form.requestSubmit, not fireEvent.click, so submit the form directly.
-const submitForm = () => fireEvent.submit(screen.getByText('Simpan Akun User').closest('form')!);
+const submitForm = () => fireEvent.submit(screen.getByText('Simpan akun user').closest('form')!);
 
 async function fillRequiredCreate({ bagian = 'domain:2', position = 'Staf' } = {}) {
   fireEvent.change(ph('johndoe'), { target: { value: 'budi' } });
@@ -239,7 +239,7 @@ describe('Users form', () => {
       position: 'Staf',
       department: 'Gudang',
     });
-    await waitFor(() => expect(screen.queryByRole('heading', { name: 'Tambah User Baru' })).toBeNull());
+    await waitFor(() => expect(screen.queryByRole('heading', { name: 'Tambah user baru' })).toBeNull());
     expect(api.calls('GET /api/v1/superadmin/users').length).toBeGreaterThan(1);
   });
 
@@ -309,7 +309,7 @@ describe('Users form', () => {
     const api = setup({ 'PUT /api/v1/superadmin/users/2': { id: 2 } });
     await screen.findByText('user2');
     await clickUserAction('user2', 'Edit user');
-    await screen.findByRole('heading', { name: 'Edit User' });
+    await screen.findByRole('heading', { name: 'Edit user' });
     fireEvent.change(ph('Min. 8 karakter'), { target: { value: 'pendek' } });
     submitForm();
     expect(await screen.findByText('Password minimal 8 karakter.')).not.toBeNull();
@@ -326,7 +326,7 @@ describe('Users form', () => {
     });
     await screen.findByText('user2');
     await clickUserAction('user2', 'Edit user');
-    await screen.findByRole('heading', { name: 'Edit User' });
+    await screen.findByRole('heading', { name: 'Edit user' });
     expect(ph('johndoe').value).toBe('user2');
     expect(ph('Budi Santoso').value).toBe('Nama 2');
     expect(ph('Min. 8 karakter').value).toBe('');
@@ -356,7 +356,7 @@ describe('Users form', () => {
     const api = setup({ 'PUT /api/v1/superadmin/users/1': { id: 1 }, 'GET /api/v1/superadmin/users': paged([user(1, { phone: '0812' })]) });
     await screen.findByText('user1');
     await clickUserAction('user1', 'Edit user');
-    await screen.findByRole('heading', { name: 'Edit User' });
+    await screen.findByRole('heading', { name: 'Edit user' });
     expect(ph('0812-3456-7890').value).toBe('0812');
     fireEvent.change(ph('0812-3456-7890'), { target: { value: '0899' } });
     submitForm();
@@ -364,7 +364,7 @@ describe('Users form', () => {
     expect(api.calls('PUT /api/v1/superadmin/users/1')[0].body).toMatchObject({ phone: '0899' });
 
     await clickUserAction('user1', 'Edit user');
-    await screen.findByRole('heading', { name: 'Edit User' });
+    await screen.findByRole('heading', { name: 'Edit user' });
     fireEvent.change(ph('0812-3456-7890'), { target: { value: '' } });
     submitForm();
     await waitFor(() => expect(api.calls('PUT /api/v1/superadmin/users/1')).toHaveLength(2));
@@ -375,7 +375,7 @@ describe('Users form', () => {
     const api = setup({ 'PUT /api/v1/superadmin/users/1': { id: 1 } });
     await screen.findByText('user1');
     await clickUserAction('user1', 'Edit user');
-    await screen.findByRole('heading', { name: 'Edit User' });
+    await screen.findByRole('heading', { name: 'Edit user' });
     fireEvent.change(ph('Min. 8 karakter'), { target: { value: 'passwordbaru' } });
     submitForm();
     await waitFor(() => expect(api.calls('PUT /api/v1/superadmin/users/1')).toHaveLength(1));
@@ -387,7 +387,7 @@ describe('Users form', () => {
     await fillRequiredCreate();
     submitForm();
     expect(await screen.findByText('Email sudah terdaftar')).not.toBeNull();
-    expect(screen.getByRole('heading', { name: 'Tambah User Baru' })).not.toBeNull();
+    expect(screen.getByRole('heading', { name: 'Tambah user baru' })).not.toBeNull();
   });
 
   it('adds a role from the user modal, keeps its divisi and targets it for a new jabatan', async () => {
@@ -396,19 +396,19 @@ describe('Users form', () => {
       'POST /api/v1/superadmin/positions': (req: FakeRequest) => ({ id: 99, ...(req.body as object) }),
     });
     await openAdd();
-    fireEvent.click(screen.getByRole('button', { name: 'Tambah Role Baru' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Tambah role baru' }));
     fireEvent.change(screen.getByLabelText('Nama role baru'), { target: { value: 'keuangan' } });
     await pickOption('Divisi role baru', 'PPIC');
-    fireEvent.click(screen.getByRole('button', { name: 'Simpan Role' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Simpan role' }));
 
     await waitFor(() => expect(api.calls('POST /api/v1/superadmin/roles')).toHaveLength(1));
     expect(api.calls('POST /api/v1/superadmin/roles')[0].body).toEqual({ name: 'keuangan', domainId: 1, isSuperadmin: false });
     await waitFor(() => expect(bagianText()).toBe('PPIC'));
     expect(positionText()).toBe('Pilih jabatan');
 
-    fireEvent.click(screen.getByRole('button', { name: 'Tambah Jabatan' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Tambah jabatan' }));
     fireEvent.change(screen.getByLabelText('Nama jabatan baru'), { target: { value: 'Supervisor PPIC' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Simpan Jabatan' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Simpan jabatan' }));
 
     await waitFor(() => expect(api.calls('POST /api/v1/superadmin/positions')).toHaveLength(1));
     expect(api.calls('POST /api/v1/superadmin/positions')[0].body).toEqual({ roleId: 6, name: 'Supervisor' });
@@ -421,9 +421,9 @@ describe('Users form', () => {
     });
     await openAdd();
     await chooseBagian('domain:1');
-    fireEvent.click(screen.getByRole('button', { name: 'Tambah Jabatan' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Tambah jabatan' }));
     fireEvent.change(screen.getByLabelText('Nama jabatan baru'), { target: { value: 'Supervisor PPIC' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Simpan Jabatan' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Simpan jabatan' }));
 
     await waitFor(() => expect(api.calls('POST /api/v1/superadmin/positions')).toHaveLength(1));
     expect(api.calls('POST /api/v1/superadmin/positions')[0].body).toEqual({ roleId: 2, name: 'Supervisor' });
@@ -435,26 +435,26 @@ describe('Users form', () => {
     setup({ 'POST /api/v1/superadmin/positions': fail(409, 'Jabatan sudah ada untuk role ini') });
     await openAdd();
     await chooseBagian('domain:1');
-    fireEvent.click(screen.getByRole('button', { name: 'Tambah Jabatan' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Tambah jabatan' }));
     fireEvent.change(screen.getByLabelText('Nama jabatan baru'), { target: { value: 'Staf PPIC' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Simpan Jabatan' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Simpan jabatan' }));
     expect(await screen.findByText('Jabatan sudah ada untuk role ini')).not.toBeNull();
   });
 
   it('hides the add-role button without role.create while keeping add-jabatan for user.create', async () => {
     setup({}, viewer(['user.create']));
     await openAdd();
-    expect(screen.queryByRole('button', { name: 'Tambah Role Baru' })).toBeNull();
-    expect(screen.getByRole('button', { name: 'Tambah Jabatan' })).not.toBeNull();
+    expect(screen.queryByRole('button', { name: 'Tambah role baru' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Tambah jabatan' })).not.toBeNull();
   });
 
   it('hides the add-jabatan button without user.create', async () => {
     setup({}, viewer(['role.create', 'user.update', 'user.delete']));
     await screen.findByText('user1');
     await clickUserAction('user1', 'Edit user');
-    await screen.findByRole('heading', { name: 'Edit User' });
-    expect(screen.getByRole('button', { name: 'Tambah Role Baru' })).not.toBeNull();
-    expect(screen.queryByRole('button', { name: 'Tambah Jabatan' })).toBeNull();
+    await screen.findByRole('heading', { name: 'Edit user' });
+    expect(screen.getByRole('button', { name: 'Tambah role baru' })).not.toBeNull();
+    expect(screen.queryByRole('button', { name: 'Tambah jabatan' })).toBeNull();
   });
 });
 

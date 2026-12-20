@@ -77,7 +77,7 @@ export default function DataBarangTable({ rows, loading, columns, sort, onSort, 
   const ALIGN = { left: '', right: 'text-right tabular-nums', center: 'text-center' };
   const colSpan = columns.length + f + Number(!!selection) + Number(!!rowActions);
   return (
-    <ScrollableTable ariaLabel="Tabel Data Barang" reserve={bottomReserve} tableId={tableId}>
+    <ScrollableTable ariaLabel="Tabel data barang" reserve={bottomReserve} tableId={tableId}>
       <table className={cn(TABLE, 'whitespace-nowrap', CARD.table)} data-cards>
         <thead className={`${STICKY_HEAD_CLASS} ${THEAD} ${CARD.thead}`}>
           <tr className={CARD.headRow}>

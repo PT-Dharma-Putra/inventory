@@ -211,7 +211,7 @@ export default function RekapStokOpnameMutasiStok() {
           className="w-56 h-9"
           value={filterPeriode}
           onValueChange={setFilterPeriode}
-          options={[{ value: '', label: 'Semua Periode' }, ...periodeOptions.map((p) => ({ value: p, label: formatPeriode(p) }))]}
+          options={[{ value: '', label: 'Semua periode' }, ...periodeOptions.map((p) => ({ value: p, label: formatPeriode(p) }))]}
         />
       </ListToolbar>
 

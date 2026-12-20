@@ -30,7 +30,7 @@ export default function AdjustStokModal({ item, delta, setDelta, reason, setReas
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label htmlFor="adjust-delta" className={LABEL}>Perubahan Jumlah</label>
+              <label htmlFor="adjust-delta" className={LABEL}>Perubahan jumlah</label>
               <input
                 id="adjust-delta"
                 type="text"

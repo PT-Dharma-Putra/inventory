@@ -82,7 +82,7 @@ export default function ImportBarangMapping({ rows, options, canSetSupplier = tr
 
   return (
     <Modal
-      title={`Mapping Barang (${rows.length})`}
+      title={`Mapping barang (${rows.length})`}
       size="xl"
       onClose={() => { if (!saving) void guardedClose(); }}
       footer={

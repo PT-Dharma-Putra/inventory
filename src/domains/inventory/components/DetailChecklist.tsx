@@ -111,7 +111,7 @@ export default function ChecklistDokubahDetailPage() {
   const { data: detail, loading, error } = useApiData(
     () => getChecklistDokubah(Number(id)),
     id,
-    "Gagal memuat checklist Dokubah.",
+    "Gagal memuat checklist dokubah.",
   );
 
   if (!detail) {
@@ -119,7 +119,7 @@ export default function ChecklistDokubahDetailPage() {
       <div className="pb-10">
         <PageTitle title="Checklist dokubah" back={{ onClick: () => router.back() }} />
         <div className="bg-white px-6 py-10 text-center text-gray-400 italic">
-          {loading ? "Memuat..." : error || "Checklist Dokubah tidak ditemukan."}
+          {loading ? "Memuat..." : error || "Checklist dokubah tidak ditemukan."}
         </div>
       </div>
     );
@@ -209,7 +209,7 @@ function ChecklistForm({ detail }: { detail: ChecklistDokubahDetail }) {
       });
       router.back();
     } catch (err) {
-      setFormError(err instanceof ApiError ? err.message : "Gagal menyimpan checklist Dokubah.");
+      setFormError(err instanceof ApiError ? err.message : "Gagal menyimpan checklist dokubah.");
       setSaving(false);
     }
   };
@@ -254,7 +254,7 @@ function ChecklistForm({ detail }: { detail: ChecklistDokubahDetail }) {
                   <th scope="colgroup" colSpan={form.kolom.length} className={`${headCellClass} min-w-[400px]`}>
                     <div className="flex items-center justify-center gap-2">
                       Realisasi
-                      <button type="button" onClick={tambahKolom} title="Tambah Kolom Realisasi" className="p-1 bg-primary-tint text-primary rounded-full hover:bg-primary/20">
+                      <button type="button" onClick={tambahKolom} title="Tambah kolom realisasi" className="p-1 bg-primary-tint text-primary rounded-full hover:bg-primary/20">
                         <Plus className="w-3 h-3" />
                       </button>
                     </div>
@@ -281,7 +281,7 @@ function ChecklistForm({ detail }: { detail: ChecklistDokubahDetail }) {
                         <input type="number" min={0} step="any" value={b.dokubah} onChange={(e) => updateBaris(i, "dokubah", e.target.value)} className={`${cellInputClass} text-right`} />
                       </td>
                       
-                      {/* Sel Realisasi yang berulang (Tampil di setiap baris) */}
+                      {/* Sel realisasi yang berulang (Tampil di setiap baris) */}
                       {form.kolom.map((k) => (
                         <td key={k.id} className={`${cellClass} min-w-40 bg-gray-50/20 relative group`}>
                            {/* Tombol hapus kolom khusus di baris pertama saja agar tidak menumpuk */}

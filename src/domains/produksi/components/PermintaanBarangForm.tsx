@@ -41,7 +41,7 @@ function FormBody({ onCancel, onSaved, onActionError }: Props) {
   });
 
   return <>
-    {!f.isOpen && <PilihJenisBarangKeluarModal label="Permintaan Barang" onClose={onCancel} onSelect={f.open} />}
+    {!f.isOpen && <PilihJenisBarangKeluarModal label="Permintaan barang" onClose={onCancel} onSelect={f.open} />}
     {f.isOpen && !f.previewOpen && <BarangKeluarFormModal
       mode="create"
       f={{ ...f, close: () => { if (!f.saving) { f.close(); onCancel(); } } }}

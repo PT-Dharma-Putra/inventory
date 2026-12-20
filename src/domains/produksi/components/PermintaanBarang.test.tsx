@@ -35,22 +35,22 @@ const choose = async (label: string, option: string) => {
 };
 const fillForm = async () => {
   fireEvent.click(screen.getByRole('button', { name: 'Buat' }));
-  fireEvent.click(screen.getByRole('button', { name: 'Permintaan Barang SPK' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Permintaan barang SPK' }));
   await pickDate('Tanggal', '2026-12-03');
-  fireEvent.change(screen.getByLabelText('Nama Pengambil'), { target: { value: 'Kayu' } });
+  fireEvent.change(screen.getByLabelText('Nama pengambil'), { target: { value: 'Kayu' } });
   await choose('Klien', 'PT A');
   await choose('SPK', 'SPK-1');
   await choose('Proyek', 'Meja');
-  fireEvent.click(screen.getByRole('button', { name: 'Input Manual' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Input manual' }));
   await choose('Nama material baris 1', 'Triplex (BRG-1)');
   fireEvent.change(screen.getByLabelText('Pengambilan Triplex'), { target: { value: '2' } });
 };
 const confirm = async () => {
   fireEvent.click(screen.getByRole('button', { name: 'Simpan' }));
-  fireEvent.click(await screen.findByRole('button', { name: 'Konfirmasi Simpan' }));
+  fireEvent.click(await screen.findByRole('button', { name: 'Konfirmasi simpan' }));
 };
 
-describe('Permintaan Barang Produksi', () => {
+describe('Permintaan barang Produksi', () => {
   it('membaca daftar dan detail tanpa tombol pengajuan untuk izin baca', async () => {
     const api = installFakeApi({ 'GET /api/v1/material-requests': paged([row]), 'GET /api/v1/material-requests/1': detail });
     mount(['material-request.view', 'material-request.update']);
@@ -118,7 +118,7 @@ describe('Permintaan Barang Produksi', () => {
     const api = installFakeApi(formApi);
     mount(['material-request.create']);
     await fillForm();
-    fireEvent.click(screen.getByRole('button', { name: 'Input Manual' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Input manual' }));
     fireEvent.click(screen.getByRole('button', { name: 'Simpan' }));
     expect(within(screen.getByRole('dialog')).getByRole('alert').textContent).toContain('setiap baris');
     expect(api.calls('POST /api/v1/material-requests')).toHaveLength(0);
@@ -141,7 +141,7 @@ describe('Permintaan Barang Produksi', () => {
     mount(['material-request.view', 'material-request.create']);
     await screen.findByText('Belum ada permintaan barang.');
     await fillForm();
-    fireEvent.click(screen.getByRole('button', { name: 'Input Manual' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Input manual' }));
     await choose('Nama material baris 2', 'Lem (BRG-2)');
     fireEvent.change(screen.getByLabelText('Pengambilan Lem'), { target: { value: '3' } });
     await confirm();
@@ -158,10 +158,10 @@ describe('Permintaan Barang Produksi', () => {
     await confirm();
     await screen.findByText('Simpan gagal');
     expect(screen.getByRole('dialog').textContent).toContain('Triplex');
-    fireEvent.click(screen.getByRole('button', { name: 'Konfirmasi Simpan' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Konfirmasi simpan' }));
     await waitFor(() => expect(api.calls('POST /api/v1/material-requests')).toHaveLength(2));
     await screen.findByText('Simpan gagal');
-    fireEvent.click(screen.getByRole('button', { name: 'Kembali Edit' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Kembali edit' }));
     fireEvent.change(screen.getByLabelText('Pengambilan Triplex'), { target: { value: '3' } });
     await confirm();
     await waitFor(() => expect(api.calls('POST /api/v1/material-requests')).toHaveLength(3));
@@ -178,7 +178,7 @@ describe('Permintaan Barang Produksi', () => {
     mount(['material-request.create']);
     await fillForm();
     fireEvent.click(screen.getByRole('button', { name: 'Simpan' }));
-    const submit = await screen.findByRole('button', { name: 'Konfirmasi Simpan' });
+    const submit = await screen.findByRole('button', { name: 'Konfirmasi simpan' });
     fireEvent.click(submit);
     fireEvent.click(submit);
     fireEvent.keyDown(document, { key: 'Escape' });
@@ -194,18 +194,18 @@ describe('Permintaan Barang Produksi', () => {
     mount(['material-request.create']);
     fireEvent.click(screen.getByRole('button', { name: 'Buat' }));
     expect(screen.getByText('Pilih jenis permintaan barang')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: `Permintaan Barang ${mode}` }));
-    expect(screen.getByRole('dialog', { name: `Form Permintaan Barang ${mode}` })).toBeTruthy();
-    expect(screen.getByLabelText('Nama Pengambil')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: `Permintaan barang ${mode}` }));
+    expect(screen.getByRole('dialog', { name: `Form permintaan barang ${mode}` })).toBeTruthy();
+    expect(screen.getByLabelText('Nama pengambil')).toBeTruthy();
     expect(screen.getByLabelText('Tanggal')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Input Manual' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Input manual' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Simpan + Cetak' })).toBeTruthy();
-    expect(screen.queryByText(/Scan Barang|Terscan/)).toBeNull();
-    expect(screen.queryByRole('button', { name: /Kamera|Scan Barang/ })).toBeNull();
+    expect(screen.queryByText(/Scan barang|Terscan/)).toBeNull();
+    expect(screen.queryByRole('button', { name: /Kamera|Scan barang/ })).toBeNull();
     expect(screen.queryByLabelText('Hasil scan')).toBeNull();
     expect(screen.getAllByRole('columnheader').map((header) => header.textContent)).toEqual(['No', 'Nama barang', 'Satuan/Vol', 'Kode', 'Pengambilan']);
     if (mode === 'SPK') expect(screen.getByRole('combobox', { name: 'Klien' })).toBeTruthy();
-    else expect(screen.getByLabelText('ID Stok / Internal')).toBeTruthy();
+    else expect(screen.getByLabelText('ID stok / Internal')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Kembali ke pilihan jenis permintaan barang' }));
     expect(screen.getByText('Pilih jenis permintaan barang')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Tutup' }));
@@ -219,11 +219,11 @@ describe('Permintaan Barang Produksi', () => {
     const api = installFakeApi({ ...formApi, 'POST /api/v1/material-requests': internal });
     mount(['material-request.create']);
     fireEvent.click(screen.getByRole('button', { name: 'Buat' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Permintaan Barang Stok / Internal' }));
-    fireEvent.change(screen.getByLabelText('Nama Pengambil'), { target: { value: 'rudi' } });
-    fireEvent.change(screen.getByLabelText('ID Stok / Internal'), { target: { value: 'STOK-123' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Permintaan barang Stok / Internal' }));
+    fireEvent.change(screen.getByLabelText('Nama pengambil'), { target: { value: 'rudi' } });
+    fireEvent.change(screen.getByLabelText('ID stok / Internal'), { target: { value: 'STOK-123' } });
     fireEvent.change(screen.getByLabelText('Proyek'), { target: { value: 'Rak Stok' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Input Manual' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Input manual' }));
     // The option list re-renders while items load, so a click can land on a detached option: retry until the row took the material.
     await waitFor(async () => {
       if (!screen.queryByRole('combobox', { name: 'Nama material Triplex' })) await choose('Nama material baris 1', 'Triplex (BRG-1)');

@@ -47,7 +47,7 @@ export default function SpkInternalMutasiStokPPIC() {
   const { data: result, loading, error } = useApiData(
     () => listSpkInternal({ ...filters, ...sortParams, page, pageSize }),
     `${filterKey}|${page}`,
-    'Gagal memuat SPK Internal.',
+    'Gagal memuat SPK internal.',
   );
   const rows = result?.rows ?? [];
   const total = result?.total ?? 0;
@@ -106,7 +106,7 @@ export default function SpkInternalMutasiStokPPIC() {
           className="w-44 h-9"
           value={filterStatus}
           onValueChange={(v) => setFilterStatus(v as '' | StatusBarang)}
-          options={[{ value: '', label: 'Status Barang' }, { value: 'BUFFER', label: 'BUFFER' }, { value: 'LOCKED', label: 'LOCKED' }]}
+          options={[{ value: '', label: 'Status barang' }, { value: 'BUFFER', label: 'BUFFER' }, { value: 'LOCKED', label: 'LOCKED' }]}
         />
       </ListToolbar>
 
@@ -119,7 +119,7 @@ export default function SpkInternalMutasiStokPPIC() {
           onSort={toggle}
           onRowClick={canAllocate ? (item) => router.push(alokasiBarangPath(item.id)) : undefined}
           columns={[
-            { key: 'noSpk', label: 'No. SPK Internal', sortKey: 'noSpk', width: '230px', className: 'font-medium text-gray-800' },
+            { key: 'noSpk', label: 'No. SPK internal', sortKey: 'noSpk', width: '230px', className: 'font-medium text-gray-800' },
             { key: 'barang', label: 'SKU & nama barang', sortKey: 'sku', width: '260px', render: (item) => `${item.sku} - ${item.namaBarang}` },
             { key: 'periode', label: 'Periode pembuatan', sortKey: 'tanggalTerbit', width: '160px' },
             { key: 'totalStock', label: 'Total stok', sortKey: 'totalQty', width: '120px', render: (item) => `${item.totalStock} pcs` },

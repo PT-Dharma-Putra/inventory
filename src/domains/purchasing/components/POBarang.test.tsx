@@ -41,7 +41,7 @@ describe('purchasing POBarang', () => {
     await screen.findByText('PO-1');
     fireEvent.click(screen.getByRole('button', { name: '3' }));
     await waitFor(() => expect(lastQ(api).get('page')).toBe('3'));
-    fireEvent.change(screen.getByRole('textbox', { name: 'Cari PO Barang' }), { target: { value: 'PO-1' } });
+    fireEvent.change(screen.getByRole('textbox', { name: 'Cari PO barang' }), { target: { value: 'PO-1' } });
     await waitFor(() => expect(lastQ(api).get('search')).toBe('PO-1'));
     expect(lastQ(api).get('page')).toBe('1');
     fireEvent.click(screen.getByRole('button', { name: 'Filter' }));
@@ -114,7 +114,7 @@ describe('purchase requests stay in Rekap Pembelian', () => {
   it('shows an empty PO list when there are no POs', async () => {
     installFakeApi({ 'GET /api/v1/purchase-orders': paged([]) });
     render(<POBarang />);
-    await screen.findByText('Belum ada PO Barang.');
+    await screen.findByText('Belum ada PO barang.');
     expect((screen.getByRole('button', { name: 'Ekspor Excel' }) as HTMLButtonElement).disabled).toBe(true);
   });
 
@@ -129,7 +129,7 @@ describe('purchase requests stay in Rekap Pembelian', () => {
       roleName: 'Purchasing', isSuperadmin: false, domainCode: 'purchasing', permissions,
     };
     render(<AuthUserProvider user={user}><POBarang /></AuthUserProvider>);
-    await screen.findByText(view ? 'PO-1' : 'Belum ada PO Barang.');
+    await screen.findByText(view ? 'PO-1' : 'Belum ada PO barang.');
     expect(!!findPoAction('PO-1', /^Permintaan #/)).toBe(review);
     expect(api.calls('GET /api/v1/purchase-orders')).toHaveLength(view ? 1 : 0);
     expect(!!screen.queryByRole('button', { name: 'Cetak' })).toBe(view);
@@ -189,7 +189,7 @@ describe('printing checked purchase orders', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Cetak' }));
     await waitFor(() => expect(print.printPurchaseOrders).toHaveBeenCalledWith([savedOrder(1), savedOrder(21)]));
     await screen.findByText('Dialog cetak dibuka untuk 2 PO: PO-1, PO-21.');
-    fireEvent.change(screen.getByRole('textbox', { name: 'Cari PO Barang' }), { target: { value: 'PO-1' } });
+    fireEvent.change(screen.getByRole('textbox', { name: 'Cari PO barang' }), { target: { value: 'PO-1' } });
     expect(screen.getByText('2 PO dipilih')).toBeTruthy();
     expect((screen.getByRole('button', { name: 'Cetak' }) as HTMLButtonElement).disabled).toBe(false);
   });

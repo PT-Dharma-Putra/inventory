@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 export default function PeringatanEditModal({ pesan, onClose }: { pesan: string; onClose: () => void }) {
   return (
     <Modal
-      title="Tidak Bisa Diedit"
+      title="Tidak bisa diedit"
       onClose={onClose}
       size="sm"
       footer={

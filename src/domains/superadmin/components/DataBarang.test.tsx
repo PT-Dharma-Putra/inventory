@@ -297,8 +297,8 @@ describe('DataBarang superadmin: pemetaan supplier massal', () => {
     fireEvent.click(dialog.getByRole('option', { name: 'PT Kayu' }));
     fireEvent.click(dialog.getByRole('combobox', { name: 'Supplier' }));
     fireEvent.click(dialog.getByRole('option', { name: 'CV Baja' }));
-    fireEvent.click(dialog.getByRole('button', { name: 'Tinjau 2 Barang' }));
-    fireEvent.click(dialog.getByRole('button', { name: 'Simpan 2 Barang' }));
+    fireEvent.click(dialog.getByRole('button', { name: 'Tinjau 2 barang' }));
+    fireEvent.click(dialog.getByRole('button', { name: 'Simpan 2 barang' }));
 
     await waitFor(() => expect(api.calls('PUT /api/v1/items/2/suppliers')).toHaveLength(1));
     expect(api.calls('PUT /api/v1/items/1/suppliers')[0].body).toEqual({ supplierIds: [7, 8] });
@@ -315,7 +315,7 @@ describe('DataBarang superadmin: pemetaan supplier massal', () => {
     expect(screen.queryByRole('button', { name: /Edit supplier|Pasang foto massal/ })).toBeNull();
   });
 
-  it('menampilkan checkbox dan Edit Supplier tanpa item.upload-photo', async () => {
+  it('menampilkan checkbox dan Edit supplier tanpa item.upload-photo', async () => {
     installFakeApi(routes);
     const user: AuthUser = { id: 1, username: 'u', email: 'u@x.id', roleId: 2, roleName: 'Staff', isSuperadmin: false, permissions: ['item.update', 'item.set-supplier'] };
     render(<AuthUserProvider user={user}><DataBarangGudang /></AuthUserProvider>);

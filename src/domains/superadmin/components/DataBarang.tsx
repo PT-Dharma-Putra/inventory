@@ -329,7 +329,7 @@ export default function DataBarangGudang() {
                 { header: 'Harga', value: (r) => r.price },
                 { header: 'Stok', value: (r) => r.stock },
               ]}
-              saveLabel="Lanjut ke Mapping"
+              saveLabel="Lanjut ke mapping"
               onSave={async (rows) => setPendingImport(rows)}
             />
           )}
@@ -407,7 +407,7 @@ export default function DataBarangGudang() {
           <div className="mx-4 mt-4 p-3 bg-red-50 text-red-600 text-sm rounded-lg">{d.error || actionError}</div>
         )}
 
-        {/* Table Container */}
+        {/* Table container */}
         <DataBarangTable tableId="superadmin.data-barang"
           rows={d.pageRows}
           loading={d.loading}
