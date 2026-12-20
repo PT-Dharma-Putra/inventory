@@ -27,14 +27,14 @@ export default function BarisBarangMasukTable({ f }: { f: TableForm }) {
         <thead className={cn(LINE_THEAD, LINE_CARD_HEAD)}>
           <tr>
             <th scope="col" className={cn(LINE_TH, 'text-center w-10')}>No</th>
-            <th scope="col" className={cn(LINE_TH, 'min-w-48 text-left')}>Nama barang</th>
-            <th scope="col" className={cn(LINE_TH, 'text-center min-w-24')}>Satuan/Vol</th>
-            <th scope="col" className={cn(LINE_TH, 'text-center min-w-24')}>Kode</th>
+            <th scope="col" className={cn(LINE_TH, 'min-w-40 text-left')}>Nama barang</th>
+            <th scope="col" className={cn(LINE_TH, 'text-center min-w-16')}>Satuan/Vol</th>
+            <th scope="col" className={cn(LINE_TH, 'text-center min-w-20')}>Kode</th>
             <th scope="col" className={cn(LINE_TH, 'text-center min-w-28')}>Rekap pembelian</th>
             <th scope="col" className={cn(LINE_TH, 'text-center min-w-36')}>Kedatangan</th>
-            <th scope="col" className={cn(LINE_TH, 'text-center min-w-32')}>Tidak lolos</th>
-            <th scope="col" className={cn(LINE_TH, 'text-center min-w-20')}>Lolos</th>
-            <th scope="col" className={cn(LINE_TH, 'text-center min-w-24')}>Sisa PO</th>
+            <th scope="col" className={cn(LINE_TH, 'text-center min-w-24')}>Tidak lolos</th>
+            <th scope="col" className={cn(LINE_TH, 'text-center min-w-14')}>Lolos</th>
+            <th scope="col" className={cn(LINE_TH, 'text-center min-w-16')}>Sisa PO</th>
             {!f.preview && adaBaris && <th scope="col" className={cn(LINE_TH, 'text-center w-10')}><span className="sr-only">Hapus</span></th>}
           </tr>
         </thead>

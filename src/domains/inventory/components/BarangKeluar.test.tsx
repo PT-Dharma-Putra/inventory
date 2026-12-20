@@ -1480,7 +1480,7 @@ describe('BarangKeluar type selection', () => {
       fireEvent.click(screen.getByRole('button', { name: `Barang Keluar ${mode}` }));
       expect(screen.getByText(`Form Barang Keluar ${mode}`)).not.toBeNull();
       fireEvent.click(screen.getByRole('button', { name: 'Kembali ke pilihan jenis barang keluar' }));
-      expect(screen.getByText('Pilih Jenis Barang Keluar')).not.toBeNull();
+      expect(screen.getByText('Pilih jenis barang keluar')).not.toBeNull();
       expect(screen.queryByLabelText('Nama Pengambil')).toBeNull();
       expect(screen.queryByText(`Form Barang Keluar ${mode}`)).toBeNull();
     }
@@ -1494,17 +1494,17 @@ describe('BarangKeluar type selection', () => {
     expect(screen.queryByText('Barang Keluar SPK')).toBeNull();
     expect(screen.queryByText('Barang Keluar Stok / Internal')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Tambah' }));
-    expect(screen.getByText('Pilih Jenis Barang Keluar')).not.toBeNull();
+    expect(screen.getByText('Pilih jenis barang keluar')).not.toBeNull();
     expect(screen.queryByText('Form Barang Keluar SPK')).toBeNull();
     expect(screen.queryByText('Form Barang Keluar Stok / Internal')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Barang Keluar SPK' }));
     expect(screen.getByText('Form Barang Keluar SPK')).not.toBeNull();
-    expect(screen.queryByText('Pilih Jenis Barang Keluar')).toBeNull();
+    expect(screen.queryByText('Pilih jenis barang keluar')).toBeNull();
     fireEvent.click(screen.getByLabelText('Tutup'));
     fireEvent.click(screen.getByRole('button', { name: 'Tambah' }));
     fireEvent.click(screen.getByRole('button', { name: 'Barang Keluar Stok / Internal' }));
     expect(screen.getByText('Form Barang Keluar Stok / Internal')).not.toBeNull();
-    expect(screen.queryByText('Pilih Jenis Barang Keluar')).toBeNull();
+    expect(screen.queryByText('Pilih jenis barang keluar')).toBeNull();
     expect(screen.getByLabelText('ID Stok / Internal')).not.toBeNull();
     expect(screen.queryByLabelText('SPK')).toBeNull();
   });

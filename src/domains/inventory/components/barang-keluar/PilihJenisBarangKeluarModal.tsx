@@ -8,8 +8,8 @@ export default function PilihJenisBarangKeluarModal({ label = "Barang Keluar", o
   onSelect: (mode: ModeKeluar) => void;
 }) {
   return (
-        <Modal title={<span className="normal-case text-lg tracking-normal">Pilih Jenis {label}</span>} onClose={onClose} size="md">
-          <p className="-mt-3 mb-5 text-sm text-gray-500">Pilih jenis transaksi yang ingin dicatat.</p>
+        <Modal title={`Pilih jenis ${label.toLowerCase()}`} onClose={onClose} size="md">
+          <p className="mb-5 text-sm text-gray-500">Pilih jenis transaksi yang ingin dicatat.</p>
           <div className="flex flex-col gap-3">
             <button type="button" aria-label={`${label} SPK`} onClick={() => onSelect("spk")}
               className="group flex w-full items-center gap-4 rounded-xl border border-gray-200 bg-white p-4 text-left transition-colors hover:border-primary/40 hover:bg-primary-tint/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">

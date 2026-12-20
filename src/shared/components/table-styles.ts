@@ -18,7 +18,7 @@ export const TR = `border-b border-gray-100 ${PIN_HOVER} ${ROW_FOCUS}`;
 export const ROW_IGNORE = 'a, button, input, select, textarea, label, [role=checkbox], [role=menuitem], summary, [data-row-click-ignore]';
 // Sel ringkas untuk tabel di modal dan baris sub item.
 export const TD_COMPACT = 'h-10 px-3 py-1.5 text-gray-700';
-export const TD_EMPTY = 'px-4 py-12 text-center text-gray-500';
+export const TD_EMPTY = 'px-4 py-12 text-center text-gray-500 max-sm:text-left';
 // Nama panjang: maksimal 2 baris, teks lengkap lewat title.
 export const CELL_CLAMP = 'line-clamp-2 break-words whitespace-normal';
 export const CELL_NUMBER = 'text-right tabular-nums';
@@ -38,7 +38,7 @@ export const CARD = {
   // Baris tanpa sel data (kosong, rincian): hanya jadi blok.
   full: 'max-sm:block! max-sm:w-auto!',
   td: 'max-sm:flow-root! max-sm:static! max-sm:h-auto! max-sm:w-auto! max-sm:min-w-0! max-sm:max-w-none! max-sm:overflow-visible! max-sm:whitespace-normal! max-sm:bg-transparent! max-sm:px-0! max-sm:py-0.5! max-sm:text-right! max-sm:before:float-left max-sm:before:mr-3 max-sm:before:text-xs max-sm:before:leading-5 max-sm:before:text-gray-500 max-sm:before:content-[attr(data-label)]',
-  title: 'max-sm:text-left! max-sm:font-semibold max-sm:text-gray-900 max-sm:before:hidden',
+  title: 'max-sm:[&]:text-left! max-sm:font-semibold max-sm:text-gray-900 max-sm:before:hidden',
   // Sel chevron (baris yang bisa dibuka) pindah ke pojok kanan atas kartu; baris itu diberi ruang di kanan.
   expand: 'max-sm:absolute! max-sm:right-1 max-sm:top-1.5 max-sm:z-[1] max-sm:w-auto! max-sm:p-0!',
   trExpand: 'max-sm:pr-10',

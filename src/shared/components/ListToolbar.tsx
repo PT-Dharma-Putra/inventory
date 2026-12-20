@@ -29,7 +29,7 @@ type Props = {
 
 // Baris toolbar halaman daftar, melebar penuh: cari di kiri, filter, lalu aksi di kanan.
 export default function ListToolbar({ searchValue = '', onSearchChange, placeholder = 'Cari', searchLabel, children, actions, selection, tableId, className }: Props) {
-  const wrap = cn('flex flex-wrap items-center gap-2 px-4 py-2 border-b border-gray-200 lg:flex-nowrap', className);
+  const wrap = cn('flex flex-wrap items-center gap-2 px-4 py-2 border-b border-gray-200', className);
   if (selection && selection.count > 0) {
     return (
       <div role="status" className={cn(wrap, 'bg-primary-tint')}>
@@ -70,7 +70,7 @@ export default function ListToolbar({ searchValue = '', onSearchChange, placehol
         </div>
       )}
       {children}
-      {(actions || tableId) && <div className="ml-auto flex max-w-full shrink-0 flex-wrap items-center gap-2 lg:flex-nowrap">{tableId && <ColumnChooser tableId={tableId} />}{actions}</div>}
+      {(actions || tableId) && <div className="ml-auto flex max-w-full shrink-0 flex-wrap items-center gap-2">{tableId && <ColumnChooser tableId={tableId} />}{actions}</div>}
     </div>
   );
 }
