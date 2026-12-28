@@ -6,26 +6,26 @@ vi.mock('@/shared/lib/print-laporan', () => ({ cetakLaporan: vi.fn(async () => {
 
 describe('tanda tangan cetak permintaan pembelian', () => {
   it.each([
-    ['Gudang', 'PPIC'],
-    ['Gudang Bahan Baku', 'PPIC'],
-    ['Gudang Barang Jadi', 'PPIC'],
-    [' gudang ', 'PPIC'],
-    ['Produksi', 'Bag. Purchasing'],
-    ['PPIC', 'Bag. Purchasing'],
-  ])('mencetak penandatangan permintaan %s sebagai Kepala Gudang dan %s', async (bagian, penyetuju) => {
+    'Gudang',
+    'Gudang Bahan Baku',
+    'Gudang Barang Jadi',
+    ' gudang ',
+    'Produksi',
+    'PPIC',
+  ])('mencetak penandatangan permintaan %s sebagai Kepala Gudang dan PPIC', async (bagian) => {
     await cetakFormPermintaanPembelian({ bagian, namaPemohon: 'imel', jabatan: 'Staff', tanggalPengajuan: '2026-11-23', periode: '' }, []);
     const html = vi.mocked(cetakLaporan).mock.calls.at(-1)![1];
     const document = new DOMParser().parseFromString(html, 'text/html');
     const signatures = [...document.querySelectorAll('.ppbb-frame:first-of-type .ppbb-ttd td')].map((cell) => cell.textContent);
-    expect(signatures).toEqual(['DibuatimelStaff', `Disetujui Oleh${penyetuju}`]);
+    expect(signatures).toEqual(['DibuatKepala Gudang', 'Disetujui OlehPPIC']);
   });
 
-  it('mencetak nama dan jabatan penyetuju dari riwayat approval', async () => {
+  it('tetap mencetak label penandatangan tetap (Kepala Gudang dan PPIC) walau riwayat approval diberikan', async () => {
     await cetakFormPermintaanPembelian({ bagian: 'Produksi', namaPemohon: 'imel', jabatan: 'Staff', tanggalPengajuan: '2026-11-23', periode: '' }, [], { nama: 'Budi', jabatan: 'Koordinator' });
     const html = vi.mocked(cetakLaporan).mock.calls.at(-1)![1];
     const document = new DOMParser().parseFromString(html, 'text/html');
     const signatures = [...document.querySelectorAll('.ppbb-frame:first-of-type .ppbb-ttd td')].map((cell) => cell.textContent);
-    expect(signatures).toEqual(['DibuatimelStaff', 'Disetujui OlehBudiKoordinator']);
+    expect(signatures).toEqual(['DibuatKepala Gudang', 'Disetujui OlehPPIC']);
   });
 
   it('menggunakan layout portrait 1 form per halaman berbingkai dengan info pengaju, periode, tanggal Indonesia, dan 11 baris per form', async () => {

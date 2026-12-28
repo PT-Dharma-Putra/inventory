@@ -69,11 +69,8 @@ export const penyetujuPermintaanPembelian = (bagian: string) => /^gudang(?:\s|$)
 // Penyetuju yang tercatat di riwayat approval (snapshot saat aksi). Null = belum disetujui.
 export type PenyetujuCetak = { nama: string | null; jabatan: string | null } | null;
 
-export function cetakFormPermintaanPembelian(header: PrintHeader, rows: PrintRow[], penyetuju: PenyetujuCetak = null) {
-    // Kepala Gudang hanya dipakai bila pemohon tidak diisi sama sekali.
-    const jabatanPembuat = header.jabatan || (header.namaPemohon ? '' : 'Kepala Gudang');
-    // Tanpa snapshot penyetuju (belum disetujui), tanda tangan kosong dengan label peran.
-    const jabatanPenyetuju = penyetuju?.nama ? penyetuju.jabatan || penyetujuPermintaanPembelian(header.bagian) : penyetujuPermintaanPembelian(header.bagian);
+export function cetakFormPermintaanPembelian(header: PrintHeader, rows: PrintRow[], _penyetuju: PenyetujuCetak = null) {
+    void _penyetuju;
     const terbit = tanggalTerbit(header.tanggalPengajuan || todayIso());
     const identitas = { kode: 'PPIC', nomor: '002', revisi: '00', terbit };
     const logoUrl = new URL(COMPANY_LOGO, window.location.origin).href;

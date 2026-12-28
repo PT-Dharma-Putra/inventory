@@ -124,7 +124,8 @@ describe('Cetak pada modal detail Gudang', () => {
     expect(title).toBe('Form Permintaan Pembelian Bahan Baku');
     expect(options.meta.join(' ')).toContain('Gudang Bahan Baku');
     expect(options.meta.join(' ')).toContain('Sari');
-    expect(html).toContain('Siti');
+    expect(html).toContain('Kepala Gudang');
+    expect(html).toContain('PPIC');
     await act(async () => { finishPrint(); });
     await waitFor(() => expect((screen.getByRole('button', { name: 'Cetak' }) as HTMLButtonElement).disabled).toBe(false));
     fireEvent.click(screen.getByRole('button', { name: 'Tutup' }));
