@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { useCan, useAuthUser } from '@/domains/auth/user-context';
-import { Search, Plus, Calendar } from 'lucide-react';
+import { Search, Plus, Calendar, Printer } from 'lucide-react';
 import Link from 'next/link';
 import { getApprovalDetail, listApprovals } from '@/domains/ppic/api';
 import { toDateRange } from '@/domains/inventory/date';
@@ -62,6 +62,7 @@ export function DaftarPermintaanPembelian({ basePath = permintaan_pembelian_path
   const canCreate = useCan('purchase-request.create');
   const canView = useCan('approval.view');
   const canApprove = useCan('purchase-request.approve');
+  const canPrint = canCreate || canView || canApprove;
   const [printingId, setPrintingId] = useState<number | null>(null);
   const [printError, setPrintError] = useState('');
   const [searchQuery, setSearchQuery] = useState("");
@@ -97,6 +98,11 @@ export function DaftarPermintaanPembelian({ basePath = permintaan_pembelian_path
   const filteredData = rows;
   const canEditRequest = (item: ApprovalRequest) => !reviewMode && canCreate && ['pending', 'revision_requested'].includes(item.status) && (!user || user.isSuperadmin || user.id === item.requestedBy);
 
+  const closeDetail = () => {
+    setDetail(null);
+    setPrintError('');
+  };
+
   const handleCetak = async (request: ApprovalRequest) => {
     if (!request.payload || printingId !== null) return;
     setPrintingId(request.id);
@@ -110,9 +116,9 @@ export function DaftarPermintaanPembelian({ basePath = permintaan_pembelian_path
         ? actions.filter((action) => action.action === 'approved' && action.stepOrder === PURCHASING_STEP && action.cycle === request.cycle).at(-1)
         : undefined;
       await cetakFormPermintaanPembelian({
-        bagian: payload.bagian ?? '',
-        namaPemohon: payload.namaPemohon ?? '',
-        jabatan: payload.jabatan ?? '',
+        bagian: payload.bagian ?? request.requester?.department ?? '',
+        namaPemohon: payload.namaPemohon ?? request.requester?.name ?? '',
+        jabatan: payload.jabatan ?? request.requester?.position ?? '',
         tanggalPengajuan: payload.tanggalPengajuan ?? request.createdAt.slice(0, 10),
         periode: payload.periode ?? '',
       }, (payload.items ?? []).map((item) => ({ ...item, qty: String(item.qty), dikirimTanggal: item.deadlineTanggal })),
@@ -224,7 +230,7 @@ export function DaftarPermintaanPembelian({ basePath = permintaan_pembelian_path
           )}
         </div>
 
-        {printError && <p role="alert" className="px-6 pt-4 text-sm text-red-600">{printError}</p>}
+        {!detail && printError && <p role="alert" className="px-6 pt-4 text-sm text-red-600">{printError}</p>}
 
         {/* Table Container */}
         <div className="overflow-x-auto">
@@ -272,7 +278,7 @@ export function DaftarPermintaanPembelian({ basePath = permintaan_pembelian_path
                           { key: 'edit', label: 'Edit', href: `${basePath}/${item.id}/edit`, icon: <ActionIcon action="edit" />, hidden: !canEditRequest(item) },
                           { key: 'cancel', label: 'Batalkan', onClick: openCancel, icon: <ActionIcon action="cancel" />, danger: true, hidden: !canEditRequest(item) },
                           { key: 'detail', label: reviewMode ? 'Tinjau Permintaan' : 'Detail', ...(reviewMode ? { href: `${permintaan_pembelian_path}/${item.id}` } : { onClick: () => setDetail(item) }), icon: <ActionIcon action="detail" /> },
-                          { key: 'print', label: printingId === item.id ? 'Mencetak...' : 'Cetak', onClick: () => { void handleCetak(item); }, icon: <ActionIcon action="print" />, disabled: !item.payload || printingId !== null, hidden: basePath !== permintaan_pembelian_path || !(canCreate || canView || canApprove) },
+                          { key: 'print', label: printingId === item.id ? 'Mencetak...' : 'Cetak', onClick: () => { void handleCetak(item); }, icon: <ActionIcon action="print" />, disabled: !item.payload || printingId !== null, hidden: basePath !== permintaan_pembelian_path || !canPrint },
                         ]} />
                       )} />
                     </div>
@@ -297,7 +303,7 @@ export function DaftarPermintaanPembelian({ basePath = permintaan_pembelian_path
           <div className="bg-white rounded-xl shadow-2xl w-full max-w-[800px] max-h-[90vh] overflow-y-auto p-8">
             <div className="flex justify-between items-center mb-6">
               <h2 className="text-[20px] font-extrabold text-gray-900 uppercase">Permintaan Pembelian</h2>
-              <button onClick={() => setDetail(null)} className="text-gray-400 hover:text-gray-600 font-bold text-xl px-2">✕</button>
+              <button type="button" onClick={closeDetail} className="text-gray-400 hover:text-gray-600 font-bold text-xl px-2">✕</button>
             </div>
             <div className="space-y-2 text-sm mb-6">
               <p><span className="text-gray-500 inline-block w-40">Bagian</span>{detail.payload.bagian ?? detail.requester?.department ?? '-'}</p>
@@ -345,8 +351,20 @@ export function DaftarPermintaanPembelian({ basePath = permintaan_pembelian_path
                 </tbody>
               </table>
             </div>
-            <div className="mt-6 text-right">
-              <button onClick={() => setDetail(null)} className="bg-slate-700 hover:bg-slate-800 text-white px-4 py-2 rounded-md text-sm font-medium">Tutup</button>
+            {printError && <p role="alert" className="mt-4 text-sm text-red-600">{printError}</p>}
+            <div className="mt-6 flex justify-end gap-2">
+              {canPrint && (
+                <button
+                  type="button"
+                  onClick={() => { void handleCetak(detail); }}
+                  disabled={printingId !== null}
+                  className="inline-flex items-center gap-2 border border-[#ff8a00] text-[#ff8a00] hover:bg-orange-50 disabled:opacity-60 px-4 py-2 rounded-md text-sm font-medium transition-colors"
+                >
+                  <Printer className="h-4 w-4" />
+                  <span>{printingId === detail.id ? 'Mencetak...' : 'Cetak'}</span>
+                </button>
+              )}
+              <button type="button" onClick={closeDetail} className="bg-slate-700 hover:bg-slate-800 text-white px-4 py-2 rounded-md text-sm font-medium">Tutup</button>
             </div>
           </div>
         </div>

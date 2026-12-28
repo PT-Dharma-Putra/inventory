@@ -94,19 +94,68 @@ describe.each([
   });
 });
 
-describe('Daftar permintaan Gudang tanpa cetak', () => {
-  it.each(['purchase-request.create', 'approval.view'])('menyembunyikan Cetak untuk %s dan tetap membuka Detail', async (permission) => {
-    installFakeApi({ 'GET /api/v1/approvals': paged([row(1, 'pending')]) });
+describe('Cetak pada modal detail Gudang', () => {
+  it.each(['purchase-request.create', 'approval.view'])('menyembunyikan Cetak di menu aksi tabel untuk %s dan mencetak dari dalam modal Detail', async (permission) => {
+    const request = row(1, 'approved', {
+      payload: {
+        tanggalPengajuan: '2026-03-05',
+        items: [{ namaBarang: 'Triplex', qty: 5, satuan: 'Lbr', proyek: 'Kantor', noSpk: 'SPK-1' }],
+      },
+      requester: { name: 'Sari', position: 'Kepala Bagian', department: 'Gudang Bahan Baku' },
+    });
+    let finishPrint!: () => void;
+    cetak.cetakLaporan.mockImplementationOnce(() => new Promise<void>((resolve) => { finishPrint = resolve; }));
+    const approval = { id: 7, approvalRequestId: 1, stepOrder: 2, cycle: 1, domainId: 1, actorId: 2, actorName: 'Siti', actor: { name: 'Siti', position: 'Kepala Bagian', department: 'Purchasing' }, action: 'approved', note: null, createdAt: '2026-03-02T00:00:00Z' };
+    installFakeApi({
+      'GET /api/v1/approvals': paged([request]),
+      'GET /api/v1/approvals/1': { request, actions: [approval] },
+    });
     render(withUser(<PermintaanPembelianGudang />, [permission]));
     await openActions();
     expect(screen.queryByRole('menuitem', { name: 'Cetak' })).toBeNull();
     fireEvent.click(screen.getByRole('menuitem', { name: 'Detail' }));
     expect(screen.getByText('Tanggal Pengajuan')).not.toBeNull();
-    expect(screen.queryByRole('button', { name: 'Cetak' })).toBeNull();
-    expect(cetak.cetakLaporan).not.toHaveBeenCalled();
+    const printBtn = screen.getByRole('button', { name: 'Cetak' }) as HTMLButtonElement;
+    expect(printBtn.disabled).toBe(false);
+    fireEvent.click(printBtn);
+    expect((screen.getByRole('button', { name: 'Mencetak...' }) as HTMLButtonElement).disabled).toBe(true);
+    await waitFor(() => expect(cetak.cetakLaporan).toHaveBeenCalledTimes(1));
+    const [title, html, options] = cetak.cetakLaporan.mock.calls[0] as unknown as [string, string, { meta: string[] }];
+    expect(title).toBe('Form Permintaan Pembelian Bahan Baku');
+    expect(options.meta.join(' ')).toContain('Gudang Bahan Baku');
+    expect(options.meta.join(' ')).toContain('Sari');
+    expect(html).toContain('Kepala Gudang');
+    expect(html).toContain('PPIC');
+    await act(async () => { finishPrint(); });
+    await waitFor(() => expect((screen.getByRole('button', { name: 'Cetak' }) as HTMLButtonElement).disabled).toBe(false));
     fireEvent.click(screen.getByRole('button', { name: 'Tutup' }));
     await openActions();
     expect(screen.queryByRole('menuitem', { name: 'Cetak' })).toBeNull();
+  });
+
+  it('menampilkan kegagalan cetak di dalam modal dan menghapusnya saat modal ditutup', async () => {
+    cetak.cetakLaporan.mockRejectedValueOnce(new Error('Gagal membuka cetak'));
+    installFakeApi({
+      'GET /api/v1/approvals': paged([row(1, 'approved')]),
+      'GET /api/v1/approvals/1': { request: row(1, 'approved'), actions: [] },
+    });
+    render(withUser(<PermintaanPembelianGudang />, ['approval.view']));
+    await openActions();
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Detail' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Cetak' }));
+    expect(await screen.findAllByRole('alert')).toHaveLength(1);
+    expect(screen.getByRole('alert').textContent).toBe('Gagal membuka cetak');
+    fireEvent.click(screen.getByRole('button', { name: 'Tutup' }));
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('menyembunyikan tombol Cetak di modal tanpa izin membaca permintaan', async () => {
+    installFakeApi({ 'GET /api/v1/approvals': paged([row(1, 'pending')]) });
+    render(withUser(<PermintaanPembelianGudang />, []));
+    await openActions();
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Detail' }));
+    expect(screen.getByText('Tanggal Pengajuan')).not.toBeNull();
+    expect(screen.queryByRole('button', { name: 'Cetak' })).toBeNull();
   });
 });
 

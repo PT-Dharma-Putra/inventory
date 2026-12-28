@@ -89,7 +89,7 @@ export function dokumenLaporan(judul: string, meta: string[], isi: string, lands
 export function cetakLaporan(
   judul: string,
   isi: string,
-  { meta = [], label = judul, landscape = false, identitas }: { meta?: string[]; label?: string; landscape?: boolean; identitas?: IdentitasDokumen } = {},
+  { meta = [], label = judul, landscape = false, identitas, tampilkanKop = true }: { meta?: string[]; label?: string; landscape?: boolean; identitas?: IdentitasDokumen; tampilkanKop?: boolean } = {},
 ): Promise<void> {
-  return cetakHtml(dokumenLaporan(judul, meta, isi, landscape, identitas), label, tungguGambarCetak);
+  return cetakHtml(dokumenLaporan(judul, meta, isi, landscape, identitas, { tampilkanKop }), label, tungguGambarCetak);
 }
