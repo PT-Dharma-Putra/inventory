@@ -34,7 +34,7 @@ function renderAction(over: Partial<Parameters<typeof BulkSupplierAction>[0]> = 
 }
 
 const choose = (label: string) => {
-  fireEvent.click(screen.getByRole("button", { name: "Supplier" }));
+  fireEvent.click(screen.getByRole("combobox", { name: "Supplier" }));
   fireEvent.click(screen.getByRole("option", { name: label }));
 };
 

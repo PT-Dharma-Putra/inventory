@@ -5,12 +5,13 @@ import { useCan } from '@/domains/auth/user-context';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
-import { formatAngka, formatTanggal } from '@/domains/ppic/data/dokubah';
+import { formatAngka } from '@/domains/ppic/data/dokubah';
 import { AKSI_LABEL, fetchPermintaan, rekap_pembelian_path, revisiPath, statusTampilanPermintaan, type PermintaanPembelian } from '@/domains/ppic/data/pembelian';
 import { useApiData } from '@/shared/lib/use-api-data';
 import { getPurchaseRequestMapping } from '@/domains/purchasing/api';
 import StatusBadge, { type BadgeTone } from '@/shared/components/StatusBadge';
 import type { ApprovalStatus } from '@/domains/ppic/types';
+import { formatDate, formatDateTime } from '@/shared/lib/format-date';
 
 const STATUS_TONE: Record<ApprovalStatus, BadgeTone> = {
   pending: 'amber',
@@ -117,7 +118,7 @@ export default function PermintaanPembelianPPIC({ backPath = rekap_pembelian_pat
           <Field id="permintaan-bagian" label="Bagian/Sub bagian" value={permintaan.bagian} />
           <Field id="permintaan-nama" label="Nama" value={permintaan.nama} />
           <Field id="permintaan-jabatan" label="Jabatan" value={permintaan.jabatan} />
-          <Field id="permintaan-tanggal" label="Tanggal Pengajuan" value={formatTanggal(permintaan.tanggal)} />
+          <Field id="permintaan-tanggal" label="Tanggal Pengajuan" value={formatDate(permintaan.tanggal)} />
         </div>
 
         <hr className={dividerClass} />
@@ -192,7 +193,7 @@ export default function PermintaanPembelianPPIC({ backPath = rekap_pembelian_pat
                 <tbody className="text-gray-600">
                   {permintaan.riwayat?.map((r) => (
                     <tr key={r.id}>
-                      <td className={cellClass}>{formatTanggal(r.createdAt.slice(0, 10))}</td>
+                      <td className={cellClass}>{formatDateTime(r.createdAt)}</td>
                       <td className={`${cellClass} text-center`}>{r.cycle}</td>
                       <td className={`${cellClass} text-center font-semibold text-gray-900`}>{AKSI_LABEL[r.action] ?? r.action}</td>
                       <td className={cellClass}>

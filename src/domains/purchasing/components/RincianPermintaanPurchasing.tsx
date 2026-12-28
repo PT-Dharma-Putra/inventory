@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useCan } from '@/domains/auth/user-context';
 import { approveApproval } from '@/domains/ppic/api';
 import { PURCHASING_STEP, fetchPermintaan, type PermintaanPembelian } from '@/domains/ppic/data/pembelian';
-import { formatAngka, formatTanggal } from '@/domains/ppic/data/dokubah';
+import { formatAngka } from '@/domains/ppic/data/dokubah';
 import { getItem, listItems } from '@/domains/inventory/api';
 import type { Item, ItemSupplier } from '@/domains/inventory/types';
 import SearchableSelect from '@/shared/components/SearchableSelect';
@@ -19,6 +19,7 @@ import type { PurchaseRequestMapping, Supplier } from '../types';
 import { lineSudahDipesan, usePoPermintaan } from '../use-po-permintaan';
 import { useSupplierSearch } from '../use-supplier-search';
 import { addMaterialSupplier, materialSuppliers } from '../material-suppliers';
+import { formatDate } from '@/shared/lib/format-date';
 
 const cellClass = 'px-3 py-3 border-b border-r border-gray-300 align-top';
 const fieldClass = 'w-full min-w-24 rounded-lg border border-gray-300 px-2 py-2 text-sm disabled:bg-gray-50 disabled:text-gray-500';
@@ -324,7 +325,7 @@ function TabelRincian({ permintaan, fromPoBarang, poState, supplierState }: Prop
                   </td>}
                   <td className={cellClass}>{canEdit && !lockedRow ? <input {...INTEGER_INPUT} maxLength={7} aria-label={`Qty Dibeli baris ${index + 1} supplier ${rowIndex + 1}`} value={row.qty} onChange={(e) => update(index, rowIndex, { qty: digitsOnly(e.target.value) })} className={`${fieldClass} text-right`} /> : formatAngka(Number(row.qty) || 0)}</td>
                   {rowIndex === 0 && <td rowSpan={rows.length} className={`${cellClass} min-w-40`}>{line.keterangan || '-'}</td>}
-                  {rowIndex === 0 && <td rowSpan={rows.length} className={`${cellClass} whitespace-nowrap`}>{line.deadlineTanggal ? formatTanggal(line.deadlineTanggal) : '-'}</td>}
+                  {rowIndex === 0 && <td rowSpan={rows.length} className={`${cellClass} whitespace-nowrap`}>{line.deadlineTanggal ? formatDate(line.deadlineTanggal) : '-'}</td>}
                 </tr>
                 );
               });

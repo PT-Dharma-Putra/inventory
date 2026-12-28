@@ -9,6 +9,7 @@ import { useCan } from '@/domains/auth/user-context';
 import { listApprovals, listDokubah, listPenawaran, listSpkInternal } from '@/domains/ppic/api';
 import { STATUS_LABEL, lihatPermintaanPath } from '@/domains/ppic/data/pembelian';
 import type { ApprovalStatus } from '@/domains/ppic/types';
+import { formatDate } from '@/shared/lib/format-date';
 
 const PEMBELIAN = '/dashboard/ppic/transaksi/permintaan-pembelian';
 
@@ -47,7 +48,7 @@ function PermintaanTerbaru() {
             <tbody className="divide-y divide-gray-100">
               {rows.map((r) => (
                 <tr key={r.id}>
-                  <td className="px-6 py-3 text-gray-700">{(r.payload?.tanggalPengajuan ?? r.createdAt).slice(0, 10)}</td>
+                  <td className="px-6 py-3 text-gray-700">{formatDate(r.payload?.tanggalPengajuan ?? r.createdAt)}</td>
                   <td className="px-6 py-3 text-gray-700">{r.payload?.bagian ?? '-'} - {r.payload?.items?.length ?? 0} barang</td>
                   <td className="px-6 py-3"><span className="px-2.5 py-1 rounded-md bg-purple-100 text-purple-700 text-xs font-semibold">{STATUS_LABEL[r.status]}</span></td>
                   <td className="px-6 py-3"><Link href={lihatPermintaanPath(r.id)} className="text-purple-600 font-semibold hover:underline">Lihat</Link></td>

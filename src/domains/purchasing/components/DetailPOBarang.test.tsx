@@ -19,7 +19,7 @@ const po: PurchaseOrder = {
 
 describe('Detail PO Barang', () => {
   it('loads the saved PO by its ID and shows read-only contents and server totals', async () => {
-    const api = installFakeApi({ 'GET /api/v1/purchase-orders/54': po });
+    const api = installFakeApi({ 'GET /api/v1/purchase-orders/54': po, 'GET /api/v1/company-profile': { directorName: 'Yosef Boyke Dharma', directorTitle: 'Direktur Utama', poPic: { userId: 3, fullName: 'Betty', phone: '83104928042', inactive: false } } });
     render(withUser(<DetailPOBarang />, ['purchase-order.view']));
     expect(screen.getByRole('status').textContent).toBe('Memuat detail PO...');
     await screen.findByText('PO-054');
@@ -31,6 +31,7 @@ describe('Detail PO Barang', () => {
     expect(within(supplierTable).getByText('023973838')).toBeTruthy();
     expect(within(supplierTable).getByText('Bank Indonesia')).toBeTruthy();
     expect(within(pemesanTable).getByText('SPK-9')).toBeTruthy();
+    expect(within(pemesanTable).getByText('Betty / 83104928042')).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'Tujuan Pemesanan (Supplier)' })).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'Pemesan' })).toBeTruthy();
     expect(screen.getByText('Rina / 081200000540')).toBeTruthy();

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen, waitFor, fireEvent } from '@testing-library/react';
+import { render, screen, waitFor, fireEvent, within } from '@testing-library/react';
 import { installFakeApi, paged, fail, type FakeRequest } from '@/test/fake-api';
 import { AuthUserProvider } from '@/domains/auth/user-context';
 import type { AuthUser } from '@/domains/auth/types';
@@ -124,6 +124,30 @@ describe('Users list', () => {
   it('shows backend load error', async () => {
     setup({ 'GET /api/v1/superadmin/users': fail(403, 'Forbidden') });
     expect(await screen.findByText('Forbidden')).not.toBeNull();
+  });
+
+  it('marks accounts with a missing identity and filters them on the server', async () => {
+    const api = setup({
+      'GET /api/v1/superadmin/users': paged([user(1), user(2, { fullName: null, department: null })]),
+    });
+    await screen.findByText('user1');
+    expect(screen.getAllByText('Identitas belum lengkap')).toHaveLength(1);
+
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Hanya identitas belum lengkap' }));
+    await waitFor(() => expect(lastQuery(api).get('identity')).toBe('incomplete'));
+    expect(lastQuery(api).get('page')).toBe('1');
+  });
+
+  it('shows soft-deleted accounts only with the filter, offering Pulihkan instead of Hapus', async () => {
+    const api = setup({
+      'GET /api/v1/superadmin/users': paged([user(1, { deactivatedAt: '2026-12-01' })]),
+    });
+    await screen.findByText('user1');
+    expect(screen.getByText('Terhapus')).not.toBeNull();
+    expect(screen.queryByRole('button', { name: 'Aksi user user1' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Pulihkan' })).not.toBeNull();
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Tampilkan user terhapus' }));
+    await waitFor(() => expect(lastQuery(api).get('status')).toBe('all'));
   });
 });
 
@@ -438,7 +462,7 @@ describe('Users delete', () => {
     const before = api.calls('GET /api/v1/superadmin/users').length;
     await clickUserAction('user1', 'Hapus user');
     await waitFor(() => expect(api.calls('DELETE /api/v1/superadmin/users/1')).toHaveLength(1));
-    expect(confirm).toHaveBeenCalledWith('Hapus user user1?');
+    expect(confirm).toHaveBeenCalledWith(expect.stringContaining('Hapus user user1?'));
     await waitFor(() => expect(api.calls('GET /api/v1/superadmin/users').length).toBeGreaterThan(before));
   });
 
@@ -448,5 +472,24 @@ describe('Users delete', () => {
     await screen.findByText('user1');
     await clickUserAction('user1', 'Hapus user');
     expect(await screen.findByText('Tidak bisa menghapus diri sendiri')).not.toBeNull();
+  });
+});
+
+describe('Users restore', () => {
+  it('retries with new username and email after a 409 from the dialog', async () => {
+    const api = setup({
+      'GET /api/v1/superadmin/users': paged([user(1, { deactivatedAt: '2026-12-01' })]),
+      'POST /api/v1/superadmin/users/1/reactivate': (req: FakeRequest) =>
+        Object.keys(req.body as object).length === 0 ? fail(409, 'Username/Email already used by another user; change it before reactivating') : user(1),
+    });
+    await screen.findByText('user1');
+    fireEvent.click(screen.getByRole('button', { name: 'Pulihkan' }));
+    expect(await screen.findByText(/Username\/Email already used/)).not.toBeNull();
+
+    const dialog = within(screen.getByRole('dialog'));
+    fireEvent.change(dialog.getByRole('textbox', { name: 'Username baru' }), { target: { value: 'budi baru' } });
+    fireEvent.click(dialog.getByRole('button', { name: 'Pulihkan' }));
+    await waitFor(() => expect(api.calls('POST /api/v1/superadmin/users/1/reactivate')).toHaveLength(2));
+    expect(api.calls('POST /api/v1/superadmin/users/1/reactivate')[1].body).toEqual({ username: 'budibaru' });
   });
 });

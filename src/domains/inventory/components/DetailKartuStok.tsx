@@ -7,10 +7,11 @@ import { ArrowLeft, AlertCircle, CalendarDays, Printer, Filter } from 'lucide-re
 import { getStockCard } from '@/domains/inventory/api';
 import { buildKartu } from '@/domains/inventory/components/KartuStok';
 import { exportKartuExcel, printKartuPdf } from '@/domains/inventory/export/stok';
-import { displayDate, todayIso } from '@/domains/inventory/date';
+import { todayIso } from '@/domains/inventory/date';
 import { roundQty } from '@/shared/lib/input';
 import { useApiData } from '@/shared/lib/use-api-data';
 import { ExportExcellButton } from '@/shared/components/Tombol';
+import { formatDate } from '@/shared/lib/format-date';
 
 const fmt = (n: number) => n.toLocaleString('id-ID');
 
@@ -225,7 +226,7 @@ export default function KartuStokDetail() {
                                     {filteredKartu.rows.map((r, i) => (
                                         <tr key={r.id} className="hover:bg-[#FF8A00]/5 transition-colors">
                                             <td className="px-6 py-4 text-gray-500">{i + 1}</td>
-                                            <td className="px-6 py-4 text-gray-600">{displayDate(r.date)}</td>
+                                            <td className="px-6 py-4 text-gray-600">{formatDate(r.date)}</td>
                                             <td className="px-6 py-4">
                                                 <div className="flex flex-col">
                                                     <span className="font-medium text-gray-900">{r.project ?? '-'}</span>

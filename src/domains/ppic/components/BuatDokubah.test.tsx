@@ -46,7 +46,7 @@ describe('BuatDokubah', () => {
   it('shows the tracking load error in the SPK placeholder', async () => {
     installFakeApi({ 'GET /api/v1/tracking/spk': fail(500, 'Tracking down') });
     render(<BuatDokubah />);
-    expect(await screen.findByText('Tracking down')).toBeTruthy();
+    expect(await screen.findByPlaceholderText('Tracking down')).toBeTruthy();
   });
 
   it('Simpan Draft posts DRAFT with integer kuota, dropping blank rows', async () => {

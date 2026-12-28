@@ -14,6 +14,8 @@ const before: OutboundRow = {
   warehouseType: "BAHAN_BAKU",
   recipientType: "PRODUKSI",
   notes: null,
+  trackingItemId: null,
+  itemDetail: null,
   createdBy: 1,
   createdAt: "2026-11-09T02:00:00Z",
   lines: [
@@ -93,7 +95,7 @@ describe("outbound edit changes", () => {
       { ...before, date: "2026-11-10", clientName: "CV Maju", recipientType: "KLIEN" },
     );
     expect(changes).toEqual([
-      { field: "Tanggal", before: "09-11-2026", after: "10-11-2026" },
+      { field: "Tanggal", before: "09/11/2026", after: "10/11/2026" },
       { field: "Client", before: "PT Jaya", after: "CV Maju" },
       { field: "Tujuan / Penerima", before: "Produksi", after: "Klien" },
       { field: "Catatan", before: "Catatan lama", after: "-" },

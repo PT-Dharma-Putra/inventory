@@ -4,7 +4,6 @@ import { useRef, useState } from 'react';
 import { redirect } from 'next/navigation';
 import { useCan } from '@/domains/auth/user-context';
 import { getMaterialRequest, listMaterialRequests } from '@/domains/inventory/api';
-import { displayDate } from '@/domains/inventory/date';
 import { REQUEST_STATUS } from '@/domains/inventory/status';
 import type { MaterialRequestDetail, MaterialRequestRow } from '@/domains/inventory/types';
 import Modal from '@/shared/components/Modal';
@@ -20,6 +19,7 @@ import { fetchAllPages } from '@/shared/lib/fetch-all';
 import { cetakPermintaanBarang } from '../print-permintaan-barang';
 import { PERMINTAAN_BARANG_ENABLED, PERMINTAAN_BARANG_PRINT_ENABLED } from '../features';
 import PermintaanBarangForm from './PermintaanBarangForm';
+import { formatDate } from '@/shared/lib/format-date';
 
 const PAGE_SIZE = 20;
 
@@ -124,7 +124,7 @@ function PermintaanBarangScreen() {
                   <tr key={request.id}>
                     {canPrint && <td className="px-5 py-3"><input type="checkbox" aria-label={`Centang permintaan ${request.id} (${request.spk})`} checked={selection.isSelected(request.id)} disabled={printing || searchPending} onChange={() => { selection.toggle(request); setPrintNotice(null); }} className="w-4 h-4 accent-orange-500" /></td>}
                     <td className="px-5 py-3">{(page - 1) * PAGE_SIZE + index + 1}</td>
-                    <td className="px-5 py-3">{displayDate(request.requestDate)}</td>
+                    <td className="px-5 py-3">{formatDate(request.requestDate)}</td>
                     <td className="px-5 py-3">{request.spk}</td>
                     <td className="px-5 py-3">{request.clientName}</td>
                     <td className="px-5 py-3">{request.productionItem}</td>
@@ -145,7 +145,7 @@ function PermintaanBarangScreen() {
             <div className="space-y-5 text-sm text-gray-800">
               <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {[
-                  ['Tanggal', displayDate(detail.data.requestDate)], ['SPK', detail.data.spk],
+                  ['Tanggal', formatDate(detail.data.requestDate)], ['SPK', detail.data.spk],
                   ['Klien', detail.data.clientName], ['Item Produksi', detail.data.productionItem],
                   ['Group Tukang', detail.data.toolGroup], ['Status', REQUEST_STATUS[detail.data.status].label],
                 ].map(([label, value]) => <div key={label}><dt className="text-gray-500">{label}</dt><dd className="font-medium">{value}</dd></div>)}

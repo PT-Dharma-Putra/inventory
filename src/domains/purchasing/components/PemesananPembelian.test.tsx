@@ -7,6 +7,8 @@ import { todayIso } from '@/domains/inventory/date';
 
 vi.setConfig({ testTimeout: 20000 });
 
+const companyProfile = { directorName: 'Yosef Boyke Dharma', directorTitle: 'Direktur Utama', poPic: { userId: 3, fullName: 'Betty', phone: '83104928042', inactive: false } };
+
 const nav = vi.hoisted(() => ({ query: '' }));
 vi.mock('next/navigation', () => ({ useParams: () => ({ id: '7' }), useRouter: () => ({ push: vi.fn() }), usePathname: () => '/', useSearchParams: () => new URLSearchParams(nav.query) }));
 
@@ -29,7 +31,7 @@ const request = (status: string) => ({
 const suppliers = paged([{ id: 3, code: 'S3', name: 'PT Kayu', bank: 'BCA 123', npwp: '01.2', phone: '0812', address: 'Jl. Mawar', pajak: 'PKP' }]);
 
 function setup(status = 'approved', extra: Record<string, unknown> = {}) {
-  const api = installFakeApi({ 'GET /api/v1/approvals/7': request(status), 'GET /api/v1/suppliers': suppliers, 'GET /api/v1/purchase-orders': paged([]), 'PUT /api/v1/approvals/7/mapping': {}, ...extra });
+  const api = installFakeApi({ 'GET /api/v1/approvals/7': request(status), 'GET /api/v1/suppliers': suppliers, 'GET /api/v1/purchase-orders': paged([]), 'GET /api/v1/company-profile': companyProfile, 'PUT /api/v1/approvals/7/mapping': {}, ...extra });
   render(<PemesananPembelian />);
   return api;
 }
@@ -302,7 +304,7 @@ describe('pemilihan baris per PO', () => {
 describe('permissions', () => {
   const user = (permissions: string[], isSuperadmin = false) => ({ id: 1, username: 'u', email: 'u@x.id', roleId: 1, roleName: 'R', isSuperadmin, permissions });
   const renderAs = (u: ReturnType<typeof user>) => {
-    installFakeApi({ 'GET /api/v1/approvals/7': request('approved'), 'GET /api/v1/suppliers': suppliers, 'GET /api/v1/purchase-orders': paged([]) });
+    installFakeApi({ 'GET /api/v1/approvals/7': request('approved'), 'GET /api/v1/suppliers': suppliers, 'GET /api/v1/purchase-orders': paged([]), 'GET /api/v1/company-profile': companyProfile });
     render(<AuthUserProvider user={u}><PemesananPembelian /></AuthUserProvider>);
   };
   it('without purchase-order.create shows a message instead of the form', async () => {

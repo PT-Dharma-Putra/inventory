@@ -6,14 +6,7 @@ import { useCan } from '@/domains/auth/user-context';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { ArrowLeft, Edit2 } from 'lucide-react';
-import {
-  dokubah_path,
-  editMaterialPath,
-  formatAngka,
-  formatRupiah,
-  formatTanggal,
-  viewDokubahPath,
-} from '@/domains/ppic/data/dokubah';
+import { dokubah_path, editMaterialPath, formatAngka, formatRupiah, viewDokubahPath } from '@/domains/ppic/data/dokubah';
 import { approveDokubah, getDokubah, rejectDokubah, submitDokubah } from '@/domains/ppic/api';
 import type { DokubahItem } from '@/domains/ppic/data/dokubah';
 import { PrintPdfButton } from '@/shared/components/Tombol';
@@ -22,6 +15,7 @@ import { useApiData } from '@/shared/lib/use-api-data';
 import SearchableSelect from '@/shared/components/SearchableSelect';
 import { useDokubahSearch } from '@/domains/ppic/use-dokubah-search';
 import { cetakHtml } from '@/shared/lib/print-html';
+import { formatDate, formatDateTime } from '@/shared/lib/format-date';
 
 const cellClass = 'px-4 py-3 border-b border-r border-gray-200';
 const fieldClass = 'w-full px-3 py-2 border border-gray-300 rounded-lg text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 transition-colors';
@@ -146,8 +140,8 @@ export default function ViewDokubahPPIC() {
             <tr><td>No. SPK / Proyek</td><td>: ${escapeHtml(dokubah.noSpk)}</td></tr>
             <tr><td>Nama Client</td><td>: ${escapeHtml(dokubah.client)}</td></tr>
             <tr><td>Status Dokubah</td><td>: ${escapeHtml(dokubah.status)}</td></tr>
-            <tr><td>Tanggal Mulai</td><td>: ${escapeHtml(formatTanggal(dokubah.tanggalMulai))}</td></tr>
-            <tr><td>Tanggal Selesai</td><td>: ${escapeHtml(formatTanggal(dokubah.tanggalSelesai))}</td></tr>
+            <tr><td>Tanggal Mulai</td><td>: ${escapeHtml(formatDate(dokubah.tanggalMulai))}</td></tr>
+            <tr><td>Tanggal Selesai</td><td>: ${escapeHtml(formatDate(dokubah.tanggalSelesai))}</td></tr>
             <tr><td>Total Anggaran SPK</td><td>: ${formatRupiah(dokubah.totalAnggaran)}</td></tr>
             <tr><td>Total Biaya Aktual (HPP)</td><td>: ${formatRupiah(totalHpp)}</td></tr>
             <tr><td>Margin / Sisa Anggaran</td><td>: ${formatRupiah(margin)}</td></tr>
@@ -196,14 +190,14 @@ export default function ViewDokubahPPIC() {
             <input id="view-dokubah-client" type="text" readOnly value={dokubah.client} className={readOnlyFieldClass} />
           </Field>
           <Field id="view-dokubah-mulai" label="Tanggal Mulai">
-            <input id="view-dokubah-mulai" type="text" readOnly value={formatTanggal(dokubah.tanggalMulai)} className={readOnlyFieldClass} />
+            <input id="view-dokubah-mulai" type="text" readOnly value={formatDate(dokubah.tanggalMulai)} className={readOnlyFieldClass} />
           </Field>
 
           <Field id="view-dokubah-status" label="Status Dokubah">
             <input id="view-dokubah-status" type="text" readOnly value={dokubah.status} className={readOnlyFieldClass} />
           </Field>
           <Field id="view-dokubah-selesai" label="Tanggal Selesai">
-            <input id="view-dokubah-selesai" type="text" readOnly value={formatTanggal(dokubah.tanggalSelesai)} className={readOnlyFieldClass} />
+            <input id="view-dokubah-selesai" type="text" readOnly value={formatDate(dokubah.tanggalSelesai)} className={readOnlyFieldClass} />
           </Field>
         </div>
 
@@ -310,7 +304,7 @@ export default function ViewDokubahPPIC() {
                 <tbody className="text-gray-600">
                   {riwayat.map((r, i) => (
                     <tr key={i}>
-                      <td className={cellClass}>{formatTanggal(r.createdAt.slice(0, 10))}</td>
+                      <td className={cellClass}>{formatDateTime(r.createdAt)}</td>
                       <td className={`${cellClass} text-center font-semibold ${r.aksi === 'REJECTED' ? 'text-red-600' : 'text-gray-900'}`}>{AKSI_RIWAYAT[r.aksi] ?? r.aksi}</td>
                       <td className={cellClass}>{r.actorName}</td>
                       <td className={`${cellClass} ${r.aksi === 'REJECTED' ? 'text-red-700 font-medium' : ''}`}>{r.catatan ?? '-'}</td>

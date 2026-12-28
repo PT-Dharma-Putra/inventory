@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { Search, Plus, Filter, Printer, X, FileUp } from 'lucide-react';
 import { createInboundScanBatch, type InboundScanBatchInput, getItem, listInbound } from '@/domains/inventory/api';
 import type { InboundRow } from '@/domains/inventory/types';
-import { displayDate, toDateRange } from '@/domains/inventory/date';
+import { toDateRange } from '@/domains/inventory/date';
 import { downloadCsv } from '@/shared/lib/csv';
 import { useApiData } from '@/shared/lib/use-api-data';
 import { fetchAllPagesResult } from '@/shared/lib/fetch-all';
@@ -21,6 +21,7 @@ import { BadgeDibatalkan } from './BatalkanTransaksi';
 import FormBarangMasukModal from './barang-masuk/FormBarangMasukModal';
 import { cetakFormulir, dokumenFormulir, lembarFormulir, lembarPerHalaman, tabelMaterial, type KopFormulir } from '@/domains/inventory/print-formulir';
 import { escapeHtml } from '@/shared/lib/escape-html';
+import { formatDate } from '@/shared/lib/format-date';
 
 // Nama supplier, atau nama klien bila barang masuk dari klien.
 const namaSupplier = (r: InboundRow, kosong = '-') => r.supplierName ?? r.clientName ?? kosong;
@@ -49,7 +50,7 @@ function buatDokumenBarangMasuk(data: DataCetakMasuk): string {
         <colgroup><col style="width:18%" /><col style="width:2%" /><col style="width:80%" /></colgroup>
         <tbody>
           <tr><td class="label">SUPPLIER</td><td>:</td><td>${escapeHtml(data.supplier)}</td></tr>
-          <tr><td class="label">TGL KEDATANGAN</td><td>:</td><td>${escapeHtml(displayDate(data.tanggal))}</td></tr>
+          <tr><td class="label">TGL KEDATANGAN</td><td>:</td><td>${escapeHtml(formatDate(data.tanggal))}</td></tr>
         </tbody>
       </table>`,
       material: tabelMaterial(
@@ -125,7 +126,7 @@ export default function BarangMasukGudang() {
   const handleExportCsv = () => {
     downloadCsv('Data_Barang_Masuk.csv', [
       ['No', 'Tanggal', 'Nomor PO', 'No. SPK', 'Kode Barang', 'Nama Barang', 'Supplier', 'Jumlah Kedatangan', 'Jumlah Rekap'],
-      ...rows.map((r, i) => [i + 1, displayDate(r.date), r.referenceNo ?? '', r.spk ?? '', r.itemCode ?? '', r.itemName, namaSupplier(r, ''), r.qtyArrived, r.qtyPurchased ?? '']),
+      ...rows.map((r, i) => [i + 1, formatDate(r.date), r.referenceNo ?? '', r.spk ?? '', r.itemCode ?? '', r.itemName, namaSupplier(r, ''), r.qtyArrived, r.qtyPurchased ?? '']),
     ]);
   };
 
@@ -280,7 +281,7 @@ export default function BarangMasukGudang() {
                     <input type="checkbox" aria-label={`Centang ${item.itemName}`} checked={selection.isSelected(item.id)} onChange={() => selection.toggle(item)} className="w-4 h-4 accent-[#FF8A00]" />
                   </td>
                   <td className="px-6 py-3 text-gray-500 text-center">{index + 1}.</td>
-                  <td className="px-6 py-3 text-gray-500">{displayDate(item.date)}</td>
+                  <td className="px-6 py-3 text-gray-500">{formatDate(item.date)}</td>
                   <td className="px-6 py-3 text-gray-500">{item.referenceNo ?? '-'}</td>
                   <td className="px-6 py-3 text-gray-500">{item.spk || '-'}</td>
 

@@ -65,13 +65,13 @@ export default function LaporMasalahModal({ onClose, onSent }: { onClose: () => 
     try {
       await createBugReport({
         description: description.trim(),
-        pageUrl: window.location.href.slice(0, MAX_FIELD),
         userAgent: navigator.userAgent.slice(0, MAX_FIELD),
         screenshot,
       });
       onSent();
     } catch (err) {
-      setError(err instanceof ApiError || err instanceof Error ? err.message : "Gagal mengirim laporan.");
+      if (err instanceof ApiError && err.status === 429) setError("Terlalu banyak laporan, coba lagi nanti.");
+      else setError(err instanceof ApiError || err instanceof Error ? err.message : "Gagal mengirim laporan.");
     } finally {
       setSending(false);
     }
@@ -133,7 +133,7 @@ export default function LaporMasalahModal({ onClose, onSent }: { onClose: () => 
                 </div>
 
                 <div>
-                  <span className="mb-1.5 block text-sm font-semibold text-gray-800">Screenshot (opsional)</span>
+                  <span className="mb-1.5 block text-sm font-semibold text-gray-800">Screenshot (sangat disarankan)</span>
                   {screenshot ? (
                     <div className="flex items-center gap-3 rounded-xl border border-gray-200 p-2">
                       {preview && (
@@ -170,7 +170,7 @@ export default function LaporMasalahModal({ onClose, onSent }: { onClose: () => 
 
                 <p className="flex items-start gap-2 rounded-xl bg-gray-50 px-3 py-2 text-xs text-gray-500">
                   <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-                  Alamat halaman ini, nama akun, dan jenis browser ikut terkirim otomatis.
+                  Nama akun dan info browser/perangkat Anda ikut terkirim otomatis. Screenshot membantu tim IT memahami masalahnya.
                 </p>
 
                 {error && (

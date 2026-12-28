@@ -1,11 +1,12 @@
 "use client";
 
 import Link from 'next/link';
-import { formatAngka, formatTanggal } from '@/domains/ppic/data/dokubah';
+import { formatAngka } from '@/domains/ppic/data/dokubah';
 import type { PermintaanPembelian } from '@/domains/ppic/data/pembelian';
 import { useCan } from '@/domains/auth/user-context';
 import { usePoPermintaan } from '../use-po-permintaan';
 import { detailPoPath } from '../data/pembelian';
+import { formatDate } from '@/shared/lib/format-date';
 
 const cellClass = 'px-4 py-3 border-b border-r border-gray-300';
 
@@ -62,7 +63,7 @@ function Isi({ permintaan }: { permintaan: PermintaanPembelian }) {
                   <td className={`${cellClass} font-semibold text-gray-900`}>
                     {canView ? <Link href={detailPoPath(po.id)} className="text-orange-600 hover:underline">{po.nomorPo}</Link> : po.nomorPo}
                   </td>
-                  <td className={cellClass}>{formatTanggal(po.tanggalPo?.slice(0, 10) ?? '')}</td>
+                  <td className={cellClass}>{formatDate(po.tanggalPo?.slice(0, 10) ?? '')}</td>
                   <td className={cellClass}>{po.supplierName}</td>
                   <td className={`${cellClass} text-right`}>Rp. {formatAngka(po.grandTotal)}</td>
                 </tr>

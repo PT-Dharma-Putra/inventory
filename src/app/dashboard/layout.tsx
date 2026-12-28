@@ -59,7 +59,8 @@ export default function DashboardLayout({
     );
   }
 
-  const userName = user.username;
+  const userName = user.fullName || user.username;
+  const userJabatan = user.position || (user.isSuperadmin ? "Super Admin" : user.roleName || "Guest");
 
   return (
     <div className="min-h-screen bg-gray-50 flex flex-col md:flex-row font-sans">
@@ -152,7 +153,7 @@ export default function DashboardLayout({
              <NotificationBell />
              <div className=" flex-col items-end hidden md:flex">
                 <span className="text-sm font-semibold text-gray-800">{userName || "User"}</span>
-                <span className="text-xs text-gray-500">{user.isSuperadmin ? "Super Admin" : user.roleName || "Guest"}</span>
+                <span className="text-xs text-gray-500">{userJabatan}</span>
              </div>
              <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 font-bold shadow-inner">
                {userName?.charAt(0) || "U"}

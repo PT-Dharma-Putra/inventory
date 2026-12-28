@@ -45,7 +45,7 @@ describe('filtered stock card exports', () => {
     const header = rows.findIndex((row) => row[0] === 'No.');
     expect(rows[header][3]).toBe('Penggunaan');
     expect(rows[header + 1][6]).toBe(110);
-    expect(rows[header + 2]).toEqual([1, '03-11-2026', 'Kursi tamu (SPK-005)', 'CV Tiga Saudara', '', 5, 125, 'OUT-1\nPengambilan oleh Pak Mul']);
+    expect(rows[header + 2]).toEqual([1, '03/11/2026', 'Kursi tamu (SPK-005)', 'CV Tiga Saudara', '', 5, 125, 'OUT-1\nPengambilan oleh Pak Mul']);
     expect(rows[header + 3][6]).toBe(118);
     expect(rows[header + 4]).toEqual(['', '', '', 'Total / Saldo akhir', 0, 9, 116, '']);
     expect(xlsx.writeFile).toHaveBeenCalledWith(expect.any(Object), 'Kartu_Stok_BRG-7.xlsx');

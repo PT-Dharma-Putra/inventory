@@ -26,7 +26,7 @@ export default function DashboardHome() {
     <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
       <div className="mb-8">
         <h1 className="text-xl font-bold tracking-tight text-gray-900 mb-2">
-          Selamat datang{user ? `, ${user.username}` : ""}
+          Selamat datang{user ? `, ${user.fullName || user.username}` : ""}
         </h1>
         <p className="text-gray-500">
           {user ? `Anda masuk sebagai ${user.isSuperadmin ? "Super Admin" : user.roleName}.` : ""} Pilih divisi untuk mulai bekerja.

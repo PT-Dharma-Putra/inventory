@@ -16,7 +16,7 @@ vi.mock('@/domains/inventory/use-po-penerimaan', () => ({
 }));
 
 const pilihPo = (label: RegExp) => {
-  fireEvent.click(screen.getByRole('button', { name: 'Nomor PO' }));
+  fireEvent.click(screen.getByRole('combobox', { name: 'Nomor PO' }));
   fireEvent.click(screen.getByRole('option', { name: label }));
 };
 

@@ -12,6 +12,7 @@ import { getQuotaStatus } from "../quota";
 import { QUOTA_TONE } from "../status";
 import StatusBadge from "@/shared/components/StatusBadge";
 import type { MaterialRequestDetail } from "../types";
+import { formatDate } from "@/shared/lib/format-date";
 
 interface InfoRowProps {
   label: string;
@@ -30,15 +31,6 @@ function InfoRow({ label, value, labelWidth = "w-[150px]" }: InfoRowProps) {
     </div>
   );
 }
-
-const formatTanggal = (value?: string) =>
-  value
-    ? new Date(value.length === 10 ? `${value}T00:00:00` : value).toLocaleDateString("id-ID", {
-        day: "numeric",
-        month: "long",
-        year: "numeric",
-      })
-    : "";
 
 export default function DetailRekapPermintaan() {
   const router = useRouter();
@@ -122,12 +114,12 @@ export default function DetailRekapPermintaan() {
         <div className="flex flex-col gap-4">
           <InfoRow
             label="Tanggal Mulai"
-            value={formatTanggal(dokubah?.tanggalMulai)}
+            value={formatDate(dokubah?.tanggalMulai)}
             labelWidth="w-[110px]"
           />
           <InfoRow
             label="Tanggal Selesai"
-            value={formatTanggal(dokubah?.tanggalSelesai)}
+            value={formatDate(dokubah?.tanggalSelesai)}
             labelWidth="w-[110px]"
           />
         </div>

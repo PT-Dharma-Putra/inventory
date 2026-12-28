@@ -48,7 +48,7 @@ describe("Superadmin warehouse edit history", () => {
     render(<RiwayatEditBarangKeluar />);
     expect(await screen.findByText("OUT-000008")).toBeTruthy();
     expect(screen.getByText("Admin Gudang")).toBeTruthy();
-    expect(screen.getByText(/10[.:]00[.:]00 WIB/)).toBeTruthy();
+    expect(screen.getByText(/10:00 WIB/)).toBeTruthy();
     const query = api.calls("GET /api/v1/outbound/edit-requests")[0].query;
     expect(query.get("status")).toBe("USED");
     expect(query.get("pageSize")).toBe("20");

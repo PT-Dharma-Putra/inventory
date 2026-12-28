@@ -9,9 +9,9 @@ import { getItemReceipts } from '@/domains/inventory/api';
 import { useApiData } from '@/shared/lib/use-api-data';
 import SearchableSelect from '@/shared/components/SearchableSelect';
 import { SupplierCell } from './DataBarangTable';
+import { formatDate } from '@/shared/lib/format-date';
 
 const rupiah = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 });
-const tanggal = new Intl.DateTimeFormat('id-ID', { day: '2-digit', month: 'long', year: 'numeric' });
 
 function ReceiptDetail({ itemId }: { itemId: number }) {
   const [startDate, setStartDate] = useState('');
@@ -64,7 +64,7 @@ function ReceiptDetail({ itemId }: { itemId: number }) {
             {receipts.length === 0 && <tr><td colSpan={6} className="px-6 py-6 text-center text-gray-500">{hasFilter ? 'Tidak ada penerimaan yang sesuai filter.' : 'Belum ada riwayat penerimaan barang.'}</td></tr>}
             {receipts.map((receipt, index) => (
               <tr key={receipt.id} className={`h-20 ${index % 2 ? 'bg-gray-50' : 'bg-white'} hover:bg-[#FF8A00]/5 transition-colors`}>
-                <td className="px-6 py-4 text-gray-600">{tanggal.format(new Date(`${receipt.date}T00:00:00`))}</td>
+                <td className="px-6 py-4 text-gray-600">{formatDate(receipt.date)}</td>
                 <td className="px-6 py-4 text-right font-bold text-gray-900">{receipt.qty} {item.unit}</td>
                 <td className="px-6 py-4 text-right font-bold text-gray-900">{receipt.remainingQty} {item.unit}</td>
                 <td className="px-6 py-4 text-right font-mono text-gray-700">{rupiah.format(receipt.unitPrice)}</td>

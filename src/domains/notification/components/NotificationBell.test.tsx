@@ -51,7 +51,7 @@ describe("NotificationBell", () => {
     await screen.findByText("Judul 4");
     expect(screen.getByText("Judul 2")).toBeTruthy();
     expect(screen.queryByText("Judul 1")).toBeNull();
-    expect(api.calls("GET /api/v1/notifications").at(-1)?.query.get("pageSize")).toBe("3");
+    expect(api.calls("GET /api/v1/notifications").some((c) => c.query.get("pageSize") === "3")).toBe(true);
     const showAll = screen.getByRole("link", { name: "Show all" });
     expect(showAll.getAttribute("href")).toBe("/dashboard/notifications");
     fireEvent.click(showAll);
@@ -140,11 +140,28 @@ describe("NotificationBell", () => {
     fireEvent(window, new Event("focus"));
 
     expect(await screen.findByRole("status")).toHaveProperty("textContent", "Permintaan disetujui");
-    expect(api.calls("GET /api/v1/notifications")[0].query.get("pageSize")).toBe("1");
+    expect(api.calls("GET /api/v1/notifications")[0].query.get("pageSize")).toBe("20");
     fireEvent.click(screen.getByRole("button", { name: "Permintaan disetujui" }));
     expect(router.push).toHaveBeenCalledWith("/dashboard/x/3");
     // Opening a notification from the toast also marks it read
     await waitFor(() => expect(api.calls("POST /api/v1/notifications/3/read")).toHaveLength(1));
+  });
+
+  it("announces only the new notifications with notifications:new", async () => {
+    setup();
+    render(<NotificationBell />);
+    expect(await screen.findByText("2")).toBeTruthy();
+    const onNew = vi.fn();
+    window.addEventListener("notifications:new", onNew);
+
+    unread = 3;
+    rows = [note(3, { type: "OUTBOUND_EDIT_APPROVED" }), ...rows];
+    fireEvent(window, new Event("focus"));
+
+    await waitFor(() => expect(onNew).toHaveBeenCalledTimes(1));
+    const detail = (onNew.mock.calls[0][0] as CustomEvent).detail;
+    expect(detail.notifications.map((n: { id: number }) => n.id)).toEqual([3]);
+    window.removeEventListener("notifications:new", onNew);
   });
 
   it("toasts the count when more than one notification arrived", async () => {

@@ -3,8 +3,8 @@ import SortableTh, { type Sort } from '@/shared/components/SortableTh';
 import ScrollableTable, { STICKY_HEAD_CLASS } from '@/shared/components/ScrollableTable';
 import SelectAllCheckbox from '@/shared/components/SelectAllCheckbox';
 import ItemPhoto from '@/domains/inventory/components/ItemPhoto';
-import { displayDate } from '@/domains/inventory/date';
 import type { ItemListRow } from '@/domains/inventory/types';
+import { formatDateTime } from '@/shared/lib/format-date';
 
 export type BarangColumn = {
   label: string;
@@ -156,7 +156,7 @@ export function HargaCell({ price, updatedAt, currency = false }: { price: numbe
   return (
     <div className="flex flex-col">
       <span>{currency ? 'Rp ' : ''}{price.toLocaleString('id-ID')}</span>
-      {updatedAt && <span className="text-xs text-gray-400">per {displayDate(updatedAt)}</span>}
+      {updatedAt && <span className="text-xs text-gray-400">per {formatDateTime(updatedAt)}</span>}
     </div>
   );
 }

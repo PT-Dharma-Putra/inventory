@@ -22,7 +22,7 @@ describe('DaftarProyek', () => {
     render(<DaftarProyekPage />);
     await screen.findByText('SPK-1');
     const cells = (no: string) => screen.getByText(no).closest('tr')!.querySelectorAll('td');
-    expect(cells('SPK-1')[4].textContent).toBe(new Date('2026-01-05T00:00:00').toLocaleDateString('id-ID', { dateStyle: 'medium' }));
+    expect(cells('SPK-1')[4].textContent).toBe('05/01/2026');
     expect(cells('SPK-2')[4].textContent).toBe('-');
   });
 
@@ -84,7 +84,7 @@ describe('DaftarProyek', () => {
     ['client', '  kLiEn 120  '],
     ['nama proyek', 'Proyek 120'],
     ['nomor SPK', 'SPK-120'],
-    ['SPK masuk', new Date('2026-01-05T00:00:00').toLocaleDateString('id-ID', { dateStyle: 'medium' })],
+    ['SPK masuk', '05/01/2026'],
   ])('mencari kolom %s pada seluruh data, termasuk halaman lain', async (_, query) => {
     const rows = many.map((item, index) => ({ ...item, tanggalMasuk: index === 119 ? '2026-01-05' : null }));
     // The backend only returns the full list; the search runs on the client.

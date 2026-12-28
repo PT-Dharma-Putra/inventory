@@ -64,7 +64,7 @@ it('tidak memakai harga dan tanggal master saat harga supplier belum tersedia', 
   });
   render(<DataBarang />);
   const row = (await screen.findByText('Barang 1')).closest('tr');
-  expect(within(row!).queryByText('per 23-11-2026')).toBeNull();
+  expect(within(row!).queryByText('per 23/11/2026 10:00 WIB')).toBeNull();
   expect(within(row!).queryByText('1.000')).toBeNull();
   const headers = screen.getAllByRole('columnheader').map((header) => header.textContent);
   expect(row!.children[headers.indexOf('Harga Rata-rata')].textContent).toBe('-');
@@ -112,9 +112,9 @@ it('memetakan supplier untuk barang yang dicentang', async () => {
   expect(screen.getByText('1 barang sudah punya supplier. Daftar suppliernya akan diganti sesuai pilihan.')).not.toBeNull();
 
   const dialog = within(screen.getByRole('dialog'));
-  fireEvent.click(dialog.getByRole('button', { name: 'Supplier' }));
+  fireEvent.click(dialog.getByRole('combobox', { name: 'Supplier' }));
   fireEvent.click(dialog.getByRole('option', { name: 'PT Kayu' }));
-  fireEvent.click(dialog.getByRole('button', { name: 'Supplier' }));
+  fireEvent.click(dialog.getByRole('combobox', { name: 'Supplier' }));
   fireEvent.click(dialog.getByRole('option', { name: 'CV Baja' }));
   fireEvent.click(dialog.getByRole('button', { name: 'Tinjau 2 Barang' }));
   expect(dialog.getByText('Barang 1')).not.toBeNull();

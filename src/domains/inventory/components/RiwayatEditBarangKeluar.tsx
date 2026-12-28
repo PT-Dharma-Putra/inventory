@@ -5,9 +5,7 @@ import { X } from "lucide-react";
 import { getOutboundEditHistory } from "../api";
 import { outboundEditChanges } from "../outbound-edit-history";
 import { useApiData } from "@/shared/lib/use-api-data";
-
-export const waktuEdit = (value: string) =>
-  new Date(value).toLocaleString("id-ID", { timeZone: "Asia/Jakarta" });
+import { formatDateTime } from "@/shared/lib/format-date";
 
 export default function RiwayatEditBarangKeluar({
   id,
@@ -62,7 +60,7 @@ export default function RiwayatEditBarangKeluar({
               <div>
                 <dt className="inline font-semibold">Diajukan: </dt>
                 <dd className="inline">
-                  {data.requestedByName} · {waktuEdit(data.requestedAt)} WIB
+                  {data.requestedByName} · {formatDateTime(data.requestedAt)}
                 </dd>
               </div>
               {data.reviewedAt && (
@@ -71,7 +69,7 @@ export default function RiwayatEditBarangKeluar({
                     {data.status === "REJECTED" ? "Ditolak" : "Disetujui"}:{" "}
                   </dt>
                   <dd className="inline">
-                    {data.reviewedByName} · {waktuEdit(data.reviewedAt)} WIB
+                    {data.reviewedByName} · {formatDateTime(data.reviewedAt)}
                   </dd>
                 </div>
               )}
@@ -79,7 +77,7 @@ export default function RiwayatEditBarangKeluar({
                 <div>
                   <dt className="inline font-semibold">Diedit: </dt>
                   <dd className="inline">
-                    {data.requestedByName} · {waktuEdit(data.editedAt)} WIB
+                    {data.requestedByName} · {formatDateTime(data.editedAt)}
                   </dd>
                 </div>
               )}

@@ -25,11 +25,11 @@ const mount = (permissions: string[]) => render(
 const formApi = {
   'GET /api/v1/tracking/clients': [{ client: 'PT A' }],
   'GET /api/v1/tracking/spk': [{ noSpk: 'SPK-1', client: 'PT A' }],
-  'GET /api/v1/tracking/spk/SPK-1': { noSpk: 'SPK-1', client: 'PT A', products: [{ name: 'Meja', qty: 1, unit: 'unit' }] },
+  'GET /api/v1/tracking/spk/SPK-1': { noSpk: 'SPK-1', client: 'PT A', products: [{ id: 21, name: 'Meja', qty: 1, unit: 'unit', keterangan: null, panjang: null, lebar: null, tinggi: null, ruang: null, detail: null }] },
   'GET /api/v1/items': paged([{ id: 1, code: 'BRG-1', name: 'Triplex', unit: 'Lembar', stock: 30 }]),
 };
 const choose = async (label: string, option: string) => {
-  fireEvent.click(screen.getByRole('button', { name: label }));
+  fireEvent.click(screen.getByRole('combobox', { name: label }));
   fireEvent.click(await screen.findByRole('option', { name: option }));
 };
 const fillForm = async () => {
@@ -39,7 +39,7 @@ const fillForm = async () => {
   fireEvent.change(screen.getByLabelText('Nama Pengambil'), { target: { value: 'Kayu' } });
   await choose('Client', 'PT A');
   await choose('SPK', 'SPK-1');
-  await choose('Nama Item', 'Meja (1 unit)');
+  await choose('Nama Item', 'Meja');
   fireEvent.click(screen.getByRole('button', { name: 'Input Manual' }));
   await choose('Nama material baris 1', 'Triplex (BRG-1)');
   fireEvent.change(screen.getByLabelText('Pengambilan Triplex'), { target: { value: '2' } });
@@ -100,7 +100,7 @@ describe('Permintaan Barang Produksi', () => {
     mount(['material-request.create']);
     expect(api.calls('GET /api/v1/material-requests')).toHaveLength(0);
     await fillForm();
-    expect(screen.getByRole('button', { name: 'Client' }).textContent).toContain('PT A');
+    expect((screen.getByRole('combobox', { name: 'Client' }) as HTMLInputElement).value).toContain('PT A');
     await confirm();
     await screen.findByText('Permintaan barang untuk SPK-1 berhasil diajukan.');
     expect(api.calls('POST /api/v1/material-requests')).toHaveLength(1);
@@ -126,7 +126,7 @@ describe('Permintaan Barang Produksi', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Simpan' }));
     expect(await within(screen.getByRole('dialog')).findByText(/Jumlah pengambilan harus lebih dari 0, maksimal 1000000/)).toBeTruthy();
     expect(api.calls('POST /api/v1/material-requests')).toHaveLength(0);
-    expect(screen.getByRole('button', { name: 'Nama Item' }).textContent).toContain('Meja');
+    expect((screen.getByRole('combobox', { name: 'Nama Item' }) as HTMLInputElement).value).toContain('Meja');
   });
 
   it('menyimpan seluruh baris barang dan memuat ulang daftar setelah pengajuan', async () => {
@@ -203,7 +203,7 @@ describe('Permintaan Barang Produksi', () => {
     expect(screen.queryByRole('button', { name: /Kamera|Scan Barang/ })).toBeNull();
     expect(screen.queryByLabelText('Hasil scan')).toBeNull();
     expect(screen.getAllByRole('columnheader').map((header) => header.textContent)).toEqual(['No', 'Nama Material', 'Satuan/Vol', 'Kode', 'Pengambilan']);
-    if (mode === 'SPK') expect(screen.getByRole('button', { name: 'Client' })).toBeTruthy();
+    if (mode === 'SPK') expect(screen.getByRole('combobox', { name: 'Client' })).toBeTruthy();
     else expect(screen.getByLabelText('ID Stok / Internal')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Kembali ke pilihan jenis permintaan barang' }));
     expect(screen.getByText('Pilih Jenis Permintaan Barang')).toBeTruthy();

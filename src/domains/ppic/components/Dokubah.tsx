@@ -5,13 +5,7 @@ import React, { useState } from 'react';
 import { useCan } from '@/domains/auth/user-context';
 import Link from 'next/link';
 import { Search, Funnel, Plus, CircleCheck, CircleX, Clock, FilePen } from 'lucide-react';
-import {
-  buat_dokubah_path,
-  editMaterialPath,
-  formatTanggal,
-  type StatusDokubah,
-  viewDokubahPath,
-} from '@/domains/ppic/data/dokubah';
+import { buat_dokubah_path, editMaterialPath, type StatusDokubah, viewDokubahPath } from '@/domains/ppic/data/dokubah';
 import { listDokubah, statusToApi } from '@/domains/ppic/api';
 import Pagination from '@/shared/components/Pagination';
 import RowActions from '@/shared/components/RowActions';
@@ -19,6 +13,7 @@ import ActionIcon from '@/shared/components/ActionIcon';
 import { useApiData } from '@/shared/lib/use-api-data';
 import { ExportExcellButton, PrintPdfButton } from '@/shared/components/Tombol';
 import { cetakHtml } from '@/shared/lib/print-html';
+import { formatDate } from '@/shared/lib/format-date';
 
 export const STATUS_OPTIONS: StatusDokubah[] = ['Draft', 'Pending', 'Approved', 'Rejected'];
 
@@ -106,8 +101,8 @@ export default function DokubahPPIC() {
       'No.': index + 1,
       'No. SPK / Proyek': item.noSpk,
       'Nama Client': item.client,
-      'Tanggal Mulai': formatTanggal(item.tanggalMulai),
-      'Tanggal Selesai': formatTanggal(item.tanggalSelesai),
+      'Tanggal Mulai': formatDate(item.tanggalMulai),
+      'Tanggal Selesai': formatDate(item.tanggalSelesai),
       'Status': item.status,
     }));
     const sheet = XLSX.utils.json_to_sheet(rows);
@@ -123,8 +118,8 @@ export default function DokubahPPIC() {
         <td class="center">${(page - 1) * 20 + index + 1}</td>
         <td>${escapeHtml(item.noSpk)}</td>
         <td>${escapeHtml(item.client)}</td>
-        <td>${escapeHtml(formatTanggal(item.tanggalMulai))}</td>
-        <td>${escapeHtml(formatTanggal(item.tanggalSelesai))}</td>
+        <td>${escapeHtml(formatDate(item.tanggalMulai))}</td>
+        <td>${escapeHtml(formatDate(item.tanggalSelesai))}</td>
         <td>${escapeHtml(item.status)}</td>
       </tr>`).join('');
     const html = `<!doctype html>
@@ -285,8 +280,8 @@ export default function DokubahPPIC() {
                   <td className={`${cellClass} text-center text-gray-700`}>{index + 1}</td>
                   <td className={`${cellClass} font-semibold text-gray-900`}>{item.noSpk}</td>
                   <td className={cellClass}>{item.client}</td>
-                  <td className={cellClass}>{formatTanggal(item.tanggalMulai)}</td>
-                  <td className={cellClass}>{formatTanggal(item.tanggalSelesai)}</td>
+                  <td className={cellClass}>{formatDate(item.tanggalMulai)}</td>
+                  <td className={cellClass}>{formatDate(item.tanggalSelesai)}</td>
                   <td className={cellClass}>{getStatusBadge(item.status)}</td>
                   {item.status === 'Approved' && (
                     <td className={`${cellClass} text-center`}>

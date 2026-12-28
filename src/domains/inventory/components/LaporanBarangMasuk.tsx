@@ -4,7 +4,7 @@ import { escapeHtml } from '@/shared/lib/escape-html';
 import React, { useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { Search, Eye, Loader2, AlertCircle, Package, Truck, CheckCircle2, Inbox, X } from 'lucide-react';
-import { displayDate, displayDateTime, monthStart, todayIso } from '@/domains/inventory/date';
+import { displayDateTime, monthStart, todayIso } from '@/domains/inventory/date';
 import { cetakHtml } from '@/shared/lib/print-html';
 import { cancelInbound, exportInboundReport, getInboundReport } from '@/domains/inventory/api';
 import BatalkanTransaksi, { BadgeDibatalkan, InfoPembatalan } from './BatalkanTransaksi';
@@ -19,6 +19,7 @@ import { QC_STATUS } from '@/domains/inventory/status';
 import { ExportExcellButton, PrintPdfButton } from '@/shared/components/Tombol';
 import SortableTh, { useSort } from '@/shared/components/SortableTh';
 import Modal from '@/shared/components/Modal';
+import { formatDate } from '@/shared/lib/format-date';
 
 const SUMBER_LABEL: Record<InboundSource, string> = {
   SUPPLIER: 'Supplier External',
@@ -97,7 +98,7 @@ export default function LaporanBarangMasuk() {
     setActionError('');
 
     const sumberText = !showSourceFilter || filterSumber === 'ALL' ? 'Semua Sumber' : SUMBER_LABEL[filterSumber];
-    const periodeText = `${startDate ? displayDate(startDate) : '-'} s/d ${endDate ? displayDate(endDate) : '-'}`;
+    const periodeText = `${startDate ? formatDate(startDate) : '-'} s/d ${endDate ? formatDate(endDate) : '-'}`;
 
     const pageQty = rows.reduce((sum, r) => sum + r.qtyArrived, 0);
     const bySource = (source: InboundSource) => {

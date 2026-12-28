@@ -5,12 +5,12 @@ import { createPortal } from "react-dom";
 import { Ban, X } from "lucide-react";
 import { useAuthUser } from "@/domains/auth/user-context";
 import { ApiError } from "@/shared/lib/api-client";
+import { formatDateTime } from "@/shared/lib/format-date";
 
 export const MAX_ALASAN = 500;
 
 type Cancelled = { cancelledAt: string | null; cancelledByName: string | null; cancelReason: string | null };
 
-const waktuWib = (iso: string) => new Date(iso).toLocaleString("id-ID", { timeZone: "Asia/Jakarta" }) + " WIB";
 
 export function BadgeDibatalkan({ row }: { row: Cancelled }) {
   if (!row.cancelledAt) return null;
@@ -29,7 +29,7 @@ export function InfoPembatalan({ row }: { row: Cancelled }) {
       <BadgeDibatalkan row={row} />
       <p className="mt-2">Alasan: {row.cancelReason ?? "-"}</p>
       <p className="text-xs">
-        Oleh {row.cancelledByName ?? "-"} pada {waktuWib(row.cancelledAt)}
+        Oleh {row.cancelledByName ?? "-"} pada {formatDateTime(row.cancelledAt)}
       </p>
     </div>
   );
