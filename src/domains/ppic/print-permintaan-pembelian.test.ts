@@ -28,7 +28,7 @@ describe('tanda tangan cetak permintaan pembelian', () => {
     expect(signatures).toEqual(['DibuatKepala Gudang', 'Disetujui OlehPPIC']);
   });
 
-  it('menggunakan layout portrait 1 form per halaman berbingkai dengan info pengaju, periode, tanggal Indonesia, dan 11 baris per form', async () => {
+  it('menggunakan layout portrait dinamis tanpa tinggi tetap dan jumlah baris mengikuti item', async () => {
     await cetakFormPermintaanPembelian(
       { bagian: 'PPIC Gudang Bahan', namaPemohon: 'Fauzi', jabatan: 'Staff', tanggalPengajuan: '2026-12-14', periode: 'Desember 2026' },
       [{ namaBarang: 'Sekrup 1 1/4"', qty: '4000', satuan: 'Pcs', proyek: 'Bogor 7801' }],
@@ -36,22 +36,22 @@ describe('tanda tangan cetak permintaan pembelian', () => {
     const [, html, options] = vi.mocked(cetakLaporan).mock.calls.at(-1)!;
     expect(options?.landscape).toBe(false);
     expect(options?.tampilkanKop).toBe(false);
+    expect(html).not.toContain('height: 138mm');
+    expect(html).not.toContain('overflow: hidden');
     const document = new DOMParser().parseFromString(html, 'text/html');
-    const pages = document.querySelectorAll('.ppbb-page');
-    expect(pages).toHaveLength(1);
-    const frames = pages[0].querySelectorAll('.ppbb-frame');
+    const frames = document.querySelectorAll('.ppbb-frame');
     expect(frames).toHaveLength(1);
     expect(frames[0].querySelector('.ppbb-identitas')?.textContent).toContain('PPIC002');
     expect(frames[0].querySelector('.ppbb-identitas')?.textContent).toContain('Terbit : 12/26');
     expect(frames[0].querySelector('.ppbb-info')?.textContent).toContain('14 Desember 2026');
     expect(frames[0].querySelector('.ppbb-periode')?.textContent).toContain('Desember 2026');
     const rows = frames[0].querySelectorAll('.ppbb-items tbody tr');
-    expect(rows).toHaveLength(11);
+    expect(rows).toHaveLength(1);
     expect(rows[0].textContent).toContain('Sekrup 1 1/4"');
     expect(rows[0].textContent).toContain('4.000');
   });
 
-  it('membagi lebih dari 11 barang ke halaman portrait berikutnya (1 form per halaman)', async () => {
+  it('menampilkan seluruh item dalam satu form utuh saat item lebih dari 11 tanpa memotong tanda tangan', async () => {
     const items = Array.from({ length: 13 }, (_, i) => ({ namaBarang: `Barang ${i + 1}`, qty: '1', satuan: 'Pcs', proyek: 'Proyek A' }));
     await cetakFormPermintaanPembelian(
       { bagian: 'Gudang', namaPemohon: 'Fauzi', jabatan: 'Staff', tanggalPengajuan: '2026-12-14', periode: '' },
@@ -59,13 +59,12 @@ describe('tanda tangan cetak permintaan pembelian', () => {
     );
     const [, html] = vi.mocked(cetakLaporan).mock.calls.at(-1)!;
     const document = new DOMParser().parseFromString(html, 'text/html');
-    const pages = document.querySelectorAll('.ppbb-page');
-    expect(pages).toHaveLength(2);
-    expect(pages[0].querySelectorAll('.ppbb-frame')).toHaveLength(1);
-    expect(pages[1].querySelectorAll('.ppbb-frame')).toHaveLength(1);
-    expect(pages[0].textContent).toContain('Barang 11');
-    expect(pages[0].textContent).not.toContain('Barang 12');
-    expect(pages[1].textContent).toContain('Barang 12');
-    expect(pages[1].textContent).toContain('Barang 13');
+    expect(document.querySelectorAll('.ppbb-frame')).toHaveLength(1);
+    const rows = document.querySelectorAll('.ppbb-items tbody tr');
+    expect(rows).toHaveLength(13);
+    expect(rows[0].textContent).toContain('Barang 1');
+    expect(rows[12].textContent).toContain('Barang 13');
+    expect(document.querySelector('.ppbb-ttd')?.textContent).toContain('Kepala Gudang');
+    expect(document.querySelector('.ppbb-ttd')?.textContent).toContain('PPIC');
   });
 });
