@@ -13,7 +13,7 @@ import { todayIso } from '@/domains/inventory/date';
 import { ApiError } from '@/shared/lib/api-client';
 import { INTEGER_INPUT, digitsOnly } from '@/shared/lib/input';
 import { useItemSearch } from '@/domains/inventory/use-item-search';
-import { getItem, listItemCategories, listItemUnits } from '@/domains/inventory/api';
+import { getItem, listItemUnits } from '@/domains/inventory/api';
 import { useApiData } from '@/shared/lib/use-api-data';
 import SearchableSelect from '@/shared/components/SearchableSelect';
 import type { ItemListRow } from '@/domains/inventory/types';
@@ -25,9 +25,7 @@ import { formatDate } from '@/shared/lib/format-date';
 const emptyRow = { itemId: undefined as number | undefined, stok: null as number | null, tanggal: "", supplier: "", keterangan: "", dikirimTanggal: "", namaBarang: "", qty: "", satuan: "", kategori: "", proyek: "", client: "", noSpk: "" };
 type Row = typeof emptyRow;
 
-// Barang Gudang yang belum ada di master (tanpa itemId) wajib punya kategori: kode barang dibuat darinya.
-const perluKategori = (r: Row, gudang: boolean) => gudang && r.itemId === undefined;
-const kolomWajib = (r: Row, gudang: boolean) => [r.namaBarang, r.qty, r.satuan, r.proyek, ...(perluKategori(r, gudang) ? [r.kategori] : [])];
+const kolomWajib = (r: Row) => [r.namaBarang, r.qty, r.satuan, r.proyek];
 const barisTerisi = (r: Row) => [r.namaBarang, r.qty, r.satuan, r.proyek, r.tanggal, r.supplier, r.keterangan, r.dikirimTanggal].some(Boolean);
 
 export default function TambahPermintaanPembelianPPIC({ permintaan, basePath = permintaan_pembelian_path, editing = false, initialPemohon, readOnlyPemohon = false, identitasBelumLengkap = false }: { permintaan?: PermintaanPembelian; basePath?: string; editing?: boolean; initialPemohon?: { bagian: string; namaPemohon: string; jabatan: string }; readOnlyPemohon?: boolean; identitasBelumLengkap?: boolean }) {
@@ -62,11 +60,6 @@ export default function TambahPermintaanPembelianPPIC({ permintaan, basePath = p
   // Server errors per row, keyed by the row index in tableData.
   const [rowErrors, setRowErrors] = useState<Record<number, string>>({});
   const { items: dataBarang, onSearch: searchItems, error: itemError } = useItemSearch();
-  const { data: daftarKategori, error: kategoriError } = useApiData(
-    () => isGudang && canCreate ? listItemCategories() : Promise.resolve([]),
-    `permintaan-kategori|${isGudang}|${canCreate}`,
-    'Gagal memuat daftar kategori.',
-  );
   const { data: daftarSatuan, error: satuanError } = useApiData(
     () => isGudang && canCreate ? listItemUnits() : Promise.resolve([]),
     `permintaan-satuan|${isGudang}|${canCreate}`,
@@ -153,7 +146,7 @@ export default function TambahPermintaanPembelianPPIC({ permintaan, basePath = p
       return;
     }
     const filled = tableData.filter(barisTerisi); // UBAH
-    if (filled.length === 0 || filled.some((row) => kolomWajib(row, isGudang).some((v) => !v) || Number(row.qty) < 1)) { // UBAH
+    if (filled.length === 0 || filled.some((row) => kolomWajib(row).some((v) => !v) || Number(row.qty) < 1)) { // UBAH
       setError("Lengkapi semua kolom di setiap baris barang yang dipakai (QTY minimal 1).");
       return;
     }
@@ -172,7 +165,7 @@ export default function TambahPermintaanPembelianPPIC({ permintaan, basePath = p
           ...(row.itemId !== undefined ? { itemId: row.itemId } : {}),
           namaBarang: row.namaBarang.trim(),
           satuan: row.satuan.trim(),
-          ...(perluKategori(row, isGudang) ? { kategori: row.kategori } : {}),
+          ...(row.itemId === undefined && row.kategori ? { kategori: row.kategori } : {}),
           proyek: row.proyek.trim(),
           noSpk: row.noSpk.trim() || undefined,
           supplier: isGudang ? undefined : row.supplier.trim() || undefined,
@@ -321,11 +314,11 @@ export default function TambahPermintaanPembelianPPIC({ permintaan, basePath = p
             <div className="overflow-x-auto w-full">
               <table className="w-full min-w-275 table-fixed text-left text-sm border-collapse">
                 <colgroup>
-                  {(isGudang ? [4, 18, 6, 6, 5, 12, 14, 14, 15, 6] : [4, 20, 7, 7, 6, 18, 18, 14, 6]).map((width, i) => <col key={i} style={{ width: `${width}%` }} />)}
+                  {[4, 20, 7, 7, 6, 18, 18, 14, 6].map((width, i) => <col key={i} style={{ width: `${width}%` }} />)}
                 </colgroup>
                 <thead className="bg-gray-50 text-gray-700 text-xs font-bold">
                   <tr>
-                    {['No', 'Nama Barang', 'Stok', 'QTY', 'SAT', ...(isGudang ? ['Kategori'] : []), 'Proyek', 'No. SPK', 'Keterangan', 'Aksi'].map((label) => (
+                    {['No', 'Nama Barang', 'Stok', 'QTY', 'SAT', 'Proyek', 'No. SPK', 'Keterangan', 'Aksi'].map((label) => (
                       <th key={label} className="border border-gray-300 px-2 py-3 text-center">{label}</th>
                     ))}
                   </tr>
@@ -440,9 +433,9 @@ export default function TambahPermintaanPembelianPPIC({ permintaan, basePath = p
                         <input aria-label={`QTY baris ${i + 1}`} {...INTEGER_INPUT} maxLength={9} value={row.qty} placeholder="0" onChange={(e) => handleChange(i, 'qty', digitsOnly(e.target.value))} className="w-full h-full min-h-11 px-1 text-center bg-transparent focus:outline-none focus:ring-1 focus:ring-inset focus:ring-orange-500/50 placeholder-gray-300 not-italic [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none" />
                       </td>
                       <td className="p-0 border border-gray-300">
-                        {/* Barang Gudang baru memilih satuan dari master; barang dari master dan form PPIC tetap mengisi bebas. */}
-                        {isGudang && row.itemId === undefined ? (
-                          <select aria-label={`Satuan baris ${i + 1}`} value={row.satuan} onChange={(e) => handleChange(i, 'satuan', e.target.value)} className="w-full h-full min-h-11 px-1 bg-transparent text-sm focus:outline-none focus:ring-1 focus:ring-inset focus:ring-orange-500/50">
+                        {/* Form Gudang selalu memakai dropdown satuan; barang dari master terkunci sesuai satuan masternya. */}
+                        {isGudang ? (
+                          <select aria-label={`Satuan baris ${i + 1}`} disabled={row.itemId !== undefined} value={row.satuan} onChange={(e) => handleChange(i, 'satuan', e.target.value)} className="w-full h-full min-h-11 px-1 bg-transparent text-sm focus:outline-none focus:ring-1 focus:ring-inset focus:ring-orange-500/50 disabled:cursor-default disabled:bg-gray-50/60 disabled:text-gray-600">
                             <option value="">Pilih satuan</option>
                             {opsiSatuan(row.satuan).map((nama) => <option key={nama} value={nama}>{nama}</option>)}
                           </select>
@@ -450,15 +443,6 @@ export default function TambahPermintaanPembelianPPIC({ permintaan, basePath = p
                           <input aria-label={`Satuan baris ${i + 1}`} type="text" value={row.satuan} maxLength={50} placeholder="SAT" onChange={(e) => handleChange(i, 'satuan', e.target.value)} className="w-full h-full min-h-11 px-1 text-center bg-transparent focus:outline-none focus:ring-1 focus:ring-inset focus:ring-orange-500/50 placeholder-gray-300 not-italic" />
                         )}
                       </td>
-                      {isGudang && (
-                        <td className="p-0 border border-gray-300">
-                          {/* Barang yang dipilih dari master sudah punya kategori; hanya barang baru yang mengisi. */}
-                          <select aria-label={`Kategori baris ${i + 1}`} disabled={row.itemId !== undefined} value={row.itemId !== undefined ? '' : row.kategori} onChange={(e) => handleChange(i, 'kategori', e.target.value)} className="w-full h-full min-h-11 px-1 bg-transparent text-sm focus:outline-none focus:ring-1 focus:ring-inset focus:ring-orange-500/50 disabled:bg-gray-50/60 disabled:text-gray-400">
-                            <option value="">{row.itemId !== undefined ? '-' : 'Pilih kategori'}</option>
-                            {(daftarKategori ?? []).map((k) => <option key={k.id} value={k.name}>{k.name}</option>)}
-                          </select>
-                        </td>
-                      )}
                       <td className="p-0 border border-gray-300">
                         <SearchableSelect
                           aria-label={`Proyek baris ${i + 1}`}
@@ -502,7 +486,7 @@ export default function TambahPermintaanPembelianPPIC({ permintaan, basePath = p
         </div>
         {/* Submit Action */}
         {proyekError && <p role="alert" className="text-sm text-red-500 text-right mb-3">{proyekError}</p>}
-        {(error || itemError || kategoriError || satuanError) && <p className="text-sm text-red-500 text-right mb-3">{error || itemError || kategoriError || satuanError}</p>}
+        {(error || itemError || satuanError) && <p className="text-sm text-red-500 text-right mb-3">{error || itemError || satuanError}</p>}
         {identitasBelumLengkap && <p role="alert" className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-4 py-3 mb-3">Identitas belum lengkap (nama lengkap/jabatan). Hubungi Superadmin untuk melengkapi.</p>}
         {Object.entries(rowErrors).map(([i, msg]) => <p key={i} className="text-sm text-red-500 text-right mb-1">Baris {Number(i) + 1}: {msg}</p>)}
         <div className="flex justify-end w-full gap-3">

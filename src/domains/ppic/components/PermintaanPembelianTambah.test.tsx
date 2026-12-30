@@ -18,7 +18,6 @@ const existing: PermintaanPembelian = {
   barang: [{ namaBarang: 'Paku', qty: 5, satuan: 'Kg', kategori: 'Kayu', proyek: 'Hotel', noSpk: 'SPK-1', supplier: 'PT Bahan', tanggal: '2026-11-09', keterangan: 'Segera', deadlineTanggal: '2026-11-20' }],
 };
 const routes = {
-  'GET /api/v1/items/categories': [{ id: 1, name: 'Kayu' }, { id: 2, name: 'Besi' }],
   'GET /api/v1/items/units': [{ id: 1, name: 'Kg' }, { id: 2, name: 'Kaleng' }, { id: 3, name: 'lembar' }],
   'GET /api/v1/items': paged([]),
   'GET /api/v1/tracking/clients': [{ client: 'Client' }],
@@ -26,13 +25,6 @@ const routes = {
   'GET /api/v1/tracking/spk/SPK-1': { noSpk: 'SPK-1', client: 'Client', products: [{ name: 'Hotel' }] },
 };
 const change = (name: string, value: string) => fireEvent.change(screen.getByLabelText(name), { target: { value } });
-// Kolom Kategori hanya ada di form Gudang.
-const isiKategori = async (row: number, name = 'Kayu') => {
-  const el = screen.queryByLabelText(`Kategori baris ${row}`);
-  if (!el) return;
-  await within(el).findByRole('option', { name });
-  fireEvent.change(el, { target: { value: name } });
-};
 // Satuan barang baru Gudang berupa dropdown dari master; menunggu opsi termuat sebelum memilih.
 const isiSatuan = async (row: number, name: string) => {
   const el = screen.getByLabelText(`Satuan baris ${row}`);
@@ -68,7 +60,6 @@ describe('default pemohon Gudang dari akun login', () => {
     change('Nama Barang baris 1', 'Paku');
     change('QTY baris 1', '5');
     await isiSatuan(1, 'Kg');
-    await isiKategori(1);
     await chooseProject(1, 'Client');
     fireEvent.click(screen.getByRole('button', { name: 'Ajukan Permintaan Pembelian' }));
     await waitFor(() => expect(api.calls('POST /api/v1/approvals')).toHaveLength(1));
@@ -143,7 +134,6 @@ describe('purchase request form', () => {
     change('Nama Barang baris 1', 'Paku');
     change('QTY baris 1', '5');
     await isiSatuan(1, 'Kg');
-    await isiKategori(1);
     await chooseProject(1, 'Client');
     fireEvent.click(screen.getByRole('button', { name: 'Ajukan Permintaan Pembelian' }));
     await waitFor(() => expect(push).toHaveBeenCalledWith(permintaan_pembelian_path));
@@ -163,17 +153,16 @@ describe('purchase request form', () => {
     change('Nama Barang baris 1', 'Paku');
     change('QTY baris 1', '5');
     await isiSatuan(1, 'Kg');
-    await isiKategori(1);
     await chooseProject(1, 'Client');
     change('Keterangan baris 1', 'Segera');
-    expect(screen.getAllByRole('columnheader').map((cell) => cell.textContent)).toEqual(['No', 'Nama Barang', 'Stok', 'QTY', 'SAT', 'Kategori', 'Proyek', 'No. SPK', 'Keterangan', 'Aksi']);
+    expect(screen.getAllByRole('columnheader').map((cell) => cell.textContent)).toEqual(['No', 'Nama Barang', 'Stok', 'QTY', 'SAT', 'Proyek', 'No. SPK', 'Keterangan', 'Aksi']);
     expect(screen.queryByRole('combobox', { name: 'Client' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'No SPK' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Ajukan Permintaan Pembelian' }));
     await waitFor(() => expect(api.calls('POST /api/v1/approvals')).toHaveLength(1));
     expect(api.calls('POST /api/v1/approvals')[0].body).toEqual({ type: 'purchase-request', payload: {
       bagian: 'Gudang', namaPemohon: 'Fauzi', jabatan: 'Staff', tanggalPengajuan: '2026-11-09',
-      items: [{ namaBarang: 'Paku', qty: 5, satuan: 'Kg', kategori: 'Kayu', proyek: 'Client', noSpk: undefined, supplier: undefined, tanggal: undefined, keterangan: 'Segera', deadlineTanggal: undefined }],
+      items: [{ namaBarang: 'Paku', qty: 5, satuan: 'Kg', proyek: 'Client', noSpk: undefined, supplier: undefined, tanggal: undefined, keterangan: 'Segera', deadlineTanggal: undefined }],
     } });
     await waitFor(() => expect(push).toHaveBeenCalledWith(basePath));
   });
@@ -339,7 +328,6 @@ describe('purchase request form', () => {
     change('Nama Barang baris 1', 'Cat');
     change('QTY baris 1', '2');
     await isiSatuan(1, 'Kaleng');
-    await isiKategori(1);
     await chooseProject(1, 'Client');
     fireEvent.click(screen.getByRole('button', { name: 'Simpan Perubahan' }));
     await waitFor(() => expect(api.calls('PUT /api/v1/approvals/7')).toHaveLength(1));
@@ -367,7 +355,6 @@ describe('purchase request form', () => {
     change('Nama Barang baris 1', 'Paku');
     change('QTY baris 1', '5');
     await isiSatuan(1, 'Kg');
-    await isiKategori(1);
     await chooseProject(1, 'Client');
   };
 
@@ -380,31 +367,15 @@ describe('purchase request form', () => {
     await waitFor(() => expect(api.calls('POST /api/v1/approvals')).toHaveLength(1));
     const payload = (api.calls('POST /api/v1/approvals')[0].body as { payload: Record<string, unknown> }).payload;
     expect(payload).not.toHaveProperty('periode');
-    expect(payload.items).toEqual([{ namaBarang: 'Paku', qty: 5, satuan: 'Kg', kategori: 'Kayu', proyek: 'Client' }]);
-    expect(Object.keys((payload.items as object[])[0])).toEqual(['namaBarang', 'satuan', 'kategori', 'proyek', 'qty']);
+    expect(payload.items).toEqual([{ namaBarang: 'Paku', qty: 5, satuan: 'Kg', proyek: 'Client' }]);
+    expect(Object.keys((payload.items as object[])[0])).toEqual(['namaBarang', 'satuan', 'proyek', 'qty']);
   });
 
-  it('Gudang: barang baru tanpa kategori ditolak sebelum dikirim', async () => {
-    const api = installFakeApi({ ...routes, 'POST /api/v1/approvals': { id: 8 } });
-    render(<Form basePath={basePath} />);
-    fillHeader();
-    change('Nama Barang baris 1', 'Paku');
-    change('QTY baris 1', '5');
-    await isiSatuan(1, 'Kg');
-    await chooseProject(1, 'Client');
-    fireEvent.click(screen.getByRole('button', { name: 'Ajukan Permintaan Pembelian' }));
-    expect(screen.getByText('Lengkapi semua kolom di setiap baris barang yang dipakai (QTY minimal 1).')).toBeTruthy();
-    expect(api.calls('POST /api/v1/approvals')).toHaveLength(0);
-  });
-
-  it('Gudang: mengubah nama barang mengosongkan kategori yang tersisa', async () => {
+  it('Gudang: tidak ada kolom Kategori', () => {
     installFakeApi(routes);
     render(<Form basePath={basePath} />);
-    change('Nama Barang baris 1', 'Paku');
-    await isiKategori(1);
-    expect((screen.getByLabelText('Kategori baris 1') as HTMLSelectElement).value).toBe('Kayu');
-    change('Nama Barang baris 1', 'Paku besi');
-    expect((screen.getByLabelText('Kategori baris 1') as HTMLSelectElement).value).toBe('');
+    expect(screen.queryByLabelText('Kategori baris 1')).toBeNull();
+    expect(screen.queryByRole('columnheader', { name: 'Kategori' })).toBeNull();
   });
 
   it('PPIC: tidak ada kolom Kategori', () => {
@@ -478,7 +449,7 @@ describe('purchase request form', () => {
   it('menaruh tombol hapus di kolom Aksi terakhir, terpisah dari kolom No', () => {
     installFakeApi(routes);
     render(<Form basePath={basePath} />);
-    expect(screen.getAllByRole('columnheader').map((cell) => cell.textContent)).toEqual(['No', 'Nama Barang', 'Stok', 'QTY', 'SAT', 'Kategori', 'Proyek', 'No. SPK', 'Keterangan', 'Aksi']);
+    expect(screen.getAllByRole('columnheader').map((cell) => cell.textContent)).toEqual(['No', 'Nama Barang', 'Stok', 'QTY', 'SAT', 'Proyek', 'No. SPK', 'Keterangan', 'Aksi']);
     const cells = Array.from(screen.getByLabelText('Nama Barang baris 1').closest('tr')!.children) as HTMLElement[];
     expect(cells[0].textContent).toBe('1');
     expect(cells[0].querySelector('button')).toBeNull();
@@ -496,8 +467,9 @@ describe('purchase request form', () => {
     expect((screen.getByLabelText('Nama Barang baris 1') as HTMLInputElement).value).toBe('Triplex 2 mm');
     expect((screen.getByLabelText('QTY baris 1') as HTMLInputElement).value).toBe('8');
     expect((screen.getByLabelText('Stok baris 1') as HTMLInputElement).value).toBe('2');
-    expect(screen.getByLabelText('Satuan baris 1').tagName).toBe('INPUT');
-    expect((screen.getByLabelText('Satuan baris 1') as HTMLInputElement).value).toBe('lembar');
+    expect(screen.getByLabelText('Satuan baris 1').tagName).toBe('SELECT');
+    expect(screen.getByLabelText('Satuan baris 1')).toHaveProperty('disabled', true);
+    expect((screen.getByLabelText('Satuan baris 1') as HTMLSelectElement).value).toBe('lembar');
     expect(screen.queryByLabelText('Supplier baris 1')).toBeNull();
     expect(screen.getByRole('button', { name: 'Tambah Triplex 2 mm ke permintaan' })).toHaveProperty('disabled', true);
 
@@ -521,6 +493,9 @@ describe('purchase request form', () => {
     else fireEvent.keyDown(option, { key: 'Enter' });
     expect(screen.getByLabelText('Nama Barang baris 1')).toHaveProperty('value', 'Triplex 2 mm');
     expect(screen.getByLabelText('Stok baris 1')).toHaveProperty('value', '2');
+    expect(screen.getByLabelText('Satuan baris 1').tagName).toBe('SELECT');
+    expect(screen.getByLabelText('Satuan baris 1')).toHaveProperty('disabled', true);
+    expect(screen.getByLabelText('Satuan baris 1')).toHaveProperty('value', 'lembar');
     expect(screen.queryByLabelText('Supplier baris 1')).toBeNull();
     change('QTY baris 1', '5');
     await chooseProject(1, 'Client');
@@ -565,7 +540,6 @@ describe('purchase request form', () => {
     change('Nama Barang baris 3', 'Paku');
     change('QTY baris 3', '5');
     await isiSatuan(3, 'Kg');
-    await isiKategori(3);
     await chooseProject(3, 'Client');
     fireEvent.click(screen.getByRole('button', { name: 'Ajukan Permintaan Pembelian' }));
     expect(await screen.findByText('Baris 3: Nama barang tidak valid')).toBeTruthy();
@@ -584,7 +558,6 @@ describe('purchase request form', () => {
     change('QTY baris 1', '5');
     expect(screen.getByLabelText('Satuan baris 1').tagName).toBe('SELECT');
     await isiSatuan(1, 'lembar');
-    await isiKategori(1);
     await chooseProject(1, 'Client');
     fireEvent.click(screen.getByRole('button', { name: 'Ajukan Permintaan Pembelian' }));
     expect(await screen.findByText('Baris 1: Unknown unit')).toBeTruthy();
